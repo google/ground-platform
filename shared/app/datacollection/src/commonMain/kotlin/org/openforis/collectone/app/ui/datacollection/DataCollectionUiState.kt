@@ -41,9 +41,6 @@ sealed interface DataCollectionEvent {
   /** The `Layers` sheet should close (a record took over the map). */
   data object LayersSheetClosed : DataCollectionEvent
 
-  /** The selected place (search result) should clear (a record took over the map). */
-  data object PlaceSelectionCleared : DataCollectionEvent
-
   /** The available-forms sheet opened: the shell closes the navigation drawer. */
   data object FormsSheetOpened : DataCollectionEvent
 

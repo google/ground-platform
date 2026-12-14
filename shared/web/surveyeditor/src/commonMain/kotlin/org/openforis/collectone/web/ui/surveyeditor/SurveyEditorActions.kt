@@ -16,7 +16,6 @@ package org.openforis.collectone.web.ui.surveyeditor
 import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
@@ -148,19 +147,6 @@ interface SurveyDetailsActions {
   fun setOrganization(organizationId: String?)
 
   fun dismissOrganizationNotice()
-
-  /**
-   * Looks up places matching [query] near [center] for [surveyId]; [regionSubtitle] labels results
-   * without a region of their own. Results are delivered to [onResults], which may be called after
-   * this returns.
-   */
-  fun searchPlaces(
-    surveyId: String,
-    query: String,
-    regionSubtitle: String,
-    center: LatLng,
-    onResults: (List<SurveyPlaceItem>) -> Unit,
-  )
 }
 
 /** Who can open the survey: general access and the collaborators on its access list. */

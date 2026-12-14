@@ -46,8 +46,8 @@ import org.openforis.collectone.proto.userdata.UserDataSeed
  * Record keys are UUIDs: reads of a non-UUID ID find nothing, and writes of one fail with
  * `IllegalArgumentException` (`INVALID_ARGUMENT`).
  *
- * [seed] provides the data [reset] loads and the static places and mutation log examples, which
- * aren't stored in Spanner.
+ * [seed] provides the data [reset] loads and the static mutation log examples, which aren't stored
+ * in Spanner.
  *
  * The Spanner client blocks, so every call runs on [ioDispatcher] (by default [Dispatchers.IO]),
  * keeping it off the threads that serve RPCs.

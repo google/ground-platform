@@ -23,7 +23,6 @@ import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyConfig
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyStats
 import org.openforis.collectone.app.domain.model.UserSettings
@@ -101,9 +100,6 @@ interface LocalStore {
 
   /** Impact events recorded on this device, oldest first. */
   fun observeImpactEvents(): Flow<List<ImpactEvent>>
-
-  /** Searchable places and landmarks. */
-  fun observePlaces(): Flow<List<SurveyPlaceItem>>
 
   /** Device-level preferences (active survey, user settings, media cache stats). */
   fun observePreferences(): Flow<StoredPreferences>
@@ -330,12 +326,6 @@ interface LocalStoreTransaction {
   fun impactEvents(): List<ImpactEvent>
 
   fun putImpactEvents(events: List<ImpactEvent>)
-
-  // Places --------------------------------------------------------------------------------------
-
-  fun places(): List<SurveyPlaceItem>
-
-  fun putPlaces(places: List<SurveyPlaceItem>)
 
   // Preferences ---------------------------------------------------------------------------------
 

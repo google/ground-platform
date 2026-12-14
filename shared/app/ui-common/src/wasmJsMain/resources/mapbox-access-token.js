@@ -12,7 +12,7 @@
  * the License.
  */
 
-// Mapbox access token for Mapbox GL JS (text glyphs) and Places search, from the
+// Mapbox access token for Mapbox GL JS (text glyphs) and Mapbox lookups, from the
 // `mapbox_token` URL parameter, window.MAPBOX_ACCESS_TOKEN, or local storage
 // (COLLECT_ONE_MAPBOX_TOKEN). The survey maps' basemap tiles don't need one.
 (function () {

@@ -228,8 +228,8 @@ class DataCollectionViewModel(
   }
 
   /**
-   * Follows a map feature selected (or cleared) on the map, in a list, or by a cluster / place /
-   * layer change: it becomes the selected record and any open submission closes.
+   * Follows a map feature selected (or cleared) on the map, in a list, or by a cluster / layer
+   * change: it becomes the selected record and any open submission closes.
    */
   fun onEntitySelected(entityId: String?) {
     selectionRepository.update { it.copy(entityId = entityId, submissionId = null) }
@@ -257,7 +257,6 @@ class DataCollectionViewModel(
         entityId = parentEntity?.id,
         entitySelectionEpoch =
           if (framesOtherEntity) current.entitySelectionEpoch + 1 else current.entitySelectionEpoch,
-        selectedPlace = null,
       )
     }
     emit(DataCollectionEvent.EntityBottomSheetExpanded(true))
@@ -277,10 +276,8 @@ class DataCollectionViewModel(
         submissionId = geom.submissionId,
         entitySelectionEpoch =
           if (entityId != null) current.entitySelectionEpoch + 1 else current.entitySelectionEpoch,
-        selectedPlace = null,
       )
     }
-    emit(DataCollectionEvent.PlaceSelectionCleared)
     emit(DataCollectionEvent.EntityBottomSheetExpanded(true))
     emit(DataCollectionEvent.LayersSheetClosed)
   }
@@ -414,7 +411,7 @@ class DataCollectionViewModel(
         deviceFormEnvironment(clock),
       )
     setController(controller)
-    selectionRepository.selectEntity(entity.id, bumpEpoch = true, clearPlace = false)
+    selectionRepository.selectEntity(entity.id, bumpEpoch = true)
     session.update {
       it.copy(
         isAvailableFormsSheetOpen = false,
@@ -540,7 +537,7 @@ class DataCollectionViewModel(
     if (!current.openForm.isSubmissionConfirmationShown) return
     closeActiveFormRunner()
     val entityId = current.selection.selectedEntityId ?: return
-    selectionRepository.selectEntity(entityId, bumpEpoch = true, clearPlace = false)
+    selectionRepository.selectEntity(entityId, bumpEpoch = true)
     emit(DataCollectionEvent.DetailsReturnedToProperties)
   }
 
@@ -585,7 +582,7 @@ class DataCollectionViewModel(
     val entity = current.survey.entities.firstOrNull { it.id == entityId } ?: return
     val form = current.activeDataCollectionForm
     if (form != null && form.requiresEntity && !current.isFormButtonEnabled(entity, form)) return
-    selectionRepository.selectEntity(entity.id, bumpEpoch = true, clearPlace = false)
+    selectionRepository.selectEntity(entity.id, bumpEpoch = true)
     session.update {
       it.copy(
         activeEntityId = entity.id,

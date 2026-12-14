@@ -20,7 +20,6 @@ import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.ImpactEvent
 import org.openforis.collectone.proto.data.MutationLogRecord
-import org.openforis.collectone.proto.data.PlaceRecord
 import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.library.ConceptDef
@@ -169,8 +168,6 @@ private constructor(
     override fun impactEvents(): List<ImpactEvent> = p.impactEvents() + o.impactEvents()
 
     override fun auditRecords(): List<AuditRecord> = p.auditRecords() + o.auditRecords()
-
-    override fun places(): List<PlaceRecord> = p.places()
 
     override fun mutationLogs(): List<MutationLogRecord> = p.mutationLogs()
 

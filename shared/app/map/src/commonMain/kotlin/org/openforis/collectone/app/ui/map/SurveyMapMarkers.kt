@@ -27,10 +27,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Navigation
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,13 +53,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res
-import org.openforis.collectone.app.resources.app_clear_selected_place
 import org.openforis.collectone.app.resources.app_map_navigation_arrived
 import org.openforis.collectone.app.resources.app_map_navigation_distance
 import org.openforis.collectone.app.resources.app_map_user_centered
 import org.openforis.collectone.app.resources.app_map_user_gps
 import org.openforis.collectone.app.resources.app_map_user_navigating
-import org.openforis.collectone.app.resources.app_place
 import org.openforis.collectone.map.MapColors
 import org.openforis.collectone.ui.AppAccentColors
 import org.openforis.collectone.ui.MapDrawingKind
@@ -117,7 +113,6 @@ internal fun SurveyMarkerView(marker: SurveyMarker) {
       )
     is SurveyMarker.NavigationHeadingArrow -> NavigationHeadingArrowMarker(marker)
     is SurveyMarker.NavigationDestinationPin -> NavigationDestinationPinMarker(marker)
-    is SurveyMarker.Place -> PlaceChip(marker)
     is SurveyMarker.FormQuestion -> {
       val glyph =
         when (marker.kind) {
@@ -352,40 +347,6 @@ private fun ClusterChipContent(chip: SurveyMarker.ClusterChip, textColor: Color)
     }
   }
   MarkerText(chip.count.toString(), textColor, 10.5.sp, FontWeight.ExtraBold)
-}
-
-@Composable
-private fun PlaceChip(place: SurveyMarker.Place) {
-  Row(
-    Modifier.markerSurface(MapInk, AppAccentColors.MapPlaceBorderCyan, 2.dp, 16.dp)
-      .padding(start = 5.dp, top = 3.dp, end = 8.dp, bottom = 3.dp),
-    horizontalArrangement = Arrangement.spacedBy(5.dp),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Box(
-      Modifier.size(16.dp).background(AppAccentColors.MapPlaceCyan, CircleShape),
-      contentAlignment = Alignment.Center,
-    ) {
-      Icon(
-        imageVector = Icons.Filled.Star,
-        contentDescription = null,
-        tint = Color.White,
-        modifier = Modifier.size(11.dp),
-      )
-    }
-    MarkerText(
-      place.name.resolve().ifBlank { stringResource(Res.string.app_place) },
-      Color.White,
-      10.sp,
-      FontWeight.Bold,
-    )
-    Icon(
-      imageVector = Icons.Filled.Close,
-      contentDescription = stringResource(Res.string.app_clear_selected_place),
-      tint = Color.White.copy(alpha = 0.82f),
-      modifier = Modifier.size(12.dp),
-    )
-  }
 }
 
 @Composable

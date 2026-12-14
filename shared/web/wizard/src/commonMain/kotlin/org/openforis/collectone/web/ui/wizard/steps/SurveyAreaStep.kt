@@ -113,8 +113,6 @@ internal fun SurveyAreaStepContent(
       SurveyAreaSection(
         uiState = editorUiState,
         actions = editorActions,
-        localPlaces = editorUiState.context.localPlaces,
-        searchPlaces = editorActions::searchPlaces,
         isError = uiState.area.isSurveyAreaInvalid,
       )
     }

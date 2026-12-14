@@ -19,7 +19,6 @@ import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.ImpactEvent
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.editor.DatasetIssue
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
@@ -257,16 +256,11 @@ data class SurveyEditorSurveyState(
   val submissionCountByDatasetId: Map<String, Int> = emptyMap(),
 )
 
-/** What the editor offers around the survey: organizations, places, and the library. */
+/** What the editor offers around the survey: organizations and the library. */
 data class SurveyEditorContextState(
   /** All organizations, for the survey's organization picker and header. */
   val organizations: List<Organization> = emptyList(),
   val signedInUserEmail: String = "",
-  /**
-   * The local gazetteer, searched by the survey area picker; empty where a live geocoder answers
-   * place searches instead.
-   */
-  val localPlaces: List<SurveyPlaceItem> = emptyList(),
   /**
    * The survey's resolved library (Purpose Packs, templates, and concepts), who may add to it, and
    * its purposes' concepts.

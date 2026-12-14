@@ -24,7 +24,6 @@ import org.openforis.collectone.app.data.seed.backend.BackendStaticLibraryData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticMapLayersData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticMutationsData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticOrganizationsData
-import org.openforis.collectone.app.data.seed.backend.BackendStaticPlacesData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticSubmissionsData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticSurveyEditorData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticSurveysData
@@ -191,7 +190,6 @@ object UserDataSeedGenerator {
         )
       }
 
-    val places = BackendStaticPlacesData.defaultSurveyPlaces().map(ProtoRecordMapper::placeToProto)
     val mutationLogs =
       BackendStaticMutationsData.defaultMutations().map { mut ->
         ProtoRecordMapper.mutationLogToProto(mut, commitTimestamp = nextCommitTimestamp())
@@ -201,7 +199,6 @@ object UserDataSeedGenerator {
       organizations = organizations,
       libraries = libraries,
       surveys = surveys,
-      places = places,
       mutation_logs = mutationLogs,
     )
   }

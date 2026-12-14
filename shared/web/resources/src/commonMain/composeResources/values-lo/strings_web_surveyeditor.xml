@@ -254,8 +254,6 @@
   <!-- Badge on a language that is already supported by the survey. -->
   <string name="surveyeditor_language_added">ເພີ່ມແລ້ວ</string>
 
-  <!-- Fallback location label for an untitled survey in the survey area editor. -->
-  <string name="surveyeditor_details_area_default_location">ແບບສຳຫຼວດ</string>
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">ພື້ນທີ່ສຳຫຼວດ *</string>
   <string name="surveyeditor_details_area_hint">ຂອບເຂດທາງພູມສາດ ແລະ ເສັ້ນຂອບເຂດສຳລັບການເກັບຂໍ້ມູນໃນແບບສຳຫຼວດນີ້.</string>
@@ -575,7 +573,6 @@
   <string name="surveyeditor_map_hint_select">ລາກເພື່ອເລື່ອນ • ເລື່ອນລໍ້ ຫຼື ບີບເພື່ອຊູມ • ຄລິກອົງປະກອບເພື່ອເລືອກ</string>
 
   <!-- Survey area editor dialog (SurveyAreaEditor.kt). -->
-  <string name="surveyeditor_area_tab_search">ຊອກຫາ</string>
   <string name="surveyeditor_area_tab_draw">ແຕ້ມ</string>
   <string name="surveyeditor_area_tab_upload">ອັບໂຫຼດ</string>
   <string name="surveyeditor_area_title">ພື້ນທີ່ສຳຫຼວດ</string>
@@ -589,22 +586,6 @@
   <plurals name="surveyeditor_area_vertices_count">
     <item quantity="other">%1$s ຈຸດຍອດ</item>
   </plurals>
-  <string name="surveyeditor_area_search_label">ຊອກຫາສະຖານທີ່ ຫຼື ປ້ອນພິກັດ</string>
-  <!-- Example place names are from the default survey region. -->
-  <string name="surveyeditor_area_search_placeholder">ຕົວຢ່າງ: Nairobi, Othaya, Chinga Dam, ຫຼື -0.419, 36.950</string>
-  <plurals name="surveyeditor_area_locations_found">
-    <item quantity="other">ພົບ %1$d ສະຖານທີ່:</item>
-  </plurals>
-  <string name="surveyeditor_area_searching_places">ກຳລັງຊອກຫາສະຖານທີ່...</string>
-  <!-- %1$s is the search text the user typed. -->
-  <string name="surveyeditor_area_no_places_matching">ບໍ່ມີສະຖານທີ່ທີ່ກົງກັບ “%1$s”</string>
-  <!-- Category of a search result built from typed coordinates. -->
-  <string name="surveyeditor_area_custom_coordinates">ພິກັດທີ່ກຳນົດເອງ</string>
-  <string name="surveyeditor_area_direct_coordinates_input">ປ້ອນພິກັດໂດຍກົງ</string>
-  <!-- Source badge for results from the online places search. -->
-  <string name="surveyeditor_area_source_online">ອອນລາຍ</string>
-  <!-- Badge on the search result that is the current survey area. -->
-  <string name="surveyeditor_area_selected">ເລືອກແລ້ວ</string>
   <string name="surveyeditor_area_name">ຊື່ພື້ນທີ່</string>
   <string name="surveyeditor_area_draw_instructions">ຄລິກແຜນທີ່ເພື່ອວາງມຸມຂອງເສັ້ນຂອບເຂດ. ຄລິກສ່ວນທີ່ມີຢູ່ແລ້ວເພື່ອເລືອກ, ຈາກນັ້ນລາກມຸມຂອງມັນເພື່ອປັບຮູບຮ່າງ.</string>
   <string name="surveyeditor_area_parts">ສ່ວນ</string>

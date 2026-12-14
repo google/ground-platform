@@ -71,8 +71,8 @@ interface WorkbenchActions {
 
   /**
    * Simulates the device going offline ([enabled]) or back online: sets the app's connectivity, so
-   * sync and the list search follow it, and tells the shell ([WorkbenchEvent.ConnectivityChanged])
-   * so the app shows its offline or back-online notice, as on a real device.
+   * sync follows it, and tells the shell ([WorkbenchEvent.ConnectivityChanged]), as on a real
+   * device.
    */
   fun updateAirplaneMode(enabled: Boolean)
 

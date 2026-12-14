@@ -25,8 +25,6 @@ import org.openforis.collectone.proto.data.ListImpactEventsRequest
 import org.openforis.collectone.proto.data.ListImpactEventsResponse
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.ListMutationLogsResponse
-import org.openforis.collectone.proto.data.ListPlacesRequest
-import org.openforis.collectone.proto.data.ListPlacesResponse
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.RecordImpactEventsRequest
 import org.openforis.collectone.proto.data.RecordImpactEventsResponse
@@ -39,8 +37,8 @@ import org.openforis.collectone.server.data.SyncListSpec
 import org.openforis.collectone.server.data.SyncLists
 
 /**
- * The reporting RPCs of `DataService`: impact events, impact aggregates, audit records, mutation
- * logs, and places. Reports about a survey or organization are visible to administrators, its
+ * The reporting RPCs of `DataService`: impact events, impact aggregates, audit records, and
+ * mutation logs. Reports about a survey or organization are visible to administrators, its
  * organizers, and its organization's managers ([ReportAccess]); unlike entities and submissions,
  * they are listed from the full record set and filtered in memory. Mutation logs are visible to a
  * survey's viewers, with actor names as [ContributorIdentities] allows.
@@ -210,24 +208,6 @@ internal class DataReports(private val store: CollectOneStore, private val syncL
       next_page_token = page.nextPageToken,
       next_sync_token = page.nextSyncToken,
     )
-  }
-
-  /**
-   * Places for the survey area search, matched by name or region. They are static reference data
-   * loaded with the server (the store has no way to write them) and hold no user or survey data, so
-   * every signed-in caller gets the same answer and there is no per-caller access check.
-   */
-  suspend fun listPlaces(request: ListPlacesRequest): ListPlacesResponse {
-    val q = request.query.trim().lowercase()
-    val filtered =
-      if (q.isEmpty()) {
-        store.read { it.places() }
-      } else {
-        store
-          .read { it.places() }
-          .filter { it.name.lowercase().contains(q) || it.region_subtitle.lowercase().contains(q) }
-      }
-    return ListPlacesResponse(places = filtered)
   }
 
   suspend fun listMutationLogs(request: ListMutationLogsRequest): ListMutationLogsResponse {

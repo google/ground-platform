@@ -254,8 +254,6 @@
   <!-- Badge on a language that is already supported by the survey. -->
   <string name="surveyeditor_language_added">เพิ่มแล้ว</string>
 
-  <!-- Fallback location label for an untitled survey in the survey area editor. -->
-  <string name="surveyeditor_details_area_default_location">แบบสำรวจ</string>
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">พื้นที่สำรวจ *</string>
   <string name="surveyeditor_details_area_hint">ขอบเขตทางภูมิศาสตร์และขีดจำกัดพื้นที่สำหรับการเก็บข้อมูลในแบบสำรวจนี้</string>
@@ -575,7 +573,6 @@
   <string name="surveyeditor_map_hint_select">ลากเพื่อเลื่อน • เลื่อนเมาส์หรือบีบนิ้วเพื่อซูม • คลิกฟีเจอร์เพื่อเลือก</string>
 
   <!-- Survey area editor dialog (SurveyAreaEditor.kt). -->
-  <string name="surveyeditor_area_tab_search">ค้นหา</string>
   <string name="surveyeditor_area_tab_draw">วาด</string>
   <string name="surveyeditor_area_tab_upload">อัปโหลด</string>
   <string name="surveyeditor_area_title">พื้นที่สำรวจ</string>
@@ -589,22 +586,6 @@
   <plurals name="surveyeditor_area_vertices_count">
     <item quantity="other">%1$s จุดยอด</item>
   </plurals>
-  <string name="surveyeditor_area_search_label">ค้นหาสถานที่หรือกรอกพิกัด</string>
-  <!-- Example place names are from the default survey region. -->
-  <string name="surveyeditor_area_search_placeholder">เช่น Nairobi, Othaya, Chinga Dam หรือ -0.419, 36.950</string>
-  <plurals name="surveyeditor_area_locations_found">
-    <item quantity="other">พบ %1$d ตำแหน่ง:</item>
-  </plurals>
-  <string name="surveyeditor_area_searching_places">กำลังค้นหาสถานที่...</string>
-  <!-- %1$s is the search text the user typed. -->
-  <string name="surveyeditor_area_no_places_matching">ไม่มีสถานที่ที่ตรงกับ “%1$s”</string>
-  <!-- Category of a search result built from typed coordinates. -->
-  <string name="surveyeditor_area_custom_coordinates">พิกัดที่กำหนดเอง</string>
-  <string name="surveyeditor_area_direct_coordinates_input">ป้อนพิกัดโดยตรง</string>
-  <!-- Source badge for results from the online places search. -->
-  <string name="surveyeditor_area_source_online">ออนไลน์</string>
-  <!-- Badge on the search result that is the current survey area. -->
-  <string name="surveyeditor_area_selected">เลือกแล้ว</string>
   <string name="surveyeditor_area_name">ชื่อพื้นที่</string>
   <string name="surveyeditor_area_draw_instructions">คลิกแผนที่เพื่อวางมุมของขอบเขต คลิกส่วนที่มีอยู่เพื่อเลือก แล้วลากมุมเพื่อปรับรูปทรง</string>
   <string name="surveyeditor_area_parts">ส่วน</string>

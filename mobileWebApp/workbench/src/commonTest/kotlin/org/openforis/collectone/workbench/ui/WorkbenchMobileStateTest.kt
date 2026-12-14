@@ -23,20 +23,12 @@ import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
 import org.openforis.collectone.app.di.AppDataHolder
-import org.openforis.collectone.app.domain.model.LocationLockState
 import org.openforis.collectone.app.domain.model.MutationSyncState
-import org.openforis.collectone.app.domain.model.NavigationTargetKind
-import org.openforis.collectone.app.domain.model.PlaceKind
-import org.openforis.collectone.app.domain.model.PlaceSource
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.SyncStatus
-import org.openforis.collectone.app.domain.model.parsePlaceCoordinates
-import org.openforis.collectone.app.ui.listsearch.awaitPlacesSearchIdle
 import org.openforis.collectone.app.ui.map.MapFeatureNoun
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.app.ui.session.availableSubmissionGroupsOf
 import org.openforis.collectone.app.ui.session.surveyRecordsUiStatesOf
-import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.mobile.ui.MobileAppState
 import org.openforis.collectone.mobile.ui.navigation.MobileRoute
 
@@ -74,7 +66,7 @@ class WorkbenchMobileStateTest {
   }
 
   @Test
-  fun listViewSearch_filtersPlacesAndEntitiesAndRemovesFormSubmissionSearch() = runTest {
+  fun listViewSearch_filtersEntitiesAndRemovesFormSubmissionSearch() = runTest {
     val workbench =
       WorkbenchState(
         MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
@@ -84,24 +76,12 @@ class WorkbenchMobileStateTest {
 
     assertDynamicEntityNouns(state)
 
-    // Unfiltered counts: 0 places when search query is blank, 5 entities grouped across 3 datasets
-    assertEquals(0, state.viewModels.listSearch.uiState.value.places.size)
-    assertTrue(state.viewModels.listSearch.uiState.value.places.isEmpty())
+    // Unfiltered counts: 5 entities grouped across 3 datasets
     assertEquals(5, state.viewModels.listSearch.uiState.value.entities.size)
     assertEquals(3, state.viewModels.listSearch.uiState.value.entityGroups.size)
 
-    // Search for a geographic place ("Karima Hill" / "Karima Hill Forest Reserve")
-    state.searchableListActions.updateListSearchQuery("Karima Hill")
-    assertEquals(1, state.viewModels.listSearch.uiState.value.places.size)
-    assertEquals(
-      "Karima Hill Forest Reserve",
-      state.viewModels.listSearch.uiState.value.places.first().name,
-    )
-    assertTrue(state.viewModels.listSearch.uiState.value.entities.isEmpty())
-
-    assertPlaceCoordinateParsingAndWayfinding(state)
-    assertListSearchQueriesAndLivePlaces(state)
-    assertOfflinePlacesSearchBehavior(workbench, state)
+    assertListSearchQueries(state)
+    assertOfflineSearchBehavior(workbench, state)
   }
 
   private fun assertDynamicEntityNouns(state: MobileAppState) {
@@ -138,66 +118,7 @@ class WorkbenchMobileStateTest {
     )
   }
 
-  private fun assertPlaceCoordinateParsingAndWayfinding(state: MobileAppState) {
-    // Verify coordinate parsing helper handles both degree/cardinal and signed decimal strings
-    val parsedCardinal = assertNotNull(parsePlaceCoordinates("0.5012° S, 36.9324° E"))
-    assertEquals(-0.5012, parsedCardinal.latitude, 0.0001)
-    assertEquals(36.9324, parsedCardinal.longitude, 0.0001)
-    val parsedDecimal = assertNotNull(parsePlaceCoordinates("-0.5012, 36.9324"))
-    assertEquals(-0.5012, parsedDecimal.latitude, 0.0001)
-    assertEquals(36.9324, parsedDecimal.longitude, 0.0001)
-
-    // Selecting a place centers/zooms the map on the place's bounds, switches locationLockState to
-    // PANNED, and collapses the bottom sheet. A country zooms out much farther than a village.
-    state.searchableListActions.selectPlace("place-kenya-country")
-    val kenyaZoom =
-      assertNotNull(state.viewModels.surveyMap.uiState.value.selection.selectedPlace).targetZoom
-    val kenyaZoomDelta = state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta
-    assertTrue(kenyaZoom < 6.0f)
-
-    state.searchableListActions.selectPlace("place-iriaini-market")
-    val villageZoom =
-      assertNotNull(state.viewModels.surveyMap.uiState.value.selection.selectedPlace).targetZoom
-    val villageZoomDelta = state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta
-    assertTrue(villageZoom > 13.0f)
-    assertTrue(villageZoom > kenyaZoom)
-    assertTrue(villageZoomDelta > kenyaZoomDelta)
-
-    // Clicking away on the map (selectEntity(null)) dismisses the selected place chip
-    state.viewModels.surveyMap.selectEntity(null)
-    assertEquals(null, state.viewModels.surveyMap.uiState.value.selection.selectedPlace)
-
-    state.searchableListActions.selectPlace("place-karima-forest")
-    assertEquals(
-      "place-karima-forest",
-      state.viewModels.surveyMap.uiState.value.selection.selectedPlace?.id,
-    )
-    assertEquals(MainSurveyViewMode.MAP, state.mainViewMode)
-    assertEquals(
-      LocationLockState.PANNED,
-      state.viewModels.surveyMap.uiState.value.camera.locationLockState,
-    )
-    assertFalse(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
-    assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
-
-    // Straight-line wayfinding to a place works
-    state.viewModels.surveyMapWayfinding.updateUserGpsLocation(0.50f, 0.50f)
-    state.searchableListActions.toggleNavigationToPlace("place-karima-forest")
-    val placeNav =
-      assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
-    assertEquals(NavigationTargetKind.PLACE, placeNav.targetKind)
-    assertEquals("place-karima-forest", placeNav.targetId)
-    state.viewModels.surveyMapWayfinding.stopNavigation()
-    state.viewModels.surveyMap.clearSelectedPlace()
-  }
-
-  private suspend fun assertListSearchQueriesAndLivePlaces(state: MobileAppState) {
-    // Search for decimal coordinates creates an ad-hoc coordinate place match
-    state.searchableListActions.updateListSearchQuery("-0.4210, 36.9520")
-    assertTrue(
-      state.viewModels.listSearch.uiState.value.places.any { it.kind == PlaceKind.COORDINATES }
-    )
-
+  private fun assertListSearchQueries(state: MobileAppState) {
     // Search for "Kamau" (matches entity label & owner property)
     state.searchableListActions.updateListSearchQuery("Kamau")
     assertEquals(1, state.viewModels.listSearch.uiState.value.entities.size)
@@ -205,65 +126,28 @@ class WorkbenchMobileStateTest {
       "Plot NYR-104 • Kamau Family Parcel",
       state.viewModels.listSearch.uiState.value.entities.first().label,
     )
-
-    // Search for "Nyeri" (matches the survey's place gazetteer)
-    state.searchableListActions.updateListSearchQuery("Nyeri")
-    assertTrue(state.viewModels.listSearch.uiState.value.places.isNotEmpty())
     state.searchableListActions.clearListSearchQuery()
-
-    // Live Places search results merge into filteredListPlaces. The query also starts a real
-    // geocoder search in the background; wait for it so its (empty) results don't replace the
-    // fake ones below.
-    state.searchableListActions.updateListSearchQuery("Aberdare National Park")
-    state.viewModels.listSearch.awaitPlacesSearchIdle()
-    state.viewModels.listSearch.onPlacesSearchResults(
-      query = "Aberdare National Park",
-      results =
-        listOf(
-          SurveyPlaceItem(
-            id = "place.aberdare.901",
-            name = "Aberdare National Park",
-            categoryLabel = "National Park",
-            regionSubtitle = "Nyeri County, Kenya",
-            normalizedX = 0.05f,
-            normalizedY = 0.05f,
-            position = LatLng(-0.3833, 36.7),
-          )
-        ),
-    )
-    assertTrue(
-      state.viewModels.listSearch.uiState.value.places.any {
-        it.name == "Aberdare National Park" && it.source == PlaceSource.PLACES_API
-      }
-    )
   }
 
-  private fun assertOfflinePlacesSearchBehavior(workbench: WorkbenchState, state: MobileAppState) {
-    // Workbench offline simulation disables Mapbox Places search while keeping local map features
-    // searchable
+  private fun assertOfflineSearchBehavior(workbench: WorkbenchState, state: MobileAppState) {
+    // Workbench offline simulation keeps local map features searchable
     workbench.updateAirplaneMode(true)
     assertTrue(workbench.viewModel.uiState.value.isAirplaneMode)
     assertFalse(state.viewModels.surveyMap.uiState.value.selection.isOnline)
-    assertTrue(state.viewModels.listSearch.uiState.value.places.isEmpty())
 
     // Searching local features ("Kamau") works while offline
     state.searchableListActions.updateListSearchQuery("Kamau")
-    assertTrue(state.viewModels.listSearch.uiState.value.places.isEmpty())
     assertEquals(1, state.viewModels.listSearch.uiState.value.entities.size)
     assertEquals(
       "Plot NYR-104 • Kamau Family Parcel",
       state.viewModels.listSearch.uiState.value.entities.first().label,
     )
 
-    // Turning Airplane mode back off in the workbench restores Places search availability (empty
-    // when query blank, populated when query entered)
+    // Turning Airplane mode back off in the workbench brings the app back online
     workbench.toggleAirplaneMode()
     assertFalse(workbench.viewModel.uiState.value.isAirplaneMode)
     assertTrue(state.viewModels.surveyMap.uiState.value.selection.isOnline)
     state.searchableListActions.clearListSearchQuery()
-    assertEquals(0, state.viewModels.listSearch.uiState.value.places.size)
-    state.searchableListActions.updateListSearchQuery("36.9")
-    assertEquals(6, state.viewModels.listSearch.uiState.value.places.size)
   }
 
   @Test

@@ -125,10 +125,6 @@ class WebLocalStoreTest {
       state.surveyRecords.availableSubmissionGroupsOf(entity).sumOf { it.submissions.size },
     )
 
-    // Places search stays available.
-    state.searchableListActions.updateListSearchQuery("Othaya")
-    assertTrue(state.viewModels.listSearch.uiState.value.places.isNotEmpty())
-
     // Signing out and back in succeeds.
     state.signOut()
     assertFalse(state.viewModels.onboarding.uiState.value.isSignedIn)

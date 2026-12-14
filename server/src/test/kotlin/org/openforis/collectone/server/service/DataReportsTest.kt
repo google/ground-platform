@@ -33,10 +33,8 @@ import org.openforis.collectone.proto.data.ImpactEvent
 import org.openforis.collectone.proto.data.ListEntityClustersRequest
 import org.openforis.collectone.proto.data.ListImpactEventsRequest
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
-import org.openforis.collectone.proto.data.ListPlacesRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.MutationLogRecord
-import org.openforis.collectone.proto.data.PlaceRecord
 import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
 import org.openforis.collectone.proto.data.RecordImpactEventsRequest
 import org.openforis.collectone.proto.data.SubmissionMutation
@@ -56,9 +54,9 @@ import org.openforis.collectone.server.web.StatusMapper
 
 /**
  * The reporting RPCs of `DataService` ([DataReports]) and the RPCs it doesn't implement yet (media
- * transfer and entity clusters): who sees impact events and mutation logs, how impact aggregates
- * add up, and place search. Calls without a caller run as the development caller, which has
- * administrator access.
+ * transfer and entity clusters): who sees impact events and mutation logs, and how impact
+ * aggregates add up. Calls without a caller run as the development caller, which has administrator
+ * access.
  */
 class DataReportsTest {
   private val backend = CollectOneBackend(InMemoryDataStore(seed))
@@ -78,17 +76,6 @@ class DataReportsTest {
   private suspend fun assertNotImplemented(block: suspend () -> Unit) {
     val error = assertFailsWith<UnsupportedOperationException> { block() }
     assertEquals(Status.Code.UNIMPLEMENTED, StatusMapper.toStatusException(error).status.code)
-  }
-
-  @Test
-  fun places_matchTheirNameOrRegion_ignoringCaseAndSurroundingSpace() = runTest {
-    suspend fun search(query: String) =
-      backend.ListPlaces(ListPlacesRequest(query = query)).places.map { it.id }
-
-    assertEquals(listOf("nairobi", "nyeri", "hanoi"), search(""))
-    assertEquals(listOf("nairobi", "nyeri"), search("  KENYA "))
-    assertEquals(listOf("hanoi"), search("han"))
-    assertEquals(emptyList(), search("lima"))
   }
 
   @Test
@@ -368,12 +355,6 @@ class DataReportsTest {
               listOf(entity(DELETED_SURVEY, "e", 100.0)),
               state = SurveyState.DELETED,
             ),
-          ),
-        places =
-          listOf(
-            PlaceRecord(id = "nairobi", name = "Nairobi", region_subtitle = "Kenya"),
-            PlaceRecord(id = "nyeri", name = "Nyeri", region_subtitle = "Central, Kenya"),
-            PlaceRecord(id = "hanoi", name = "Hà Nội", region_subtitle = "Viet Nam (Hanoi)"),
           ),
         mutation_logs =
           listOf(

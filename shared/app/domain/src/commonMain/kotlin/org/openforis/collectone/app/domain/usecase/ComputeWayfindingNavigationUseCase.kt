@@ -29,7 +29,6 @@ import org.openforis.collectone.app.domain.model.SubmissionFieldEntry
 import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyMapAnchor
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.position
 import org.openforis.collectone.app.domain.model.updatedAtLabel
 import org.openforis.collectone.map.LatLng
@@ -199,12 +198,6 @@ class ComputeWayfindingNavigationUseCase {
     return vectorFrom(origin, tx, ty, targetLatLng = targetPos)
   }
 
-  /** To [place], or `null` when the device has no known location. */
-  fun vectorToPlace(origin: WayfindingOrigin, place: SurveyPlaceItem): StraightLineVector? {
-    if (!origin.hasLocation) return null
-    return vectorFrom(origin, place.normalizedX, place.normalizedY, targetLatLng = place.position)
-  }
-
   /**
    * To the representative point of geometry question [field] of [submissionId]. The geometry is
    * matched by field path or, for older submissions without paths, by question label; when the
@@ -311,7 +304,6 @@ class ComputeWayfindingNavigationUseCase {
     entities: List<GeospatialEntityItem>,
     allSubmissions: List<SubmissionPreviewItem>,
     submissionGeometries: List<SubmissionGeometryPolygon>,
-    findPlaceById: (String) -> SurveyPlaceItem?,
   ): StraightLineNavigationState? {
     if (!origin.hasLocation) return null
     val kind = navigationTargetKind ?: return null
@@ -337,7 +329,6 @@ class ComputeWayfindingNavigationUseCase {
           submissionGeometries,
           request,
         )
-      NavigationTargetKind.PLACE -> resolvePlaceNavigationState(targetId, findPlaceById, request)
     }
   }
 
@@ -433,35 +424,6 @@ class ComputeWayfindingNavigationUseCase {
       targetTitle = targetTitle,
       targetSubtitle = targetSubtitle,
       colorHex = geom?.colorHex ?: parentEntity?.colorHex ?: 0xFFAB47BC,
-      vector = vector,
-    )
-  }
-
-  private fun resolvePlaceNavigationState(
-    targetId: String,
-    findPlaceById: (String) -> SurveyPlaceItem?,
-    ctx: NavigationOriginContext,
-  ): StraightLineNavigationState? {
-    val place = findPlaceById(targetId) ?: return null
-    val vector =
-      invoke(
-        from = ctx.origin,
-        to = place.position,
-        unitSystem = ctx.unitSystem,
-        fromNormalizedX = ctx.fromNormalizedX,
-        fromNormalizedY = ctx.fromNormalizedY,
-        targetNormalizedX = place.normalizedX,
-        targetNormalizedY = place.normalizedY,
-      )
-    return StraightLineNavigationState(
-      targetKind = NavigationTargetKind.PLACE,
-      targetId = place.id,
-      entityId = "",
-      submissionId = null,
-      geometryId = null,
-      targetTitle = place.name,
-      targetSubtitle = "${place.categoryLabel} • ${place.regionSubtitle}",
-      colorHex = 0xFF0288D1,
       vector = vector,
     )
   }

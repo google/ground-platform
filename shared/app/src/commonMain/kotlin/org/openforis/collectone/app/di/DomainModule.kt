@@ -27,7 +27,6 @@ import org.openforis.collectone.app.domain.usecase.RecordImpactEventUseCase
 import org.openforis.collectone.app.domain.usecase.ResolveFormDefForLaunchUseCase
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.domain.usecase.SaveOfflineAreaUseCase
-import org.openforis.collectone.app.domain.usecase.SearchPlacesUseCase
 import org.openforis.collectone.app.domain.usecase.SyncMutationsUseCase
 import org.openforis.collectone.app.domain.usecase.submission.CompleteFormSubmissionUseCase
 import org.openforis.collectone.app.ui.datacollection.WizardAnswerDisplay
@@ -81,7 +80,6 @@ val domainModule: Module = module {
   factory { ResolveLibraryUseCase() }
   factory { ComputeWayfindingNavigationUseCase() }
   factory { ClusterMapFeaturesUseCase() }
-  factory { SearchPlacesUseCase() }
   factory { EstimateDeviceStorageUseCase(deviceStorageRepository = get()) }
   factory {
     EstimateOfflineAreaUseCase(

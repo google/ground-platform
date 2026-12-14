@@ -20,7 +20,6 @@ import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.ImpactEvent
 import org.openforis.collectone.proto.data.MutationLogRecord
-import org.openforis.collectone.proto.data.PlaceRecord
 import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.library.ConceptDef
@@ -198,8 +197,6 @@ interface CollectOneStoreReader {
   fun impactEvents(): List<ImpactEvent>
 
   fun auditRecords(): List<AuditRecord>
-
-  fun places(): List<PlaceRecord>
 
   fun mutationLogs(): List<MutationLogRecord>
 

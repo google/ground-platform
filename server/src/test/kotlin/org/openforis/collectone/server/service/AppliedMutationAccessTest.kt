@@ -22,7 +22,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import org.junit.jupiter.api.Tag
 import org.openforis.collectone.proto.data.GetAppliedMutationsRequest
-import org.openforis.collectone.proto.data.ListPlacesRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.library.LibraryMutation
 import org.openforis.collectone.proto.library.MutateLibraryRequest
@@ -53,7 +52,7 @@ import org.openforis.collectone.server.service.AuthorizationTest.Companion.entit
 
 /**
  * Access to the `DataService` RPCs that aren't scoped to one survey by their request
- * (`GetAppliedMutations`, `ListPlaces`), and `SyncChanges` applying its `List*` RPCs' checks.
+ * (`GetAppliedMutations`), and `SyncChanges` applying its `List*` RPCs' checks.
  */
 open class AppliedMutationAccessTest {
   /** A backend loaded with the bundled sample seed; overridden to test other stores. */
@@ -173,15 +172,6 @@ open class AppliedMutationAccessTest {
         assertTrue(Access(r, ADMIN).sendsMutationsIn(r, scope), scope)
       }
     }
-  }
-
-  @Test
-  fun places_areTheSameForEveryCaller() = runTest {
-    val forAdmin = asCaller(ADMIN) { backend.ListPlaces(ListPlacesRequest()) }.places
-    val forOutsider = asCaller(OUTSIDER) { backend.ListPlaces(ListPlacesRequest()) }.places
-
-    assertTrue(forAdmin.isNotEmpty())
-    assertEquals(forAdmin, forOutsider)
   }
 
   @Test

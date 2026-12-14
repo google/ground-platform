@@ -15,15 +15,9 @@ package org.openforis.collectone.app.domain.repository
 
 import kotlinx.coroutines.flow.StateFlow
 import org.openforis.collectone.app.domain.model.NavigationTargetKind
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 
 /** Active straight-line wayfinding target for the session. */
-data class NavigationTargetState(
-  val kind: NavigationTargetKind,
-  val targetId: String,
-  /** Snapshot of the place being navigated to, so it resolves after search results change. */
-  val place: SurveyPlaceItem? = null,
-)
+data class NavigationTargetState(val kind: NavigationTargetKind, val targetId: String)
 
 /** Session-scoped repository holding the active [NavigationTargetState], or `null` when idle. */
 interface NavigationRepository {

@@ -22,12 +22,10 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.app.di.AppDataHolder
 import org.openforis.collectone.app.domain.repository.NoticeRepository
 import org.openforis.collectone.app.ui.AppViewModels
 import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
-import org.openforis.collectone.app.ui.map.pluralText
 import org.openforis.collectone.app.ui.navigation.AppScreen
 import org.openforis.collectone.app.ui.navigation.DownloadSurveyEntryOrigin
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
@@ -36,12 +34,8 @@ import org.openforis.collectone.app.ui.session.SessionCoordinator
 import org.openforis.collectone.app.ui.session.SessionEntityDetailsActions
 import org.openforis.collectone.app.ui.session.SessionSearchableListActions
 import org.openforis.collectone.app.ui.session.SessionShell
-import org.openforis.collectone.app.ui.text.toUiText
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.map.LngLatBounds
-import org.openforis.collectone.mobile.resources.Res
-import org.openforis.collectone.mobile.resources.mobile_notice_device_offline
-import org.openforis.collectone.mobile.resources.mobile_notice_device_online
 import org.openforis.collectone.mobile.ui.navigation.MainSurveyActions
 import org.openforis.collectone.mobile.ui.navigation.MainSurveyPage
 import org.openforis.collectone.mobile.ui.navigation.MainSurveyViewModel
@@ -134,7 +128,7 @@ class MobileAppState(
    */
   var workbenchHooks: MobileWorkbenchHooks? = null
 
-  /** Intents of the Main Survey's searchable list of map features and places. */
+  /** Intents of the Main Survey's searchable list of map features. */
   val searchableListActions = SessionSearchableListActions(viewModels)
 
   /** Intents of the map feature details in the Main Survey's bottom sheet. */
@@ -327,34 +321,12 @@ class MobileAppState(
   }
 
   /**
-   * Notices a change of the device connectivity (already applied to the app's connectivity, which
-   * the list search follows on its own). Download survey and Sign in show their own offline
-   * messages, so the Places API offline and back-online notices are skipped there; returning online
-   * on Sign in clears any prior sign-in notice cleanly.
+   * Notices a change of the device connectivity (already applied to the app's connectivity).
+   * Screens show their own offline messages; returning online on Sign in clears any prior sign-in
+   * notice.
    */
   fun onConnectivityChanged(isOnline: Boolean) {
-    when (currentRoute) {
-      MobileRoute.DownloadSurvey -> return
-      MobileRoute.SignIn -> {
-        if (isOnline) notices.clear()
-        return
-      }
-      else -> Unit
-    }
-    if (!isOnline) {
-      val countNoun = viewModels.surveyMap.uiState.value.survey.activeEntitiesCountNoun
-      showLocalizedNotice(Res.string.mobile_notice_device_offline, countNoun.pluralText)
-    } else {
-      showLocalizedNotice(Res.string.mobile_notice_device_online)
-    }
-  }
-
-  /**
-   * Shows the notice [resource], formatted with [args] (a [UiText] argument is localized too), once
-   * its text is loaded.
-   */
-  private fun showLocalizedNotice(resource: StringResource, vararg args: Any) {
-    dataHolder.launch { notices.show(resource.toUiText(*args).resolveString()) }
+    if (isOnline && currentRoute == MobileRoute.SignIn) notices.clear()
   }
 
   /**

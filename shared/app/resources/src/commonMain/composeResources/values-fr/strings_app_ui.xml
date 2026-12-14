@@ -252,12 +252,6 @@
   <string name="app_clear_search_title_case">Effacer la recherche</string>
   <!-- Accessibility label. -->
   <string name="app_collapse_list_sheet">Réduire la liste pour afficher la carte</string>
-  <!-- Accessibility label of the offline icon. -->
-  <string name="app_device_offline">Appareil hors ligne</string>
-  <!-- %1$s = plural map feature noun in lowercase (e.g. coffee parcels, map features). -->
-  <string name="app_offline_searching_local">Appareil hors ligne • Recherche limitée aux éléments locaux (%1$s)</string>
-  <!-- %1$s = plural map feature noun in lowercase. -->
-  <string name="app_offline_search_local_only">La recherche porte uniquement sur les éléments locaux (%1$s). La recherche de lieux n’est pas disponible hors ligne.</string>
   <!-- Generic plural noun for map features, used inside sentences. -->
   <string name="app_map_features_lowercase">entités cartographiques</string>
   <!-- Generic plural noun used inside sentences when a map layer has no feature name. -->
@@ -270,14 +264,6 @@
   <string name="app_collapse_dataset">Réduire %1$s</string>
   <!-- %1$d = number shown, %2$d = total number, %3$s = plural map feature noun, %4$s = map layer name. -->
   <string name="app_showing_first_features">Affichage des %1$d premiers éléments sur %2$d (%3$s) dans %4$s. Utilisez la barre de recherche ci-dessus pour filtrer les %2$d éléments (%3$s).</string>
-  <!-- Section heading listing place search results (all caps). -->
-  <string name="app_places_heading">LIEUX</string>
-  <!-- Accessibility label. -->
-  <string name="app_fly_to_place">Aller au lieu sur la carte</string>
-  <!-- %1$s = search query. -->
-  <string name="app_no_local_layers_match">Aucune couche cartographique locale ne correspond à « %1$s ». La recherche de lieux n’est pas disponible hors ligne.</string>
-  <!-- %1$s = search query. -->
-  <string name="app_no_layers_or_places_match">Aucune couche cartographique ni aucun lieu ne correspond à « %1$s ».</string>
   <string name="app_no_map_layers_yet">Aucune couche cartographique pour le moment.</string>
   <string name="app_no_map_features_yet">Aucun élément cartographique pour le moment.</string>
   <!-- Accessibility label of the overflow menu. -->
@@ -344,8 +330,6 @@
   <string name="app_dismiss_cluster_balloon">Fermer la bulle du groupe</string>
   <!-- Cluster balloon chip. %1$s = workflow status (e.g. Visited), %2$d = number of map features. -->
   <string name="app_cluster_status_count">%1$s : %2$d</string>
-  <!-- Accessibility label. -->
-  <string name="app_clear_selected_place">Effacer le lieu sélectionné</string>
   <!-- Accessibility label of the icon marking a survey downloaded for offline use. -->
   <string name="app_downloaded">Téléchargée</string>
   <!-- Map label on the navigation line once at the target. %1$s = distance and bearing. -->
@@ -358,8 +342,6 @@
   <string name="app_map_user_centered">⊕ Vous (centré)</string>
   <!-- Map label under the user's GPS location. -->
   <string name="app_map_user_gps">⊕ Vous (GPS)</string>
-  <!-- Fallback label of a place picked from search that has no name. -->
-  <string name="app_place">Lieu</string>
   <!-- Map feature geometry type. -->
   <string name="app_geometry_point">Point</string>
   <!-- Map feature geometry type. -->
@@ -441,14 +423,6 @@
   <string name="app_map_navigation_started_submission">Navigation en ligne droite vers %1$s • %2$s (%3$s)</string>
   <!-- In the navigation notice, stands for a submission that has neither a map feature nor a location. -->
   <string name="app_map_navigation_standalone_field_log">Relevé de terrain autonome</string>
-  <!-- Notice when the map centers on a place. %1$s = place name; %2$s = its coordinates. -->
-  <string name="app_map_centered_on_place">Carte centrée sur %1$s (%2$s)</string>
-  <!-- Place search result for coordinates the user typed. %1$s = the coordinates, e.g. “0.4210°S, 36.9505°E”. -->
-  <string name="app_place_coordinates_name">Coordonnées (%1$s)</string>
-  <!-- Category badge of a place search result for typed coordinates. -->
-  <string name="app_place_coordinates_category">Coordonnées GPS</string>
-  <!-- Region line of a place search result for typed coordinates. %1$s = the survey's location, e.g. “Nyeri County, Kenya”. -->
-  <string name="app_place_coordinates_region">%1$s • Recherche directe de coordonnées</string>
 
   <!-- Dates in summaries (DateText.kt), e.g. "Mar 5, 2026". date_medium: %1$s is the abbreviated month name, %2$d the day of the month, %3$d the year. -->
   <string name="date_medium">%2$d %1$s %3$d</string>

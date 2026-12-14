@@ -24,7 +24,6 @@ import "shared/protos/data/entity_queries.proto";
 import "shared/protos/data/impact_queries.proto";
 import "shared/protos/data/media_transfer.proto";
 import "shared/protos/data/mutation_log.proto";
-import "shared/protos/data/place_record.proto";
 import "shared/protos/data/plot_lock.proto";
 import "shared/protos/data/submission_queries.proto";
 
@@ -126,9 +125,6 @@ service DataService {
   // comment). Scope fields: `survey_id`, `target_id`. There are no query-only
   // fields.
   rpc ListAuditRecords(ListAuditRecordsRequest) returns (ListAuditRecordsResponse);
-
-  // Lists searchable geographic places and landmarks for map place search.
-  rpc ListPlaces(ListPlacesRequest) returns (ListPlacesResponse);
 
   // Lists mutation log items tracked for the unified Uploads queue, in query
   // or delta mode (see the service comment). Scope field: `survey_id`. There

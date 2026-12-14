@@ -94,7 +94,7 @@ Hosts in `connect-src`:
 | `https://*.googleusercontent.com` | The signed-in user's avatar | `firebase-auth-bridge.js` |
 | `https://storage.googleapis.com` | Media uploads and downloads through signed URLs | `server/src/main/kotlin/org/openforis/collectone/server/media/GcsMediaStore.kt` |
 | `https://fonts.gstatic.com` | Fonts Compose downloads for scripts and symbols the bundled fonts lack | Compose Multiplatform |
-| `https://api.mapbox.com`, `https://*.tiles.mapbox.com`, `https://events.mapbox.com` | Mapbox styles, tiles, fonts, place search, survey thumbnails, and Mapbox GL JS's usage events | `shared/map`, `shared/app/data/.../places` |
+| `https://api.mapbox.com`, `https://*.tiles.mapbox.com`, `https://events.mapbox.com` | Mapbox styles, tiles, fonts, offline area names, survey thumbnails, and Mapbox GL JS's usage events | `shared/map`, `shared/app/data/.../places` |
 | `https://earthengine.googleapis.com` | Earth Engine imagery tiles | `server/src/main/kotlin/org/openforis/collectone/server/geo/EarthEngineTileClient.kt` |
 | `https://tile.openstreetmap.org`, `https://tile.opentopomap.org`, `https://server.arcgisonline.com` | The imagery sources of the sample organizations | `server/src/main/resources/seed/user_data_seed.json` |
 
@@ -186,8 +186,8 @@ To enforce them:
     server, so [`serve-apps.mjs`](../../../e2eTests/harness/serve-apps.mjs)
     then has to write that origin too.
 3.  Before that, use a real deployment with the browser console open (sign in
-    and out with Google, switch basemaps, turn on each imagery source, search
-    for a place, attach and view media, export a PDF, open a balloon form in
+    and out with Google, switch basemaps, turn on each imagery source,
+    attach and view media, export a PDF, open a balloon form in
     Google Earth) and add what the report-only policy logs.
 
 `style-src` stays report-only because it needs `'unsafe-inline'` for now, which

@@ -254,8 +254,6 @@
   <!-- Badge on a language that is already supported by the survey. -->
   <string name="surveyeditor_language_added">Đã thêm</string>
 
-  <!-- Fallback location label for an untitled survey in the survey area editor. -->
-  <string name="surveyeditor_details_area_default_location">Khảo sát</string>
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">Khu vực khảo sát *</string>
   <string name="surveyeditor_details_area_hint">Phạm vi địa lý và ranh giới thu thập dữ liệu của khảo sát này.</string>
@@ -575,7 +573,6 @@
   <string name="surveyeditor_map_hint_select">Kéo để di chuyển • Cuộn hoặc chụm để thu phóng • Nhấp vào một đối tượng để chọn</string>
 
   <!-- Survey area editor dialog (SurveyAreaEditor.kt). -->
-  <string name="surveyeditor_area_tab_search">Tìm kiếm</string>
   <string name="surveyeditor_area_tab_draw">Vẽ</string>
   <string name="surveyeditor_area_tab_upload">Tải lên</string>
   <string name="surveyeditor_area_title">Khu vực khảo sát</string>
@@ -589,22 +586,6 @@
   <plurals name="surveyeditor_area_vertices_count">
     <item quantity="other">%1$s đỉnh</item>
   </plurals>
-  <string name="surveyeditor_area_search_label">Tìm địa điểm hoặc nhập tọa độ</string>
-  <!-- Example place names are from the default survey region. -->
-  <string name="surveyeditor_area_search_placeholder">VD: Nairobi, Othaya, Chinga Dam hoặc -0.419, 36.950</string>
-  <plurals name="surveyeditor_area_locations_found">
-    <item quantity="other">Tìm thấy %1$d địa điểm:</item>
-  </plurals>
-  <string name="surveyeditor_area_searching_places">Đang tìm địa điểm...</string>
-  <!-- %1$s is the search text the user typed. -->
-  <string name="surveyeditor_area_no_places_matching">Không có địa điểm nào khớp với “%1$s”</string>
-  <!-- Category of a search result built from typed coordinates. -->
-  <string name="surveyeditor_area_custom_coordinates">Tọa độ tùy chỉnh</string>
-  <string name="surveyeditor_area_direct_coordinates_input">Nhập tọa độ trực tiếp</string>
-  <!-- Source badge for results from the online places search. -->
-  <string name="surveyeditor_area_source_online">Trực tuyến</string>
-  <!-- Badge on the search result that is the current survey area. -->
-  <string name="surveyeditor_area_selected">Đã chọn</string>
   <string name="surveyeditor_area_name">Tên khu vực</string>
   <string name="surveyeditor_area_draw_instructions">Nhấp vào bản đồ để đặt các góc của ranh giới. Nhấp vào một phần hiện có để chọn, sau đó kéo các góc để thay đổi hình dạng.</string>
   <string name="surveyeditor_area_parts">Các phần</string>

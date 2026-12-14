@@ -28,7 +28,6 @@ import org.openforis.collectone.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.app.ui.map.SurveyMapScene
 import org.openforis.collectone.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.app.ui.map.SurveyMarker
-import org.openforis.collectone.app.ui.text.nameText
 import org.openforis.collectone.map.GeoJsonSource
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.LatLng
@@ -82,7 +81,6 @@ object SurveyMapContent {
           selectedClusterId = uiState.selection.selectedClusterId,
           clusterHeader = { uiState.clusterCountText(it.entityFeatureCount) },
           navigation = if (showNavigation) uiState.wayfinding.activeNavigation else null,
-          place = uiState.selection.selectedPlace,
           draftGeometry = draftGeometry,
           formGeometries = formGeometries,
           hoveredEntityId = hoveredEntityId,
@@ -184,7 +182,7 @@ object SurveyMapContent {
     val entities = SurveyMapEntityFeatures.EntityParts(scene)
     val overlays = SurveyMapOverlayFeatures.overlayParts(scene)
     val allMarkers =
-      entities.markers + clusterMarkers(scene) + overlays.markers + userAndPlaceMarkers(scene)
+      entities.markers + clusterMarkers(scene) + overlays.markers + userMarkers(scene)
     val baseTiles = if (satellite) SurveyBasemaps.Satellite else SurveyBasemaps.Streets
     val content =
       MapContent(
@@ -236,8 +234,8 @@ object SurveyMapContent {
           )
       }
 
-  /** The user's location chip and the place picked from search, if any. */
-  private fun userAndPlaceMarkers(scene: SurveyMapScene): List<Pair<MapMarker, SurveyMarker>> {
+  /** The user's location chip. */
+  private fun userMarkers(scene: SurveyMapScene): List<Pair<MapMarker, SurveyMarker>> {
     val navigation = scene.navigation
     val userChip =
       when {
@@ -252,12 +250,7 @@ object SurveyMapContent {
     val user =
       MapMarker(SurveyMapIds.USER, scene.userLocation, MarkerAnchor.TOP, DpOffset(0.dp, 12.dp)) to
         userChip
-    val place =
-      scene.place?.let {
-        MapMarker(SurveyMapIds.place(it.id), it.position, MarkerAnchor.CENTER) to
-          SurveyMarker.Place(it.nameText())
-      }
-    return listOfNotNull(user, place)
+    return listOf(user)
   }
 
   /**

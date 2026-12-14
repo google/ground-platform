@@ -31,13 +31,11 @@ import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.LocationLockState
 import org.openforis.collectone.app.domain.model.OfflineRegionMode
 import org.openforis.collectone.app.domain.model.StraightLineVector
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.repository.LocationRepository
 import org.openforis.collectone.app.domain.repository.NavigationRepository
 import org.openforis.collectone.app.domain.repository.OfflineMapRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
-import org.openforis.collectone.app.domain.repository.PlaceRepository
 import org.openforis.collectone.app.domain.repository.SelectionRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
@@ -62,7 +60,6 @@ class SurveyMapViewModel(
   organizationRepository: OrganizationRepository,
   settingsRepository: SettingsRepository,
   private val locationRepository: LocationRepository,
-  placeRepository: PlaceRepository,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
   private val connectivityRepository: ConnectivityRepository,
   private val clusterMapFeatures: ClusterMapFeaturesUseCase = ClusterMapFeaturesUseCase(),
@@ -87,7 +84,6 @@ class SurveyMapViewModel(
         surveyRepository = surveyRepository,
         organizationRepository = organizationRepository,
         settingsRepository = settingsRepository,
-        placeRepository = placeRepository,
         connectivityRepository = connectivityRepository,
         offlineMapRepository = offlineMapRepository,
       )
@@ -140,18 +136,6 @@ class SurveyMapViewModel(
   private fun emit(event: SurveyMapEvent) {
     mutableEvents.tryEmit(event)
   }
-
-  /**
-   * Resolves a [SurveyPlaceItem] by [placeId] among the selected or navigated-to place and the
-   * survey's local places.
-   */
-  fun findPlaceById(placeId: String): SurveyPlaceItem? =
-    findPlaceById(
-      placeId,
-      data.value,
-      selectionRepository.selection.value,
-      navigationRepository.target.value,
-    )
 
   /** Returns session state, selection, navigation, and device location to their defaults. */
   fun reset() {
@@ -278,7 +262,7 @@ class SurveyMapViewModel(
         current.entities.firstOrNull { it.id == id && it.layerId in current.visibleLayerIds }
       }
     if (!nextVisible && selectedEntity?.layerId == layerId) {
-      selectionRepository.selectEntity(null, bumpEpoch = false, clearPlace = false)
+      selectionRepository.selectEntity(null, bumpEpoch = false)
       session.update { it.copy(isEntityBottomSheetExpanded = false) }
       emit(SurveyMapEvent.SelectionCleared)
     }
@@ -288,7 +272,7 @@ class SurveyMapViewModel(
   // --- Selection ---
 
   override fun selectEntity(entityId: String?) {
-    selectionRepository.selectEntity(entityId, bumpEpoch = entityId != null, clearPlace = true)
+    selectionRepository.selectEntity(entityId, bumpEpoch = entityId != null)
     session.update {
       it.copy(
         isEntityBottomSheetExpanded = false,
@@ -304,7 +288,7 @@ class SurveyMapViewModel(
    * frame the feature again.
    */
   fun setSelectedEntity(entityId: String?, bumpSelectionEpoch: Boolean = false) {
-    selectionRepository.selectEntity(entityId, bumpEpoch = bumpSelectionEpoch, clearPlace = false)
+    selectionRepository.selectEntity(entityId, bumpEpoch = bumpSelectionEpoch)
   }
 
   override fun updateEntityBottomSheetExpanded(expanded: Boolean) {
@@ -364,31 +348,6 @@ class SurveyMapViewModel(
       }
     session.value = next
     selectionRepository.update { it.copy(selectedClusterId = refreshed?.id, entityId = null) }
-  }
-
-  override fun selectPlace(place: SurveyPlaceItem) {
-    val resolved = place.resolvedForSelection()
-    val anchor = data.value.anchor
-    val (placeNx, placeNy) = anchor.toNormalized(resolved.position)
-    val loc = locationRepository.location.value
-    selectionRepository.selectPlace(resolved)
-    session.update {
-      it.copy(
-        isCameraFollowingUser = false,
-        locationLockState = LocationLockState.PANNED,
-        mapPanOffsetX = (loc.normalizedX - placeNx).toFloat(),
-        mapPanOffsetY = (loc.normalizedY - placeNy).toFloat(),
-        mapZoomDelta =
-          (resolved.targetZoom - anchor.zoom.toFloat()).coerceIn(SurveyMapSession.PLACE_ZOOM_RANGE),
-        isEntityBottomSheetExpanded = false,
-        isLayersSheetOpen = false,
-      )
-    }
-    emit(SurveyMapEvent.PlaceSelected(resolved))
-  }
-
-  override fun clearSelectedPlace() {
-    selectionRepository.update { it.copy(selectedPlace = null) }
   }
 }
 

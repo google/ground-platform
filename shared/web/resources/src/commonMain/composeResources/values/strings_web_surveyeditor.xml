@@ -266,8 +266,6 @@
   <!-- Badge on a language that is already supported by the survey. -->
   <string name="surveyeditor_language_added">Added</string>
 
-  <!-- Fallback location label for an untitled survey in the survey area editor. -->
-  <string name="surveyeditor_details_area_default_location">Survey</string>
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">Survey area *</string>
   <string name="surveyeditor_details_area_hint">Geographic coverage and boundary limits for data collection in this survey.</string>
@@ -599,7 +597,6 @@
   <string name="surveyeditor_map_hint_select">Drag to pan • Scroll or pinch to zoom • Click a feature to select it</string>
 
   <!-- Survey area editor dialog (SurveyAreaEditor.kt). -->
-  <string name="surveyeditor_area_tab_search">Search</string>
   <string name="surveyeditor_area_tab_draw">Draw</string>
   <string name="surveyeditor_area_tab_upload">Upload</string>
   <string name="surveyeditor_area_title">Survey area</string>
@@ -615,23 +612,6 @@
     <item quantity="one">%1$s vertex</item>
     <item quantity="other">%1$s vertices</item>
   </plurals>
-  <string name="surveyeditor_area_search_label">Search places or enter coordinates</string>
-  <!-- Example place names are from the default survey region. -->
-  <string name="surveyeditor_area_search_placeholder">e.g. Nairobi, Othaya, Chinga Dam, or -0.419, 36.950</string>
-  <plurals name="surveyeditor_area_locations_found">
-    <item quantity="one">%1$d locations found:</item>
-    <item quantity="other">%1$d locations found:</item>
-  </plurals>
-  <string name="surveyeditor_area_searching_places">Searching places...</string>
-  <!-- %1$s is the search text the user typed. -->
-  <string name="surveyeditor_area_no_places_matching">No places matching “%1$s”</string>
-  <!-- Category of a search result built from typed coordinates. -->
-  <string name="surveyeditor_area_custom_coordinates">Custom coordinates</string>
-  <string name="surveyeditor_area_direct_coordinates_input">Direct coordinates input</string>
-  <!-- Source badge for results from the online places search. -->
-  <string name="surveyeditor_area_source_online">Online</string>
-  <!-- Badge on the search result that is the current survey area. -->
-  <string name="surveyeditor_area_selected">Selected</string>
   <string name="surveyeditor_area_name">Area name</string>
   <string name="surveyeditor_area_draw_instructions">Click the map to place corners for the boundary. Click an existing part to select it, then drag its corners to reshape it.</string>
   <string name="surveyeditor_area_parts">Parts</string>

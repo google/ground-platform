@@ -16,29 +16,15 @@ package org.openforis.collectone.app.data.repository
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
-import org.openforis.collectone.map.LatLng
 
 class InMemorySelectionRepositoryTest {
   @Test
-  fun selectEntity_bumpsEpochWhenRequestedAndClearsPlace() {
+  fun selectEntity_bumpsEpochWhenRequested() {
     val repo = InMemorySelectionRepository()
-    val place =
-      SurveyPlaceItem(
-        id = "p1",
-        name = "Camp",
-        categoryLabel = "Camp",
-        regionSubtitle = "Region",
-        normalizedX = 0.5f,
-        normalizedY = 0.5f,
-        position = LatLng(0.0, 0.0),
-      )
-    repo.selectPlace(place)
 
     repo.selectEntity("e1")
     assertEquals("e1", repo.selection.value.entityId)
     assertEquals(1L, repo.selection.value.entitySelectionEpoch)
-    assertNull(repo.selection.value.selectedPlace)
 
     repo.selectEntity("e1", bumpEpoch = false)
     assertEquals(1L, repo.selection.value.entitySelectionEpoch)

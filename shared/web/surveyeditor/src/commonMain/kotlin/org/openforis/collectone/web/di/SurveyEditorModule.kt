@@ -61,7 +61,6 @@ val surveyEditorModule: Module
         surveyEditorRepository = get(),
         organizationRepository = get(),
         authRepository = get(),
-        placeRepository = get(),
         draftEditing = get(),
         generateSamplePlots = get(),
         libraryRepository = get(),
@@ -78,7 +77,6 @@ val surveyEditorModule: Module
         draftEditing = get(),
         organizationRepository = get(),
         authRepository = get(),
-        placeRepository = get(),
         libraryRepository = get(),
         settingsRepository = get(),
       )

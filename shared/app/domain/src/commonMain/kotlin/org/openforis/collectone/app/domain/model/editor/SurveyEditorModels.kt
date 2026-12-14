@@ -60,10 +60,7 @@ sealed interface SurveyAreaSource {
   /** Uploaded as the file named [fileName]. */
   data class Uploaded(val fileName: String) : SurveyAreaSource
 
-  /** A place found with the place search. */
-  data object PlaceSearch : SurveyAreaSource
-
-  /** Coordinates typed into the place search. */
+  /** Coordinates typed in by the survey organizer. */
   data object Coordinates : SurveyAreaSource
 }
 

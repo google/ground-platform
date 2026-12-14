@@ -59,7 +59,7 @@ data class MainSurveyUiState(
   val lastSyncedAt: Instant?,
   /** The query in the floating search bar, which filters the full-screen search overlay. */
   val listSearchQuery: String,
-  /** Live search results (map features, data tables, and places) for the full-screen search. */
+  /** Live search results (map features and data tables) for the full-screen search. */
   val searchList: SearchableListUiState = SearchableListUiState(),
   val bottomSheet: SurveyBottomSheetUiState,
   /** Which pane of the selected map feature's details shows. */

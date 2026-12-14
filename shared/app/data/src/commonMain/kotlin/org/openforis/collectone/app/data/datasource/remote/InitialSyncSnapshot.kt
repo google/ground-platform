@@ -27,7 +27,6 @@ import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.UserSettings
 import org.openforis.collectone.proto.data.EntityRecord
-import org.openforis.collectone.proto.data.ListPlacesResponse
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.library.OrganizationLibraryRecord
@@ -44,7 +43,6 @@ internal class InitialSyncSnapshot(
   val fullSurveys: List<SurveyRevisions>,
   val entities: Map<String, FullList<EntityRecord>>,
   val submissions: Map<String, FullList<SubmissionRecord>>,
-  val placesResponse: ListPlacesResponse,
   val mutationLogs: FullList<MutationLogRecord>,
 )
 
@@ -107,7 +105,6 @@ internal fun LocalStoreTransaction.applyInitialSyncSnapshot(
   }
 
   putMutations(snapshot.mutationLogs.records.map(ProtoRecordMapper::mutationLogFromProto))
-  putPlaces(snapshot.placesResponse.places.map(ProtoRecordMapper::placeFromProto))
   putPreferences(
     StoredPreferences(
       activeSurveyId = resolveDefaultActiveSurveyId(snapshot, defaultActiveSurveyId),

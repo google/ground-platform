@@ -157,10 +157,6 @@
   <plurals name="mobile_upload_status_last_synced_days_ago">
     <item quantity="other">ซิงค์ล่าสุด: %1$d วันที่แล้ว</item>
   </plurals>
-  <!-- Notice when the device goes offline. %1$s: plural noun of the survey's map features. -->
-  <string name="mobile_notice_device_offline">อุปกรณ์ออฟไลน์: ปิดการค้นหาสถานที่แล้ว กำลังค้นหาเฉพาะ %1$s ในเครื่อง</string>
-  <!-- Notice when the device comes back online. -->
-  <string name="mobile_notice_device_online">อุปกรณ์ออนไลน์: เปิดการค้นหาสถานที่แล้ว</string>
   <!-- Notice when selecting the Places list tab offline. %1$s: plural noun of the survey's map features. -->
 
   <!-- Main survey screen: map controls -->

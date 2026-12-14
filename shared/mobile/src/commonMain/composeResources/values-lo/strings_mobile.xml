@@ -157,10 +157,6 @@
   <plurals name="mobile_upload_status_last_synced_days_ago">
     <item quantity="other">ຊິງລ່າສຸດ: %1$d ມື້ກ່ອນ</item>
   </plurals>
-  <!-- Notice when the device goes offline. %1$s: plural noun of the survey's map features. -->
-  <string name="mobile_notice_device_offline">ອຸປະກອນອອບລາຍ: ປິດການຊອກຫາສະຖານທີ່ແລ້ວ. ກຳລັງຊອກຫາສະເພາະ %1$s ໃນເຄື່ອງ.</string>
-  <!-- Notice when the device comes back online. -->
-  <string name="mobile_notice_device_online">ອຸປະກອນອອນລາຍ: ເປີດການຊອກຫາສະຖານທີ່ແລ້ວ.</string>
   <!-- Notice when selecting the Places list tab offline. %1$s: plural noun of the survey's map features. -->
 
   <!-- Main survey screen: map controls -->

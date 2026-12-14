@@ -16,7 +16,6 @@ package org.openforis.collectone.app.ui.map
 import org.openforis.collectone.app.domain.model.BasemapType
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.OfflineImageryType
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.map.CameraPosition
 
 /** Moving and zooming the map. */
@@ -106,20 +105,13 @@ interface SurveyMapSelectionActions {
    * exists with the same features at the new zoom; an unknown cluster just zooms in one step.
    */
   fun zoomIntoCluster(clusterId: String)
-
-  /** Centers the map on [place] (from Place search) and shows its marker. */
-  fun selectPlace(place: SurveyPlaceItem)
-
-  fun clearSelectedPlace()
 }
 
-/** Straight-line navigation to a map feature, submission, or place. */
+/** Straight-line navigation to a map feature or submission. */
 interface SurveyMapNavigationActions {
   fun startNavigationToEntity(entityId: String)
 
   fun startNavigationToSubmission(submissionId: String)
-
-  fun startNavigationToPlace(place: SurveyPlaceItem)
 
   fun toggleNavigationToEntity(entityId: String)
 

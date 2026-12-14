@@ -264,8 +264,6 @@
   <!-- Badge on a language that is already supported by the survey. -->
   <string name="surveyeditor_language_added">Adicionado</string>
 
-  <!-- Fallback location label for an untitled survey in the survey area editor. -->
-  <string name="surveyeditor_details_area_default_location">Pesquisa</string>
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">Área da pesquisa *</string>
   <string name="surveyeditor_details_area_hint">Cobertura geográfica e limites para a coleta de dados nesta pesquisa.</string>
@@ -597,7 +595,6 @@
   <string name="surveyeditor_map_hint_select">Arraste para mover • Role ou faça pinça para dar zoom • Clique em um elemento para selecioná-lo</string>
 
   <!-- Survey area editor dialog (SurveyAreaEditor.kt). -->
-  <string name="surveyeditor_area_tab_search">Pesquisar</string>
   <string name="surveyeditor_area_tab_draw">Desenhar</string>
   <string name="surveyeditor_area_tab_upload">Enviar</string>
   <string name="surveyeditor_area_title">Área da pesquisa</string>
@@ -613,23 +610,6 @@
     <item quantity="one">%1$s vértice</item>
     <item quantity="other">%1$s vértices</item>
   </plurals>
-  <string name="surveyeditor_area_search_label">Pesquise lugares ou insira coordenadas</string>
-  <!-- Example place names are from the default survey region. -->
-  <string name="surveyeditor_area_search_placeholder">ex.: Nairobi, Othaya, Chinga Dam ou -0.419, 36.950</string>
-  <plurals name="surveyeditor_area_locations_found">
-    <item quantity="one">%1$d local encontrado:</item>
-    <item quantity="other">%1$d locais encontrados:</item>
-  </plurals>
-  <string name="surveyeditor_area_searching_places">Pesquisando lugares...</string>
-  <!-- %1$s is the search text the user typed. -->
-  <string name="surveyeditor_area_no_places_matching">Nenhum lugar corresponde a “%1$s”</string>
-  <!-- Category of a search result built from typed coordinates. -->
-  <string name="surveyeditor_area_custom_coordinates">Coordenadas personalizadas</string>
-  <string name="surveyeditor_area_direct_coordinates_input">Inserção direta de coordenadas</string>
-  <!-- Source badge for results from the online places search. -->
-  <string name="surveyeditor_area_source_online">On-line</string>
-  <!-- Badge on the search result that is the current survey area. -->
-  <string name="surveyeditor_area_selected">Selecionada</string>
   <string name="surveyeditor_area_name">Nome da área</string>
   <string name="surveyeditor_area_draw_instructions">Clique no mapa para posicionar os cantos do limite. Clique em uma parte existente para selecioná-la e arraste os cantos para remodelá-la.</string>
   <string name="surveyeditor_area_parts">Partes</string>

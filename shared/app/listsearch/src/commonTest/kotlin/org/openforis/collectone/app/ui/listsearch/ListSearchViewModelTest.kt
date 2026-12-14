@@ -22,105 +22,30 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
-import org.openforis.collectone.map.LatLng
 
-/** The searchable list's search as connectivity changes and the session resets. */
+/** The searchable list's search: its query, status filter, saved state, and reset. */
 class ListSearchViewModelTest {
   private val holder = sampleDataHolder()
-  private val viewModel =
-    ListSearchViewModel(
-      surveyRepository = holder.surveyRepository,
-      placeRepository = holder.placeRepository,
-      connectivityRepository = holder.connectivityRepository,
-      searchPlaces = holder.searchPlacesUseCase,
-    )
+  private val viewModel = ListSearchViewModel(surveyRepository = holder.surveyRepository)
 
   private val uiState
     get() = viewModel.uiState.value
 
   @Test
-  fun goingOffline_dropsTheGeocoderResults() = runTest {
-    searchedWithGeocoderResults("Aberdare")
-
-    holder.connectivityRepository.setOnline(false)
-
-    assertTrue(uiState.geocoderPlaces.isEmpty())
-    assertTrue(uiState.places.isEmpty())
-  }
-
-  @Test
-  fun comingBackOnline_searchesTheQueryAgain() {
-    viewModel.updateQuery("Karima")
-    holder.connectivityRepository.setOnline(false)
-
-    holder.connectivityRepository.setOnline(true)
-
-    assertEquals(listOf("Karima Hill Forest Reserve"), uiState.places.map { it.name })
-  }
-
-  @Test
-  fun alwaysOnlineClient_searchesPlacesWhileTheDeviceIsOffline() {
-    val webViewModel =
-      ListSearchViewModel(
-        surveyRepository = holder.surveyRepository,
-        placeRepository = holder.placeRepository,
-        connectivityRepository = holder.connectivityRepository,
-        searchPlaces = holder.searchPlacesUseCase,
-        isAlwaysOnline = true,
-      )
-    holder.connectivityRepository.setOnline(false)
-
-    webViewModel.updateQuery("Karima")
-
-    assertEquals(
-      listOf("Karima Hill Forest Reserve"),
-      webViewModel.uiState.value.places.map { it.name },
-    )
-  }
-
-  @Test
-  fun reset_clearsTheQueryAndTheGeocoderResults() = runTest {
-    searchedWithGeocoderResults("Aberdare")
+  fun reset_clearsTheQuery() {
+    viewModel.updateQuery("Aberdare")
 
     viewModel.reset()
 
     assertEquals("", uiState.query)
-    assertTrue(uiState.geocoderPlaces.isEmpty())
   }
 
   @Test
-  fun resultsForAnEarlierQuery_areDropped() = runTest {
-    viewModel.updateQuery("Aberdare")
-    viewModel.awaitPlacesSearchIdle()
-    viewModel.updateQuery("Karima")
-    viewModel.awaitPlacesSearchIdle()
-
-    viewModel.onPlacesSearchResults("Aberdare", listOf(ABERDARE))
-
-    assertTrue(uiState.geocoderPlaces.none { it.id == ABERDARE.id })
-    assertFalse(uiState.isSearchingPlaces)
-  }
-
-  @Test
-  fun resultsArrivingOffline_areDropped() = runTest {
-    viewModel.updateQuery("Aberdare")
-    viewModel.awaitPlacesSearchIdle()
-    holder.connectivityRepository.setOnline(false)
-
-    viewModel.onPlacesSearchResults("Aberdare", listOf(ABERDARE))
-
-    assertTrue(uiState.geocoderPlaces.isEmpty())
-  }
-
-  @Test
-  fun queriesWhileOffline_matchMapFeaturesWithoutSearchingPlaces() {
-    holder.connectivityRepository.setOnline(false)
+  fun query_matchesMapFeaturesByGeoId() {
     val feature = uiState.entities.first()
 
     viewModel.updateQuery(feature.geoId)
 
-    assertFalse(uiState.isSearchingPlaces)
     assertTrue(uiState.entities.any { it.id == feature.id })
     assertTrue(uiState.entityGroups.flatMap { it.entities }.any { it.id == feature.id })
   }
@@ -134,7 +59,6 @@ class ListSearchViewModelTest {
     viewModel.clearQuery()
 
     assertEquals(all, uiState.entities)
-    assertTrue(uiState.geocoderPlaces.isEmpty())
   }
 
   @Test
@@ -144,9 +68,6 @@ class ListSearchViewModelTest {
     val first =
       ListSearchViewModel(
         surveyRepository = holder.surveyRepository,
-        placeRepository = holder.placeRepository,
-        connectivityRepository = holder.connectivityRepository,
-        searchPlaces = holder.searchPlacesUseCase,
         savedState = savedState,
       )
     first.updateQuery(feature.geoId)
@@ -155,23 +76,10 @@ class ListSearchViewModelTest {
     val restored =
       ListSearchViewModel(
         surveyRepository = holder.surveyRepository,
-        placeRepository = holder.placeRepository,
-        connectivityRepository = holder.connectivityRepository,
-        searchPlaces = holder.searchPlacesUseCase,
         savedState = savedState,
       )
     assertEquals(feature.geoId, restored.uiState.value.query)
     assertTrue(restored.uiState.value.entities.any { it.id == feature.id })
-  }
-
-  @Test
-  fun findPlace_prefersGeocoderPlaces_thenFallsBackToGazetteerPlaces_orNull() = runTest {
-    searchedWithGeocoderResults("Karima")
-    val gazetteerPlace = uiState.places.first { it.id != ABERDARE.id }
-
-    assertEquals(ABERDARE, uiState.findPlace(ABERDARE.id))
-    assertEquals(gazetteerPlace, uiState.findPlace(gazetteerPlace.id))
-    assertNull(uiState.findPlace("place.missing"))
   }
 
   @Test
@@ -242,25 +150,5 @@ class ListSearchViewModelTest {
     assertNull(uiState.selectedStatus)
     assertTrue(uiState.statusFilterChips.isEmpty())
     assertEquals(3, uiState.entities.size)
-  }
-
-  private suspend fun searchedWithGeocoderResults(query: String) {
-    viewModel.updateQuery(query)
-    viewModel.awaitPlacesSearchIdle()
-    viewModel.onPlacesSearchResults(query, listOf(ABERDARE))
-    assertEquals(listOf(ABERDARE), uiState.geocoderPlaces)
-  }
-
-  private companion object {
-    val ABERDARE =
-      SurveyPlaceItem(
-        id = "place.aberdare.901",
-        name = "Aberdare National Park",
-        categoryLabel = "National Park",
-        regionSubtitle = "Nyeri County, Kenya",
-        normalizedX = 0.05f,
-        normalizedY = 0.05f,
-        position = LatLng(-0.3833, 36.7),
-      )
   }
 }

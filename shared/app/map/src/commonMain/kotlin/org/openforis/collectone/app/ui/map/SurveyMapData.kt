@@ -30,12 +30,10 @@ import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyMapAnchor
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.repository.OfflineMapRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
-import org.openforis.collectone.app.domain.repository.PlaceRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyContent
 import org.openforis.collectone.app.domain.repository.SurveyRepository
@@ -51,7 +49,6 @@ internal data class SurveyMapData(
   val content: SurveyContent = SurveyContent(),
   val organizations: List<Organization> = emptyList(),
   val unitSystem: MeasurementUnitSystem = MeasurementUnitSystem.METRIC,
-  val localPlaces: List<SurveyPlaceItem> = emptyList(),
   val isOnline: Boolean = true,
   val savedImagery: SavedImagery = SavedImagery(),
 ) {
@@ -94,7 +91,6 @@ internal fun observeSurveyMapData(
   surveyRepository: SurveyRepository,
   organizationRepository: OrganizationRepository,
   settingsRepository: SettingsRepository,
-  placeRepository: PlaceRepository,
   connectivityRepository: ConnectivityRepository,
   offlineMapRepository: OfflineMapRepository?,
 ): Flow<SurveyMapData> =
@@ -109,17 +105,15 @@ internal fun observeSurveyMapData(
       Triple(surveys, activeId to content, organizations)
     },
     settingsRepository.observeUserSettings(),
-    placeRepository.observeLocalPlaces(),
     connectivityRepository.observeIsOnline(),
     observeSavedImagery(offlineMapRepository),
-  ) { (surveys, activePair, organizations), settings, places, isOnline, savedImagery ->
+  ) { (surveys, activePair, organizations), settings, isOnline, savedImagery ->
     SurveyMapData(
       surveys = surveys,
       activeSurveyId = activePair.first,
       content = activePair.second,
       organizations = organizations,
       unitSystem = settings.measurementUnits,
-      localPlaces = places,
       isOnline = isOnline,
       savedImagery = savedImagery,
     )

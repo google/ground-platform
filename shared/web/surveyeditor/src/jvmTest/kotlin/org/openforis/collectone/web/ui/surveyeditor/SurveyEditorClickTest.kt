@@ -42,7 +42,6 @@ import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
-import org.openforis.collectone.app.data.repository.PlaceRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleSurveysData
 import org.openforis.collectone.app.domain.error.DomainError
@@ -217,7 +216,6 @@ class SurveyEditorClickTest {
           surveyEditorRepository = editorRepository,
           organizationRepository = OrganizationRepositoryImpl(lifecycle.store),
           authRepository = lifecycle.authRepository,
-          placeRepository = PlaceRepositoryImpl(lifecycle.store),
           surveyLifecycle = lifecycle.lifecycle,
           draftEditing =
             InMemorySurveyDraftEditingRepository(

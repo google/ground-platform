@@ -157,10 +157,6 @@
   <plurals name="mobile_upload_status_last_synced_days_ago">
     <item quantity="other">ធ្វើសមកាលកម្មចុងក្រោយ៖ %1$d ថ្ងៃមុន</item>
   </plurals>
-  <!-- Notice when the device goes offline. %1$s: plural noun of the survey's map features. -->
-  <string name="mobile_notice_device_offline">ឧបករណ៍គ្មានអ៊ីនធឺណិត៖ ការស្វែងរកទីកន្លែងត្រូវបានបិទ។ កំពុងស្វែងរកតែ %1$s ក្នុងឧបករណ៍ប៉ុណ្ណោះ។</string>
-  <!-- Notice when the device comes back online. -->
-  <string name="mobile_notice_device_online">ឧបករណ៍មានអ៊ីនធឺណិត៖ ការស្វែងរកទីកន្លែងត្រូវបានបើក។</string>
   <!-- Notice when selecting the Places list tab offline. %1$s: plural noun of the survey's map features. -->
 
   <!-- Main survey screen: map controls -->

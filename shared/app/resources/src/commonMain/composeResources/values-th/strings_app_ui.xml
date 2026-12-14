@@ -251,12 +251,6 @@
   <string name="app_clear_search_title_case">ล้างการค้นหา</string>
   <!-- Accessibility label. -->
   <string name="app_collapse_list_sheet">ยุบแผงรายการกลับไปที่แผนที่</string>
-  <!-- Accessibility label of the offline icon. -->
-  <string name="app_device_offline">อุปกรณ์ออฟไลน์</string>
-  <!-- %1$s = plural map feature noun in lowercase (e.g. coffee parcels, map features). -->
-  <string name="app_offline_searching_local">อุปกรณ์ออฟไลน์ • ค้นหาเฉพาะ %1$s ในเครื่อง</string>
-  <!-- %1$s = plural map feature noun in lowercase. -->
-  <string name="app_offline_search_local_only">ค้นหาได้เฉพาะ %1$s ในเครื่องเท่านั้น การค้นหาสถานที่ใช้งานไม่ได้ขณะออฟไลน์</string>
   <!-- Generic plural noun for map features, used inside sentences. -->
   <string name="app_map_features_lowercase">ฟีเจอร์แผนที่</string>
   <!-- Generic plural noun used inside sentences when a map layer has no feature name. -->
@@ -269,14 +263,6 @@
   <string name="app_collapse_dataset">ยุบ %1$s</string>
   <!-- %1$d = number shown, %2$d = total number, %3$s = plural map feature noun, %4$s = map layer name. -->
   <string name="app_showing_first_features">แสดง %1$d รายการแรกจาก %3$s ทั้งหมด %2$d รายการใน %4$s ใช้แถบค้นหาด้านบนเพื่อกรอง %3$s ทั้งหมด %2$d รายการ</string>
-  <!-- Section heading listing place search results (all caps). -->
-  <string name="app_places_heading">สถานที่</string>
-  <!-- Accessibility label. -->
-  <string name="app_fly_to_place">ไปยังสถานที่บนแผนที่</string>
-  <!-- %1$s = search query. -->
-  <string name="app_no_local_layers_match">ไม่มีชั้นข้อมูลแผนที่ในเครื่องที่ตรงกับ “%1$s” การค้นหาสถานที่ใช้งานไม่ได้ขณะออฟไลน์</string>
-  <!-- %1$s = search query. -->
-  <string name="app_no_layers_or_places_match">ไม่มีชั้นข้อมูลแผนที่หรือสถานที่ที่ตรงกับ “%1$s”</string>
   <string name="app_no_map_layers_yet">ยังไม่มีชั้นข้อมูลแผนที่</string>
   <string name="app_no_map_features_yet">ยังไม่มีฟีเจอร์แผนที่</string>
   <!-- Accessibility label of the overflow menu. -->
@@ -342,8 +328,6 @@
   <string name="app_dismiss_cluster_balloon">ปิดบอลลูนกลุ่ม</string>
   <!-- Cluster balloon chip. %1$s = workflow status (e.g. Visited), %2$d = number of map features. -->
   <string name="app_cluster_status_count">%1$s: %2$d</string>
-  <!-- Accessibility label. -->
-  <string name="app_clear_selected_place">ล้างสถานที่ที่เลือก</string>
   <!-- Accessibility label of the icon marking a survey downloaded for offline use. -->
   <string name="app_downloaded">ดาวน์โหลดแล้ว</string>
   <!-- Map label on the navigation line once at the target. %1$s = distance and bearing. -->
@@ -356,8 +340,6 @@
   <string name="app_map_user_centered">⊕ คุณ (กึ่งกลาง)</string>
   <!-- Map label under the user's GPS location. -->
   <string name="app_map_user_gps">⊕ คุณ (GPS)</string>
-  <!-- Fallback label of a place picked from search that has no name. -->
-  <string name="app_place">สถานที่</string>
   <!-- Map feature geometry type. -->
   <string name="app_geometry_point">จุด</string>
   <!-- Map feature geometry type. -->
@@ -439,14 +421,6 @@
   <string name="app_map_navigation_started_submission">นำทางเป็นเส้นตรงไปยัง %1$s • %2$s (%3$s)</string>
   <!-- In the navigation notice, stands for a submission that has neither a map feature nor a location. -->
   <string name="app_map_navigation_standalone_field_log">บันทึกภาคสนามแบบอิสระ</string>
-  <!-- Notice when the map centers on a place. %1$s = place name; %2$s = its coordinates. -->
-  <string name="app_map_centered_on_place">จัดแผนที่ให้อยู่กึ่งกลางที่ %1$s (%2$s)</string>
-  <!-- Place search result for coordinates the user typed. %1$s = the coordinates, e.g. “0.4210°S, 36.9505°E”. -->
-  <string name="app_place_coordinates_name">พิกัด (%1$s)</string>
-  <!-- Category badge of a place search result for typed coordinates. -->
-  <string name="app_place_coordinates_category">พิกัด GPS</string>
-  <!-- Region line of a place search result for typed coordinates. %1$s = the survey's location, e.g. “Nyeri County, Kenya”. -->
-  <string name="app_place_coordinates_region">%1$s • ค้นหาพิกัดโดยตรง</string>
 
   <!-- Dates in summaries (DateText.kt), e.g. "Mar 5, 2026". date_medium: %1$s is the abbreviated month name, %2$d the day of the month, %3$d the year. -->
   <string name="date_medium">%2$d %1$s %3$d</string>

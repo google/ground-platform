@@ -37,8 +37,6 @@ import org.openforis.collectone.proto.data.ListImpactEventsRequest
 import org.openforis.collectone.proto.data.ListImpactEventsResponse
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.ListMutationLogsResponse
-import org.openforis.collectone.proto.data.ListPlacesRequest
-import org.openforis.collectone.proto.data.ListPlacesResponse
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsResponse
 import org.openforis.collectone.proto.data.MutateDataRequest
@@ -179,14 +177,6 @@ class RemoteDataService(private val transport: GrpcWebTransport) : DataServiceSe
       request,
       ListAuditRecordsRequest.ADAPTER,
       ListAuditRecordsResponse.ADAPTER,
-    )
-
-  override suspend fun ListPlaces(request: ListPlacesRequest): ListPlacesResponse =
-    transport.unary(
-      "/openforis.collectone.v1.data.DataService/ListPlaces",
-      request,
-      ListPlacesRequest.ADAPTER,
-      ListPlacesResponse.ADAPTER,
     )
 
   override suspend fun ListMutationLogs(

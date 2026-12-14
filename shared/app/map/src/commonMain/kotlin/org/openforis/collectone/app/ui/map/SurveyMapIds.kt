@@ -17,7 +17,6 @@ package org.openforis.collectone.app.ui.map
 object SurveyMapIds {
   private const val ENTITY = "entity:"
   private const val CLUSTER = "cluster:"
-  private const val PLACE = "place:"
   private const val FORM_GEOMETRY = "form-geometry:"
   private const val SAVED_AREA = "saved-area:"
   const val USER = "user"
@@ -30,8 +29,6 @@ object SurveyMapIds {
   fun subPlot(entityId: String, index: Int) = "$ENTITY$entityId#s$index"
 
   fun cluster(id: String) = CLUSTER + id
-
-  fun place(id: String) = PLACE + id
 
   /** Feature and marker id of the open form's geometry answer at [path] (e.g. `/data/plot`). */
   fun formGeometry(path: String) = FORM_GEOMETRY + path
@@ -50,8 +47,6 @@ object SurveyMapIds {
 
   fun clusterIdOf(id: String): String? =
     if (id.startsWith(CLUSTER)) id.removePrefix(CLUSTER) else null
-
-  fun isPlace(id: String) = id.startsWith(PLACE)
 
   /** The question path a form-geometry feature or marker id belongs to, if any. */
   fun formGeometryPathOf(id: String): String? =

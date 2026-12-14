@@ -14,11 +14,9 @@
 package org.openforis.collectone.app.domain.repository
 
 import kotlinx.coroutines.flow.StateFlow
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 
 /**
- * Shared selection state of one client session: the selected map feature, submission, cluster, or
- * search place.
+ * Shared selection state of one client session: the selected map feature, submission, or cluster.
  */
 data class SelectionState(
   val entityId: String? = null,
@@ -28,12 +26,7 @@ data class SelectionState(
   val entitySelectionEpoch: Long = 0L,
   val submissionId: String? = null,
   val selectedClusterId: String? = null,
-  /** The place picked from search; search results may no longer contain it. */
-  val selectedPlace: SurveyPlaceItem? = null,
-) {
-  val selectedPlaceId: String?
-    get() = selectedPlace?.id
-}
+)
 
 /**
  * Session-scoped repository holding the active [SelectionState] shared across the map, dashboard,
@@ -46,21 +39,13 @@ interface SelectionRepository {
   fun update(transform: (SelectionState) -> SelectionState)
 
   /**
-   * Selects [entityId] (or clears it when `null`). When [clearPlace] is true, clears any selected
-   * place. When [bumpEpoch] is true (or [entityId] is non-null when [bumpEpochOnSelect] is true),
-   * increments [SelectionState.entitySelectionEpoch] so the map frames the feature.
+   * Selects [entityId] (or clears it when `null`). When [bumpEpoch] is true, increments
+   * [SelectionState.entitySelectionEpoch] so the map frames the feature.
    */
-  fun selectEntity(
-    entityId: String?,
-    bumpEpoch: Boolean = entityId != null,
-    clearPlace: Boolean = true,
-  )
+  fun selectEntity(entityId: String?, bumpEpoch: Boolean = entityId != null)
 
   /** Selects [submissionId] (and optionally its [entityId]). */
   fun selectSubmission(submissionId: String?, entityId: String? = null)
-
-  /** Selects [place] and clears any selected entity or cluster. */
-  fun selectPlace(place: SurveyPlaceItem?)
 
   /** Clears all selection state back to defaults. */
   fun clear()

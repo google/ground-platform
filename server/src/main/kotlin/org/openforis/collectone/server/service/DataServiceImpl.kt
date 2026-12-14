@@ -34,7 +34,6 @@ import org.openforis.collectone.proto.data.ListEntityClustersRequest
 import org.openforis.collectone.proto.data.ListEntityClustersResponse
 import org.openforis.collectone.proto.data.ListImpactEventsRequest
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
-import org.openforis.collectone.proto.data.ListPlacesRequest
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsResponse
 import org.openforis.collectone.proto.data.MutateDataRequest
@@ -436,8 +435,6 @@ internal class DataServiceImpl(
 
   override suspend fun ListAuditRecords(request: ListAuditRecordsRequest) =
     reports.listAuditRecords(request)
-
-  override suspend fun ListPlaces(request: ListPlacesRequest) = reports.listPlaces(request)
 
   override suspend fun ListMutationLogs(request: ListMutationLogsRequest) =
     reports.listMutationLogs(request)

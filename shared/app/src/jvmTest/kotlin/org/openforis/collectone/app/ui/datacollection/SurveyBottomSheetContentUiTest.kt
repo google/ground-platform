@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.width
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
@@ -155,7 +154,7 @@ class SurveyBottomSheetContentUiTest {
     waitForIdle()
 
     assertEquals("zzqx-no-such-feature", session.viewModels.listSearch.uiState.value.query)
-    onNodeWithText("No map layers or places match \"zzqx-no-such-feature\".").assertExists()
+    onNodeWithText("No matching", substring = true).assertExists()
   }
 
   @Test
@@ -174,13 +173,13 @@ class SurveyBottomSheetContentUiTest {
           .hasMapLayers
       )
       onNodeWithText("No map layers yet.").assertExists()
-      onNodeWithText("No map layers or places match \"\".").assertDoesNotExist()
+      onNodeWithText("No matching", substring = true).assertDoesNotExist()
 
       // Whitespace-only input still has no active filter and must not claim it matched '"   "'.
       onNode(hasSetTextAction()).performTextInput("   ")
       waitForIdle()
       onNodeWithText("No map layers yet.").assertExists()
-      onNodeWithText("No map layers or places match \"   \".").assertDoesNotExist()
+      onNodeWithText("No matching", substring = true).assertDoesNotExist()
     }
 
   @Test
@@ -210,39 +209,33 @@ class SurveyBottomSheetContentUiTest {
         .hasMapLayers
     )
     onNodeWithText("No map features yet.").assertExists()
-    onNodeWithText("No map layers or places match \"\".").assertDoesNotExist()
+    onNodeWithText("No matching", substring = true).assertDoesNotExist()
   }
 
   @Test
-  fun mobileList_offlineNonBlankQueryWithoutMatches_showsLocalLayersMatchedMessage() =
-    runComposeUiTest {
-      setContent {
-        AppTheme {
-          BottomSheetSearchableListContent(
-            uiState =
-              SearchableListUiState(
-                surveyTitle = "Whisp Test",
-                query = "  zzqx-offline  ",
-                isOnline = false,
-                hasMapLayers = true,
-                entityGroups = emptyList(),
-                places = emptyList(),
-              ),
-            actions = session.searchableListActions,
-            modifier = Modifier.fillMaxSize(),
-            isSidePanel = false,
-          )
-        }
-      }
-
-      onNodeWithText(
-          "No local map layers match \"zzqx-offline\". Places search is not available offline."
+  fun mobileList_nonBlankQueryWithoutMatches_showsNoMatchingMapFeatures() = runComposeUiTest {
+    setContent {
+      AppTheme {
+        BottomSheetSearchableListContent(
+          uiState =
+            SearchableListUiState(
+              surveyTitle = "Whisp Test",
+              query = "  zzqx-none  ",
+              hasMapLayers = true,
+              entityGroups = emptyList(),
+            ),
+          actions = session.searchableListActions,
+          modifier = Modifier.fillMaxSize(),
+          isSidePanel = false,
         )
-        .assertExists()
+      }
     }
 
+    onNodeWithText("No matching map features found.").assertExists()
+  }
+
   @Test
-  fun mobileList_offlineBlankQueryWithoutLayers_showsNoMapLayersYet() = runComposeUiTest {
+  fun mobileList_blankQueryWithoutLayers_showsNoMapLayersYet() = runComposeUiTest {
     setContent {
       AppTheme {
         BottomSheetSearchableListContent(
@@ -250,10 +243,8 @@ class SurveyBottomSheetContentUiTest {
             SearchableListUiState(
               surveyTitle = "Whisp Test",
               query = "",
-              isOnline = false,
               hasMapLayers = false,
               entityGroups = emptyList(),
-              places = emptyList(),
             ),
           actions = session.searchableListActions,
           modifier = Modifier.fillMaxSize(),
@@ -263,67 +254,8 @@ class SurveyBottomSheetContentUiTest {
     }
 
     onNodeWithText("No map layers yet.").assertExists()
-    onNodeWithText("No local map layers match \"\". Places search is not available offline.")
-      .assertDoesNotExist()
+    onNodeWithText("No matching", substring = true).assertDoesNotExist()
   }
-
-  @Test
-  fun sidePanel_coordinateQuery_listsTheCoordinatesAsAPlace() = runComposeUiTest {
-    val surveyLocation = session.activeSurveyAccess.activeSurvey.location
-    showSheet(isSidePanel = true)
-
-    onNode(hasSetTextAction()).performTextInput("-0.421, 36.9505")
-    waitForIdle()
-
-    onNodeWithText("Coordinates (0.4210°S, 36.9505°E)").assertExists()
-    onNodeWithText("GPS Coordinates • $surveyLocation • Direct coordinate lookup").assertExists()
-    onNodeWithText("GPS Coordinates").assertExists()
-  }
-
-  @Test
-  fun mobileList_omitsPlacesSectionInNormalBottomSheet() = runComposeUiTest {
-    session.searchableListActions.updateListSearchQuery("-0.421, 36.9505")
-    showSheet()
-    waitForIdle()
-
-    onNodeWithText("Coordinates (0.4210°S, 36.9505°E)").assertDoesNotExist()
-  }
-
-  @Test
-  fun mobileSearchResults_placeCard_showsCoordinatesOnTheirOwnLine_andASingleNavigateButton() =
-    runComposeUiTest {
-      session.viewModels.surveyMapWayfinding.updateUserGpsLocation(0.50f, 0.50f)
-      val surveyLocation = session.activeSurveyAccess.activeSurvey.location
-      session.searchableListActions.updateListSearchQuery("-0.421, 36.9505")
-      setContent {
-        AppTheme {
-          BottomSheetSearchableListContent(
-            uiState =
-              collectRecords().searchableListUiState(session.viewModels.surveyMapWayfinding),
-            actions = session.searchableListActions,
-            isSidePanel = false,
-            showPlaces = true,
-          )
-        }
-      }
-      waitForIdle()
-
-      onNodeWithText("Coordinates (0.4210°S, 36.9505°E)").assertExists()
-      onNodeWithText("GPS Coordinates • $surveyLocation • Direct coordinate lookup").assertExists()
-      // Distance & direction replace coordinates inlined; the category and coordinates chips and
-      // the fly-to button are gone.
-      onNodeWithText("0.4210°S, 36.9505°E").assertDoesNotExist()
-      onNodeWithText("GPS Coordinates").assertDoesNotExist()
-      onNodeWithContentDescription("Fly to place").assertDoesNotExist()
-      onAllNodesWithText("Navigate").assertCountEquals(1)
-
-      onNodeWithText("Navigate").performScrollTo().performClick()
-      waitForIdle()
-
-      assertNotNull(session.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
-      onNodeWithText("Navigate").assertIsNotEnabled()
-      onNodeWithText("End").assertDoesNotExist()
-    }
 
   @Test
   fun selectedEntity_navigateButtonDisablesOnlyForActiveTarget() = runComposeUiTest {

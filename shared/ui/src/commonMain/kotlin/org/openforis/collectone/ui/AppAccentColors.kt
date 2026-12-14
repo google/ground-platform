@@ -53,8 +53,6 @@ object AppAccentColors {
   val MapDraftInkBrown = Color(0xFF4E2600)
   val MapNavigationCyan = Color(0xFF00E5FF)
   val MapNavigationTextCyan = Color(0xFFE0F7FA)
-  val MapPlaceBorderCyan = Color(0xFF80DEEA)
-  val MapPlaceCyan = Color(0xFF00ACC1)
   val MapGpsHaloBlue = Color(0xFF42A5F5)
   val MapGpsRingBlue = Color(0xFF64B5F6)
   val MapGpsDotBlue = Color(0xFF1E88E5)

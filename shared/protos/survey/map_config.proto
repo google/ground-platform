@@ -116,11 +116,12 @@ message SurveyAreaSource {
     // Uploaded as a file named `file_name`.
     UPLOADED = 3;
 
-    // A place found with the place search.
-    PLACE_SEARCH = 4;
-
-    // Coordinates typed into the place search.
+    // Coordinates typed in by the survey organizer.
     COORDINATES = 5;
+
+    // A place found with the place search (`PLACE_SEARCH`), held out of the MVP.
+    reserved 4;
+    reserved "PLACE_SEARCH";
 
     // The plot grid of a Collect Earth project (`COLLECT_EARTH_GRID`), held out of the MVP.
     reserved 6;

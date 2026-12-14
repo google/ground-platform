@@ -62,8 +62,7 @@ class SurveyBottomSheetUiStateTest {
   }
 
   @Test
-  fun selectingALayer_clearsTheSelectedMapFeatureAndPlace() {
-    session.searchableListActions.selectPlace("place-karima-forest")
+  fun selectingALayer_clearsTheSelectedMapFeature() {
     session.viewModels.surveyMap.selectEntity(NYR_104)
 
     session.searchableListActions.selectLayer(
@@ -73,7 +72,6 @@ class SurveyBottomSheetUiStateTest {
     assertIs<SurveyBottomSheetUiState.SearchableList>(
       session.surveyRecords.surveyBottomSheetUiState(session.viewModels.surveyMapWayfinding)
     )
-    assertEquals(null, session.viewModels.surveyMap.uiState.value.selection.selectedPlace)
   }
 
   private companion object {

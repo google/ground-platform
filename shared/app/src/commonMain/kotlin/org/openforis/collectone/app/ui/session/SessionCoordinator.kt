@@ -21,8 +21,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.openforis.collectone.app.di.AppDataHolder
 import org.openforis.collectone.app.domain.repository.NoticeRepository
-import org.openforis.collectone.app.resources.Res
-import org.openforis.collectone.app.resources.app_map_centered_on_place
 import org.openforis.collectone.app.ui.AppViewModels
 import org.openforis.collectone.app.ui.dashboard.DashboardEvent
 import org.openforis.collectone.app.ui.dashboard.UploadsEvent
@@ -31,9 +29,6 @@ import org.openforis.collectone.app.ui.map.SurveyMapEvent
 import org.openforis.collectone.app.ui.navigation.AppScreen
 import org.openforis.collectone.app.ui.onboarding.OnboardingEvent
 import org.openforis.collectone.app.ui.settings.SettingsEvent
-import org.openforis.collectone.app.ui.text.coordinatesText
-import org.openforis.collectone.app.ui.text.nameText
-import org.openforis.collectone.app.ui.text.toUiText
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 
 /**
@@ -126,7 +121,6 @@ class SessionCoordinator(
       is DataCollectionEvent.EntityBottomSheetExpanded ->
         surveyMap.updateEntityBottomSheetExpanded(event.expanded)
       DataCollectionEvent.LayersSheetClosed -> surveyMap.updateLayersSheetOpen(false)
-      DataCollectionEvent.PlaceSelectionCleared -> surveyMap.clearSelectedPlace()
       DataCollectionEvent.FormsSheetOpened -> shell.onFormsSheetOpened()
       is DataCollectionEvent.SubmissionOpened -> dashboard.onSubmissionOpened(event.tableDatasetId)
       DataCollectionEvent.DetailsReturnedToProperties -> dashboard.showEntityProperties()
@@ -166,19 +160,6 @@ class SessionCoordinator(
         dataCollection.onEntitySelected(event.entityId)
         shell.onMapShown()
         dashboard.onEntitySelected(event.entityId)
-      }
-      is SurveyMapEvent.PlaceSelected -> {
-        dataCollection.onEntitySelected(null)
-        dashboard.selectLayer(null)
-        dashboard.closeTimeSeries()
-        shell.onMapShown()
-        val place = event.place
-        notices.show(
-          Res.string.app_map_centered_on_place.toUiText(
-            place.nameText(),
-            coordinatesText(place.position),
-          )
-        )
       }
       is SurveyMapEvent.ClusterSelected -> {
         dataCollection.onEntitySelected(null)

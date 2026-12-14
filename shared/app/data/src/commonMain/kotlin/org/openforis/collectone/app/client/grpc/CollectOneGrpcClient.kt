@@ -27,8 +27,6 @@ import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListEntitiesResponse
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.ListMutationLogsResponse
-import org.openforis.collectone.proto.data.ListPlacesRequest
-import org.openforis.collectone.proto.data.ListPlacesResponse
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsResponse
 import org.openforis.collectone.proto.data.MutateDataRequest
@@ -217,9 +215,6 @@ class CollectOneGrpcClient(
 
   suspend fun recordImpactEvents(request: RecordImpactEventsRequest): RecordImpactEventsResponse =
     dataService.RecordImpactEvents(request)
-
-  suspend fun listPlaces(request: ListPlacesRequest): ListPlacesResponse =
-    dataService.ListPlaces(request)
 
   suspend fun listMutationLogs(request: ListMutationLogsRequest): ListMutationLogsResponse =
     dataService.ListMutationLogs(request)

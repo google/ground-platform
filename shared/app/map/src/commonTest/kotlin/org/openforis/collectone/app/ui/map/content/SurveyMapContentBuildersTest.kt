@@ -31,7 +31,6 @@ import org.openforis.collectone.app.ui.map.EntityGeometry
 import org.openforis.collectone.app.ui.map.FormGeometryOverlay
 import org.openforis.collectone.app.ui.map.MapViewModelFixture
 import org.openforis.collectone.app.ui.map.SEEDED_ENTITY_ID
-import org.openforis.collectone.app.ui.map.SEEDED_PLACE_ID
 import org.openforis.collectone.app.ui.map.SavedImageryArea
 import org.openforis.collectone.app.ui.map.SavedImageryOnMap
 import org.openforis.collectone.app.ui.map.SurveyBasemaps
@@ -194,11 +193,10 @@ class SurveyMapContentBuildersTest {
   }
 
   @Test
-  fun main_showsTheSelectedPlace_andAGpsChipWhenPanned() {
+  fun main_showsAGpsChipWhenPanned() {
     val f = MapViewModelFixture()
-    f.viewModel.selectPlace(assertNotNull(f.viewModel.findPlaceById(SEEDED_PLACE_ID)))
+    f.viewModel.panMap(0.1f, 0.1f)
     val map = SurveyMapContent.main(f.uiState, f.imageryUiState, emptySet(), showNavigation = false)
-    assertIs<SurveyMarker.Place>(map.markers[SurveyMapIds.place(SEEDED_PLACE_ID)])
     assertEquals(
       SurveyMarker.UserChip(SurveyMarker.UserChipMode.GPS),
       map.markers[SurveyMapIds.USER],
@@ -380,7 +378,6 @@ class SurveyMapContentBuildersTest {
     assertNull(SurveyMapIds.entityIdOf(SurveyMapIds.cluster("e1")))
     assertEquals("c1", SurveyMapIds.clusterIdOf(SurveyMapIds.cluster("c1")))
     assertNull(SurveyMapIds.clusterIdOf(SurveyMapIds.USER))
-    assertTrue(SurveyMapIds.isPlace(SurveyMapIds.place("p1")))
     assertEquals(
       "/d/q",
       SurveyMapIds.formGeometryPathOf(SurveyMapIds.formGeometryVertex("/d/q", 2)),

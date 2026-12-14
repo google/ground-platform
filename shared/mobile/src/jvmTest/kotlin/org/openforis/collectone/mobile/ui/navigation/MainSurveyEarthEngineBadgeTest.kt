@@ -120,12 +120,6 @@ private fun MainSurveyScreenOf(state: MobileAppState) {
               // No-op in test stub.
             }
 
-            override fun startNavigationToPlace(
-              place: org.openforis.collectone.app.domain.model.SurveyPlaceItem
-            ) {
-              // No-op in test stub.
-            }
-
             override fun toggleNavigationToEntity(entityId: String) {
               // No-op in test stub.
             }

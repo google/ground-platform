@@ -95,9 +95,6 @@ class SavedUiStateTest {
   private fun listSearch(savedState: SavedStateHandle) =
     ListSearchViewModel(
       surveyRepository = holder.surveyRepository,
-      placeRepository = holder.placeRepository,
-      connectivityRepository = holder.connectivityRepository,
-      searchPlaces = holder.searchPlacesUseCase,
       savedState = savedState,
     )
 

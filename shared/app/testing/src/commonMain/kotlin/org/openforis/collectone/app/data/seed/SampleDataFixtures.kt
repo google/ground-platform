@@ -70,7 +70,6 @@ fun LocalStoreTransaction.writeSampleData() {
     ),
   )
   putMutations(SampleMutationsData.defaultMutations())
-  putPlaces(SamplePlacesData.defaultSurveyPlaces())
   putPreferences(
     StoredPreferences(
       activeSurveyId = SampleSurveysData.DEFAULT_ACTIVE_SURVEY_ID,

@@ -264,8 +264,6 @@
   <!-- Badge on a language that is already supported by the survey. -->
   <string name="surveyeditor_language_added">Imeongezwa</string>
 
-  <!-- Fallback location label for an untitled survey in the survey area editor. -->
-  <string name="surveyeditor_details_area_default_location">Utafiti</string>
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">Eneo la utafiti *</string>
   <string name="surveyeditor_details_area_hint">Eneo la kijiografia na mipaka ya ukusanyaji wa data katika utafiti huu.</string>
@@ -597,7 +595,6 @@
   <string name="surveyeditor_map_hint_select">Buruta ili kusogeza • Sogeza gurudumu au bana ili kukuza • Bofya kipengele ili kukichagua</string>
 
   <!-- Survey area editor dialog (SurveyAreaEditor.kt). -->
-  <string name="surveyeditor_area_tab_search">Tafuta</string>
   <string name="surveyeditor_area_tab_draw">Chora</string>
   <string name="surveyeditor_area_tab_upload">Pakia</string>
   <string name="surveyeditor_area_title">Eneo la utafiti</string>
@@ -613,23 +610,6 @@
     <item quantity="one">kipeo %1$s</item>
     <item quantity="other">vipeo %1$s</item>
   </plurals>
-  <string name="surveyeditor_area_search_label">Tafuta maeneo au weka viwianishi</string>
-  <!-- Example place names are from the default survey region. -->
-  <string name="surveyeditor_area_search_placeholder">k.m. Nairobi, Othaya, Bwawa la Chinga, au -0.419, 36.950</string>
-  <plurals name="surveyeditor_area_locations_found">
-    <item quantity="one">Limepatikana eneo %1$d:</item>
-    <item quantity="other">Yamepatikana maeneo %1$d:</item>
-  </plurals>
-  <string name="surveyeditor_area_searching_places">Inatafuta maeneo...</string>
-  <!-- %1$s is the search text the user typed. -->
-  <string name="surveyeditor_area_no_places_matching">Hakuna maeneo yanayolingana na “%1$s”</string>
-  <!-- Category of a search result built from typed coordinates. -->
-  <string name="surveyeditor_area_custom_coordinates">Viwianishi maalum</string>
-  <string name="surveyeditor_area_direct_coordinates_input">Kuweka viwianishi moja kwa moja</string>
-  <!-- Source badge for results from the online places search. -->
-  <string name="surveyeditor_area_source_online">Mtandaoni</string>
-  <!-- Badge on the search result that is the current survey area. -->
-  <string name="surveyeditor_area_selected">Limechaguliwa</string>
   <string name="surveyeditor_area_name">Jina la eneo</string>
   <string name="surveyeditor_area_draw_instructions">Bofya ramani ili kuweka pembe za mpaka. Bofya sehemu iliyopo ili kuichagua, kisha buruta pembe zake ili kubadilisha umbo lake.</string>
   <string name="surveyeditor_area_parts">Sehemu</string>

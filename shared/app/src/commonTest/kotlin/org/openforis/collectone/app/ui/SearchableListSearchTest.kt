@@ -18,23 +18,16 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
-import org.openforis.collectone.app.ui.listsearch.awaitPlacesSearchIdle
 import org.openforis.collectone.app.ui.session.TestAppSession
-import org.openforis.collectone.map.LatLng
 
-/**
- * The searchable list's search: map features filtered by the query, and places matched from the
- * survey's gazetteer and the live geocoder.
- */
+/** The searchable list's search: map features filtered by the query and the status filter. */
 class SearchableListSearchTest {
   private val dataHolder = sampleDataHolder()
   private val session = TestAppSession(dataHolder)
 
   @Test
-  fun blankQuery_listsEveryMapFeatureGroupedByDataset_andNoPlaces() {
+  fun blankQuery_listsEveryMapFeatureGroupedByDataset() {
     assertEquals(5, session.viewModels.listSearch.uiState.value.entities.size)
     assertEquals(
       listOf(
@@ -44,7 +37,6 @@ class SearchableListSearchTest {
       ),
       session.viewModels.listSearch.uiState.value.entityGroups.map { it.datasetName },
     )
-    assertTrue(session.viewModels.listSearch.uiState.value.places.isEmpty())
   }
 
   @Test
@@ -58,74 +50,19 @@ class SearchableListSearchTest {
   }
 
   @Test
-  fun query_matchesTheSurveysPlaces() {
-    session.searchableListActions.updateListSearchQuery("Karima Hill")
-
-    assertEquals(
-      listOf("Karima Hill Forest Reserve"),
-      session.viewModels.listSearch.uiState.value.places.map { it.name },
-    )
-    assertTrue(session.viewModels.listSearch.uiState.value.entities.isEmpty())
-  }
-
-  @Test
-  fun geocoderResults_forTheCurrentQuery_mergeIntoThePlaces() = runTest {
-    session.searchableListActions.updateListSearchQuery("Aberdare")
-    session.viewModels.listSearch.awaitPlacesSearchIdle()
-
-    session.viewModels.listSearch.onPlacesSearchResults("Aberdare", listOf(ABERDARE))
-
-    assertEquals(
-      listOf(ABERDARE.id),
-      session.viewModels.listSearch.uiState.value.places.map { it.id },
-    )
-    assertFalse(session.viewModels.listSearch.uiState.value.isSearchingPlaces)
-  }
-
-  @Test
-  fun geocoderResults_forAnOlderQuery_areIgnored() = runTest {
-    session.searchableListActions.updateListSearchQuery("Aberdare")
-    session.viewModels.listSearch.awaitPlacesSearchIdle()
-
-    session.viewModels.listSearch.onPlacesSearchResults("Aberd", listOf(ABERDARE))
-
-    assertTrue(session.viewModels.listSearch.uiState.value.places.isEmpty())
-  }
-
-  @Test
-  fun clearListSearchQuery_dropsTheGeocoderResults() = runTest {
-    session.searchableListActions.updateListSearchQuery("Aberdare")
-    session.viewModels.listSearch.awaitPlacesSearchIdle()
-    session.viewModels.listSearch.onPlacesSearchResults("Aberdare", listOf(ABERDARE))
+  fun clearListSearchQuery_listsEveryMapFeatureAgain() {
+    session.searchableListActions.updateListSearchQuery("Kamau")
 
     session.searchableListActions.clearListSearchQuery()
 
     assertEquals("", session.viewModels.listSearch.uiState.value.query)
-    assertTrue(session.viewModels.listSearch.uiState.value.geocoderPlaces.isEmpty())
-    assertTrue(session.viewModels.listSearch.uiState.value.places.isEmpty())
+    assertEquals(5, session.viewModels.listSearch.uiState.value.entities.size)
   }
 
   @Test
-  fun selectPlace_findsAGeocoderResult() = runTest {
-    session.searchableListActions.updateListSearchQuery("Aberdare")
-    session.viewModels.listSearch.awaitPlacesSearchIdle()
-    session.viewModels.listSearch.onPlacesSearchResults("Aberdare", listOf(ABERDARE))
-
-    session.searchableListActions.selectPlace(ABERDARE.id)
-
-    assertEquals(
-      ABERDARE.id,
-      session.viewModels.surveyMap.uiState.value.selection.selectedPlace?.id,
-    )
-  }
-
-  @Test
-  fun offline_searchesMapFeaturesButNoPlaces() {
+  fun offline_searchesMapFeatures() {
     dataHolder.connectivityRepository.setOnline(false)
 
-    session.searchableListActions.updateListSearchQuery("Karima")
-
-    assertTrue(session.viewModels.listSearch.uiState.value.places.isEmpty())
     session.searchableListActions.updateListSearchQuery("Kamau")
     assertEquals(1, session.viewModels.listSearch.uiState.value.entities.size)
   }
@@ -155,18 +92,5 @@ class SearchableListSearchTest {
     session.viewModels.onboarding.openSurvey("00000036-1a1c-5c51-997f-28b67d813aa3")
     assertFalse(listSearch.value.usesEntityStatus)
     assertEquals(null, listSearch.value.selectedStatus)
-  }
-
-  private companion object {
-    val ABERDARE =
-      SurveyPlaceItem(
-        id = "place.aberdare.901",
-        name = "Aberdare National Park",
-        categoryLabel = "National Park",
-        regionSubtitle = "Nyeri County, Kenya",
-        normalizedX = 0.05f,
-        normalizedY = 0.05f,
-        position = LatLng(-0.3833, 36.7),
-      )
   }
 }

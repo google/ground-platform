@@ -23,7 +23,6 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
-import org.openforis.collectone.app.data.repository.PlaceRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SampleSurveysData
@@ -68,7 +67,6 @@ class SurveyEditorLifecycleTest {
         surveyEditorRepository = editorRepository,
         organizationRepository = OrganizationRepositoryImpl(store),
         authRepository = lifecycle.authRepository,
-        placeRepository = PlaceRepositoryImpl(store),
         surveyLifecycle = lifecycle.lifecycle,
         draftEditing =
           InMemorySurveyDraftEditingRepository(

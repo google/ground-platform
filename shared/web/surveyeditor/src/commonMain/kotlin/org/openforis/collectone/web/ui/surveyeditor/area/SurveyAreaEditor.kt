@@ -45,7 +45,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyAreaGeometry
 import org.openforis.collectone.map.LatLng
@@ -65,7 +64,6 @@ import org.openforis.collectone.web.ui.common.TextFilePicker
 import org.openforis.collectone.web.ui.common.openPlatformTextFilePicker
 import org.openforis.collectone.web.ui.surveyeditor.SurveyAreaEditorTab
 import org.openforis.collectone.web.ui.surveyeditor.SurveyAreaEditorViewModel
-import org.openforis.collectone.web.ui.surveyeditor.placeToSurveyArea
 import org.openforis.collectone.web.ui.text.resolve
 
 /** File types offered by the Upload tab's file picker. */
@@ -73,18 +71,14 @@ const val GEOMETRY_FILE_ACCEPT =
   ".geojson,.json,.kml,application/geo+json,application/vnd.google-earth.kml+xml"
 
 /**
- * Full-size dialog for setting the survey area by place search, by drawing parts on a map, or by
- * uploading a GeoJSON or KML file. A Shapefile option is shown but not supported yet.
+ * Full-size dialog for setting the survey area by drawing parts on a map or by uploading a GeoJSON
+ * or KML file. A Shapefile option is shown but not supported yet.
  *
  * @param pickTextFile opens a file picker; tests and non-browser platforms can replace it.
  */
 @Composable
 internal fun SurveyAreaEditorDialog(
-  surveyId: String,
-  surveyLocationLabel: String,
   current: SurveyArea?,
-  localPlaces: List<SurveyPlaceItem>,
-  searchPlaces: PlaceSearch,
   onSave: (SurveyArea) -> Unit,
   onDismiss: () -> Unit,
   pickTextFile: TextFilePicker = ::openPlatformTextFilePicker,
@@ -97,7 +91,6 @@ internal fun SurveyAreaEditorDialog(
   val surveyZoom = activeArea?.zoom ?: 13.0
   val pending =
     when (uiState.tab) {
-      SurveyAreaEditorTab.SEARCH -> null
       SurveyAreaEditorTab.DRAW -> uiState.drawnArea()
       SurveyAreaEditorTab.UPLOAD -> uiState.uploadedArea()
     }
@@ -127,25 +120,11 @@ internal fun SurveyAreaEditorDialog(
         }
         Box(modifier = Modifier.weight(1f).fillMaxWidth().padding(top = 16.dp)) {
           when (uiState.tab) {
-            SurveyAreaEditorTab.SEARCH ->
-              SearchTab(
-                surveyId = surveyId,
-                surveyLocationLabel = surveyLocationLabel,
-                surveyCenter = surveyCenter,
-                currentAreaName = current?.name,
-                localPlaces = localPlaces,
-                searchPlaces = searchPlaces,
-                onSelect = { place ->
-                  onSave(placeToSurveyArea(place))
-                  onDismiss()
-                },
-              )
             SurveyAreaEditorTab.DRAW -> DrawTab(editor, uiState, surveyCenter, surveyZoom)
             SurveyAreaEditorTab.UPLOAD -> UploadTab(editor, uiState, pickTextFile)
           }
         }
         SurveyAreaDialogFooter(
-          tab = uiState.tab,
           pending = pending,
           onSave = {
             pending?.let(onSave)
@@ -179,7 +158,6 @@ private fun SurveyAreaDialogHeader(onDismiss: () -> Unit) {
 
 @Composable
 private fun SurveyAreaDialogFooter(
-  tab: SurveyAreaEditorTab,
   pending: SurveyArea?,
   onSave: () -> Unit,
   onDismiss: () -> Unit,
@@ -198,10 +176,8 @@ private fun SurveyAreaDialogFooter(
       )
     }
     TextButton(onClick = onDismiss) { Text(stringResource(Res.string.surveyeditor_cancel)) }
-    if (tab != SurveyAreaEditorTab.SEARCH) {
-      Button(onClick = onSave, enabled = pending != null) {
-        Text(stringResource(Res.string.surveyeditor_area_save))
-      }
+    Button(onClick = onSave, enabled = pending != null) {
+      Text(stringResource(Res.string.surveyeditor_area_save))
     }
   }
 }
@@ -222,7 +198,3 @@ internal fun areaSummaryText(area: SurveyArea): String {
     )
     .joinToString(" • ")
 }
-
-// ---------------------------------------------------------------------------------------------
-// Search
-// ---------------------------------------------------------------------------------------------

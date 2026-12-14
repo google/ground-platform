@@ -564,7 +564,6 @@ class MobileSurveyMapTest {
     assertEquals(path, SurveyMapIds.formGeometryPathOf(SurveyMapIds.formGeometryVertex(path, 3)))
     assertNull(SurveyMapIds.entityIdOf(id))
     assertNull(SurveyMapIds.clusterIdOf(id))
-    assertFalse(SurveyMapIds.isPlace(id))
     assertNull(SurveyMapIds.formGeometryPathOf(SurveyMapIds.entity("form-geometry:x")))
     assertNull(SurveyMapIds.formGeometryPathOf(SurveyMapIds.cluster("c1")))
     assertNull(SurveyMapIds.formGeometryPathOf(SurveyMapContent.DRAFT_SHAPE_ID))

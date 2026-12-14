@@ -15,7 +15,7 @@ package org.openforis.collectone.app.client.places
 
 import io.ktor.client.HttpClient
 
-/** The JVM build (previews and tests) makes no network calls, so place search returns nothing. */
+/** The JVM build (previews and tests) makes no network calls, so Mapbox lookups return nothing. */
 internal actual fun createPlacesHttpClient(): HttpClient? = null
 
 internal actual fun mapboxAccessToken(): String? = null

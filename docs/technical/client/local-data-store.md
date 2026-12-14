@@ -98,8 +98,8 @@ outbox.
 Map areas saved for offline use ([Offline Map Areas](#offline-map-areas)),
 debug mode ([Debug Mode](#debug-mode)), and cached satellite thumbnails for
 downloaded surveys ([Survey Thumbnail Cache](#survey-thumbnail-cache)) are
-stored in the same database. The other device-only collections (places,
-preferences, and the `Uploads` history) aren't stored yet.
+stored in the same database. The other device-only collections (preferences
+and the `Uploads` history) aren't stored yet.
 
 ## Signed-In Account
 
@@ -433,7 +433,7 @@ sync state behind it is kept on the device
 
 -   **Reads**: `LocalStore` exposes a `Flow` per collection (surveys, forms, map
     layers, map features with their submissions, standalone submissions,
-    geometries, survey configs and editor drafts, mutations, places, and
+    geometries, survey configs and editor drafts, mutations, and
     preferences). `AppDataHolder.appData` combines them into
     one `StateFlow`; the client shells (`MobileAppState`, `WebAppState`) and the
     feature view models read from the repositories it wires.
@@ -477,10 +477,10 @@ sync state behind it is kept on the device
     `OfflineAreaSelectionViewModel` backed by `OfflineMapRepository`.
     `SurveyMapViewModel` (the survey map viewport: camera and GPS
     following, map layers, zoomed-out clustering,
-    and the selected map feature, cluster, or place)
+    and the selected map feature or cluster)
     observes survey content and organizations through `SurveyRepository` and
     `OrganizationRepository`, writes the device location through
-    `LocationRepository`, searches places through `PlaceRepository`, and
+    `LocationRepository`, and
     models clustering with `ClusterMapFeaturesUseCase`; outcomes beyond the map (list
     selection, drawer, notices) are `SurveyMapEvent`s the app shell applies.
     `SurveyMapWayfindingViewModel` owns straight-line wayfinding navigation

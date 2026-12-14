@@ -32,7 +32,6 @@ import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyConfig
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyStats
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
@@ -118,9 +117,6 @@ class InMemoryLocalStore : LocalStore {
   override fun observeImpactEvents(): Flow<List<ImpactEvent>> =
     state.map { it.impactEvents }.distinctUntilChanged { a, b -> a === b }
 
-  override fun observePlaces(): Flow<List<SurveyPlaceItem>> =
-    state.map { it.places }.distinctUntilChanged { a, b -> a === b }
-
   override fun observePreferences(): Flow<StoredPreferences> =
     state.map { it.preferences }.distinctUntilChanged()
 
@@ -164,7 +160,6 @@ class InMemoryLocalStore : LocalStore {
     val libraries: Map<String, OrganizationLibrary> = emptyMap(),
     val mutations: List<MutationLogItem> = emptyList(),
     val impactEvents: List<ImpactEvent> = emptyList(),
-    val places: List<SurveyPlaceItem> = emptyList(),
     val preferences: StoredPreferences = StoredPreferences(),
     val outbox: List<PendingMutation> = emptyList(),
     val organizationBases: Map<String, OrganizationProto> = emptyMap(),
@@ -465,12 +460,6 @@ class InMemoryLocalStore : LocalStore {
 
     override fun putSyncState(state: SyncState) {
       working = working.copy(syncState = state)
-    }
-
-    override fun places(): List<SurveyPlaceItem> = working.places
-
-    override fun putPlaces(places: List<SurveyPlaceItem>) {
-      working = working.copy(places = places.toList())
     }
 
     override fun preferences(): StoredPreferences = working.preferences

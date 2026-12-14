@@ -61,7 +61,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.ui.common.UserAvatarButton
 import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
-import org.openforis.collectone.app.ui.datacollection.searchablelist.OfflineSearchBanner
 import org.openforis.collectone.app.ui.datacollection.searchablelist.SearchableListResultsBody
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_back
@@ -193,8 +192,8 @@ internal fun MobileMapSearchBar(
 
 /**
  * Full-screen Google Maps-style search overlay shown when the user taps or types into
- * [MobileMapSearchBar]. Displays matching map layers, data tables, and (while online) places, and
- * closes back to the map when a result is chosen or Back is tapped.
+ * [MobileMapSearchBar]. Displays matching map layers and data tables, and closes back to the map
+ * when a result is chosen or Back is tapped.
  */
 @Composable
 internal fun MobileFullScreenSearchOverlay(
@@ -212,16 +211,6 @@ internal fun MobileFullScreenSearchOverlay(
       object : SearchableListActions by listActions {
         override fun selectEntityFromList(entityId: String) {
           listActions.selectEntityFromList(entityId)
-          onClose()
-        }
-
-        override fun selectPlace(placeId: String) {
-          listActions.selectPlace(placeId)
-          onClose()
-        }
-
-        override fun toggleNavigationToPlace(placeId: String) {
-          listActions.toggleNavigationToPlace(placeId)
           onClose()
         }
       }
@@ -243,18 +232,10 @@ internal fun MobileFullScreenSearchOverlay(
 
       HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-      if (!searchList.isOnline) {
-        OfflineSearchBanner(
-          entitiesCountNoun = searchList.entitiesCountNoun,
-          modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-        )
-      }
-
       SearchableListResultsBody(
         uiState = searchList,
         actions = searchActions,
         isSidePanel = false,
-        showPlaces = true,
         modifier = Modifier.weight(1f).fillMaxWidth(),
       )
     }

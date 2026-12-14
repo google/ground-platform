@@ -20,7 +20,6 @@ import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.ImpactEvent
 import org.openforis.collectone.proto.data.MutationLogRecord
-import org.openforis.collectone.proto.data.PlaceRecord
 import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.library.ConceptDef
@@ -57,7 +56,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
   private val plotLocks = linkedMapOf<Pair<String, String>, PlotLock>()
   private val impactEvents = linkedMapOf<String, ImpactEvent>()
   private val auditRecords = linkedMapOf<String, AuditRecord>()
-  private val places = mutableListOf<PlaceRecord>()
   private val mutationLogs = mutableListOf<MutationLogRecord>()
   private val users = linkedMapOf<String, UserAccount>()
   private val watermarks = linkedMapOf<Pair<String, String>, AppliedMutationWatermark>()
@@ -120,7 +118,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
     plotLocks.clear()
     impactEvents.clear()
     auditRecords.clear()
-    places.clear()
     mutationLogs.clear()
     watermarks.clear()
     users.clear()
@@ -150,7 +147,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
       timestamps += surveySeed.entities.map { it.commit_timestamp }
       timestamps += surveySeed.submissions.map { it.commit_timestamp }
     }
-    places += seed.places
     mutationLogs += seed.mutation_logs
     timestamps += seed.mutation_logs.map { it.commit_timestamp }
 
@@ -187,8 +183,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
     override fun impactEvents() = impactEvents.values.toList()
 
     override fun auditRecords() = auditRecords.values.toList()
-
-    override fun places() = places.toList()
 
     override fun mutationLogs() = mutationLogs.toList()
 

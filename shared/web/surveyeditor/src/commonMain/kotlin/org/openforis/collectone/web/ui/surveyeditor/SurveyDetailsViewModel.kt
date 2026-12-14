@@ -27,7 +27,6 @@ import org.openforis.collectone.app.domain.model.ImpactEvent
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
@@ -44,12 +43,10 @@ import org.openforis.collectone.app.domain.model.editor.withoutSupportedLanguage
 import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.LibraryRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
-import org.openforis.collectone.app.domain.repository.PlaceRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
-import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.web.resources.Res
@@ -70,8 +67,6 @@ data class SurveyDetailsUiState(
   val datasets: List<EntityDataset> = emptyList(),
   val organizations: List<Organization> = emptyList(),
   val signedInUserEmail: String = "",
-  val localPlaces: List<SurveyPlaceItem> = emptyList(),
-  val hasLiveGeocoder: Boolean = false,
   val library: FormLibraryContext = FormLibraryContext(),
   val lifecycleState: SurveyLifecycleState = SurveyLifecycleState.PUBLISHED,
   val canManageSurvey: Boolean = false,
@@ -136,7 +131,6 @@ class SurveyDetailsViewModel(
   private val draftEditing: SurveyDraftEditingRepository,
   organizationRepository: OrganizationRepository,
   authRepository: AuthRepository,
-  private val placeRepository: PlaceRepository,
   libraryRepository: LibraryRepository? = null,
   settingsRepository: SettingsRepository? = null,
   loadDefaultNames: suspend (String) -> EditorDefaultNames = ::loadEditorDefaultNames,
@@ -158,9 +152,8 @@ class SurveyDetailsViewModel(
           },
           organizationRepository.observeOrganizations(),
           authRepository.observeSession(),
-          placeRepository.observeLocalPlaces(),
-        ) { active, editing, orgs, auth, places ->
-          BaseDetailsInputs(active, editing, orgs, auth.profile.email, places)
+        ) { active, editing, orgs, auth ->
+          BaseDetailsInputs(active, editing, orgs, auth.profile.email)
         },
         libraryRepository?.observeLibraries() ?: flowOf(emptyMap()),
       ) { base, libraries ->
@@ -188,8 +181,6 @@ class SurveyDetailsViewModel(
           datasets = draft.datasets,
           organizations = orgs,
           signedInUserEmail = email,
-          localPlaces = base.localPlaces,
-          hasLiveGeocoder = placeRepository.hasLiveGeocoder,
           library = libraryContext,
           lifecycleState = lifecycleState,
           canManageSurvey = canManageSurveyFor(active, editing, draft, email, orgs),
@@ -207,7 +198,6 @@ class SurveyDetailsViewModel(
     val editing: org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingSession,
     val organizations: List<Organization>,
     val signedInUserEmail: String,
-    val localPlaces: List<SurveyPlaceItem>,
   )
 
   override fun updateDetails(transform: (SurveyDetails) -> SurveyDetails) {
@@ -246,23 +236,6 @@ class SurveyDetailsViewModel(
 
   override fun dismissOrganizationNotice() {
     draftEditing.setNotice(null)
-  }
-
-  override fun searchPlaces(
-    surveyId: String,
-    query: String,
-    regionSubtitle: String,
-    center: LatLng,
-    onResults: (List<SurveyPlaceItem>) -> Unit,
-  ) {
-    placeRepository.searchRemotePlaces(
-      surveyId = surveyId,
-      query = query,
-      defaultRegionSubtitle = regionSubtitle,
-      centerLongitude = center.longitude,
-      centerLatitude = center.latitude,
-      onResults = onResults,
-    )
   }
 
   override fun togglePurpose(packId: String) = updateDetails { it.withPurposeToggled(packId) }

@@ -163,10 +163,6 @@
     <item quantity="one">Dernière synchronisation : il y a %1$d jour</item>
     <item quantity="other">Dernière synchronisation : il y a %1$d jours</item>
   </plurals>
-  <!-- Notice when the device goes offline. %1$s: plural noun of the survey's map features. -->
-  <string name="mobile_notice_device_offline">Appareil hors ligne : recherche de lieux désactivée. Recherche limitée aux %1$s locaux.</string>
-  <!-- Notice when the device comes back online. -->
-  <string name="mobile_notice_device_online">Appareil en ligne : recherche de lieux activée.</string>
   <!-- Notice when selecting the Places list tab offline. %1$s: plural noun of the survey's map features. -->
 
   <!-- Main survey screen: map controls -->

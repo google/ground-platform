@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.repository.SelectionRepository
 import org.openforis.collectone.app.domain.repository.SelectionState
 
@@ -31,13 +30,12 @@ class InMemorySelectionRepository : SelectionRepository {
     mutableSelection.update(transform)
   }
 
-  override fun selectEntity(entityId: String?, bumpEpoch: Boolean, clearPlace: Boolean) {
+  override fun selectEntity(entityId: String?, bumpEpoch: Boolean) {
     mutableSelection.update { current ->
       current.copy(
         entityId = entityId,
         entitySelectionEpoch =
           if (bumpEpoch) current.entitySelectionEpoch + 1 else current.entitySelectionEpoch,
-        selectedPlace = if (clearPlace) null else current.selectedPlace,
       )
     }
   }
@@ -47,16 +45,6 @@ class InMemorySelectionRepository : SelectionRepository {
       current.copy(
         submissionId = submissionId,
         entityId = entityId ?: current.entityId,
-      )
-    }
-  }
-
-  override fun selectPlace(place: SurveyPlaceItem?) {
-    mutableSelection.update { current ->
-      current.copy(
-        selectedPlace = place,
-        entityId = if (place != null) null else current.entityId,
-        selectedClusterId = if (place != null) null else current.selectedClusterId,
       )
     }
   }

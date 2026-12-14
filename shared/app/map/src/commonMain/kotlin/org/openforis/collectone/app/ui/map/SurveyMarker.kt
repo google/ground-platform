@@ -80,11 +80,6 @@ sealed interface SurveyMarker {
     SurveyMarker
 
   /**
-   * A place picked from search (a generic label is shown for a blank [name]); tapping dismisses it.
-   */
-  data class Place(val name: UiText) : SurveyMarker
-
-  /**
    * The question title over a geometry answer of the form open in the web dashboard panel; tapping
    * it jumps to the question.
    */

@@ -48,7 +48,6 @@ import org.openforis.collectone.app.data.datasource.local.session.SignedInSessio
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.datasource.remote.GrpcSyncDataSource
-import org.openforis.collectone.app.data.datasource.remote.MapboxPlacesDataSource
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
 import org.openforis.collectone.app.data.repository.ClientVersionPolicyTracker
 import org.openforis.collectone.app.data.repository.ClientVersionRepositoryImpl
@@ -70,7 +69,6 @@ import org.openforis.collectone.app.data.repository.MutationRepositoryImpl
 import org.openforis.collectone.app.data.repository.OfflineMapRepositoryImpl
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.OutboxSyncRepositoryImpl
-import org.openforis.collectone.app.data.repository.PlaceRepositoryImpl
 import org.openforis.collectone.app.data.repository.ProfileImageLoaderImpl
 import org.openforis.collectone.app.data.repository.SettingsRepositoryImpl
 import org.openforis.collectone.app.data.repository.SubmissionMediaLoaderImpl
@@ -106,7 +104,6 @@ import org.openforis.collectone.app.domain.repository.OfflineMapRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
 import org.openforis.collectone.app.domain.repository.OverlayTileUrlRepository
-import org.openforis.collectone.app.domain.repository.PlaceRepository
 import org.openforis.collectone.app.domain.repository.ProfileImageLoader
 import org.openforis.collectone.app.domain.repository.SelectionRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
@@ -301,9 +298,6 @@ private fun Module.repositoryDefinitions(config: AppConfig) {
   }
   single<MutationRepository> { MutationRepositoryImpl(get(), trackOutbox = config.runsSyncEngine) }
   single<SettingsRepository> { SettingsRepositoryImpl(get()) }
-  single<PlaceRepository> {
-    PlaceRepositoryImpl(store = get(), remoteDataSource = MapboxPlacesDataSource())
-  }
   single<OrganizationRepository> { OrganizationRepositoryImpl(get(EditStore)) }
   single<LibraryRepository> { LibraryRepositoryImpl(get(EditStore)) }
   single<AuthRepository> {

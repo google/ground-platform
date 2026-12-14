@@ -39,25 +39,6 @@ class SessionNoticesTest {
     }
 
   @Test
-  fun selectingAPlace_noticesWhereTheMapIsCentered() = runTest {
-    session.searchableListActions.selectPlace("place-karima-forest")
-
-    val notice = shownNotice()
-    assertTrue(notice.startsWith("Centered map on Karima Hill Forest Reserve ("), notice)
-  }
-
-  @Test
-  fun navigatingToAPlace_noticesTheNavigationTarget() = runTest {
-    session.searchableListActions.toggleNavigationToPlace("place-karima-forest")
-
-    val notice = shownNotice()
-    assertTrue(
-      notice.startsWith("Straight-line navigation to Karima Hill Forest Reserve ("),
-      notice,
-    )
-  }
-
-  @Test
   fun navigatingToAMapFeature_noticesTheNavigationTarget() = runTest {
     val entity = session.viewModels.dataCollection.uiState.value.survey.entities.first()
 
@@ -86,7 +67,7 @@ class SessionNoticesTest {
 
   @Test
   fun stoppingNavigation_clearsTheNotice() {
-    session.searchableListActions.toggleNavigationToPlace("place-karima-forest")
+    startNavigationToAMapFeature()
 
     session.viewModels.surveyMapWayfinding.stopNavigation()
 
@@ -95,7 +76,7 @@ class SessionNoticesTest {
 
   @Test
   fun confirmingSignOut_clearsTheNotice() {
-    session.searchableListActions.selectPlace("place-karima-forest")
+    startNavigationToAMapFeature()
 
     session.viewModels.onboarding.confirmSignOut()
 
@@ -104,13 +85,18 @@ class SessionNoticesTest {
 
   @Test
   fun reset_clearsTheNoticeAndTheListSearch() {
-    session.searchableListActions.selectPlace("place-karima-forest")
+    startNavigationToAMapFeature()
     session.searchableListActions.updateListSearchQuery("Karima")
 
     session.reset()
 
     assertNull(session.notices.notice.value)
     assertEquals("", session.viewModels.listSearch.uiState.value.query)
-    assertTrue(session.viewModels.listSearch.uiState.value.places.isEmpty())
+  }
+
+  /** Starts navigation, which shows a notice. */
+  private fun startNavigationToAMapFeature() {
+    val entity = session.viewModels.dataCollection.uiState.value.survey.entities.first()
+    session.viewModels.surveyMapWayfinding.startNavigationToEntity(entity.id)
   }
 }

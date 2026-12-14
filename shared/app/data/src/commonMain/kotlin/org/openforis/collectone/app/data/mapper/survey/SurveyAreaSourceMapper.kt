@@ -34,7 +34,6 @@ internal object SurveyAreaSourceMapper {
       SurveyAreaSource.Drawn -> SurveyAreaSourceProto(kind = Kind.DRAWN)
       is SurveyAreaSource.Uploaded ->
         SurveyAreaSourceProto(kind = Kind.UPLOADED, file_name = source.fileName)
-      SurveyAreaSource.PlaceSearch -> SurveyAreaSourceProto(kind = Kind.PLACE_SEARCH)
       SurveyAreaSource.Coordinates -> SurveyAreaSourceProto(kind = Kind.COORDINATES)
     }
 
@@ -48,7 +47,6 @@ internal object SurveyAreaSourceMapper {
       Kind.SELECTED_BOUNDARY -> SurveyAreaSource.SelectedBoundary
       Kind.DRAWN -> SurveyAreaSource.Drawn
       Kind.UPLOADED -> SurveyAreaSource.Uploaded(source.file_name)
-      Kind.PLACE_SEARCH -> SurveyAreaSource.PlaceSearch
       Kind.COORDINATES -> SurveyAreaSource.Coordinates
       Kind.KIND_UNSPECIFIED,
       null -> legacy(ReservedFields.string(area.unknownFields, LEGACY_SOURCE_TEXT))
@@ -57,7 +55,7 @@ internal object SurveyAreaSourceMapper {
 
   /**
    * The source a legacy row named in [text]: the English texts the survey editor and importers
-   * wrote, or the `search`, `drawn` and `uploaded:<filename>` forms the schema once documented.
+   * wrote, or the `drawn` and `uploaded:<filename>` forms the schema once documented.
    */
   private fun legacy(text: String): SurveyAreaSource {
     LEGACY_UPLOADED_PREFIXES.firstOrNull { text.startsWith(it) }
@@ -67,8 +65,6 @@ internal object SurveyAreaSourceMapper {
     return when (text) {
       "Drawn on map",
       "drawn" -> SurveyAreaSource.Drawn
-      "Places API",
-      "search" -> SurveyAreaSource.PlaceSearch
       "Coordinates" -> SurveyAreaSource.Coordinates
       else -> SurveyAreaSource.SelectedBoundary
     }

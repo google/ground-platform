@@ -23,8 +23,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -33,26 +31,20 @@ import kotlinx.coroutines.launch
 import org.openforis.collectone.app.domain.model.EntityDatasetFeaturesGroup
 import org.openforis.collectone.app.domain.model.EntityStatusFilterOption
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.app.domain.model.SurveyMapAnchor
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
-import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.configuredDatasetStatusOptions
 import org.openforis.collectone.app.domain.model.entityDatasetLayersIn
 import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.domain.model.statusLabelKey
 import org.openforis.collectone.app.domain.model.surveyStatusFilterChips
-import org.openforis.collectone.app.domain.repository.ConnectivityRepository
-import org.openforis.collectone.app.domain.repository.PlaceRepository
 import org.openforis.collectone.app.domain.repository.SurveyContent
 import org.openforis.collectone.app.domain.repository.SurveyRepository
-import org.openforis.collectone.app.domain.usecase.SearchPlacesUseCase
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.saveInto
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 
 /** Intents of the searchable list's search field and status filter. */
 interface ListSearchActions {
-  /** Searches the map features and places for [query]; places are looked up live while online. */
+  /** Searches the map features for [query]. */
   fun updateQuery(query: String)
 
   /** Clears the query, listing every entity matching the active status filter again. */
@@ -70,70 +62,33 @@ interface ListSearchActions {
 
 /**
  * ViewModel of the searchable list's search (the mobile Main Survey's list and the web dashboard's
- * left-hand panel): the query and status filter, kept across Android process death, the active
- * survey's map features they match, and the places [query] matches in the survey's gazetteer and
- * the live geocoder. Going offline drops the geocoder's results; coming back online searches the
- * current query again.
+ * left-hand panel): the query and status filter, kept across Android process death, and the active
+ * survey's map features they match.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ListSearchViewModel(
   surveyRepository: SurveyRepository,
-  private val placeRepository: PlaceRepository,
-  private val connectivityRepository: ConnectivityRepository,
-  private val searchPlaces: SearchPlacesUseCase,
-  /**
-   * Whether the client ignores the device's connectivity and is always online (the web console):
-   * then places are searched even while the device reports being offline.
-   */
-  private val isAlwaysOnline: Boolean = false,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
   /** Keeps the query and status filter across Android process death. */
   savedState: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel(viewModelScopeOn(dispatcher)), ListSearchActions {
   /** Everything the search reads from the local data store. */
   private data class Data(
-    val surveys: List<SurveyPreviewItem> = emptyList(),
     val activeSurveyId: String = "",
     val content: SurveyContent = SurveyContent(),
-    val localPlaces: List<SurveyPlaceItem> = emptyList(),
-    val isOnline: Boolean = true,
-  ) {
-    /** The active survey, or the first one when none is active. */
-    val activeSurvey: SurveyPreviewItem?
-      get() = surveys.firstOrNull { it.id == activeSurveyId } ?: surveys.firstOrNull()
-
-    /** The longitude and latitude the active survey's map centers on. */
-    val center: Pair<Double, Double>
-      get() =
-        SurveyMapAnchor.fromSurvey(activeSurvey, content.entities).center.let {
-          it.longitude to it.latitude
-        }
-  }
+  )
 
   /** Session (non-persisted, except the query and status filter) state. */
   private data class Session(
     val query: String = "",
     val selectedStatuses: Set<String> = emptySet(),
-    val isSearchingPlaces: Boolean = false,
-    val geocoderPlaces: List<SurveyPlaceItem> = emptyList(),
   )
 
   private val data: StateFlow<Data> =
-    combine(
-        surveyRepository.observeSurveys(),
-        surveyRepository.observeActiveSurveyId().flatMapLatest { id ->
-          surveyRepository.observeSurveyContent(id).map { id to it }
-        },
-        placeRepository.observeLocalPlaces(),
-        connectivityRepository.observeIsOnline(),
-      ) { surveys, (activeId, content), places, isOnline ->
-        Data(
-          surveys = surveys,
-          activeSurveyId = activeId,
-          content = content,
-          localPlaces = places,
-          isOnline = isAlwaysOnline || isOnline,
-        )
+    surveyRepository
+      .observeActiveSurveyId()
+      .flatMapLatest { id ->
+        surveyRepository.observeSurveyContent(id).map { Data(activeSurveyId = id, content = it) }
       }
       .stateIn(viewModelScope, SharingStarted.Eagerly, Data())
 
@@ -145,9 +100,8 @@ class ListSearchViewModel(
       )
     )
 
-  // Built on every change rather than with `combine`, because the geocoder delivers its results on
-  // another thread: each change publishes a state built from the latest data and session, so the
-  // caller reads its own change right away.
+  // Built on every change rather than with `combine`: each change publishes a state built from the
+  // latest data and session, so the caller reads its own change right away.
   private val _uiState = MutableStateFlow(buildUiState(data.value, session.value))
 
   val uiState: StateFlow<ListSearchUiState> = _uiState.asStateFlow()
@@ -167,13 +121,6 @@ class ListSearchViewModel(
         }
         previousSurveyId = latest.activeSurveyId
         publish()
-      }
-    }
-    if (!isAlwaysOnline) {
-      viewModelScope.launch {
-        // Skip the initial connectivity snapshot; only transitions after launch clear or retry
-        // remote place lookups.
-        connectivityRepository.observeIsOnline().drop(1).collect(::onConnectivityChanged)
       }
     }
   }
@@ -221,12 +168,8 @@ class ListSearchViewModel(
       selectedStatus = selectedStatus,
       selectedStatuses = selectedStatuses,
       statusFilterChips = statusFilterChips,
-      isOnline = data.isOnline,
-      isSearchingPlaces = session.isSearchingPlaces,
-      geocoderPlaces = session.geocoderPlaces,
       entities = entities,
       entityGroups = entityGroups,
-      places = matchingPlaces(data, session),
     )
   }
 
@@ -266,28 +209,12 @@ class ListSearchViewModel(
     }
   }
 
-  private fun matchingPlaces(data: Data, session: Session): List<SurveyPlaceItem> {
-    val (longitude, latitude) = data.center
-    return searchPlaces(
-      query = session.query,
-      isOnline = data.isOnline,
-      // A live geocoder already searches the survey's region; the gazetteer stands in for it.
-      localPlaces = if (placeRepository.hasLiveGeocoder) emptyList() else data.localPlaces,
-      remoteApiPlaces = session.geocoderPlaces,
-      surveyBaseLng = longitude,
-      surveyBaseLat = latitude,
-      surveyLocationLabel = data.activeSurvey?.location.orEmpty(),
-    )
-  }
-
   override fun updateQuery(query: String) {
     updateSession { it.copy(query = query) }
-    searchGeocoder(query.trim())
   }
 
   override fun clearQuery() {
     updateSession { it.copy(query = "") }
-    clearGeocoderResults()
   }
 
   override fun toggleStatusFilter(status: String) {
@@ -323,44 +250,6 @@ class ListSearchViewModel(
       ?: trimmed
   }
 
-  /** Looks [query] up with the live geocoder while online, or drops the previous results. */
-  private fun searchGeocoder(query: String) {
-    val data = data.value
-    if (!data.isOnline || !SearchPlacesUseCase.hasMinQueryLength(query)) {
-      clearGeocoderResults()
-      return
-    }
-    updateSession { it.copy(isSearchingPlaces = true) }
-    val (longitude, latitude) = data.center
-    placeRepository.searchRemotePlaces(
-      surveyId = data.activeSurveyId,
-      query = query,
-      defaultRegionSubtitle = data.activeSurvey?.location.orEmpty(),
-      centerLongitude = longitude,
-      centerLatitude = latitude,
-    ) { results ->
-      onPlacesSearchResults(query, results)
-    }
-  }
-
-  /**
-   * Shows the geocoder's [results] for [query], unless the query changed since or the device went
-   * offline. May be invoked from a background callback thread, so state updates are atomic.
-   */
-  fun onPlacesSearchResults(query: String, results: List<SurveyPlaceItem>) {
-    updateSession {
-      val isCurrent = data.value.isOnline && it.query.trim() == query.trim()
-      it.copy(
-        isSearchingPlaces = false,
-        geocoderPlaces = if (isCurrent) results else it.geocoderPlaces,
-      )
-    }
-  }
-
-  private fun clearGeocoderResults() {
-    updateSession { it.copy(isSearchingPlaces = false, geocoderPlaces = emptyList()) }
-  }
-
   private fun updateSession(transform: (Session) -> Session) {
     session.update(transform)
     publish()
@@ -369,11 +258,6 @@ class ListSearchViewModel(
   /** Publishes the state of the latest data and session, retrying if another thread published. */
   private fun publish() {
     _uiState.update { buildUiState(data.value, session.value) }
-  }
-
-  /** Going offline drops the geocoder's results; coming back online searches again. */
-  private fun onConnectivityChanged(isOnline: Boolean) {
-    if (isOnline) searchGeocoder(session.value.query.trim()) else clearGeocoderResults()
   }
 
   /**

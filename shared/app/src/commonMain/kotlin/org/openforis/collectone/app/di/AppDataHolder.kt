@@ -53,7 +53,6 @@ import org.openforis.collectone.app.domain.model.MutationLogItem
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SaveStatus
 import org.openforis.collectone.app.domain.model.SurveyConfig
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyStats
 import org.openforis.collectone.app.domain.model.UserDataSyncState
@@ -70,13 +69,11 @@ import org.openforis.collectone.app.domain.repository.MediaCacheInfo
 import org.openforis.collectone.app.domain.repository.MutationRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
-import org.openforis.collectone.app.domain.repository.PlaceRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyContent
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.usecase.LaunchFormUseCase
-import org.openforis.collectone.app.domain.usecase.SearchPlacesUseCase
 import org.openforis.collectone.app.domain.usecase.submission.CompleteFormSubmissionUseCase
 
 /**
@@ -93,7 +90,6 @@ data class AppData(
   val surveyStats: Map<String, SurveyStats> = emptyMap(),
   val surveyConfigs: Map<String, SurveyConfig> = emptyMap(),
   val mutations: List<MutationLogItem> = emptyList(),
-  val places: List<SurveyPlaceItem> = emptyList(),
   val userSettings: UserSettings = UserSettings(),
   val mediaCache: MediaCacheInfo = MediaCacheInfo(sizeLabel = "0 MB", fileCount = 0),
 )
@@ -149,7 +145,6 @@ class AppDataHolder(
   val surveyRepository: SurveyRepository = koin.get()
   val mutationRepository: MutationRepository = koin.get()
   val settingsRepository: SettingsRepository = koin.get()
-  val placeRepository: PlaceRepository = koin.get()
   val organizationRepository: OrganizationRepository = koin.get()
   val locationRepository: LocationRepository = koin.get()
   val authRepository: AuthRepository = koin.get()
@@ -161,7 +156,6 @@ class AppDataHolder(
   val inviteRepository: InviteRepository = koin.get()
   val launchFormUseCase: LaunchFormUseCase = koin.get()
   val completeFormSubmissionUseCase: CompleteFormSubmissionUseCase = koin.get()
-  val searchPlacesUseCase: SearchPlacesUseCase = koin.get()
   /** Delivers generated PDFs (records and receipts) on this platform. */
   val pdfExportClient: PdfExportClient = koin.get()
 
@@ -244,13 +238,12 @@ class AppDataHolder(
           organizationRepository.observeOrganizations(),
           ::DeviceData,
         ),
-        placeRepository.observeLocalPlaces(),
         combine(
           settingsRepository.observeUserSettings(),
           settingsRepository.observeMediaCache(),
           ::Pair,
         ),
-      ) { surveys, (activeId, content, draft), device, places, (settings, media) ->
+      ) { surveys, (activeId, content, draft), device, (settings, media) ->
         AppData(
           surveys = surveys,
           organizations = device.organizations,
@@ -260,7 +253,6 @@ class AppDataHolder(
           surveyStats = device.stats,
           surveyConfigs = device.configs,
           mutations = device.mutations,
-          places = places,
           userSettings = settings,
           mediaCache = media,
         )

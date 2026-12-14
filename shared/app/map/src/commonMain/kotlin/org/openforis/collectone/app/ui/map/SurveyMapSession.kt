@@ -194,8 +194,5 @@ internal data class SurveyMapSession(
 
     /** Zoom deltas reachable with the zoom buttons. */
     val STEP_ZOOM_RANGE = -8.0f..3.7f
-
-    /** Zoom deltas a place picked from search may set. */
-    val PLACE_ZOOM_RANGE = -13.0f..3.2f
   }
 }

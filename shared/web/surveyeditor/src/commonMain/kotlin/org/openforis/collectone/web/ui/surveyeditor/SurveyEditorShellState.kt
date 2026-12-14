@@ -15,7 +15,6 @@ package org.openforis.collectone.web.ui.surveyeditor
 
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.web.domain.model.editor.ActiveSurveyDraft
@@ -72,7 +71,6 @@ internal fun buildShellUiState(
       SurveyEditorContextState(
         organizations = base.organizations,
         signedInUserEmail = base.signedInUserEmail,
-        localPlaces = base.localPlaces.takeUnless { capabilities.hasLiveGeocoder }.orEmpty(),
         library = libraryContext,
         lazyLoadedProperties = capabilities.hasLazyLoadedProperties,
       ),
@@ -100,7 +98,6 @@ internal fun buildShellUiState(
  */
 internal data class SurveyEditorCapabilities(
   val canManageLibrary: Boolean,
-  val hasLiveGeocoder: Boolean,
   val hasLazyLoadedProperties: Boolean,
 )
 
@@ -113,5 +110,4 @@ internal data class BaseShellInputs(
   val editing: SurveyDraftEditingSession,
   val organizations: List<Organization>,
   val signedInUserEmail: String,
-  val localPlaces: List<SurveyPlaceItem>,
 )

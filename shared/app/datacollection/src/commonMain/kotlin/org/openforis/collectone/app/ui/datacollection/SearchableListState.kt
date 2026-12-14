@@ -17,27 +17,12 @@ package org.openforis.collectone.app.ui.datacollection
 import org.openforis.collectone.app.domain.model.EntityDatasetFeaturesGroup
 import org.openforis.collectone.app.domain.model.StatusFilterChip
 import org.openforis.collectone.app.domain.model.StraightLineVector
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.ui.map.MapFeatureNoun
 
 /**
- * A place in the searchable list's `Places` section.
- * - [isNavigating] and [wayfinding]: straight-line navigation to [place] and the distance and
- *   bearing to it (shown as a badge, e.g. `340 m • 142° SE`).
- */
-data class PlaceListItem(
-  val place: SurveyPlaceItem,
-  val isSelected: Boolean = false,
-  val isNavigating: Boolean = false,
-  val wayfinding: StraightLineVector? = null,
-)
-
-/**
- * State of the searchable list of map features and places ([BottomSheetSearchableListContent]),
- * shown in the mobile bottom sheet and the web dashboard's left-hand panel.
+ * State of the searchable list of map features ([BottomSheetSearchableListContent]), shown in the
+ * mobile bottom sheet and the web dashboard's left-hand panel.
  * - [surveyTitle] and [surveyLocation]: the mobile sheet's peek header.
- * - [isOnline]: places are only searched online; offline the mobile sheet explains that search is
- *   limited to local map features.
  * - [isSheetExpanded]: whether the mobile bottom sheet is expanded (typing in the web search field
  *   expands it too).
  * - [entitiesCountNoun]: what the map features are called (a layer's noun or generic ones).
@@ -50,13 +35,11 @@ data class PlaceListItem(
  * - [selectedStatusFilter]: label of the status the list is filtered to, or `null`.
  * - [collapsedDatasetIds]: datasets whose rows are hidden in the web panel's list (none while
  *   searching or filtering by status).
- * - [places]: the places matching [query].
  */
 data class SearchableListUiState(
   val surveyTitle: String = "",
   val surveyLocation: String = "",
   val query: String = "",
-  val isOnline: Boolean = true,
   val isSheetExpanded: Boolean = false,
   val entitiesCountNoun: MapFeatureNoun = MapFeatureNoun.Generic,
   val hasMapLayers: Boolean = false,
@@ -68,16 +51,15 @@ data class SearchableListUiState(
   val selectedLayerDatasetId: String? = null,
   /** Distance and bearing from the device to each listed map feature, keyed by entity ID. */
   val entityWayfinding: Map<String, StraightLineVector> = emptyMap(),
-  val places: List<PlaceListItem> = emptyList(),
 ) {
   /** Whether the active survey offers workflow status filter chips. */
   val usesEntityStatus: Boolean
     get() = statusFilterChips.isNotEmpty()
 }
 
-/** User intents of the searchable list of map features, data tables, and places. */
+/** User intents of the searchable list of map features and data tables. */
 interface SearchableListActions {
-  /** Searches map features (and places, when online) for [query]. */
+  /** Searches map features for [query]. */
   fun updateListSearchQuery(query: String)
 
   fun clearListSearchQuery()
@@ -102,18 +84,13 @@ interface SearchableListActions {
 
   /** Selects a map feature from the list, framing it on the map and showing its details. */
   fun selectEntityFromList(entityId: String)
-
-  /** Flies the map to the place with [placeId]. */
-  fun selectPlace(placeId: String)
-
-  fun toggleNavigationToPlace(placeId: String)
 }
 
 /**
  * What the mobile survey's persistent bottom sheet ([SurveyPersistentBottomSheetContent]) shows.
  */
 sealed interface SurveyBottomSheetUiState {
-  /** No record is selected: the searchable list of map features and places. */
+  /** No record is selected: the searchable list of map features. */
   data class SearchableList(val list: SearchableListUiState) : SurveyBottomSheetUiState
 
   /** A map feature is selected: its details. */

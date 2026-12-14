@@ -21,23 +21,18 @@ import org.openforis.collectone.app.domain.model.ImpactEventType
 import org.openforis.collectone.app.domain.model.MutationLogItem
 import org.openforis.collectone.app.domain.model.MutationOperationKind
 import org.openforis.collectone.app.domain.model.MutationSyncState
-import org.openforis.collectone.app.domain.model.PlaceSource
 import org.openforis.collectone.app.domain.model.SubmissionFieldEntry
 import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionMediaEntry
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.editor.isoUtc
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.map.LatLng
-import org.openforis.collectone.map.LngLatBounds
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.ImpactEvent as ImpactEventProto
 import org.openforis.collectone.proto.data.ImpactEventType as ImpactEventTypeProto
 import org.openforis.collectone.proto.data.MutationLogRecord
-import org.openforis.collectone.proto.data.PlaceRecord
-import org.openforis.collectone.proto.data.PlaceSource as PlaceSourceProto
 import org.openforis.collectone.proto.data.SubmissionFieldEntryDef
 import org.openforis.collectone.proto.data.SubmissionGeometryPolygonDef
 import org.openforis.collectone.proto.data.SubmissionMediaDef
@@ -285,103 +280,8 @@ object ProtoRecordMapper {
   }
 
   // ---------------------------------------------------------------------------
-  // Places & Mutation Logs & Impact Events
+  // Mutation Logs & Impact Events
   // ---------------------------------------------------------------------------
-
-  fun placeToProto(place: SurveyPlaceItem): PlaceRecord =
-    PlaceRecord(
-      id = place.id,
-      name = place.name,
-      category_label = place.categoryLabel,
-      region_subtitle = place.regionSubtitle,
-      normalized_x = place.normalizedX,
-      normalized_y = place.normalizedY,
-      zoom_delta = place.zoomDelta,
-      position = GeometryProtos.position(place.position.latitude, place.position.longitude),
-      bounds = place.bounds?.let(GeometryMapper::boundsToProto),
-      target_zoom = place.targetZoom,
-      mapbox_place_id = place.mapboxPlaceId,
-      source = placeSourceToProto(place.source),
-    )
-
-  fun placeFromProto(proto: PlaceRecord): SurveyPlaceItem =
-    SurveyPlaceItem(
-      id = proto.id,
-      name = proto.name,
-      categoryLabel = proto.category_label,
-      regionSubtitle = proto.region_subtitle,
-      normalizedX = proto.normalized_x,
-      normalizedY = proto.normalized_y,
-      zoomDelta = proto.zoom_delta,
-      position = placePosition(proto),
-      bounds = placeBounds(proto),
-      targetZoom = proto.target_zoom,
-      mapboxPlaceId = proto.mapbox_place_id,
-      source = placeSource(proto),
-    )
-
-  /**
-   * A place record's position: its `position`, else the `longitude` (9) and `latitude` (10) a
-   * legacy record stored. Stored data predates validation, so out-of-range values are clamped
-   * rather than failing the whole sync.
-   */
-  private fun placePosition(proto: PlaceRecord): LatLng =
-    proto.position?.let { LatLng.coerced(it.latitude, it.longitude) }
-      ?: LatLng.coerced(
-        ReservedFields.double(proto.unknownFields, PLACE_LEGACY_LATITUDE) ?: 0.0,
-        ReservedFields.double(proto.unknownFields, PLACE_LEGACY_LONGITUDE) ?: 0.0,
-      )
-
-  /** Reserved field numbers of the legacy position of `PlaceRecord`. */
-  internal const val PLACE_LEGACY_LONGITUDE = 9
-  internal const val PLACE_LEGACY_LATITUDE = 10
-
-  /**
-   * A place record's bounding box, normalized so west ≤ east and south ≤ north: its `bounds`, else
-   * the four edges a legacy record stored (fields 11 to 14), or `null` unless all of them are set.
-   */
-  private fun placeBounds(proto: PlaceRecord): LngLatBounds? =
-    proto.bounds?.let(GeometryMapper::boundsFromProto) ?: legacyPlaceBounds(proto)
-
-  private fun legacyPlaceBounds(proto: PlaceRecord): LngLatBounds? {
-    val edges = PLACE_LEGACY_BBOX_EDGES.mapNotNull {
-      ReservedFields.double(proto.unknownFields, it)
-    }
-    if (edges.size != PLACE_LEGACY_BBOX_EDGES.size) return null
-    return GeometryMapper.normalizedBounds(edges[0], edges[1], edges[2], edges[3])
-  }
-
-  private fun placeSourceToProto(source: PlaceSource?): PlaceSourceProto =
-    when (source) {
-      PlaceSource.PLACES_API -> PlaceSourceProto.PLACE_SOURCE_PLACES_API
-      null -> PlaceSourceProto.PLACE_SOURCE_UNSPECIFIED
-    }
-
-  /**
-   * A place record's source: its `source`, else the one a legacy record named in English in
-   * `source_label` (17), or `null` when neither is known.
-   */
-  private fun placeSource(proto: PlaceRecord): PlaceSource? =
-    when (proto.source) {
-      PlaceSourceProto.PLACE_SOURCE_PLACES_API -> PlaceSource.PLACES_API
-      PlaceSourceProto.PLACE_SOURCE_UNSPECIFIED ->
-        PlaceSource.PLACES_API.takeIf {
-          ReservedFields.string(proto.unknownFields, PLACE_LEGACY_SOURCE_LABEL)
-            .equals(LEGACY_PLACES_API_LABEL, ignoreCase = true)
-        }
-    }
-
-  /** Reserved field number of the legacy English source label of `PlaceRecord`. */
-  internal const val PLACE_LEGACY_SOURCE_LABEL = 17
-
-  /** The label legacy records stored for [PlaceSource.PLACES_API]. */
-  private const val LEGACY_PLACES_API_LABEL = "Places API"
-
-  /**
-   * Reserved field numbers of the legacy bounding box edges of `PlaceRecord`, in the order west,
-   * south, east, north (`bbox_min_lng`, `bbox_min_lat`, `bbox_max_lng`, `bbox_max_lat`).
-   */
-  private val PLACE_LEGACY_BBOX_EDGES = listOf(11, 12, 13, 14)
 
   fun mutationLogToProto(
     item: MutationLogItem,

@@ -23,7 +23,6 @@ import org.openforis.collectone.app.data.repository.InMemoryNavigationRepository
 import org.openforis.collectone.app.data.repository.InMemorySelectionRepository
 import org.openforis.collectone.app.data.repository.LocationRepositoryImpl
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
-import org.openforis.collectone.app.data.repository.PlaceRepositoryImpl
 import org.openforis.collectone.app.data.repository.SettingsRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.di.mapModule
@@ -33,7 +32,6 @@ import org.openforis.collectone.app.domain.repository.NavigationRepository
 import org.openforis.collectone.app.domain.repository.OfflineMapRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.OverlayTileUrlRepository
-import org.openforis.collectone.app.domain.repository.PlaceRepository
 import org.openforis.collectone.app.domain.repository.SelectionRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
@@ -44,7 +42,6 @@ import org.openforis.collectone.app.domain.usecase.ComputeWayfindingNavigationUs
 internal const val SEEDED_ENTITY_ID = "00000007-640e-5ed7-9874-4d6b6717f21d"
 
 /** A local place of the seeded sample survey. */
-internal const val SEEDED_PLACE_ID = "place-karima-forest"
 
 /** The "All users" organization's Earth Engine imagery source in the seeded data. */
 internal const val SEEDED_EE_SOURCE_ID = "imagery-all-users-ee-s2-true-color"
@@ -55,7 +52,6 @@ internal fun seededMapData(store: InMemoryLocalStore = seededStore()): SurveyMap
       surveyRepository = SurveyRepositoryImpl(store),
       organizationRepository = OrganizationRepositoryImpl(store),
       settingsRepository = SettingsRepositoryImpl(store),
-      placeRepository = PlaceRepositoryImpl(store),
       connectivityRepository = ConnectivityRepository(),
       offlineMapRepository = null,
     )
@@ -92,7 +88,6 @@ internal class MapViewModelFixture(
         single<OrganizationRepository> { OrganizationRepositoryImpl(store) }
         single<SettingsRepository> { SettingsRepositoryImpl(store) }
         single<LocationRepository> { locationRepository }
-        single<PlaceRepository> { PlaceRepositoryImpl(store) }
         single<ConnectivityRepository> { ConnectivityRepository() }
         single<SelectionRepository> { selectionRepository }
         single<NavigationRepository> { navigationRepository }

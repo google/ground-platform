@@ -14,8 +14,6 @@
  */
 package org.openforis.collectone.app.ui.datacollection.searchablelist
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +25,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.TableRows
 import androidx.compose.material3.HorizontalDivider
@@ -48,34 +45,26 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_collapse_list_sheet
 import org.openforis.collectone.app.resources.app_current_survey
-import org.openforis.collectone.app.resources.app_device_offline
-import org.openforis.collectone.app.resources.app_no_layers_or_places_match
-import org.openforis.collectone.app.resources.app_no_local_layers_match
 import org.openforis.collectone.app.resources.app_no_map_features_yet
 import org.openforis.collectone.app.resources.app_no_map_layers_yet
-import org.openforis.collectone.app.resources.app_offline_search_local_only
-import org.openforis.collectone.app.resources.app_offline_searching_local
+import org.openforis.collectone.app.resources.app_no_matching_dataset
 import org.openforis.collectone.app.resources.domain_dataset_kind_data_table_plural
 import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
 import org.openforis.collectone.app.ui.map.MapFeatureNoun
 import org.openforis.collectone.app.ui.map.pluralText
 import org.openforis.collectone.ui.SheetCircleIconButton
-import org.openforis.collectone.ui.SurfaceAlphas
-import org.openforis.collectone.ui.controls.Surface
 
 /**
  * Searchable List content embedded inside the unified persistent bottom sheet (
  * [SurveyPersistentBottomSheetContent]) when no specific entity or submission is selected:
  * - On mobile, peeks at the bottom of the map with the active survey title and area name in the
  *   bottom card heading; whenever the sheet is raised above collapsed, the host sets [onCollapse]
- *   and a circular Close button shows to the right of the title. Places results are shown in the
- *   full-screen search overlay rather than in the normal mobile bottom sheet.
+ *   and a circular Close button shows to the right of the title.
  * - Expands to display the status filter chips ([StatusFilterChipRow]) when the survey uses
  *   workflow status, the map layers (grouped by spatial layer with un-nested entity records,
- *   reusing [EntitySummaryHeader] and [EntityMetadataAndActionsRow]) without a heading, **Data
- *   tables** (tabular datasets), and (when [showPlaces] is `true`, e.g. in the web side panel)
- *   **Places**.
+ *   reusing [EntitySummaryHeader] and [EntityMetadataAndActionsRow]) without a heading, and **Data
+ *   tables** (tabular datasets).
  *
  * When [isSidePanel] is `true` (the web dashboard's left-hand panel), the header displays the
  * compact search field ([ListSearchField]), the Expand/Collapse sheet button is hidden, and the
@@ -91,7 +80,6 @@ fun BottomSheetSearchableListContent(
   actions: SearchableListActions,
   modifier: Modifier = Modifier,
   isSidePanel: Boolean = false,
-  showPlaces: Boolean = isSidePanel,
   onCollapse: (() -> Unit)? = null,
 ) {
   Column(modifier = modifier) {
@@ -110,15 +98,13 @@ fun BottomSheetSearchableListContent(
       uiState = uiState,
       actions = actions,
       isSidePanel = isSidePanel,
-      showPlaces = showPlaces,
       modifier = Modifier.weight(1f).fillMaxWidth(),
     )
   }
 }
 
 /**
- * Scrollable list of the status filter chips, the map layers, **Data tables**, and (when
- * [showPlaces] is `true` and the device is online) **Places**, shared by
+ * Scrollable list of the status filter chips, the map layers, and **Data tables**, shared by
  * [BottomSheetSearchableListContent] and the mobile full-screen search overlay.
  */
 @Composable
@@ -127,9 +113,7 @@ fun SearchableListResultsBody(
   actions: SearchableListActions,
   modifier: Modifier = Modifier,
   isSidePanel: Boolean = false,
-  showPlaces: Boolean = true,
 ) {
-  val matchedPlaces = uiState.places
   val groupedEntities = uiState.entityGroups
   val mapLayerGroups = groupedEntities.filter { it.isMapLayer }
   val dataTableGroups = groupedEntities.filterNot { it.isMapLayer }
@@ -180,20 +164,10 @@ fun SearchableListResultsBody(
       )
     }
 
-    // Places are only available online, and only shown where requested (web side panel and mobile
-    // full-screen search, never the normal mobile bottom sheet).
-    val visiblePlaces = if (showPlaces && uiState.isOnline) matchedPlaces else emptyList()
-    if (visiblePlaces.isNotEmpty()) {
-      if (groupedEntities.isNotEmpty()) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-      }
-      PlacesSection(places = visiblePlaces, actions = actions, isSidePanel = isSidePanel)
-    }
-
-    if (visiblePlaces.isEmpty() && groupedEntities.all { it.entities.isEmpty() }) {
+    if (groupedEntities.all { it.entities.isEmpty() }) {
       EmptySearchableListMessage(
         query = uiState.query.ifBlank { uiState.selectedStatusFilter.orEmpty() },
-        isOnline = uiState.isOnline,
+        entitiesCountNoun = uiState.entitiesCountNoun,
         hasMapLayers = uiState.hasMapLayers,
       )
     }
@@ -301,51 +275,10 @@ private fun SurveyPeekHeading(title: String, location: String, onCollapse: (() -
 }
 
 /**
- * Mobile offline banner explaining that search only covers local map features (named by
- * [entitiesCountNoun]) and that Places search is not available offline.
- */
-@Composable
-fun OfflineSearchBanner(entitiesCountNoun: MapFeatureNoun, modifier: Modifier = Modifier) {
-  Surface(
-    shape = MaterialTheme.shapes.small,
-    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = SurfaceAlphas.STRONG),
-    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
-    modifier = modifier.fillMaxWidth(),
-  ) {
-    Row(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      Icon(
-        imageVector = Icons.Outlined.CloudOff,
-        contentDescription = stringResource(Res.string.app_device_offline),
-        tint = MaterialTheme.colorScheme.onErrorContainer,
-        modifier = Modifier.size(16.dp),
-      )
-      val countNoun = entitiesCountNoun.pluralText.resolve()
-      Column(modifier = Modifier.weight(1f)) {
-        Text(
-          text = stringResource(Res.string.app_offline_searching_local, countNoun),
-          style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-          color = MaterialTheme.colorScheme.onErrorContainer,
-        )
-        Text(
-          text = stringResource(Res.string.app_offline_search_local_only, countNoun),
-          style = MaterialTheme.typography.labelSmall,
-          color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.9f),
-        )
-      }
-    }
-  }
-}
-
-/**
- * Heading of a section of the searchable list (`CURRENT SURVEY`, `PLACES`): an all-caps [text] in
- * the primary color, after its [icon] when it has one. A [isMajor] heading (`DATA TABLES`) is
- * larger and in the text color, so it reads as the heading of a whole part of the list rather than
- * as a label.
+ * Heading of a section of the searchable list (such as `DATA TABLES`): an all-caps [text] in the
+ * primary color, after its [icon] when it has one. A [isMajor] heading (`DATA TABLES`) is larger
+ * and in the text color, so it reads as the heading of a whole part of the list rather than as a
+ * label.
  */
 @Composable
 internal fun ListSectionHeading(text: String, icon: ImageVector? = null, isMajor: Boolean = false) {
@@ -386,11 +319,15 @@ internal fun ListSectionHeading(text: String, icon: ImageVector? = null, isMajor
  * Shown when the searchable list has no visible items:
  * - When [query] is blank (no active filter), shows that the survey has no map features yet (when
  *   [hasMapLayers] is `true`) or no map layers yet.
- * - When a non-blank [query] filters out all items, shows the filtered empty state (online: map
- *   layers and places; offline: local map layers only).
+ * - When a non-blank [query] filters out all items, shows that no map features (named by
+ *   [entitiesCountNoun]) match.
  */
 @Composable
-private fun EmptySearchableListMessage(query: String, isOnline: Boolean, hasMapLayers: Boolean) {
+private fun EmptySearchableListMessage(
+  query: String,
+  entitiesCountNoun: MapFeatureNoun,
+  hasMapLayers: Boolean,
+) {
   val trimmedQuery = query.trim()
   Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
     Text(
@@ -399,8 +336,11 @@ private fun EmptySearchableListMessage(query: String, isOnline: Boolean, hasMapL
           trimmedQuery.isEmpty() && hasMapLayers ->
             stringResource(Res.string.app_no_map_features_yet)
           trimmedQuery.isEmpty() -> stringResource(Res.string.app_no_map_layers_yet)
-          isOnline -> stringResource(Res.string.app_no_layers_or_places_match, trimmedQuery)
-          else -> stringResource(Res.string.app_no_local_layers_match, trimmedQuery)
+          else ->
+            stringResource(
+              Res.string.app_no_matching_dataset,
+              entitiesCountNoun.pluralText.resolve(),
+            )
         },
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,

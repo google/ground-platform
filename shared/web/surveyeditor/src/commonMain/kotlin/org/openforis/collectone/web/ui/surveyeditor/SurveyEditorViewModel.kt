@@ -40,7 +40,6 @@ import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
 import org.openforis.collectone.app.domain.repository.LibraryRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
-import org.openforis.collectone.app.domain.repository.PlaceRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
@@ -75,7 +74,6 @@ class SurveyEditorViewModel(
   private val surveyEditorRepository: SurveyEditorRepository,
   organizationRepository: OrganizationRepository,
   authRepository: AuthRepository,
-  placeRepository: PlaceRepository,
   generateSamplePlots: GenerateSamplePlotsUseCase = GenerateSamplePlotsUseCase(),
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
   libraryRepository: LibraryRepository? = null,
@@ -129,9 +127,8 @@ class SurveyEditorViewModel(
       draftEditing.session.distinctUntilChanged { old, new -> old.copy(forms = new.forms) == new },
       organizationRepository.observeOrganizations(),
       authRepository.observeSession(),
-      placeRepository.observeLocalPlaces(),
-    ) { active, editing, orgs, auth, places ->
-      BaseShellInputs(active, editing, orgs, auth.profile.email, places)
+    ) { active, editing, orgs, auth ->
+      BaseShellInputs(active, editing, orgs, auth.profile.email)
     }
 
   private val librariesState =
@@ -152,7 +149,6 @@ class SurveyEditorViewModel(
         val capabilities =
           SurveyEditorCapabilities(
             canManageLibrary = manageLibraryUseCase != null,
-            hasLiveGeocoder = placeRepository.hasLiveGeocoder,
             hasLazyLoadedProperties = entityTableRepository != null,
           )
         buildShellUiState(base, libraries, outcome, panelWidth, capabilities, resolveLibraryUseCase)

@@ -33,7 +33,6 @@ val mapModule: Module = module {
       organizationRepository = get(),
       settingsRepository = get(),
       locationRepository = get(),
-      placeRepository = get(),
       connectivityRepository = get(),
       clusterMapFeatures = get(),
       computeWayfindingNavigation = get(),

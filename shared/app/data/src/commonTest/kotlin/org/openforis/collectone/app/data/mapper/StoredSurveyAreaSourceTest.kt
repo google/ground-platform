@@ -31,7 +31,6 @@ class StoredSurveyAreaSourceTest {
         SurveyAreaSource.SelectedBoundary,
         SurveyAreaSource.Drawn,
         SurveyAreaSource.Uploaded("lakes.geojson"),
-        SurveyAreaSource.PlaceSearch,
         SurveyAreaSource.Coordinates,
       )
       .forEach { source ->
@@ -57,13 +56,11 @@ class StoredSurveyAreaSourceTest {
       SurveyAreaSource.Uploaded("lakes.geojson"),
       legacySource("Uploaded: lakes.geojson"),
     )
-    assertEquals(SurveyAreaSource.PlaceSearch, legacySource("Places API"))
     assertEquals(SurveyAreaSource.Coordinates, legacySource("Coordinates"))
   }
 
   @Test
   fun legacyArea_decodesTheSchemaDocumentedForms() {
-    assertEquals(SurveyAreaSource.PlaceSearch, legacySource("search"))
     assertEquals(SurveyAreaSource.Drawn, legacySource("drawn"))
     assertEquals(SurveyAreaSource.Uploaded("plots.kml"), legacySource("uploaded:plots.kml"))
   }

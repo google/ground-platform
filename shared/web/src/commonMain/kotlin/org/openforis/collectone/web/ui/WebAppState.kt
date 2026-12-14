@@ -66,7 +66,7 @@ class WebAppState(
   private val coordinator =
     SessionCoordinator(dataHolder, viewModels, notices, shell = object : SessionShell {})
 
-  /** Intents of the dashboard's searchable list of map features and places. */
+  /** Intents of the dashboard's searchable list of map features. */
   val searchableListActions = SessionSearchableListActions(viewModels)
 
   /** Intents of the dashboard's map feature details card. */

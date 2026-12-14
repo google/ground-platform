@@ -251,12 +251,6 @@
   <string name="app_clear_search_title_case">សម្អាតការស្វែងរក</string>
   <!-- Accessibility label. -->
   <string name="app_collapse_list_sheet">បង្រួមផ្ទាំងបញ្ជីទៅផែនទី</string>
-  <!-- Accessibility label of the offline icon. -->
-  <string name="app_device_offline">ឧបករណ៍នៅក្រៅបណ្ដាញ</string>
-  <!-- %1$s = plural map feature noun in lowercase (e.g. coffee parcels, map features). -->
-  <string name="app_offline_searching_local">ឧបករណ៍នៅក្រៅបណ្ដាញ • កំពុងស្វែងរកតែ %1$s ក្នុងឧបករណ៍ប៉ុណ្ណោះ</string>
-  <!-- %1$s = plural map feature noun in lowercase. -->
-  <string name="app_offline_search_local_only">ការស្វែងរកមានតែក្នុង %1$s ក្នុងឧបករណ៍ប៉ុណ្ណោះ។ ការស្វែងរកទីកន្លែងមិនអាចប្រើបាននៅក្រៅបណ្ដាញទេ។</string>
   <!-- Generic plural noun for map features, used inside sentences. -->
   <string name="app_map_features_lowercase">ធាតុផែនទី</string>
   <!-- Generic plural noun used inside sentences when a map layer has no feature name. -->
@@ -269,14 +263,6 @@
   <string name="app_collapse_dataset">បង្រួម %1$s</string>
   <!-- %1$d = number shown, %2$d = total number, %3$s = plural map feature noun, %4$s = map layer name. -->
   <string name="app_showing_first_features">កំពុងបង្ហាញ %3$s %1$d ដំបូង នៃ %2$d ក្នុង %4$s។ ប្រើរបារស្វែងរកខាងលើ ដើម្បីត្រង %3$s ទាំង %2$d។</string>
-  <!-- Section heading listing place search results (all caps). -->
-  <string name="app_places_heading">ទីកន្លែង</string>
-  <!-- Accessibility label. -->
-  <string name="app_fly_to_place">ហោះទៅទីកន្លែងលើផែនទី</string>
-  <!-- %1$s = search query. -->
-  <string name="app_no_local_layers_match">គ្មានស្រទាប់ផែនទីក្នុងឧបករណ៍ត្រូវនឹង "%1$s" ទេ។ ការស្វែងរកទីកន្លែងមិនអាចប្រើបាននៅក្រៅបណ្ដាញទេ។</string>
-  <!-- %1$s = search query. -->
-  <string name="app_no_layers_or_places_match">គ្មានស្រទាប់ផែនទី ឬទីកន្លែងត្រូវនឹង "%1$s" ទេ។</string>
   <string name="app_no_map_layers_yet">មិនទាន់មានស្រទាប់ផែនទីនៅឡើយទេ។</string>
   <string name="app_no_map_features_yet">មិនទាន់មានធាតុផែនទីនៅឡើយទេ។</string>
   <!-- Accessibility label of the overflow menu. -->
@@ -342,8 +328,6 @@
   <string name="app_dismiss_cluster_balloon">បិទប៉ោងក្រុម</string>
   <!-- Cluster balloon chip. %1$s = workflow status (e.g. Visited), %2$d = number of map features. -->
   <string name="app_cluster_status_count">%1$s៖ %2$d</string>
-  <!-- Accessibility label. -->
-  <string name="app_clear_selected_place">សម្អាតទីកន្លែងដែលបានជ្រើសរើស</string>
   <!-- Accessibility label of the icon marking a survey downloaded for offline use. -->
   <string name="app_downloaded">បានទាញយក</string>
   <!-- Map label on the navigation line once at the target. %1$s = distance and bearing. -->
@@ -356,8 +340,6 @@
   <string name="app_map_user_centered">⊕ អ្នក (នៅកណ្ដាល)</string>
   <!-- Map label under the user's GPS location. -->
   <string name="app_map_user_gps">⊕ អ្នក (GPS)</string>
-  <!-- Fallback label of a place picked from search that has no name. -->
-  <string name="app_place">ទីកន្លែង</string>
   <!-- Map feature geometry type. -->
   <string name="app_geometry_point">ចំណុច</string>
   <!-- Map feature geometry type. -->
@@ -439,14 +421,6 @@
   <string name="app_map_navigation_started_submission">ការណែនាំផ្លូវត្រង់ទៅ %1$s • %2$s (%3$s)</string>
   <!-- In the navigation notice, stands for a submission that has neither a map feature nor a location. -->
   <string name="app_map_navigation_standalone_field_log">កំណត់ហេតុវាលដាច់ដោយឡែក</string>
-  <!-- Notice when the map centers on a place. %1$s = place name; %2$s = its coordinates. -->
-  <string name="app_map_centered_on_place">បានដាក់ផែនទីនៅកណ្តាល %1$s (%2$s)</string>
-  <!-- Place search result for coordinates the user typed. %1$s = the coordinates, e.g. “0.4210°S, 36.9505°E”. -->
-  <string name="app_place_coordinates_name">កូអរដោនេ (%1$s)</string>
-  <!-- Category badge of a place search result for typed coordinates. -->
-  <string name="app_place_coordinates_category">កូអរដោនេ GPS</string>
-  <!-- Region line of a place search result for typed coordinates. %1$s = the survey's location, e.g. “Nyeri County, Kenya”. -->
-  <string name="app_place_coordinates_region">%1$s • ការស្វែងរកកូអរដោនេដោយផ្ទាល់</string>
 
   <!-- Dates in summaries (DateText.kt), e.g. "Mar 5, 2026". date_medium: %1$s is the abbreviated month name, %2$d the day of the month, %3$d the year. -->
   <string name="date_medium">%2$d %1$s %3$d</string>

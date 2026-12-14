@@ -20,7 +20,6 @@ import org.openforis.collectone.app.domain.model.MapFeatureCluster
 import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.StraightLineNavigationState
 import org.openforis.collectone.app.domain.model.SurveyMapAnchor
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.editor.toLatLng
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.map.LatLng
@@ -98,7 +97,6 @@ data class SurveyMapScene(
   val selectedClusterId: String? = null,
   val clusterHeader: (MapFeatureCluster) -> UiText = { UiText.Plain("") },
   val navigation: StraightLineNavigationState? = null,
-  val place: SurveyPlaceItem? = null,
   val layers: List<MapLayerItem> = emptyList(),
   val draftGeometry: DraftGeometry? = null,
   val formGeometries: List<FormGeometryOverlay> = emptyList(),

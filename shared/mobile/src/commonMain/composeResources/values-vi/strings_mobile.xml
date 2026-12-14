@@ -157,10 +157,6 @@
   <plurals name="mobile_upload_status_last_synced_days_ago">
     <item quantity="other">Đồng bộ lần cuối: %1$d ngày trước</item>
   </plurals>
-  <!-- Notice when the device goes offline. %1$s: plural noun of the survey's map features. -->
-  <string name="mobile_notice_device_offline">Thiết bị ngoại tuyến: đã tắt tìm kiếm địa điểm. Chỉ tìm %1$s trên thiết bị.</string>
-  <!-- Notice when the device comes back online. -->
-  <string name="mobile_notice_device_online">Thiết bị trực tuyến: đã bật tìm kiếm địa điểm.</string>
   <!-- Notice when selecting the Places list tab offline. %1$s: plural noun of the survey's map features. -->
 
   <!-- Main survey screen: map controls -->

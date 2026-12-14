@@ -85,8 +85,6 @@ class DomainTextGuardrailTest {
       "WhispMetric.label",
       "WhispRiskVerdict.label",
       "WhispYearlySeries.label",
-      // A geocoder or gazetteer place's own category (typed coordinates are named by the UI).
-      "SurveyPlaceItem.categoryLabel",
       // Language names, shown in their own language on purpose.
       "LanguageOption.label",
       // Formatted numbers, coordinates, and sizes rather than sentences.

@@ -46,8 +46,6 @@ import org.openforis.collectone.proto.data.ListImpactEventsRequest
 import org.openforis.collectone.proto.data.ListImpactEventsResponse
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.ListMutationLogsResponse
-import org.openforis.collectone.proto.data.ListPlacesRequest
-import org.openforis.collectone.proto.data.ListPlacesResponse
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsResponse
 import org.openforis.collectone.proto.data.MutateDataRequest
@@ -121,8 +119,8 @@ import org.openforis.collectone.proto.userdata.UserDataSeed
 /**
  * Read-only, in-memory stand-in for the user data service, serving a [UserDataSeed] through the
  * sync RPCs the client uses (`List*` in query and delta modes, `SyncChanges` over them like the
- * real service, `GetSurvey`, `GetSurveyAcl`, `ListPlaces`). Other RPCs throw; their behavior is
- * tested in `server/`.
+ * real service, `GetSurvey`, `GetSurveyAcl`). Other RPCs throw; their behavior is tested in
+ * `server/`.
  *
  * Calls never suspend, so tests can run sync code inside `runDirect`. Tests simulate changes made
  * by other clients with [putEntity], [deleteEntity], [removeEntity], [deleteLibrary], and
@@ -159,7 +157,6 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
   private val organizations = seed.organizations.toMutableList()
   private val libraries = seed.libraries.toMutableList()
   private val surveys = seed.surveys.associateByTo(LinkedHashMap()) { it.requireSurvey().survey_id }
-  private val places = seed.places
   private val mutationLogs = seed.mutation_logs
   internal var latestEpochSecond =
     (seed.organizations.map { it.commit_timestamp } +
@@ -575,8 +572,6 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
   override suspend fun ListAuditRecords(
     request: ListAuditRecordsRequest
   ): ListAuditRecordsResponse = unsupported()
-
-  override suspend fun ListPlaces(request: ListPlacesRequest) = ListPlacesResponse(places = places)
 
   override suspend fun ListMutationLogs(
     request: ListMutationLogsRequest

@@ -187,7 +187,7 @@ flowchart LR
 
 1. **Destinations read ViewModels.** A destination gets its ViewModels from Koin (`koinSessionViewModel()` on mobile, `sessionViewModel()` or `koinViewModel()` on the web), collects their `uiState`, and passes the screen its state and the ViewModels' focused action interfaces (`SurveyMapActions`, `SurveyMapImageryActions`, `DataCollectionActions`, `ListSearchActions`, ...). Screens never take a session object.
 2. **Derived screen state is a pure function.** State that combines several ViewModels (the bottom sheet, the searchable list, the details cards: `SurveyRecordsUiStates`; the Main Survey's `MainSurveyUiState`; what the user may do in the active survey: `ActiveSurveyAccess`) is built by plain functions of the ViewModels' states. Composables call them with the states they collected (`collectSurveyRecordsUiStates(...)`); tests call them with `.value`s.
-3. **Intents that span ViewModels get a small adapter.** `SessionSearchableListActions` and `SessionEntityDetailsActions` implement the list's and the details' action interfaces over the ViewModels (selecting a layer clears the selected map feature and place, toggling navigation finds the place first).
+3. **Intents that span ViewModels get a small adapter.** `SessionSearchableListActions` and `SessionEntityDetailsActions` implement the list's and the details' action interfaces over the ViewModels (selecting a layer clears the selected map feature).
 4. **`SessionCoordinator` routes events, and holds no state.** It applies each ViewModel's events to the others they concern (a map feature selected on the map selects its record in data collection and its row in the dashboard), shows their notices through the session's `NoticeRepository`, and tells the client's shell what to show through the `SessionShell` interface. Hosts close it when the session leaves composition, so a session rebuilt around the same ViewModels never handles an event twice.
 5. **The shell holds only shell state.** `MobileAppState` keeps where the user is (its `MobileNavigator`), the Main Survey's map or list mode, the drawer and profile panel (`MobileShellViewModel`), the workbench's hooks, and the reactions to device connectivity, and implements `SessionShell` to navigate after cross-feature outcomes. `WebAppState` keeps the recently opened surveys (`WebShellViewModel`), invitation links, and the store of the ViewModels several pages share. Neither mirrors ViewModel state or forwards their intents.
 6. **Connectivity policy is a ViewModel parameter.** The web console ignores the device's connectivity: it builds its ViewModels with `isAlwaysOnline = true` (`koinAppViewModels(isAlwaysOnline = true)`), and passes `ignoreOffline = true` to the actions that take it.
@@ -446,8 +446,7 @@ key is missing from any of the 9 locales. Raw failure text
 diagnostics only; users see a `DomainError` through `ErrorMessages`.
 
 When a domain result needs words around user data, the domain returns a typed value and the UI
-words it: typed coordinates in the place search are a `SurveyPlaceItem` of `PlaceKind.COORDINATES`
-(named by `ui/text/PlaceText.kt`), and a question's validation is a list of `ValidationCondition`s
+words it: a question's validation is a list of `ValidationCondition`s
 (described by the Form editor's `validationSummaryText`). Stored survey content follows the same
 rule: the survey author's own nouns stay data (`MapLayerItem.singularNoun`/`pluralNoun`,
 `GeospatialEntityItem.typeNoun`), blank when the author gave none, and the UI falls back to a generic

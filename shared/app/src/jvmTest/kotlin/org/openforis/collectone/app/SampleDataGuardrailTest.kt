@@ -233,7 +233,7 @@ class SampleDataGuardrailTest {
 
     val SAMPLE_FIXTURE_OBJECT =
       Regex(
-        """\b(Sample(Surveys|Organizations|Entities|Submissions|MapLayers|Library|Mutations|Places|SurveyEditor|DataFixtures|FallbackForms|FormChoiceQuestions)(Data)?|SurveyEditorSampleData|MekongDeltaSampleData|GlobalLibrarySeedData|UserDataSeedGenerator|BackendStatic\w+Data)\b"""
+        """\b(Sample(Surveys|Organizations|Entities|Submissions|MapLayers|Library|Mutations|SurveyEditor|DataFixtures|FallbackForms|FormChoiceQuestions)(Data)?|SurveyEditorSampleData|MekongDeltaSampleData|GlobalLibrarySeedData|UserDataSeedGenerator|BackendStatic\w+Data)\b"""
       )
 
     fun stripComments(source: String): String {

@@ -15,7 +15,6 @@ package org.openforis.collectone.app.ui.map
 
 import org.openforis.collectone.app.domain.model.StraightLineVector
 import org.openforis.collectone.app.domain.model.SubmissionFieldEntry
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 
 /**
  * Distances and bearings from the user's GPS position (see `SurveyMapViewModel`), which the UI
@@ -24,9 +23,6 @@ import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 interface WayfindingBadges {
   /** To the map feature with [entityId], or `null` if it has no location. */
   fun distanceAndBearingToEntity(entityId: String): StraightLineVector?
-
-  /** To [place], or `null` when the device has no known location. */
-  fun distanceAndBearingToPlace(place: SurveyPlaceItem): StraightLineVector?
 
   /** To the geometry [field] of [submissionId], or `null` if it isn't a geometry. */
   fun distanceAndBearingToSubmissionField(

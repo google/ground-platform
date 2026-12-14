@@ -25,7 +25,6 @@ import org.openforis.collectone.app.domain.model.NavigationTargetKind
 import org.openforis.collectone.app.domain.model.OfflineImageryType
 import org.openforis.collectone.app.domain.model.StraightLineNavigationState
 import org.openforis.collectone.app.domain.model.SurveyMapAnchor
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.labelPositionOr
 import org.openforis.collectone.app.domain.model.scaleBarLength
 import org.openforis.collectone.app.domain.model.sum
@@ -51,9 +50,9 @@ data class SurveyMapUiState(
   val offline: SurveyMapOfflineState = SurveyMapOfflineState(),
   /** The device's location and where the map's camera should be. */
   val camera: SurveyMapCameraState = SurveyMapCameraState(),
-  /** What is selected on the map: a map feature, a cluster, or a place. */
+  /** What is selected on the map: a map feature or a cluster. */
   val selection: SurveyMapSelectionState = SurveyMapSelectionState(),
-  /** Straight-line navigation toward a map feature, a submission, or a place. */
+  /** Straight-line navigation toward a map feature or a submission. */
   val wayfinding: SurveyMapWayfindingState = SurveyMapWayfindingState(),
 ) {
   /** True when the map is zoomed out past the clustering threshold (about z12.95). */
@@ -128,10 +127,6 @@ data class SurveyMapUiState(
   fun isNavigatingToSubmission(submissionId: String): Boolean =
     wayfinding.navigationTargetKind == NavigationTargetKind.SUBMISSION &&
       wayfinding.navigationTargetId == submissionId
-
-  fun isNavigatingToPlace(placeId: String): Boolean =
-    wayfinding.navigationTargetKind == NavigationTargetKind.PLACE &&
-      wayfinding.navigationTargetId == placeId
 }
 
 /**
@@ -211,7 +206,7 @@ data class SurveyMapCameraState(
   val mapScaleBarSpec: MapScaleBarSpec = MapScaleBarSpec(scaleBarLength(100.0), 100, 72f),
 )
 
-/** What is selected on the map: a map feature, a cluster, or a place. */
+/** What is selected on the map: a map feature or a cluster. */
 data class SurveyMapSelectionState(
   val selectedEntityId: String? = null,
   /** Monotonically increasing counter incremented every time a map feature is selected. */
@@ -220,13 +215,11 @@ data class SurveyMapSelectionState(
   val isEntityBottomSheetExpanded: Boolean = false,
   /** ID of the selected zoomed-out cluster balloon, if any. */
   val selectedClusterId: String? = null,
-  /** The place picked from Place search that the map is centered on, if any. */
-  val selectedPlace: SurveyPlaceItem? = null,
   /** Whether the device currently has an active network connection. */
   val isOnline: Boolean = true,
 )
 
-/** Straight-line navigation toward a map feature, a submission, or a place. */
+/** Straight-line navigation toward a map feature or a submission. */
 data class SurveyMapWayfindingState(
   val navigationTargetKind: NavigationTargetKind? = null,
   val navigationTargetId: String? = null,
@@ -241,9 +234,6 @@ data class SurveyMapWayfindingState(
 sealed interface SurveyMapEvent {
   /** A map feature was selected on the map (or the selection cleared when [entityId] is `null`). */
   data class EntitySelected(val entityId: String?) : SurveyMapEvent
-
-  /** The map was centered on a place picked from search. */
-  data class PlaceSelected(val place: SurveyPlaceItem) : SurveyMapEvent
 
   /** A zoomed-out cluster balloon was selected. */
   data class ClusterSelected(val cluster: MapFeatureCluster) : SurveyMapEvent

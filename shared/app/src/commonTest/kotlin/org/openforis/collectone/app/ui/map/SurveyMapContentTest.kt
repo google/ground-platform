@@ -370,15 +370,10 @@ class SurveyMapContentTest {
   }
 
   @Test
-  fun main_showsUserChipAndSelectedPlace() {
-    val place = state.dataHolder.appData.value.places.first()
-    state.searchableListActions.selectPlace(place.id)
-
+  fun main_showsUserChip() {
     val map = state.viewModels.mainSurveyMap(showNavigation = true)
 
-    val user = map.markers[SurveyMapIds.USER] as SurveyMarker.UserChip
-    assertEquals(SurveyMarker.UserChip(SurveyMarker.UserChipMode.GPS), user)
-    assertTrue(map.markers.keys.any { SurveyMapIds.isPlace(it) })
+    assertTrue(map.markers[SurveyMapIds.USER] is SurveyMarker.UserChip)
     assertEquals(map.markers.keys, map.content.markers.map { it.id }.toSet())
   }
 

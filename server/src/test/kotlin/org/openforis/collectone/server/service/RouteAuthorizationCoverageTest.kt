@@ -48,8 +48,6 @@ import org.openforis.collectone.proto.data.ListEntityClustersRequest
 import org.openforis.collectone.proto.data.ListImpactEventsRequest
 import org.openforis.collectone.proto.data.ListImpactEventsResponse
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
-import org.openforis.collectone.proto.data.ListPlacesRequest
-import org.openforis.collectone.proto.data.ListPlacesResponse
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
@@ -776,15 +774,6 @@ private fun reportingAndClientAuthenticatedUserProbes(): Map<String, Authenticat
         verifyOutsiderResponse = { method, result ->
           val decoded = ListAuditRecordsResponse.ADAPTER.decode(result.messages.single())
           assertTrue(decoded.audit_records.isEmpty(), "$method leaked audit records to outsider")
-        },
-      ),
-    // Static reference places with no user or survey data: the same for every signed-in caller.
-    "openforis.collectone.v1.data.DataService/ListPlaces" to
-      AuthenticatedUserRpcProbe(
-        encoder = { ListPlacesRequest.ADAPTER.encode(ListPlacesRequest()) },
-        verifyOutsiderResponse = { method, result ->
-          val decoded = ListPlacesResponse.ADAPTER.decode(result.messages.single())
-          assertTrue(decoded.places.isNotEmpty(), "$method returned no places to outsider")
         },
       ),
     "openforis.collectone.v1.data.DataService/GetAppliedMutations" to

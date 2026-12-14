@@ -24,16 +24,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.unit.dp
-import org.openforis.collectone.app.domain.model.PlaceFraming
 import org.openforis.collectone.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.map.AppMap
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.MapEvent
 import org.openforis.collectone.map.MapInsets
 import org.openforis.collectone.ui.controls.interactivePointerIcon
-
-/** Keeps a focused place clear of the floating search bar (top) and bottom sheet peek (bottom). */
-private val PlaceFocusPadding = MapInsets(left = 40.dp, top = 68.dp, right = 40.dp, bottom = 108.dp)
 
 /** Keeps framed bounds (e.g. a saved area) clear of the search bar and bottom sheet peek. */
 private val FramedBoundsPadding =
@@ -66,12 +62,6 @@ fun SurveyMainMap(
   onFormGeometryTap: ((path: String) -> Unit)? = null,
   onEntityHover: ((entityId: String?) -> Unit)? = null,
 ) {
-  val place = uiState.selection.selectedPlace
-  LaunchedEffect(place?.id, place?.position, place?.targetZoom) {
-    if (place == null) return@LaunchedEffect
-    val focus = PlaceFraming.focus(place)
-    camera.run { it.fitBounds(focus.bounds, PlaceFocusPadding, focus.maxZoom) }
-  }
   val framed = uiState.offline.framedBounds
   LaunchedEffect(uiState.offline.framingEpoch) {
     if (framed == null) return@LaunchedEffect
@@ -115,17 +105,13 @@ private fun selectTapped(
   val clusterId = tappedId?.let(SurveyMapIds::clusterIdOf)
   when {
     tappedId == SurveyMapIds.USER || tappedId == SurveyMapIds.NAVIGATION -> {}
-    tappedId != null && SurveyMapIds.isPlace(tappedId) -> actions.clearSelectedPlace()
     clusterId != null -> {
-      actions.clearSelectedPlace()
       actions.selectCluster(clusterId)
     }
     entityId != null -> {
-      actions.clearSelectedPlace()
       actions.selectEntity(entityId)
     }
     else -> {
-      actions.clearSelectedPlace()
       actions.updateLayersSheetOpen(false)
       actions.selectCluster(null)
       if (collapseSheetOnBackgroundTap && uiState.isEntityBottomSheetExpanded) {

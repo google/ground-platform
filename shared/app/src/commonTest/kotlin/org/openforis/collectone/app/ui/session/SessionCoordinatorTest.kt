@@ -42,7 +42,8 @@ class SessionCoordinatorTest {
     val notices = holder.koin.get<NoticeRepository>()
     SessionCoordinator(holder, viewModels, notices, shell = object : SessionShell {}).close()
 
-    viewModels.surveyMap.selectPlace(checkNotNull(viewModels.surveyMap.findPlaceById(KARIMA)))
+    val entity = viewModels.dataCollection.uiState.value.survey.entities.first()
+    viewModels.surveyMapWayfinding.startNavigationToEntity(entity.id)
 
     assertNull(notices.notice.value)
   }
@@ -316,6 +317,5 @@ class SessionCoordinatorTest {
 
   private companion object {
     const val NYR_104 = "00000007-640e-5ed7-9874-4d6b6717f21d"
-    const val KARIMA = "place-karima-forest"
   }
 }

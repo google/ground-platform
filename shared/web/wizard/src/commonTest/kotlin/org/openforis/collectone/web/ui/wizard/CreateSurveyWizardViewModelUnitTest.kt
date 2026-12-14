@@ -31,7 +31,6 @@ import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
 import org.openforis.collectone.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.app.data.repository.LocalStoreTransactionRunner
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
-import org.openforis.collectone.app.data.repository.PlaceRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
@@ -86,7 +85,6 @@ class CreateSurveyWizardViewModelUnitTest {
         surveyEditorRepository = editorRepo,
         organizationRepository = organizations,
         authRepository = auth,
-        placeRepository = PlaceRepositoryImpl(store),
         libraryRepository = libraries,
         draftEditing = draftEditing,
       )

@@ -155,7 +155,7 @@ discard it (`isPromptingUnsavedDraft`).
     desk / interpretation modes), Purpose Packs from the organization and global
     libraries, starter templates (asking before replacing already-edited Forms),
     and optional program chips (such as **EU Deforestation Regulation (EUDR)**).
-3.  **Survey area** (`/survey-area`): Search, draw, or upload the survey area
+3.  **Survey area** (`/survey-area`): Draw or upload the survey area
     boundary; optional and skippable when the chosen collection mode does not
     require a survey area.
 4.  **Map features** (`/map-features`): Freeform field creation, importing a Map
@@ -369,7 +369,7 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     (which opens the **Survey editor**) lives inside the top-right **`⋮`**
     overflow menu alongside **Manage organizations**, **Admin panel**, **Send
     feedback**, and **About**.
--   **Left panel**: The searchable list of map features and places. Each map
+-   **Left panel**: The searchable list of map features. Each map
     feature is a single line: a geometry icon (point, line, polygon, or none
     for data table records), its label, and its marker circle (filled
     with the `marker-color`, holding the `marker-symbol`). Hover a row to see its status text. A small
@@ -706,9 +706,8 @@ the app shell returns to the dashboard (or surveys list on delete).
 Switching the active survey resets the session. Sample plot generation runs
 through `DraftSamplePlotGenerator` and `GenerateSamplePlotsUseCase` (progress and
 per-layer errors are part of `SampleGenerationState`; map features with
-Submissions block regenerating, counted from `SurveyRepository`), invites go
-through `InviteCollaboratorUseCase`, and place search for the survey area uses
-`PlaceRepository` directly. The map inside the Map layer editor and the survey
+Submissions block regenerating, counted from `SurveyRepository`), and invites go
+through `InviteCollaboratorUseCase`. The map inside the Map layer editor and the survey
 area **Draw** tab only need `MapFeatureEditor` (add a feature, replace its
 vertices), which `SurveyEditorActions` extends and the Draw tab backs with a
 scratch `SurveyAreaEditorViewModel.drawEditor`.

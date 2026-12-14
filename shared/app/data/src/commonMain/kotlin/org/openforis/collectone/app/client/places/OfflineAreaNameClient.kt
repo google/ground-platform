@@ -52,7 +52,7 @@ fun interface OfflineAreaNameClient {
 class MapboxOfflineAreaNameClient(
   httpClient: () -> HttpClient? = ::createPlacesHttpClient,
   private val accessToken: () -> String? = ::mapboxAccessToken,
-  private val timeoutMillis: Long = PlacesGeocoder.REQUEST_TIMEOUT_MS,
+  private val timeoutMillis: Long = MAPBOX_REQUEST_TIMEOUT_MS,
 ) : OfflineAreaNameClient {
   /** Created on the first lookup, not with the app's dependency graph. */
   private val httpClient: HttpClient? by lazy(httpClient)

@@ -24,15 +24,5 @@ import org.openforis.collectone.app.ui.listsearch.ListSearchViewModel
  * `koinViewModel()`. `appModules` (in `:shared:app`) includes it.
  */
 val listSearchModule: Module = module {
-  // Takes whether the client is always online (the web console) as an optional parameter.
-  viewModel { parameters ->
-    ListSearchViewModel(
-      surveyRepository = get(),
-      placeRepository = get(),
-      connectivityRepository = get(),
-      searchPlaces = get(),
-      isAlwaysOnline = parameters.getOrNull<Boolean>() ?: false,
-      savedState = get(),
-    )
-  }
+  viewModel { ListSearchViewModel(surveyRepository = get(), savedState = get()) }
 }

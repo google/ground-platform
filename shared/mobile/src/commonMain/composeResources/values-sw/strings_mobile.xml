@@ -163,10 +163,6 @@
     <item quantity="one">Ilisawazishwa mwisho: siku %1$d iliyopita</item>
     <item quantity="other">Ilisawazishwa mwisho: siku %1$d zilizopita</item>
   </plurals>
-  <!-- Notice when the device goes offline. %1$s: plural noun of the survey's map features. -->
-  <string name="mobile_notice_device_offline">Kifaa hakiko mtandaoni: utafutaji wa maeneo umezimwa. Inatafuta %1$s za ndani pekee.</string>
-  <!-- Notice when the device comes back online. -->
-  <string name="mobile_notice_device_online">Kifaa kiko mtandaoni: utafutaji wa maeneo umewashwa.</string>
   <!-- Notice when selecting the Places list tab offline. %1$s: plural noun of the survey's map features. -->
 
   <!-- Main survey screen: map controls -->

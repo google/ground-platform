@@ -14,14 +14,12 @@
  */
 package org.openforis.collectone.app.ui.session
 
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.ui.AppViewModels
 import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 
 /**
- * Intents of the searchable list of map features and places, applied to the session's [viewModels]:
- * the search to its `ListSearchViewModel`, selection and navigation to the map, and layers to the
- * dashboard.
+ * Intents of the searchable list of map features, applied to the session's [viewModels]: the search
+ * to its `ListSearchViewModel`, selection and navigation to the map, and layers to the dashboard.
  */
 class SessionSearchableListActions(private val viewModels: AppViewModels) : SearchableListActions {
   private val surveyMap = viewModels.surveyMap
@@ -38,11 +36,10 @@ class SessionSearchableListActions(private val viewModels: AppViewModels) : Sear
   override fun updateEntityBottomSheetExpanded(expanded: Boolean) =
     surveyMap.updateEntityBottomSheetExpanded(expanded)
 
-  /** Selecting a layer clears any selected map feature, submission, or place. */
+  /** Selecting a layer clears any selected map feature or submission. */
   override fun selectLayer(datasetId: String?) {
     viewModels.dashboard.selectLayer(datasetId)
     if (datasetId != null) {
-      surveyMap.clearSelectedPlace()
       viewModels.dataCollection.clearSelection()
     }
   }
@@ -57,23 +54,4 @@ class SessionSearchableListActions(private val viewModels: AppViewModels) : Sear
    * details, so both are visible.
    */
   override fun selectEntityFromList(entityId: String) = surveyMap.selectEntity(entityId)
-
-  override fun selectPlace(placeId: String) {
-    findPlace(placeId)?.let(surveyMap::selectPlace)
-  }
-
-  override fun toggleNavigationToPlace(placeId: String) {
-    if (surveyMap.uiState.value.isNavigatingToPlace(placeId)) {
-      viewModels.surveyMapWayfinding.stopNavigation()
-    } else {
-      findPlace(placeId)?.let(viewModels.surveyMapWayfinding::startNavigationToPlace)
-    }
-  }
-
-  /**
-   * The place with [placeId] among the list's matches and the geocoder's results, the survey's
-   * places, and the place selected or navigated to on the map.
-   */
-  private fun findPlace(placeId: String): SurveyPlaceItem? =
-    viewModels.listSearch.uiState.value.findPlace(placeId) ?: surveyMap.findPlaceById(placeId)
 }

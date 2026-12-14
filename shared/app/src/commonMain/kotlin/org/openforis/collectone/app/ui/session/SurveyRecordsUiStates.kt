@@ -34,7 +34,6 @@ import org.openforis.collectone.app.ui.dashboard.UploadsUiState
 import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsUiState
 import org.openforis.collectone.app.ui.datacollection.FormLauncher
-import org.openforis.collectone.app.ui.datacollection.PlaceListItem
 import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
 import org.openforis.collectone.app.ui.datacollection.SubmissionDetailsUiState
 import org.openforis.collectone.app.ui.datacollection.SurveyBottomSheetUiState
@@ -190,16 +189,15 @@ fun SurveyRecordsUiStates.surveyBottomSheetUiState(
 }
 
 /**
- * The searchable list of map features, data tables, and places. While a query or a status filter is
- * active every dataset shows expanded so matches are never hidden; collapsed datasets come back
- * once both are cleared.
+ * The searchable list of map features and data tables. While a query or a status filter is active
+ * every dataset shows expanded so matches are never hidden; collapsed datasets come back once both
+ * are cleared.
  */
 fun SurveyRecordsUiStates.searchableListUiState(badges: WayfindingBadges): SearchableListUiState =
   SearchableListUiState(
     surveyTitle = dataCollection.survey.activeSurveyTitle,
     surveyLocation = map.survey.surveyLocationLabel,
     query = listSearch.query,
-    isOnline = isOnline,
     isSheetExpanded = map.selection.isEntityBottomSheetExpanded,
     entitiesCountNoun = map.survey.activeEntitiesCountNoun,
     hasMapLayers =
@@ -223,15 +221,6 @@ fun SurveyRecordsUiStates.searchableListUiState(badges: WayfindingBadges): Searc
           badges.distanceAndBearingToEntity(entity.id)?.let { entity.id to it }
         }
         .toMap(),
-    places =
-      listSearch.places.map { place ->
-        PlaceListItem(
-          place = place,
-          isSelected = map.selection.selectedPlace?.id == place.id,
-          isNavigating = map.isNavigatingToPlace(place.id),
-          wayfinding = badges.distanceAndBearingToPlace(place),
-        )
-      },
   )
 
 /**

@@ -89,13 +89,12 @@ class MainSurveySearchBarTest {
 
       it.onNodeWithText("Search...").performClick()
       it.waitForIdle()
-      it.onNode(hasSetTextAction()).performTextInput("-0.421, 36.9505")
+      it.onNode(hasSetTextAction()).performTextInput("Kamau")
       it.waitForIdle()
 
-      // Full-screen search overlay opens and shows Places; the bottom sheet was NOT auto-expanded.
+      // Full-screen search overlay opens; the bottom sheet was NOT auto-expanded.
       it.onNodeWithTag(FULL_SCREEN_SEARCH_TAG).assertExists()
       assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
-      it.onNodeWithText("Coordinates (0.4210°S, 36.9505°E)").assertExists()
 
       // Tapping Back closes full-screen search and clears the query.
       it.onNodeWithContentDescription("Back").performClick()

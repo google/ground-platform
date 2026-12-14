@@ -24,7 +24,6 @@ import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalSto
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
-import org.openforis.collectone.app.data.repository.PlaceRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.SurveyEditorSamples
@@ -134,7 +133,6 @@ fun surveyEditorViewModel(
     surveyEditorRepository = editorRepository,
     organizationRepository = OrganizationRepositoryImpl(store),
     authRepository = AuthRepositoryImpl(),
-    placeRepository = PlaceRepositoryImpl(store),
     generateSamplePlots =
       GenerateSamplePlotsUseCase(
         samplingEngine = samplingEngine,
@@ -164,7 +162,6 @@ fun seededSurveyEditorViewModel(
     surveyEditorRepository = editorRepository,
     organizationRepository = OrganizationRepositoryImpl(store),
     authRepository = AuthRepositoryImpl(),
-    placeRepository = PlaceRepositoryImpl(store),
     libraryRepository = libraryRepository,
     draftEditing = draftEditing,
   )

@@ -31,7 +31,6 @@ import org.openforis.collectone.app.data.repository.InMemoryNavigationRepository
 import org.openforis.collectone.app.data.repository.InMemorySelectionRepository
 import org.openforis.collectone.app.data.repository.LocationRepositoryImpl
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
-import org.openforis.collectone.app.data.repository.PlaceRepositoryImpl
 import org.openforis.collectone.app.data.repository.SettingsRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.domain.error.DomainResult
@@ -73,7 +72,6 @@ class SurveyMapViewModelTest {
         organizationRepository = OrganizationRepositoryImpl(store),
         settingsRepository = settingsRepository,
         locationRepository = locationRepository,
-        placeRepository = PlaceRepositoryImpl(store),
         connectivityRepository = ConnectivityRepository(),
         clusterMapFeatures = ClusterMapFeaturesUseCase(),
         computeWayfindingNavigation = computeWayfinding,
@@ -305,25 +303,14 @@ class SurveyMapViewModelTest {
   }
 
   @Test
-  fun selectEntity_emitsEvent_bumpsEpoch_andClearsSelectedPlace() = runTest {
+  fun selectEntity_emitsEvent_andBumpsEpoch() = runTest {
     val f = Fixture()
     f.viewModel.events.test {
-      val place = assertNotNull(f.viewModel.findPlaceById("place-karima-forest"))
-      f.viewModel.selectPlace(place)
-      assertEquals("place-karima-forest", f.uiState.selection.selectedPlace?.id)
-      assertEquals(
-        SurveyMapEvent.PlaceSelected(place.resolvedForSelection()),
-        expectMostRecentItem(),
-      )
-      assertEquals(LocationLockState.PANNED, f.uiState.camera.locationLockState)
-      assertFalse(f.uiState.camera.isCameraFollowingUser)
-
       f.viewModel.updateLayersSheetOpen(true)
       f.viewModel.selectEntity("00000007-640e-5ed7-9874-4d6b6717f21d")
       assertEquals("00000007-640e-5ed7-9874-4d6b6717f21d", f.uiState.selection.selectedEntityId)
       assertEquals("00000007-640e-5ed7-9874-4d6b6717f21d", f.uiState.selectedEntity?.id)
       assertEquals(1L, f.uiState.selection.entitySelectionEpoch)
-      assertNull(f.uiState.selection.selectedPlace)
       assertFalse(f.uiState.isLayersSheetOpen)
       assertEquals(
         SurveyMapEvent.EntitySelected("00000007-640e-5ed7-9874-4d6b6717f21d"),
@@ -415,26 +402,6 @@ class SurveyMapViewModelTest {
       assertNull(f.uiState.wayfinding.navigationTargetKind)
       assertEquals(SurveyMapEvent.NavigationStopped, expectMostRecentItem())
     }
-  }
-
-  @Test
-  fun navigationToPlace_keepsTargetAfterPlaceDeselection() {
-    val f = Fixture()
-    f.wayfinding.updateUserGpsLocation(0.50f, 0.50f)
-    val place = assertNotNull(f.viewModel.findPlaceById("place-karima-forest"))
-    f.wayfinding.startNavigationToPlace(place)
-    assertTrue(f.uiState.isNavigatingToPlace("place-karima-forest"))
-    assertEquals("place-karima-forest", f.uiState.selection.selectedPlace?.id)
-
-    f.viewModel.clearSelectedPlace()
-    assertNull(f.uiState.selection.selectedPlace)
-    assertEquals(
-      NavigationTargetKind.PLACE,
-      assertNotNull(f.uiState.wayfinding.activeNavigation).targetKind,
-    )
-
-    f.wayfinding.stopNavigation()
-    assertNull(f.uiState.wayfinding.activeNavigation)
   }
 
   @Test

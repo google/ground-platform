@@ -119,7 +119,6 @@ class ComputeWayfindingNavigationUseCaseTest {
         entities = entities,
         allSubmissions = emptyList(),
         submissionGeometries = emptyList(),
-        findPlaceById = { null },
       )
     assertNotNull(navState)
     assertEquals(NavigationTargetKind.ENTITY, navState.targetKind)
@@ -132,7 +131,6 @@ class ComputeWayfindingNavigationUseCaseTest {
         entities = entities,
         allSubmissions = emptyList(),
         submissionGeometries = emptyList(),
-        findPlaceById = { null },
       )
     assertNull(noLocationState)
   }

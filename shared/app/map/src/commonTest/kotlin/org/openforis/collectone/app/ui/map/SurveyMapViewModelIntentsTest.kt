@@ -133,26 +133,6 @@ class SurveyMapViewModelIntentsTest {
   }
 
   @Test
-  fun selectPlace_pansToIt_andClampsItsZoom() = runTest {
-    val f = MapViewModelFixture()
-    val place = assertNotNull(f.viewModel.findPlaceById(SEEDED_PLACE_ID)).copy(targetZoom = 30f)
-    f.viewModel.events.test {
-      f.viewModel.updateLayersSheetOpen(true)
-      f.viewModel.selectPlace(place)
-      val selected = assertIs<SurveyMapEvent.PlaceSelected>(awaitItem()).place
-      assertEquals(SEEDED_PLACE_ID, f.uiState.selection.selectedPlace?.id)
-      assertFalse(f.uiState.isLayersSheetOpen)
-      assertTrue(f.uiState.camera.mapZoomDelta <= 3.2f)
-      assertEquals(
-        (selected.targetZoom - f.uiState.survey.anchor.zoom.toFloat()).coerceIn(
-          SurveyMapSession.PLACE_ZOOM_RANGE
-        ),
-        f.uiState.camera.mapZoomDelta,
-      )
-    }
-  }
-
-  @Test
   fun navigationToSubmission_selectsItsFeature_showsItsLayer_andToggles() = runTest {
     val f = MapViewModelFixture()
     f.wayfinding.updateUserGpsLocation(0.50f, 0.50f)
@@ -220,14 +200,6 @@ class SurveyMapViewModelIntentsTest {
     val toEntity = assertNotNull(f.wayfinding.distanceAndBearingToEntity(SEEDED_ENTITY_ID))
     assertNull(f.wayfinding.distanceAndBearingToEntity("unknown"))
     assertNull(f.wayfinding.distanceAndBearingToSubmission("unknown"))
-
-    val place = assertNotNull(f.viewModel.findPlaceById(SEEDED_PLACE_ID))
-    val (placeX, placeY) = f.uiState.survey.anchor.positionOf(place.position)
-    val toPlace = assertNotNull(f.wayfinding.distanceAndBearingToPlace(place))
-    assertEquals(
-      f.wayfinding.computeStraightLineVector(placeX, placeY).distanceMeters,
-      toPlace.distanceMeters,
-    )
 
     // Walking onto the feature brings the distance down.
     val entity = f.uiState.survey.entities.first { it.id == SEEDED_ENTITY_ID }

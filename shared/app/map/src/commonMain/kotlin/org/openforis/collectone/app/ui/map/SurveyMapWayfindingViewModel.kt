@@ -37,7 +37,6 @@ import org.openforis.collectone.app.domain.model.SubmissionFieldEntry
 import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyMapAnchor
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.showingLayerOf
 import org.openforis.collectone.app.domain.repository.LocationRepository
@@ -56,7 +55,6 @@ import org.openforis.collectone.app.resources.app_map_navigation_started_submiss
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.app.ui.text.coordinatesText
 import org.openforis.collectone.app.ui.text.formatDeviceCoordinatesLabel
-import org.openforis.collectone.app.ui.text.nameText
 import org.openforis.collectone.app.ui.text.toUiText
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
@@ -231,9 +229,6 @@ class SurveyMapWayfindingViewModel(
     )
   }
 
-  override fun distanceAndBearingToPlace(place: SurveyPlaceItem): StraightLineVector? =
-    computeWayfindingNavigation.vectorToPlace(wayfindingOrigin(), place)
-
   /** True if [field] in [submissionId] is a geometry question. */
   fun isSubmissionFieldGeometry(submissionId: String, field: SubmissionFieldEntry): Boolean =
     computeWayfindingNavigation.isSubmissionFieldGeometry(
@@ -264,7 +259,7 @@ class SurveyMapWayfindingViewModel(
     val entity = data.value.content.entities.firstOrNull { it.id == entityId } ?: return
     showLayerOf(entity)
     selectionRepository.update {
-      it.copy(entityId = entity.id, selectedPlace = null, selectedClusterId = null)
+      it.copy(entityId = entity.id, selectedClusterId = null)
     }
     navigationRepository.setTarget(NavigationTargetState(NavigationTargetKind.ENTITY, entity.id))
     val badge = wayfindingNoticeBadge(distanceAndBearingToEntity(entity.id))
@@ -282,7 +277,7 @@ class SurveyMapWayfindingViewModel(
     val parentEntity = current.content.entities.firstOrNull { it.id == sub.entityId }
     showLayerOf(parentEntity)
     selectionRepository.update {
-      it.copy(entityId = parentEntity?.id, selectedPlace = null, selectedClusterId = null)
+      it.copy(entityId = parentEntity?.id, selectedClusterId = null)
     }
     navigationRepository.setTarget(NavigationTargetState(NavigationTargetKind.SUBMISSION, sub.id))
     val badge = wayfindingNoticeBadge(distanceAndBearingToSubmission(sub.id))
@@ -295,22 +290,6 @@ class SurveyMapWayfindingViewModel(
         submissionId = sub.id,
         notice =
           Res.string.app_map_navigation_started_submission.toUiText(sub.formTitle, context, badge),
-      )
-    )
-  }
-
-  override fun startNavigationToPlace(place: SurveyPlaceItem) {
-    selectionRepository.update {
-      it.copy(entityId = null, selectedPlace = place, selectedClusterId = null)
-    }
-    navigationRepository.setTarget(
-      NavigationTargetState(NavigationTargetKind.PLACE, place.id, place = place)
-    )
-    val badge = wayfindingNoticeBadge(distanceAndBearingToPlace(place))
-    emit(
-      SurveyMapEvent.NavigationStarted(
-        submissionId = null,
-        notice = Res.string.app_map_navigation_started.toUiText(place.nameText(), badge),
       )
     )
   }
@@ -342,11 +321,6 @@ class SurveyMapWayfindingViewModel(
         entities = current.content.entities,
         allSubmissions = current.allSubmissions,
         submissionGeometries = current.content.submissionGeometries,
-        findPlaceById = { id ->
-          (target.place ?: selectionRepository.selection.value.selectedPlace)?.takeIf {
-            it.id == id
-          }
-        },
       ) ?: return
     val (nextX, nextY) =
       SimulatedGpsLocation.steppedToward(

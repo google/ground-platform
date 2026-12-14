@@ -19,7 +19,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
-import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -29,7 +28,6 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.app.testing.awaitItemMatching
 import org.openforis.collectone.app.testing.expectNoItemsWithin
 import org.openforis.collectone.mobile.services.ConnectivityMonitor
 import org.openforis.collectone.mobile.services.MonitorDeviceConnectivity
@@ -41,43 +39,12 @@ class MobileDeviceConnectivityTest {
   private val dataHolder = sampleDataHolder()
   private val state = MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = dataHolder)
 
-  /** Awaits the next notice, whose text loads asynchronously from the string resources. */
-  private suspend fun ReceiveTurbine<String?>.awaitNotice(): String? = awaitItemMatching {
-    it != null
-  }
-
   @Test
   fun goingOffline_marksTheAppOffline() {
     state.updateDeviceConnectivity(isOnline = false)
 
     assertFalse(dataHolder.connectivityRepository.isOnline())
     assertFalse(state.viewModels.surveyMap.uiState.value.selection.isOnline)
-  }
-
-  @Test
-  fun goingOffline_showsTheOfflineNotice() = runTest {
-    state.notices.show(null)
-
-    state.notices.notice.test {
-      state.updateDeviceConnectivity(isOnline = false)
-
-      val notice = awaitNotice()
-      assertTrue(notice?.startsWith("Device offline: Places search disabled.") == true, "$notice")
-    }
-  }
-
-  @Test
-  fun comingBackOnline_showsTheOnlineNotice() = runTest {
-    state.notices.notice.test {
-      state.updateDeviceConnectivity(isOnline = false)
-      awaitNotice()
-      state.notices.show(null)
-
-      state.updateDeviceConnectivity(isOnline = true)
-
-      assertTrue(state.viewModels.surveyMap.uiState.value.selection.isOnline)
-      assertEquals("Device online: Places API search enabled.", awaitNotice())
-    }
   }
 
   @Test

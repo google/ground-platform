@@ -131,13 +131,12 @@ class DataCollectionViewModelActionsTest {
       assertNull(f.uiState.selection.selectedSubmissionId)
       assertEquals(listOf(DataCollectionEvent.DetailsReturnedToProperties), takeReceivedItems())
 
-      // Selecting a submission geometry highlights its feature and closes place/layer overlays.
+      // Selecting a submission geometry highlights its feature and closes the layers sheet.
       f.viewModel.selectSubmissionGeometry(geom.id)
       assertEquals(geom.entityId, f.uiState.selection.selectedEntityId)
       assertEquals(geom.submissionId, f.uiState.selection.selectedSubmissionId)
       assertEquals(
         listOf(
-          DataCollectionEvent.PlaceSelectionCleared,
           DataCollectionEvent.EntityBottomSheetExpanded(true),
           DataCollectionEvent.LayersSheetClosed,
         ),

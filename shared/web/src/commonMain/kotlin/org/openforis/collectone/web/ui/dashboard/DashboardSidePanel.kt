@@ -47,7 +47,7 @@ internal val DashboardSidePanelTabWidth = 20.dp
 
 private val DashboardSidePanelTabHeight = 48.dp
 
-/** Left-hand panel holding [content] (the searchable list of map features and places). */
+/** Left-hand panel holding [content] (the searchable list of map features). */
 @Composable
 internal fun DashboardSidePanel(
   modifier: Modifier = Modifier,

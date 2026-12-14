@@ -254,8 +254,6 @@
   <!-- Badge on a language that is already supported by the survey. -->
   <string name="surveyeditor_language_added">បានបន្ថែម</string>
 
-  <!-- Fallback location label for an untitled survey in the survey area editor. -->
-  <string name="surveyeditor_details_area_default_location">ការស្ទង់មតិ</string>
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">តំបន់ស្ទង់មតិ *</string>
   <string name="surveyeditor_details_area_hint">វិសាលភាពភូមិសាស្ត្រ និងព្រំដែនសម្រាប់ការប្រមូលទិន្នន័យក្នុងការស្ទង់មតិនេះ។</string>
@@ -575,7 +573,6 @@
   <string name="surveyeditor_map_hint_select">អូសដើម្បីរំកិល • រមូរ ឬច្បិចដើម្បីពង្រីក • ចុចធាតុដើម្បីជ្រើសរើសវា</string>
 
   <!-- Survey area editor dialog (SurveyAreaEditor.kt). -->
-  <string name="surveyeditor_area_tab_search">ស្វែងរក</string>
   <string name="surveyeditor_area_tab_draw">គូរ</string>
   <string name="surveyeditor_area_tab_upload">ផ្ទុកឡើង</string>
   <string name="surveyeditor_area_title">តំបន់ស្ទង់មតិ</string>
@@ -589,22 +586,6 @@
   <plurals name="surveyeditor_area_vertices_count">
     <item quantity="other">%1$s ចំណុចកំពូល</item>
   </plurals>
-  <string name="surveyeditor_area_search_label">ស្វែងរកទីកន្លែង ឬបញ្ចូលកូអរដោនេ</string>
-  <!-- Example place names are from the default survey region. -->
-  <string name="surveyeditor_area_search_placeholder">ឧ. Nairobi, Othaya, Chinga Dam ឬ -0.419, 36.950</string>
-  <plurals name="surveyeditor_area_locations_found">
-    <item quantity="other">បានរកឃើញ %1$d ទីតាំង៖</item>
-  </plurals>
-  <string name="surveyeditor_area_searching_places">កំពុងស្វែងរកទីកន្លែង...</string>
-  <!-- %1$s is the search text the user typed. -->
-  <string name="surveyeditor_area_no_places_matching">គ្មានទីកន្លែងដែលត្រូវនឹង “%1$s” ទេ</string>
-  <!-- Category of a search result built from typed coordinates. -->
-  <string name="surveyeditor_area_custom_coordinates">កូអរដោនេផ្ទាល់ខ្លួន</string>
-  <string name="surveyeditor_area_direct_coordinates_input">ការបញ្ចូលកូអរដោនេដោយផ្ទាល់</string>
-  <!-- Source badge for results from the online places search. -->
-  <string name="surveyeditor_area_source_online">អនឡាញ</string>
-  <!-- Badge on the search result that is the current survey area. -->
-  <string name="surveyeditor_area_selected">បានជ្រើសរើស</string>
   <string name="surveyeditor_area_name">ឈ្មោះតំបន់</string>
   <string name="surveyeditor_area_draw_instructions">ចុចលើផែនទីដើម្បីដាក់ជ្រុងនៃព្រំដែន។ ចុចផ្នែកដែលមានស្រាប់ដើម្បីជ្រើសរើសវា បន្ទាប់មកអូសជ្រុងរបស់វាដើម្បីប្តូររាង។</string>
   <string name="surveyeditor_area_parts">ផ្នែក</string>

@@ -14,13 +14,11 @@
 package org.openforis.collectone.app.domain.model
 
 /**
- * Distinguishes whether straight-line navigation is targeting a Geospatial Entity, a Submission, or
- * a searched Place.
+ * Distinguishes whether straight-line navigation is targeting a Geospatial Entity or a Submission.
  */
 enum class NavigationTargetKind {
   ENTITY,
   SUBMISSION,
-  PLACE,
 }
 
 /**

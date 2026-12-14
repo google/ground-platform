@@ -23,7 +23,6 @@ import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
 import org.openforis.collectone.app.domain.repository.LibraryRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
-import org.openforis.collectone.app.domain.repository.PlaceRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
@@ -105,7 +104,6 @@ data class SurveyEditorViewModels(
       surveyEditorRepository: SurveyEditorRepository,
       organizationRepository: OrganizationRepository,
       authRepository: AuthRepository,
-      placeRepository: PlaceRepository,
       generateSamplePlots: GenerateSamplePlotsUseCase = GenerateSamplePlotsUseCase(),
       inviteCollaboratorUseCase: InviteCollaboratorUseCase = InviteCollaboratorUseCase(),
       dispatcher: CoroutineDispatcher = ViewModelDispatcher,
@@ -134,7 +132,6 @@ data class SurveyEditorViewModels(
             surveyEditorRepository = surveyEditorRepository,
             organizationRepository = organizationRepository,
             authRepository = authRepository,
-            placeRepository = placeRepository,
             draftEditing = draftEditing,
             generateSamplePlots = generateSamplePlots,
             dispatcher = dispatcher,
@@ -153,7 +150,6 @@ data class SurveyEditorViewModels(
             draftEditing = draftEditing,
             organizationRepository = organizationRepository,
             authRepository = authRepository,
-            placeRepository = placeRepository,
             libraryRepository = libraryRepository,
             settingsRepository = settingsRepository,
             loadDefaultNames = loadDefaultNames,

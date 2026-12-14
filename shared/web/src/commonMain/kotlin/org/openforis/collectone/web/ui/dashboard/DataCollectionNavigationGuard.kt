@@ -20,7 +20,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.map.SurveyMapActions
@@ -47,8 +46,8 @@ internal val DataCollectionUiState.isActivelyFillingForm: Boolean
 
 /**
  * Coordinates discard confirmation when the user attempts to close the form or navigate away
- * (selecting another map feature, layer, place, starting another form, or leaving the dashboard
- * page) while actively filling out a data collection form.
+ * (selecting another map feature, layer, starting another form, or leaving the dashboard page)
+ * while actively filling out a data collection form.
  */
 internal class DataCollectionExitGuard(
   private val currentState: () -> DataCollectionUiState,
@@ -124,10 +123,6 @@ internal class GuardedSurveyMapActions(
       delegate.selectCluster(null)
     }
   }
-
-  override fun selectPlace(place: SurveyPlaceItem) {
-    guard.guardNavigation { delegate.selectPlace(place) }
-  }
 }
 
 internal class GuardedSearchableListActions(
@@ -144,10 +139,6 @@ internal class GuardedSearchableListActions(
     } else {
       delegate.selectLayer(null)
     }
-  }
-
-  override fun selectPlace(placeId: String) {
-    guard.guardNavigation { delegate.selectPlace(placeId) }
   }
 }
 

@@ -94,9 +94,9 @@ import org.openforis.collectone.ui.geo.MapStatusChipSize
  * - A basemap preview card ([BasemapPreviewCard]) that opens the layers sheet
  *   ([LayersControlSheet]) to select the basemap
  * - A unified persistent bottom sheet (`SurveyPersistentBottomSheetContent`) that peeks with the
- *   active survey title and area name by default, expands into the searchable list of map layers,
- *   data tables, and places, and transitions in-place to `EntityBottomSheetCard` when a map feature
- *   is selected.
+ *   active survey title and area name by default, expands into the searchable list of map layers
+ *   and data tables, and transitions in-place to `EntityBottomSheetCard` when a map feature is
+ *   selected.
  *
  * In the area selection mode ([MainSurveyUiState.offlineAreaSelection]), the map stays mounted with
  * its camera, the sheet, search bar, chips, and buttons hide, and [OfflineAreaSelectionOverlay]

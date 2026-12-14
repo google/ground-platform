@@ -52,8 +52,8 @@ import org.openforis.collectone.ui.geo.GeoPointMapViewportState
 
 /**
  * The main survey map (mobile map view and web dashboard): the visible map features, clusters,
- * navigation, GPS location, a place picked from search, and optional form geometry overlays and
- * in-progress drawing ([draftGeometry], [formGeometries]).
+ * navigation, GPS location, and optional form geometry overlays and in-progress drawing
+ * ([draftGeometry], [formGeometries]).
  *
  * [camera] is hoisted so screens can frame selections with it. When [collapseSheetOnBackgroundTap]
  * is `true` (mobile bottom sheet host), tapping the empty map first collapses an expanded sheet

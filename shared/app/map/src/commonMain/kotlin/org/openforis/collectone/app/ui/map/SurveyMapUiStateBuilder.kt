@@ -17,7 +17,6 @@ import org.openforis.collectone.app.domain.model.LayerSourceType
 import org.openforis.collectone.app.domain.model.MapFeatureCluster
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.StraightLineNavigationState
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.toClusterFeatures
 import org.openforis.collectone.app.domain.repository.DeviceLocationSnapshot
 import org.openforis.collectone.app.domain.repository.NavigationTargetState
@@ -64,17 +63,13 @@ internal class SurveyMapUiStateBuilder(
           entitySelectionEpoch = selection.entitySelectionEpoch,
           isEntityBottomSheetExpanded = session.isEntityBottomSheetExpanded,
           selectedClusterId = selection.selectedClusterId,
-          selectedPlace =
-            selection.selectedPlaceId?.let {
-              findPlaceById(it, data, selection, navigationTarget)
-            },
           isOnline = data.isOnline,
         ),
       wayfinding =
         SurveyMapWayfindingState(
           navigationTargetKind = navigationTarget?.kind,
           navigationTargetId = navigationTarget?.targetId,
-          activeNavigation = activeNavigation(data, selection, location, navigationTarget),
+          activeNavigation = activeNavigation(data, location, navigationTarget),
         ),
     )
   }
@@ -176,7 +171,6 @@ internal class SurveyMapUiStateBuilder(
   /** The navigation line to [navigationTarget], or `null` when not navigating or unresolved. */
   fun activeNavigation(
     data: SurveyMapData,
-    selection: SelectionState,
     location: DeviceLocationSnapshot,
     navigationTarget: NavigationTargetState?,
   ): StraightLineNavigationState? {
@@ -196,21 +190,6 @@ internal class SurveyMapUiStateBuilder(
       entities = data.entities,
       allSubmissions = data.allSubmissions,
       submissionGeometries = data.submissionGeometries,
-      findPlaceById = { findPlaceById(it, data, selection, navigationTarget) },
     )
   }
 }
-
-/**
- * Resolves a place by [placeId]: the selected place first, then the navigation target (both are
- * snapshots, so they survive the search results changing), then the survey's local places.
- */
-internal fun findPlaceById(
-  placeId: String,
-  data: SurveyMapData,
-  selection: SelectionState,
-  navigationTarget: NavigationTargetState?,
-): SurveyPlaceItem? =
-  selection.selectedPlace?.takeIf { it.id == placeId }
-    ?: navigationTarget?.place?.takeIf { it.id == placeId }
-    ?: data.localPlaces.firstOrNull { it.id == placeId }

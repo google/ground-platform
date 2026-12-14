@@ -60,7 +60,7 @@ internal const val DASHBOARD_RIGHT_CARD_TAG = "dashboard-right-card"
 /**
  * Main page of the Collect One web dashboard (`#dashboard`).
  * - **Left**: A collapsible side panel with the searchable list of map features (one line per
- *   record) and places ([BottomSheetSearchableListContent]). Drag its right border to resize it
+ *   record, [BottomSheetSearchableListContent]). Drag its right border to resize it
  *   ([SidePanelSeparator], width kept in [DashboardUiState.sidePanelWidthDp]); the tab centered on
  *   that border collapses it, and the same tab at the map's left edge expands it again
  *   ([DashboardSidePanelToggleTab]).

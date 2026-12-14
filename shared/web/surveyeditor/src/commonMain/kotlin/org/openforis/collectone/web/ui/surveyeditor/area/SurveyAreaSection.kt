@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Map
@@ -47,12 +46,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.ui.SurfaceAlphas
 import org.openforis.collectone.ui.controls.OutlinedButton
 import org.openforis.collectone.ui.controls.OutlinedCard
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.surveyeditor_details_area_default_location
 import org.openforis.collectone.web.resources.surveyeditor_details_area_edit
 import org.openforis.collectone.web.resources.surveyeditor_details_area_empty_hint
 import org.openforis.collectone.web.resources.surveyeditor_details_area_empty_title
@@ -69,8 +66,6 @@ import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
 fun SurveyAreaSection(
   uiState: SurveyEditorUiState,
   actions: SurveyDetailsActions,
-  localPlaces: List<SurveyPlaceItem>,
-  searchPlaces: PlaceSearch,
   isError: Boolean = !uiState.isReadOnly && uiState.detailsIssues.isNotEmpty(),
 ) =
   SurveyAreaSection(
@@ -79,11 +74,8 @@ fun SurveyAreaSection(
         surveyId = uiState.survey.surveyId,
         details = uiState.details,
         lifecycleState = uiState.survey.lifecycleState,
-        localPlaces = uiState.context.localPlaces,
       ),
     actions = actions,
-    localPlaces = localPlaces,
-    searchPlaces = searchPlaces,
     isError = isError,
   )
 
@@ -91,8 +83,6 @@ fun SurveyAreaSection(
 fun SurveyAreaSection(
   uiState: SurveyDetailsUiState,
   actions: SurveyDetailsActions,
-  localPlaces: List<SurveyPlaceItem>,
-  searchPlaces: PlaceSearch,
   isError: Boolean = !uiState.isReadOnly && uiState.detailsIssues.isNotEmpty(),
 ) {
   val area = uiState.details.surveyArea
@@ -100,14 +90,7 @@ fun SurveyAreaSection(
 
   if (showEditor && !uiState.isReadOnly) {
     SurveyAreaEditorDialog(
-      surveyId = uiState.details.surveyId,
-      surveyLocationLabel =
-        uiState.details.title.ifBlank {
-          stringResource(Res.string.surveyeditor_details_area_default_location)
-        },
       current = area,
-      localPlaces = localPlaces,
-      searchPlaces = searchPlaces,
       onSave = { newArea -> actions.setSurveyArea(newArea) },
       onDismiss = { showEditor = false },
     )

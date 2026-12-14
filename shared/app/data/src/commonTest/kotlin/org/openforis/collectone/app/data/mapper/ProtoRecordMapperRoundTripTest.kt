@@ -23,15 +23,12 @@ import org.openforis.collectone.app.domain.model.ImpactEventType
 import org.openforis.collectone.app.domain.model.MutationLogItem
 import org.openforis.collectone.app.domain.model.MutationOperationKind
 import org.openforis.collectone.app.domain.model.MutationSyncState
-import org.openforis.collectone.app.domain.model.PlaceSource
 import org.openforis.collectone.app.domain.model.SubmissionFieldEntry
 import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.LatLng
-import org.openforis.collectone.map.LngLatBounds
 import org.openforis.collectone.proto.forms.GeoPoint
 
 class ProtoRecordMapperRoundTripTest {
@@ -230,29 +227,6 @@ class ProtoRecordMapperRoundTripTest {
     val proto = ProtoRecordMapper.geometryPolygonToProto(polygon)
 
     assertEquals(polygon, ProtoRecordMapper.geometryPolygonFromProto(proto))
-  }
-
-  @Test
-  fun place_roundTrips() {
-    val place =
-      SurveyPlaceItem(
-        id = "place-1",
-        name = "Nyeri",
-        categoryLabel = "Town",
-        regionSubtitle = "Nyeri County, Kenya",
-        normalizedX = 0.5f,
-        normalizedY = 0.5f,
-        zoomDelta = 1.5f,
-        position = LatLng(-0.4198, 36.9512),
-        bounds = LngLatBounds(36.90, -0.46, 37.00, -0.38),
-        targetZoom = 12f,
-        mapboxPlaceId = "mapbox-place-1",
-        source = PlaceSource.PLACES_API,
-      )
-
-    val proto = ProtoRecordMapper.placeToProto(place)
-
-    assertEquals(place, ProtoRecordMapper.placeFromProto(proto))
   }
 
   @Test

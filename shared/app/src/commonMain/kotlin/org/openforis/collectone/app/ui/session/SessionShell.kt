@@ -40,7 +40,7 @@ interface SessionShell {
    */
   fun onSignedOutElsewhere() {}
 
-  /** A map feature or place was selected, so the map should be visible. */
+  /** A map feature was selected, so the map should be visible. */
   fun onMapShown() {}
 
   /** Straight-line navigation started, so the survey map should be visible. */

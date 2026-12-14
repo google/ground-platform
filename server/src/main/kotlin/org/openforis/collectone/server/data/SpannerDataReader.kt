@@ -24,7 +24,6 @@ import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.ImpactEvent
 import org.openforis.collectone.proto.data.MutationLogRecord
-import org.openforis.collectone.proto.data.PlaceRecord
 import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.library.ConceptDef
@@ -45,8 +44,8 @@ import org.openforis.collectone.proto.userdata.UserDataSeed
  *
  * Records are `PROTO` columns decoded with Wire, with `commit_timestamp` taken from the row's
  * `CommitTs` column rather than the stored message. Lookups by an ID that isn't a UUID find nothing
- * instead of failing, since every key column is a UUID. Places and mutation log examples come from
- * [seed], not Spanner.
+ * instead of failing, since every key column is a UUID. Mutation log examples come from [seed], not
+ * Spanner.
  */
 internal open class SpannerDataReader(
   internal val ctx: ReadContext,
@@ -288,8 +287,6 @@ internal open class SpannerDataReader(
     all("SELECT Record, CommitTs FROM AuditRecords") {
       decode(AuditRecord.ADAPTER, it).copy(commit_timestamp = it.commitTs())
     }
-
-  override fun places(): List<PlaceRecord> = seed.places
 
   override fun mutationLogs(): List<MutationLogRecord> = seed.mutation_logs
 

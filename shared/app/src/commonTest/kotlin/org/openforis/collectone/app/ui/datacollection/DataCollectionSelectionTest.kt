@@ -71,7 +71,6 @@ class DataCollectionSelectionTest {
       assertEquals(geom.entityId, f.uiState.selection.selectedEntityId)
       assertEquals(
         listOf(
-          DataCollectionEvent.PlaceSelectionCleared,
           DataCollectionEvent.EntityBottomSheetExpanded(true),
           DataCollectionEvent.LayersSheetClosed,
         ),

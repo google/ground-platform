@@ -21,7 +21,6 @@ import kotlinx.coroutines.withContext
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.app.domain.model.Organization as DomainOrganization
-import org.openforis.collectone.proto.data.ListPlacesRequest
 import org.openforis.collectone.proto.survey.GetOrganizationRequest
 import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyState
@@ -59,7 +58,6 @@ internal suspend fun GrpcSyncDataSource.fetchInitialSync(store: LocalStore): Ini
     val overviewsDeferred = async {
       pages.fullList { pages.overviewsPage(syncToken = "", pageToken = it) }
     }
-    val placesDeferred = async { grpcClient.listPlaces(ListPlacesRequest()) }
     val mutationLogsDeferred = async {
       pages.fullList { pages.mutationLogsPage(syncToken = "", pageToken = it) }
     }
@@ -94,7 +92,6 @@ internal suspend fun GrpcSyncDataSource.fetchInitialSync(store: LocalStore): Ini
       fullSurveys = fullSurveys ?: fullSurveysDeferred.awaitAll(),
       entities = entitiesDeferred.associate { (sid, deferred) -> sid to deferred.await() },
       submissions = submissionsDeferred.associate { (sid, deferred) -> sid to deferred.await() },
-      placesResponse = placesDeferred.await(),
       mutationLogs = mutationLogsDeferred.await(),
     )
   }

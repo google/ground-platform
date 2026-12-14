@@ -22,8 +22,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import org.jetbrains.compose.resources.StringResource
-import org.openforis.collectone.app.domain.model.PlaceSource
-import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
@@ -45,7 +43,6 @@ import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_area_shapefile_coming_soon
 import org.openforis.collectone.web.resources.surveyeditor_area_tab_draw
-import org.openforis.collectone.web.resources.surveyeditor_area_tab_search
 import org.openforis.collectone.web.resources.surveyeditor_area_tab_upload
 import org.openforis.collectone.web.ui.common.TextFilePickResult
 
@@ -54,7 +51,6 @@ internal const val MAX_DRAW_EDIT_VERTICES = 2_000
 
 /** Tabs of the survey area editor. */
 enum class SurveyAreaEditorTab(val label: StringResource) {
-  SEARCH(Res.string.surveyeditor_area_tab_search),
   DRAW(Res.string.surveyeditor_area_tab_draw),
   UPLOAD(Res.string.surveyeditor_area_tab_upload),
 }
@@ -64,7 +60,7 @@ data class UploadedGeometry(val fileName: String, val result: GeoReadResult)
 
 /** Immutable UI state for [SurveyAreaEditorViewModel]. */
 data class SurveyAreaEditorUiState(
-  val tab: SurveyAreaEditorTab = SurveyAreaEditorTab.SEARCH,
+  val tab: SurveyAreaEditorTab = SurveyAreaEditorTab.DRAW,
   val drawName: String = "Drawn area",
   val partsDataset: EntityDataset,
   val upload: UploadedGeometry? = null,
@@ -105,8 +101,8 @@ data class SurveyAreaEditorUiState(
 }
 
 /**
- * ViewModel of the survey area editor (everything except the place search, which lives in the
- * composable). Plain and platform-independent so the Draw and Upload flows can be unit tested.
+ * ViewModel of the survey area editor. Plain and platform-independent so the Draw and Upload flows
+ * can be unit tested.
  *
  * The Draw tab edits parts as polygon features via [drawEditor], so it reuses the Map layer
  * editor's drawing and vertex-editing interaction (`InteractiveLayerMapCard`).
@@ -250,57 +246,4 @@ class SurveyAreaEditorViewModel(
       )
     }
   }
-}
-
-/** Converts a [SurveyPlaceItem] to a single-part [SurveyArea] from its bounding box. */
-internal fun placeToSurveyArea(place: SurveyPlaceItem): SurveyArea {
-  val lat = place.position.latitude
-  val lng = place.position.longitude
-  val bounds = place.bounds
-  val boundary =
-    if (bounds != null) {
-      val minLng = bounds.west
-      val maxLng = bounds.east
-      val minLat = bounds.south
-      val maxLat = bounds.north
-      // If a country bounding box spans global bounds [-180, 180], restrict the boundary
-      // polygon to reasonable geographic extent centered around the place center
-      // so it does not wrap the whole globe into an invalid full-world box.
-      if (maxLng - minLng >= 350.0) {
-        val spanLat = (maxLat - minLat).coerceAtLeast(10.0)
-        val halfLng = (spanLat * 1.4).coerceAtMost(35.0)
-        listOf(
-          LatLng.coerced(maxLat, lng - halfLng),
-          LatLng.coerced(maxLat, lng + halfLng),
-          LatLng.coerced(minLat, lng + halfLng),
-          LatLng.coerced(minLat, lng - halfLng),
-        )
-      } else {
-        listOf(
-          LatLng(maxLat, minLng),
-          LatLng(maxLat, maxLng),
-          LatLng(minLat, maxLng),
-          LatLng(minLat, minLng),
-        )
-      }
-    } else {
-      val delta = 0.015
-      listOf(
-        LatLng.coerced(lat + delta, lng - delta),
-        LatLng.coerced(lat + delta, lng + delta),
-        LatLng.coerced(lat - delta, lng + delta),
-        LatLng.coerced(lat - delta, lng - delta),
-      )
-    }
-  return SurveyArea(
-    name = place.name,
-    parts = listOf(boundary),
-    center = LatLng(lat, lng),
-    zoom = place.targetZoom.toDouble(),
-    source =
-      when (place.source) {
-        PlaceSource.PLACES_API -> SurveyAreaSource.PlaceSearch
-        null -> SurveyAreaSource.Coordinates
-      },
-  )
 }

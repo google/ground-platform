@@ -62,8 +62,8 @@ import org.openforis.collectone.ui.controls.Surface
 
 /**
  * Interactive Straight-Line Navigation HUD Banner shown below the top search bar on the Map View
- * whenever straight-line navigation to a Geospatial Entity (`NavigationTargetKind.ENTITY`), Place
- * (`NavigationTargetKind.PLACE`), or Form Submission (`NavigationTargetKind.SUBMISSION`) is active.
+ * whenever straight-line navigation to a Geospatial Entity (`NavigationTargetKind.ENTITY`) or Form
+ * Submission (`NavigationTargetKind.SUBMISSION`) is active.
  */
 @Composable
 internal fun StraightLineNavigationHudBanner(
@@ -78,7 +78,6 @@ internal fun StraightLineNavigationHudBanner(
   val accentColor =
     when (navState.targetKind) {
       NavigationTargetKind.ENTITY -> colors.tertiaryContainer
-      NavigationTargetKind.PLACE -> colors.secondaryContainer
       NavigationTargetKind.SUBMISSION -> colors.inversePrimary
     }
 

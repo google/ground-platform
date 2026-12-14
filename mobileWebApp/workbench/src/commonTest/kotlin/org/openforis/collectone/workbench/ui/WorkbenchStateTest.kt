@@ -412,11 +412,10 @@ class WorkbenchStateTest {
 
     workbench.updateAirplaneMode(true)
     assertFalse(mobile.viewModels.surveyMap.uiState.value.selection.isOnline)
-    assertTrue(mobile.viewModels.listSearch.uiState.value.places.isEmpty())
   }
 
   @Test
-  fun airplaneModeOnSignIn_doesNotEmitPlacesNoticesAndClearsOnReconnect() {
+  fun airplaneModeOnSignIn_showsNoConnectivityNoticeAndClearsOnReconnect() {
     val workbench =
       WorkbenchState(
         MobileAppState(initialRoute = MobileRoute.SignIn, dataHolder = sampleDataHolder())

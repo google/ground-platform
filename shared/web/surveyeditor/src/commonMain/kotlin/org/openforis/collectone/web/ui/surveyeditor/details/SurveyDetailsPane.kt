@@ -128,8 +128,6 @@ internal fun SurveyDetailsPane(
       SurveyAreaSection(
         uiState = uiState,
         actions = detailsActions,
-        localPlaces = uiState.localPlaces,
-        searchPlaces = detailsActions::searchPlaces,
       )
     }
 
