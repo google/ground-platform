@@ -15,10 +15,15 @@
  */
 
 .title {
-  margin-top: 45px;
+  margin: 24px 0 4px;
   overflow-wrap: anywhere;
+
+  div {
+    margin-bottom: 4px;
+  }
 }
 
 .description {
+  margin-top: 0;
   margin-bottom: 45px;
 }

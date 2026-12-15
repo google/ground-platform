@@ -57,7 +57,7 @@
     color: #727970;
     display: flex;
     flex-direction: column;
-    font-size: 12px;
+    font: var(--mat-sys-label-small);
     padding-top: 50%;
 
     .mat-icon-container {

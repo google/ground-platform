@@ -80,7 +80,7 @@
         overflow-wrap: anywhere;
         margin-top: 60px;
         margin-bottom: 8px;
-        line-height: 28px;
+        line-height: var(--mat-sys-headline-small-line-height);
         /* Inside auto layout */
         flex: none;
         order: 0;

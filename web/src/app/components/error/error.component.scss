@@ -24,15 +24,11 @@
     align-items: center;
 
     h1 {
-      font-size: 22px;
-      font-weight: 500;
-      line-height: 28px;
+      font: var(--mat-sys-title-large);
     }
 
     h2 {
-      font-size: 14px;
-      font-weight: 400;
-      line-height: 20px;
+      font: var(--mat-sys-body-medium);
     }
   }
 }

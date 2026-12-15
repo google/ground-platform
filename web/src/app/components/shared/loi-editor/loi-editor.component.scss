@@ -35,12 +35,10 @@
         flex-direction: column;
         gap: 12px;
         color: #202124;
-        font-size: 14px;
-        font-weight: 500;
+        font: var(--mat-sys-body-medium);
 
         div:first-child {
-          font-size: 16px;
-          font-weight: 700;
+          font: var(--mat-sys-title-medium);
         }
       }
 

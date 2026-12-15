@@ -18,6 +18,10 @@
   margin: 0 16px;
   width: 262px;
 
+  &:not(.collapsed) {
+    padding-top: 0;
+  }
+
   &.collapsed {
     width: auto;
   }

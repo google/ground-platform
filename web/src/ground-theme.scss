@@ -67,6 +67,7 @@ $theme: m3-theme.$light-theme;
 // @include mat.app-background();
 
 html {
+  @include mat.system-level-typography($theme, m3-theme.$typescale-overrides);
   @include mat.all-component-themes($theme);
 
   // Custom component themes

@@ -25,6 +25,10 @@
 
     .tree-node-selected {
       background-color: rgba(mat.get-theme-color($theme, on-surface), 0.12);
+
+      .loi-name {
+        color: mat.get-theme-color($theme, secondary, 10);
+      }
     }
   }
 }
@@ -35,9 +39,10 @@
   }
 
   .loi-submission-count {
-    font: mat.get-theme-typography($theme, label-small, font);
+    font: mat.get-theme-typography($theme, body-small, font);
   }
 
+  .loi-tree-node:hover .loi-name,
   .loi-tree-node.tree-node-selected .loi-name {
     font-weight: 700;
   }
