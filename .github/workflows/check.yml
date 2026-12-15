@@ -55,6 +55,27 @@ jobs:
         if: ${{ !cancelled() }}
         run: bash buildLogic/scripts/no-non-null-assert-check.sh --check
 
+  # The unit tests of the build logic (the proto schema handler). buildLogic is a build of its own,
+  # so this needs none of the modules.
+  build-logic:
+    name: build logic tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Run build logic tests
+        run: ./gradlew -p buildLogic test --console=plain
+
   # The server tests that need the Spanner emulator. Its unit tests (in-memory fake store) run with
   # the coverage report in kmp-tests.
   server:
