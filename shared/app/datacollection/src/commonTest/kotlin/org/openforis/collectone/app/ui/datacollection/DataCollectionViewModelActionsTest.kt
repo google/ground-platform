@@ -33,9 +33,7 @@ import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.testing.takeReceivedItems
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.proto.forms.DataType
-import org.openforis.collectone.ui.MapDrawingKind
 import org.openforis.collectone.ui.WorkbenchExampleForm
-import org.openforis.collectone.ui.addMapDrawingVertex
 
 /**
  * Multiplatform unit tests for [DataCollectionViewModel], [DataCollectionUiState], and the QR code
@@ -416,7 +414,7 @@ class DataCollectionViewModelActionsTest {
       ctrl.formState.fieldStates.values
         .first { it.dataType == DataType.TYPE_GEOPOINT }
         .canonicalPath
-    ctrl.addMapDrawingVertex(geoPath, MapDrawingKind.POINT, -0.41, 36.95)
+    ctrl.updateGeoPoint(geoPath, -0.41, 36.95)
     assertTrue(f.uiState.openForm.formGeometryOverlays.any { it.path == geoPath })
 
     f.sharing.openEntityQrCode(target.id)

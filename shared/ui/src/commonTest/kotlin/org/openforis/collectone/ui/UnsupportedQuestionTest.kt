@@ -35,8 +35,6 @@ import org.openforis.collectone.proto.forms.PrimaryInstance
 import org.openforis.collectone.proto.forms.RecordSchema
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.forms.ViewDef
-import org.openforis.collectone.ui.compact.CompactQuestionStatus
-import org.openforis.collectone.ui.compact.compactQuestionStatus
 
 /**
  * Questions saved before their type was removed (a range slider, a ranking, and an upload of
@@ -92,19 +90,6 @@ class UnsupportedQuestionTest {
 
     assertNull(controller.control("/data/report").mediaCapture)
     assertNull(controller.control("/data/memo").mediaCapture)
-  }
-
-  @Test
-  fun legacyQuestions_countAsSkippedInTheCompactRunner() {
-    val controller = FormRunnerViewModel(formDef = legacyForm, variant = FormVariant.WEB)
-
-    for (path in legacyPaths) {
-      assertEquals(
-        CompactQuestionStatus.SKIPPED,
-        compactQuestionStatus(controller.control(path), isSkipped = false, FormVariant.WEB),
-        path,
-      )
-    }
   }
 
   @Test

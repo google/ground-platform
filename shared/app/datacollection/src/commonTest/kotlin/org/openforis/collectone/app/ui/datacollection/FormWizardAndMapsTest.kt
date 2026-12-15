@@ -162,18 +162,16 @@ class FormWizardAndMapsTest {
     val steps = controller.steps
 
     assertFalse(isEntityRefStep(null))
-    assertFalse(isWizardStepEntityRef(null))
     assertFalse(isGeometryStep(null))
 
     val targetStep = steps.first { isEntityRefStep(it) }
-    assertTrue(isWizardStepEntityRef(targetStep))
     assertFalse(isGeometryStep(targetStep))
 
     val geoStep = steps.first { isGeometryStep(it) }
     assertFalse(isEntityRefStep(geoStep))
 
     val plainStep = steps.first { !isEntityRefStep(it) && !isGeometryStep(it) }
-    assertFalse(isWizardStepEntityRef(plainStep))
+    assertFalse(isEntityRefStep(plainStep))
   }
 
   @Test

@@ -21,7 +21,6 @@
   <string name="forms_cancel">Cancelar</string>
   <string name="forms_submit">Enviar</string>
   <!-- Button that skips an optional question without answering it. -->
-  <string name="forms_skip">Pular</string>
   <!-- Button / badge that opens an answer for editing. -->
   <string name="forms_edit">Editar</string>
   <!-- Button that clears the current answer. -->
@@ -29,7 +28,6 @@
   <string name="forms_undo">Desfazer</string>
   <string name="forms_redo">Refazer</string>
   <!-- Button that finishes drawing a geometry on the map. -->
-  <string name="forms_done">Concluído</string>
   <!-- Confirm button of the date picker dialog. -->
   <string name="forms_ok">OK</string>
   <!-- Confirms adding a new choice option typed by the collector. -->
@@ -38,19 +36,12 @@
   <string name="forms_no">Não</string>
 
   <!-- Fallback title of a form that has no title in the compact (web) layout. -->
-  <string name="forms_untitled_form">Formulário</string>
   <!-- Fallback title of a form that has no title in the mobile runner. -->
   <string name="forms_untitled_survey_form">Formulário da pesquisa</string>
   <!-- Title of the final review step; also the submit button label while answers still need review. -->
   <string name="forms_review_and_submit">Revisar e enviar</string>
   <!-- Compact layout progress. %1$d = settled (answered or skipped) questions, %2$d = total questions. -->
-  <string name="forms_progress_answered_of_total">%1$d de %2$d respondidas</string>
-  <string name="forms_expand_all">Expandir tudo</string>
-  <string name="forms_collapse_all">Recolher tudo</string>
   <!-- Footer progress segments, joined with " • ". %1$d = number of questions. -->
-  <string name="forms_progress_answered_count">%1$d respondidas</string>
-  <string name="forms_progress_skipped_count">%1$d puladas</string>
-  <string name="forms_progress_pending_count">%1$d pendentes</string>
   <!-- Mobile app bar subtitle on the final review step. %1$d = number of questions in the form. -->
   <plurals name="forms_review_and_finalize_summary">
     <item quantity="one">Revisar e finalizar (%1$d pergunta)</item>
@@ -85,15 +76,8 @@
   <string name="forms_badge_calculated">Calculado</string>
   <string name="forms_badge_read_only">Somente leitura</string>
   <!-- Collapsed card summary of a question the collector skipped. -->
-  <string name="forms_status_skipped">Pulada</string>
   <!-- Collapsed card summary of a question with no answer yet. -->
-  <string name="forms_status_not_answered">Não respondida</string>
   <!-- Screen reader descriptions of a question's status icon. -->
-  <string name="forms_status_answered">Respondida</string>
-  <string name="forms_status_pending">Pendente</string>
-  <string name="forms_status_needs_attention">Requer atenção</string>
-  <string name="forms_collapse_question">Recolher pergunta</string>
-  <string name="forms_expand_question">Expandir pergunta</string>
   <!-- Generic stand-in for a question that has no label. -->
   <string name="forms_this_question">Esta pergunta</string>
   <!-- Shown when a photo can't answer the question and no reason is given. -->
@@ -234,18 +218,6 @@
   <string name="forms_clear_all_vertices">Limpar todos os vértices</string>
 
   <!-- Drawing geometry on the host's map (web) -->
-  <string name="forms_map_instruction_point">Clique no mapa para posicionar este ponto.</string>
-  <string name="forms_map_instruction_line">Clique no mapa para adicionar os vértices da linha, em ordem (pelo menos 2).</string>
-  <string name="forms_map_instruction_polygon">Clique no mapa para adicionar os cantos do polígono, em ordem (pelo menos 3), e depois clique novamente no primeiro canto para fechá-lo.</string>
-  <string name="forms_map_unfinished_point">Posicione este ponto antes de enviar: clique no mapa ou cancele o desenho.</string>
-  <string name="forms_map_unfinished_line">Conclua esta linha antes de enviar: adicione pelo menos 2 vértices ou cancele o desenho.</string>
-  <string name="forms_map_unfinished_polygon">Conclua esta forma antes de enviar: clique novamente no primeiro canto para fechá-la ou cancele o desenho.</string>
-  <string name="forms_map_no_point">Nenhum ponto ainda</string>
-  <string name="forms_map_point_placed">Ponto posicionado</string>
-  <string name="forms_drawing_on_map">Desenhando no mapa</string>
-  <string name="forms_draw_on_map">Desenhar no mapa</string>
-  <string name="forms_redraw">Redesenhar</string>
-  <string name="forms_zoom_to_fit">Ajustar zoom</string>
 
   <!-- Shown on a cascading choice question. %1$s = label of the question it depends on. -->
   <string name="forms_select_parent_first">Primeiro selecione uma resposta para "%1$s"</string>

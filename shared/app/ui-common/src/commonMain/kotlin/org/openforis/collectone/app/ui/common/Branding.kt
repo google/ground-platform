@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -66,9 +65,6 @@ import org.openforis.collectone.ui.controls.clickable
 
 /** Label displayed on the demo ribbon across all Mobile and Web pages. */
 const val DEMO_BADGE_TEXT = "DEMO"
-
-/** Label displayed on UI components that are only visible to platform administrators. */
-const val ADMIN_ONLY_BADGE_TEXT = "Admin only"
 
 /** Copyright year displayed in the attribution line ([ContributorsAttributionText]). */
 const val DEMO_ATTRIBUTION_COPYRIGHT_YEAR = 2026
@@ -145,20 +141,6 @@ fun DemoBadge(modifier: Modifier = Modifier) {
       )
     }
   }
-}
-
-/**
- * Compact admin shield icon flagging UI components that are only available to platform
- * administrators, making it clear not all users can see them.
- */
-@Composable
-fun AdminOnlyBadge(modifier: Modifier = Modifier) {
-  Icon(
-    imageVector = Icons.Outlined.AdminPanelSettings,
-    contentDescription = ADMIN_ONLY_BADGE_TEXT,
-    tint = MaterialTheme.colorScheme.tertiary,
-    modifier = modifier.size(18.dp),
-  )
 }
 
 /**

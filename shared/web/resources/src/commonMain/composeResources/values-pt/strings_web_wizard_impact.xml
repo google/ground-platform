@@ -153,12 +153,6 @@
   <string name="wizard_draft_badge">Rascunho</string>
   <string name="wizard_draft_mode_body">Ao clicar em Criar pesquisa, a pesquisa é aberta no mapa principal no modo Rascunho para que você possa inspecionar a área de estudo e as camadas ou abrir o Editor de pesquisas antes que os coletores de dados a vejam. Quando estiver tudo pronto para publicar, abra o Editor de pesquisas, clique no selo de status Rascunho ao lado do nome da pesquisa e selecione Publicar pesquisa.</string>
 
-  <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <!-- CARE principle "C". -->
-  <!-- CARE principle "A". -->
-  <!-- CARE principle "R". -->
-  <!-- CARE principle "E", as checked in the wizard. -->
-  <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
   <string name="wizard_consent_title">Termos de consentimento e governança para coletores de dados</string>
   <string name="wizard_consent_supporting">Exija que os coletores de dados revisem e aceitem termos personalizados de Consentimento Livre, Prévio e Informado (CLPI) ou do projeto antes de abrir a pesquisa.</string>
   <string name="wizard_consent_terms_label">Termos de consentimento exibidos aos coletores de dados</string>

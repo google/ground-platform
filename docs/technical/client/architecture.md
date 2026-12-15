@@ -464,10 +464,7 @@ text (`PdfReportStrings.load()`) when they're generated, and their ViewModels ge
 coroutine. Lists of names sort as they're shown. Language pickers (mobile Settings and Sign in, web
 header) show each language by its native name and list them in `LanguageOption.NATIVE_NAME_ORDER`:
 by that name, lower-cased, in Unicode order, the same in every language and on every platform
-(Latin-script names alphabetically, then Thai, Lao, and Khmer). The country picker lists countries
-by their name in the current language with the platform's collation for it
-(`countriesInDisplayOrder`: `java.text.Collator` on the JVM, `Intl.Collator` in the browser);
-English keeps the order of `Countries.all`.
+(Latin-script names alphabetically, then Thai, Lao, and Khmer).
 
 
 ## Summary Checklist for Code Reviews

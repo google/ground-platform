@@ -151,12 +151,6 @@
   <string name="wizard_draft_badge">ฉบับร่าง</string>
   <string name="wizard_draft_mode_body">การคลิก "สร้างแบบสำรวจ" จะเปิดแบบสำรวจบนแผนที่หลักในโหมดฉบับร่าง เพื่อให้คุณตรวจสอบพื้นที่ศึกษาและชั้นข้อมูล หรือเปิดเครื่องมือแก้ไขแบบสำรวจก่อนที่ผู้เก็บข้อมูลจะเห็น เมื่อพร้อมเปิดใช้งานจริง ให้เปิดเครื่องมือแก้ไขแบบสำรวจ คลิกป้ายสถานะ "ฉบับร่าง" ถัดจากชื่อแบบสำรวจ แล้วเลือก "เผยแพร่แบบสำรวจ"</string>
 
-  <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <!-- CARE principle "C". -->
-  <!-- CARE principle "A". -->
-  <!-- CARE principle "R". -->
-  <!-- CARE principle "E", as checked in the wizard. -->
-  <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
   <string name="wizard_consent_title">เงื่อนไขความยินยอมและธรรมาภิบาลสำหรับผู้เก็บข้อมูล</string>
   <string name="wizard_consent_supporting">กำหนดให้ผู้เก็บข้อมูลอ่านและยอมรับเงื่อนไขความยินยอมโดยอิสระ ล่วงหน้า และได้รับการบอกกล่าว (FPIC) หรือเงื่อนไขโครงการที่กำหนดเองก่อนเปิดแบบสำรวจ</string>
   <string name="wizard_consent_terms_label">เงื่อนไขความยินยอมที่แสดงต่อผู้เก็บข้อมูล</string>

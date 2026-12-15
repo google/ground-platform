@@ -21,7 +21,6 @@
   <string name="forms_cancel">Annuler</string>
   <string name="forms_submit">Soumettre</string>
   <!-- Button that skips an optional question without answering it. -->
-  <string name="forms_skip">Ignorer</string>
   <!-- Button / badge that opens an answer for editing. -->
   <string name="forms_edit">Modifier</string>
   <!-- Button that clears the current answer. -->
@@ -29,7 +28,6 @@
   <string name="forms_undo">Annuler</string>
   <string name="forms_redo">Rétablir</string>
   <!-- Button that finishes drawing a geometry on the map. -->
-  <string name="forms_done">Terminé</string>
   <!-- Confirm button of the date picker dialog. -->
   <string name="forms_ok">OK</string>
   <!-- Confirms adding a new choice option typed by the collector. -->
@@ -38,19 +36,12 @@
   <string name="forms_no">Non</string>
 
   <!-- Fallback title of a form that has no title in the compact (web) layout. -->
-  <string name="forms_untitled_form">Formulaire</string>
   <!-- Fallback title of a form that has no title in the mobile runner. -->
   <string name="forms_untitled_survey_form">Formulaire d’enquête</string>
   <!-- Title of the final review step; also the submit button label while answers still need review. -->
   <string name="forms_review_and_submit">Vérifier et soumettre</string>
   <!-- Compact layout progress. %1$d = settled (answered or skipped) questions, %2$d = total questions. -->
-  <string name="forms_progress_answered_of_total">%1$d sur %2$d traitées</string>
-  <string name="forms_expand_all">Tout développer</string>
-  <string name="forms_collapse_all">Tout réduire</string>
   <!-- Footer progress segments, joined with " • ". %1$d = number of questions. -->
-  <string name="forms_progress_answered_count">%1$d répondues</string>
-  <string name="forms_progress_skipped_count">%1$d ignorées</string>
-  <string name="forms_progress_pending_count">%1$d en attente</string>
   <!-- Mobile app bar subtitle on the final review step. %1$d = number of questions in the form. -->
   <plurals name="forms_review_and_finalize_summary">
     <item quantity="one">Vérifier et finaliser (%1$d question)</item>
@@ -84,15 +75,8 @@
   <string name="forms_badge_calculated">Calculée</string>
   <string name="forms_badge_read_only">Lecture seule</string>
   <!-- Collapsed card summary of a question the collector skipped. -->
-  <string name="forms_status_skipped">Ignorée</string>
   <!-- Collapsed card summary of a question with no answer yet. -->
-  <string name="forms_status_not_answered">Sans réponse</string>
   <!-- Screen reader descriptions of a question's status icon. -->
-  <string name="forms_status_answered">Répondue</string>
-  <string name="forms_status_pending">En attente</string>
-  <string name="forms_status_needs_attention">À vérifier</string>
-  <string name="forms_collapse_question">Réduire la question</string>
-  <string name="forms_expand_question">Développer la question</string>
   <!-- Generic stand-in for a question that has no label. -->
   <string name="forms_this_question">Cette question</string>
   <!-- Shown when a photo can't answer the question and no reason is given. -->
@@ -222,18 +206,6 @@
   <string name="forms_clear_all_vertices">Effacer tous les sommets</string>
 
   <!-- Drawing geometry on the host's map (web) -->
-  <string name="forms_map_instruction_point">Cliquez sur la carte pour placer ce point.</string>
-  <string name="forms_map_instruction_line">Cliquez sur la carte pour ajouter les sommets de la ligne, dans l’ordre (au moins 2).</string>
-  <string name="forms_map_instruction_polygon">Cliquez sur la carte pour ajouter les sommets du polygone, dans l’ordre (au moins 3), puis cliquez de nouveau sur le premier sommet pour le fermer.</string>
-  <string name="forms_map_unfinished_point">Placez ce point avant de soumettre : cliquez sur la carte ou annulez le dessin.</string>
-  <string name="forms_map_unfinished_line">Terminez cette ligne avant de soumettre : ajoutez au moins 2 sommets ou annulez le dessin.</string>
-  <string name="forms_map_unfinished_polygon">Terminez cette forme avant de soumettre : cliquez de nouveau sur le premier sommet pour la fermer ou annulez le dessin.</string>
-  <string name="forms_map_no_point">Aucun point pour l’instant</string>
-  <string name="forms_map_point_placed">Point placé</string>
-  <string name="forms_drawing_on_map">Dessin sur la carte en cours</string>
-  <string name="forms_draw_on_map">Dessiner sur la carte</string>
-  <string name="forms_redraw">Redessiner</string>
-  <string name="forms_zoom_to_fit">Ajuster le zoom</string>
 
   <!-- Shown on a cascading choice question. %1$s = label of the question it depends on. -->
   <string name="forms_select_parent_first">Sélectionnez d’abord une réponse pour « %1$s »</string>

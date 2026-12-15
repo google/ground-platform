@@ -81,10 +81,6 @@ internal fun unauthenticated(message: String, cause: Throwable? = null): StatusE
 internal fun failedPrecondition(message: String): StatusException =
   StatusException(Status.FAILED_PRECONDITION.withDescription(message))
 
-/** A `RESOURCE_EXHAUSTED` [StatusException] described by [message]. */
-internal fun resourceExhausted(message: String): StatusException =
-  StatusException(Status.RESOURCE_EXHAUSTED.withDescription(message))
-
 /**
  * Maps failures of RPC handlers to gRPC statuses, for whole calls ([toStatusException]) and for
  * single `SyncChanges` scopes ([scopeErrorCode]):

@@ -15,10 +15,7 @@
 
 package org.openforis.collectone.ui
 
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -209,17 +206,10 @@ class ChoiceOptionColorStyleTest {
   }
 
   @Test
-  fun selectOneAndCompactRunner_renderColorBorderedCardSwatchAndCollapsedPill() = runComposeUiTest {
+  fun selectOneAndMobileRunner_renderColorBorderedCardSwatch() = runComposeUiTest {
     val controller = FormRunnerViewModel(landUseColorFormDef())
 
-    setContent {
-      MaterialTheme {
-        CompactFormRunner(
-          controller = controller,
-          modifier = Modifier.verticalScroll(rememberScrollState()),
-        )
-      }
-    }
+    setContent { MaterialTheme { MobileFormRunner(controller = controller) } }
 
     // Colored options render a card bordered in their color and a rounded swatch badge, with no
     // accent stripe down the left edge

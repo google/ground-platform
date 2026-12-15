@@ -21,7 +21,6 @@
   <string name="forms_cancel">Ghairi</string>
   <string name="forms_submit">Wasilisha</string>
   <!-- Button that skips an optional question without answering it. -->
-  <string name="forms_skip">Ruka</string>
   <!-- Button / badge that opens an answer for editing. -->
   <string name="forms_edit">Hariri</string>
   <!-- Button that clears the current answer. -->
@@ -29,7 +28,6 @@
   <string name="forms_undo">Tendua</string>
   <string name="forms_redo">Rudia</string>
   <!-- Button that finishes drawing a geometry on the map. -->
-  <string name="forms_done">Nimemaliza</string>
   <!-- Confirm button of the date picker dialog. -->
   <string name="forms_ok">Sawa</string>
   <!-- Confirms adding a new choice option typed by the collector. -->
@@ -38,19 +36,12 @@
   <string name="forms_no">Hapana</string>
 
   <!-- Fallback title of a form that has no title in the compact (web) layout. -->
-  <string name="forms_untitled_form">Fomu</string>
   <!-- Fallback title of a form that has no title in the mobile runner. -->
   <string name="forms_untitled_survey_form">Fomu ya utafiti</string>
   <!-- Title of the final review step; also the submit button label while answers still need review. -->
   <string name="forms_review_and_submit">Kagua na uwasilishe</string>
   <!-- Compact layout progress. %1$d = settled (answered or skipped) questions, %2$d = total questions. -->
-  <string name="forms_progress_answered_of_total">%1$d kati ya %2$d yamejibiwa</string>
-  <string name="forms_expand_all">Panua yote</string>
-  <string name="forms_collapse_all">Kunja yote</string>
   <!-- Footer progress segments, joined with " • ". %1$d = number of questions. -->
-  <string name="forms_progress_answered_count">%1$d yamejibiwa</string>
-  <string name="forms_progress_skipped_count">%1$d yamerukwa</string>
-  <string name="forms_progress_pending_count">%1$d yanasubiri</string>
   <!-- Mobile app bar subtitle on the final review step. %1$d = number of questions in the form. -->
   <plurals name="forms_review_and_finalize_summary">
     <item quantity="one">Kagua na ukamilishe (swali %1$d)</item>
@@ -84,15 +75,8 @@
   <string name="forms_badge_calculated">Imekokotolewa</string>
   <string name="forms_badge_read_only">Kusoma tu</string>
   <!-- Collapsed card summary of a question the collector skipped. -->
-  <string name="forms_status_skipped">Limerukwa</string>
   <!-- Collapsed card summary of a question with no answer yet. -->
-  <string name="forms_status_not_answered">Halijajibiwa</string>
   <!-- Screen reader descriptions of a question's status icon. -->
-  <string name="forms_status_answered">Limejibiwa</string>
-  <string name="forms_status_pending">Linasubiri</string>
-  <string name="forms_status_needs_attention">Linahitaji kushughulikiwa</string>
-  <string name="forms_collapse_question">Kunja swali</string>
-  <string name="forms_expand_question">Panua swali</string>
   <!-- Generic stand-in for a question that has no label. -->
   <string name="forms_this_question">Swali hili</string>
   <!-- Shown when a photo can't answer the question and no reason is given. -->
@@ -222,18 +206,6 @@
   <string name="forms_clear_all_vertices">Futa vipeo vyote</string>
 
   <!-- Drawing geometry on the host's map (web) -->
-  <string name="forms_map_instruction_point">Bofya ramani ili kuweka nukta hii.</string>
-  <string name="forms_map_instruction_line">Bofya ramani ili kuongeza vipeo vya mstari, kwa mpangilio (angalau 2).</string>
-  <string name="forms_map_instruction_polygon">Bofya ramani ili kuongeza pembe za poligoni, kwa mpangilio (angalau 3), kisha bofya tena pembe ya kwanza ili kuifunga.</string>
-  <string name="forms_map_unfinished_point">Weka nukta hii kabla ya kuwasilisha: bofya ramani, au ghairi mchoro.</string>
-  <string name="forms_map_unfinished_line">Kamilisha mstari huu kabla ya kuwasilisha: ongeza angalau vipeo 2, au ghairi mchoro.</string>
-  <string name="forms_map_unfinished_polygon">Kamilisha umbo hili kabla ya kuwasilisha: bofya tena pembe ya kwanza ili kulifunga, au ghairi mchoro.</string>
-  <string name="forms_map_no_point">Bado hakuna nukta</string>
-  <string name="forms_map_point_placed">Nukta imewekwa</string>
-  <string name="forms_drawing_on_map">Inachora kwenye ramani</string>
-  <string name="forms_draw_on_map">Chora kwenye ramani</string>
-  <string name="forms_redraw">Chora upya</string>
-  <string name="forms_zoom_to_fit">Kuza ili kutoshea</string>
 
   <!-- Shown on a cascading choice question. %1$s = label of the question it depends on. -->
   <string name="forms_select_parent_first">Chagua jibu la '%1$s' kwanza</string>

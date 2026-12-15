@@ -153,12 +153,6 @@
   <string name="wizard_draft_badge">Brouillon</string>
   <string name="wizard_draft_mode_body">Cliquer sur Créer l’enquête ouvre l’enquête sur la carte principale en mode Brouillon : vous pouvez ainsi examiner votre zone d’étude et vos couches, ou ouvrir l’éditeur d’enquête, avant que les collecteurs de données ne la voient. Lorsque vous êtes prêt à la mettre en ligne, ouvrez l’éditeur d’enquête, cliquez sur le badge d’état Brouillon à côté du nom de l’enquête, puis sélectionnez Publier l’enquête.</string>
 
-  <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <!-- CARE principle "C". -->
-  <!-- CARE principle "A". -->
-  <!-- CARE principle "R". -->
-  <!-- CARE principle "E", as checked in the wizard. -->
-  <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
   <string name="wizard_consent_title">Consentement des collecteurs de données et conditions de gouvernance</string>
   <string name="wizard_consent_supporting">Exigez que les collecteurs de données lisent et acceptent des conditions personnalisées de consentement préalable, libre et éclairé (CPLE) ou propres au projet avant d’ouvrir l’enquête.</string>
   <string name="wizard_consent_terms_label">Conditions de consentement présentées aux collecteurs de données</string>

@@ -151,12 +151,6 @@
   <string name="wizard_draft_badge">ສະບັບຮ່າງ</string>
   <string name="wizard_draft_mode_body">ການກົດ ສ້າງແບບສຳຫຼວດ ຈະເປີດແບບສຳຫຼວດໃນແຜນທີ່ຫຼັກໃນໂໝດສະບັບຮ່າງ ເພື່ອໃຫ້ທ່ານກວດເບິ່ງພື້ນທີ່ສຶກສາ ແລະ ຊັ້ນຕ່າງໆ ຫຼື ເປີດຕົວແກ້ໄຂແບບສຳຫຼວດ ກ່ອນທີ່ຜູ້ເກັບຂໍ້ມູນຈະເຫັນ. ເມື່ອພ້ອມເປີດໃຊ້ງານ ໃຫ້ເປີດຕົວແກ້ໄຂແບບສຳຫຼວດ, ກົດປ້າຍສະຖານະ ສະບັບຮ່າງ ຂ້າງຊື່ແບບສຳຫຼວດ ແລ້ວເລືອກ ເຜີຍແຜ່ແບບສຳຫຼວດ.</string>
 
-  <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <!-- CARE principle "C". -->
-  <!-- CARE principle "A". -->
-  <!-- CARE principle "R". -->
-  <!-- CARE principle "E", as checked in the wizard. -->
-  <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
   <string name="wizard_consent_title">ເງື່ອນໄຂການຍິນຍອມ ແລະ ການກຳກັບດູແລສຳລັບຜູ້ເກັບຂໍ້ມູນ</string>
   <string name="wizard_consent_supporting">ກຳນົດໃຫ້ຜູ້ເກັບຂໍ້ມູນອ່ານ ແລະ ຍອມຮັບເງື່ອນໄຂການຍິນຍອມໂດຍເສລີ, ລ່ວງໜ້າ ແລະ ໄດ້ຮັບແຈ້ງຂໍ້ມູນ (FPIC) ແບບກຳນົດເອງ ຫຼື ເງື່ອນໄຂໂຄງການ ກ່ອນເປີດແບບສຳຫຼວດ.</string>
   <string name="wizard_consent_terms_label">ເງື່ອນໄຂການຍິນຍອມທີ່ສະແດງໃຫ້ຜູ້ເກັບຂໍ້ມູນ</string>

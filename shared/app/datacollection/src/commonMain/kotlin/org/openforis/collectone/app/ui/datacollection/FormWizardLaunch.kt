@@ -92,6 +92,3 @@ fun isGeometryStep(step: FormWizardStep?): Boolean =
     DataType.TYPE_GEOSHAPE -> true
     else -> false
   }
-
-/** Returns `true` if [step] is an `entityref` question step; see [isEntityRefStep]. */
-fun isWizardStepEntityRef(step: FormWizardStep?): Boolean = isEntityRefStep(step)

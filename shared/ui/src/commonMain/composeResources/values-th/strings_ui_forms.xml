@@ -21,7 +21,6 @@
   <string name="forms_cancel">ยกเลิก</string>
   <string name="forms_submit">ส่ง</string>
   <!-- Button that skips an optional question without answering it. -->
-  <string name="forms_skip">ข้าม</string>
   <!-- Button / badge that opens an answer for editing. -->
   <string name="forms_edit">แก้ไข</string>
   <!-- Button that clears the current answer. -->
@@ -29,7 +28,6 @@
   <string name="forms_undo">เลิกทำ</string>
   <string name="forms_redo">ทำซ้ำ</string>
   <!-- Button that finishes drawing a geometry on the map. -->
-  <string name="forms_done">เสร็จแล้ว</string>
   <!-- Confirm button of the date picker dialog. -->
   <string name="forms_ok">ตกลง</string>
   <!-- Confirms adding a new choice option typed by the collector. -->
@@ -38,19 +36,12 @@
   <string name="forms_no">ไม่</string>
 
   <!-- Fallback title of a form that has no title in the compact (web) layout. -->
-  <string name="forms_untitled_form">แบบฟอร์ม</string>
   <!-- Fallback title of a form that has no title in the mobile runner. -->
   <string name="forms_untitled_survey_form">แบบฟอร์มสำรวจ</string>
   <!-- Title of the final review step; also the submit button label while answers still need review. -->
   <string name="forms_review_and_submit">ตรวจทานและส่ง</string>
   <!-- Compact layout progress. %1$d = settled (answered or skipped) questions, %2$d = total questions. -->
-  <string name="forms_progress_answered_of_total">ตอบแล้ว %1$d จาก %2$d</string>
-  <string name="forms_expand_all">ขยายทั้งหมด</string>
-  <string name="forms_collapse_all">ยุบทั้งหมด</string>
   <!-- Footer progress segments, joined with " • ". %1$d = number of questions. -->
-  <string name="forms_progress_answered_count">ตอบแล้ว %1$d</string>
-  <string name="forms_progress_skipped_count">ข้ามแล้ว %1$d</string>
-  <string name="forms_progress_pending_count">รอดำเนินการ %1$d</string>
   <!-- Mobile app bar subtitle on the final review step. %1$d = number of questions in the form. -->
   <plurals name="forms_review_and_finalize_summary">
     <item quantity="other">ตรวจทานและยืนยัน (%1$d คำถาม)</item>
@@ -83,15 +74,8 @@
   <string name="forms_badge_calculated">คำนวณอัตโนมัติ</string>
   <string name="forms_badge_read_only">อ่านอย่างเดียว</string>
   <!-- Collapsed card summary of a question the collector skipped. -->
-  <string name="forms_status_skipped">ข้ามแล้ว</string>
   <!-- Collapsed card summary of a question with no answer yet. -->
-  <string name="forms_status_not_answered">ยังไม่ได้ตอบ</string>
   <!-- Screen reader descriptions of a question's status icon. -->
-  <string name="forms_status_answered">ตอบแล้ว</string>
-  <string name="forms_status_pending">รอดำเนินการ</string>
-  <string name="forms_status_needs_attention">ต้องตรวจสอบ</string>
-  <string name="forms_collapse_question">ยุบคำถาม</string>
-  <string name="forms_expand_question">ขยายคำถาม</string>
   <!-- Generic stand-in for a question that has no label. -->
   <string name="forms_this_question">คำถามนี้</string>
   <!-- Shown when a photo can't answer the question and no reason is given. -->
@@ -210,18 +194,6 @@
   <string name="forms_clear_all_vertices">ล้างจุดยอดทั้งหมด</string>
 
   <!-- Drawing geometry on the host's map (web) -->
-  <string name="forms_map_instruction_point">คลิกบนแผนที่เพื่อวางจุดนี้</string>
-  <string name="forms_map_instruction_line">คลิกบนแผนที่เพื่อเพิ่มจุดยอดของเส้นตามลำดับ (อย่างน้อย 2 จุด)</string>
-  <string name="forms_map_instruction_polygon">คลิกบนแผนที่เพื่อเพิ่มมุมของรูปหลายเหลี่ยมตามลำดับ (อย่างน้อย 3 จุด) แล้วคลิกมุมแรกอีกครั้งเพื่อปิดรูป</string>
-  <string name="forms_map_unfinished_point">วางจุดนี้ก่อนส่ง: คลิกบนแผนที่ หรือยกเลิกการวาด</string>
-  <string name="forms_map_unfinished_line">วาดเส้นนี้ให้เสร็จก่อนส่ง: เพิ่มจุดยอดอย่างน้อย 2 จุด หรือยกเลิกการวาด</string>
-  <string name="forms_map_unfinished_polygon">วาดรูปนี้ให้เสร็จก่อนส่ง: คลิกมุมแรกอีกครั้งเพื่อปิดรูป หรือยกเลิกการวาด</string>
-  <string name="forms_map_no_point">ยังไม่มีจุด</string>
-  <string name="forms_map_point_placed">วางจุดแล้ว</string>
-  <string name="forms_drawing_on_map">กำลังวาดบนแผนที่</string>
-  <string name="forms_draw_on_map">วาดบนแผนที่</string>
-  <string name="forms_redraw">วาดใหม่</string>
-  <string name="forms_zoom_to_fit">ซูมให้พอดี</string>
 
   <!-- Shown on a cascading choice question. %1$s = label of the question it depends on. -->
   <string name="forms_select_parent_first">เลือกคำตอบสำหรับ '%1$s' ก่อน</string>

@@ -151,12 +151,6 @@
   <string name="wizard_draft_badge">សេចក្តីព្រាង</string>
   <string name="wizard_draft_mode_body">ការចុច បង្កើតការស្ទង់មតិ នឹងបើកការស្ទង់មតិនៅលើផែនទីមេក្នុងរបៀបសេចក្តីព្រាង ដើម្បីឱ្យអ្នកអាចពិនិត្យតំបន់សិក្សា និងស្រទាប់ ឬបើកកម្មវិធីកែការស្ទង់មតិ មុនពេលអ្នកប្រមូលទិន្នន័យមើលឃើញវា។ នៅពេលអ្នករួចរាល់ដើម្បីដាក់ឱ្យដំណើរការ សូមបើកកម្មវិធីកែការស្ទង់មតិ ចុចស្លាកស្ថានភាព សេចក្តីព្រាង នៅជាប់ឈ្មោះការស្ទង់មតិ ហើយជ្រើសរើស បោះពុម្ពផ្សាយការស្ទង់មតិ។</string>
 
-  <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <!-- CARE principle "C". -->
-  <!-- CARE principle "A". -->
-  <!-- CARE principle "R". -->
-  <!-- CARE principle "E", as checked in the wizard. -->
-  <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
   <string name="wizard_consent_title">លក្ខខណ្ឌយល់ព្រម និងអភិបាលកិច្ចសម្រាប់អ្នកប្រមូលទិន្នន័យ</string>
   <string name="wizard_consent_supporting">តម្រូវឱ្យអ្នកប្រមូលទិន្នន័យពិនិត្យ និងទទួលយកលក្ខខណ្ឌការយល់ព្រមដោយសេរី ជាមុន និងមានព័ត៌មានគ្រប់គ្រាន់ (FPIC) ឬលក្ខខណ្ឌគម្រោងផ្ទាល់ខ្លួន មុនពេលបើកការស្ទង់មតិ។</string>
   <string name="wizard_consent_terms_label">លក្ខខណ្ឌយល់ព្រមដែលបង្ហាញដល់អ្នកប្រមូលទិន្នន័យ</string>

@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -55,7 +54,6 @@ class DemoBrandingTest {
   @Test
   fun demoBadgeAndDevToolsFooterRenderInStaging() = runDesktopComposeUiTest {
     assertEquals("DEMO", DEMO_BADGE_TEXT)
-    assertEquals("Admin only", ADMIN_ONLY_BADGE_TEXT)
     assertEquals(2026, DEMO_ATTRIBUTION_COPYRIGHT_YEAR)
     assertEquals("The Open Foris Ground Contributors", DEMO_ATTRIBUTION_CONTRIBUTORS_LABEL)
     assertEquals(
@@ -71,7 +69,6 @@ class DemoBrandingTest {
       MaterialTheme {
         Column {
           DemoBadge()
-          AdminOnlyBadge()
           DevToolsFooterBar(
             onOpenDevTools = { devToolsClicks++ },
             environment = AppEnvironment.STAGING,
@@ -81,7 +78,6 @@ class DemoBrandingTest {
     }
 
     onNodeWithText("DEMO").assertExists()
-    onNodeWithContentDescription("Admin only").assertExists()
     onNodeWithText("Dev tools").assertDoesNotExist()
     onNodeWithText(DEV_TOOLS_FOOTER_LABEL).assertDoesNotExist()
     onNodeWithText(

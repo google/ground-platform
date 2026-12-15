@@ -153,12 +153,6 @@
   <string name="wizard_draft_badge">Rasimu</string>
   <string name="wizard_draft_mode_body">Kubofya Unda utafiti hufungua utafiti kwenye ramani kuu katika hali ya Rasimu ili uweze kukagua eneo lako la utafiti na matabaka au kufungua Kihariri cha utafiti kabla wakusanyaji data hawajauona. Ukiwa tayari kuuzindua, fungua Kihariri cha utafiti, bofya beji ya hali ya Rasimu karibu na jina la utafiti, na uchague Chapisha utafiti.</string>
 
-  <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <!-- CARE principle "C". -->
-  <!-- CARE principle "A". -->
-  <!-- CARE principle "R". -->
-  <!-- CARE principle "E", as checked in the wizard. -->
-  <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
   <string name="wizard_consent_title">Ridhaa ya mkusanyaji data na masharti ya utawala</string>
   <string name="wizard_consent_supporting">Wahitaji wakusanyaji data kukagua na kukubali masharti maalum ya Ridhaa Huru, ya Awali na yenye Taarifa (FPIC) au ya mradi kabla ya kufungua utafiti.</string>
   <string name="wizard_consent_terms_label">Masharti ya ridhaa yanayoonyeshwa kwa wakusanyaji data</string>

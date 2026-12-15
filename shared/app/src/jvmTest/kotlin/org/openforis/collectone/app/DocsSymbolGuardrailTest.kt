@@ -265,7 +265,6 @@ class DocsSymbolGuardrailTest {
         "CancellationException",
         "Clock",
         "Flow",
-        "Job",
         "LocalDate",
         "LocalDateTime",
         "MutableSharedFlow",
@@ -292,8 +291,6 @@ class DocsSymbolGuardrailTest {
         "WebWorkerDriver",
         // Platform / browser APIs.
         "CLLocation",
-        "Collator",
-        "Intl",
         "LocationManager",
         // Generated resources and build-time schemas (not checked-in .kt files).
         "Res",

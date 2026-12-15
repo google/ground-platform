@@ -34,7 +34,7 @@ import org.openforis.collectone.app.domain.model.messageKey
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.app.domain.validation.rules.ValidationRules
 import org.openforis.collectone.proto.forms.DataType
-import org.openforis.collectone.ui.compact.compactFormQuestions
+import org.openforis.collectone.ui.FormWizardStep
 import org.openforis.collectone.web.ui.surveyeditor.formEditorViewModel
 import org.openforis.collectone.web.ui.surveyeditor.ui
 
@@ -268,7 +268,8 @@ class FormEditorValidationAndPreviewTest {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
     state.preview.startPreview()
     val controller = assertNotNull(state.preview.previewController.value)
-    val cardPaths = compactFormQuestions(controller.steps).map { it.stepKey }
+    val cardPaths =
+      controller.steps.filterIsInstance<FormWizardStep.QuestionStep>().map { it.stepKey }
 
     // Every relevant editor question has a card, and each card maps back to its question.
     val firstKey = state.ui.form.questions.first().key
@@ -282,7 +283,10 @@ class FormEditorValidationAndPreviewTest {
     state.questions.updateQuestion(firstKey) { it.copy(label = "Renamed question") }
     state.preview.restartPreview()
     val renamed = assertNotNull(state.preview.previewController.value)
-    val card = compactFormQuestions(renamed.steps).first { it.stepKey == firstPath }
-    assertEquals("Renamed question", card.questionLabel)
+    val card =
+      renamed.steps.filterIsInstance<FormWizardStep.QuestionStep>().first {
+        it.stepKey == firstPath
+      }
+    assertEquals("Renamed question", card.control.label?.text)
   }
 }

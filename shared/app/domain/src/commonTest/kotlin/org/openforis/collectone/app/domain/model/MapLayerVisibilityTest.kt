@@ -21,22 +21,6 @@ class MapLayerVisibilityTest {
   private fun layer(id: String, isVisible: Boolean) =
     MapLayerItem(id = id, label = id, colorHex = 0, geometryType = null, isVisible = isVisible)
 
-  private fun entity(layerId: String) =
-    GeospatialEntityItem(
-      id = "e",
-      label = "e",
-      datasetId = "d",
-      datasetName = "d",
-      layerId = layerId,
-      geoId = "",
-      geometry = null,
-      areaHectares = 0.0,
-      perimeterMeters = 0,
-      colorHex = 0,
-      properties = emptyMap(),
-      submissions = emptyList(),
-    )
-
   private val layers = listOf(layer("parcels", isVisible = true), layer("plots", isVisible = false))
 
   @Test
@@ -54,19 +38,5 @@ class MapLayerVisibilityTest {
   @Test
   fun withLayerVisible_forAnUnknownLayer_changesNothing() {
     assertEquals(layers, layers.withLayerVisible("missing", visible = false))
-  }
-
-  @Test
-  fun showingLayerOf_showsTheLayerThatDrawsTheFeature() {
-    assertEquals(
-      listOf(layer("parcels", isVisible = true), layer("plots", isVisible = true)),
-      layers.showingLayerOf(entity(layerId = "plots")),
-    )
-  }
-
-  @Test
-  fun showingLayerOf_withoutAFeatureOrItsLayer_changesNothing() {
-    assertEquals(layers, layers.showingLayerOf(null))
-    assertEquals(layers, layers.showingLayerOf(entity(layerId = "missing")))
   }
 }

@@ -153,12 +153,6 @@
   <string name="wizard_draft_badge">Borrador</string>
   <string name="wizard_draft_mode_body">Al hacer clic en Crear encuesta, la encuesta se abre en el mapa principal en modo borrador para que pueda revisar el área de estudio y las capas, o abrir el editor de encuestas, antes de que los recolectores de datos la vean. Cuando esté listo para publicarla, abra el editor de encuestas, haga clic en la insignia de estado Borrador junto al nombre de la encuesta y seleccione Publicar encuesta.</string>
 
-  <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <!-- CARE principle "C". -->
-  <!-- CARE principle "A". -->
-  <!-- CARE principle "R". -->
-  <!-- CARE principle "E", as checked in the wizard. -->
-  <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
   <string name="wizard_consent_title">Términos de consentimiento y gobernanza para recolectores de datos</string>
   <string name="wizard_consent_supporting">Exija que los recolectores de datos revisen y acepten términos personalizados de Consentimiento Libre, Previo e Informado (CLPI) o del proyecto antes de abrir la encuesta.</string>
   <string name="wizard_consent_terms_label">Términos de consentimiento que se muestran a los recolectores de datos</string>

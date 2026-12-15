@@ -21,7 +21,6 @@
   <string name="forms_cancel">ຍົກເລີກ</string>
   <string name="forms_submit">ສົ່ງ</string>
   <!-- Button that skips an optional question without answering it. -->
-  <string name="forms_skip">ຂ້າມ</string>
   <!-- Button / badge that opens an answer for editing. -->
   <string name="forms_edit">ແກ້ໄຂ</string>
   <!-- Button that clears the current answer. -->
@@ -29,7 +28,6 @@
   <string name="forms_undo">ຍ້ອນກັບ</string>
   <string name="forms_redo">ເຮັດຊ້ຳ</string>
   <!-- Button that finishes drawing a geometry on the map. -->
-  <string name="forms_done">ແລ້ວເສັດ</string>
   <!-- Confirm button of the date picker dialog. -->
   <string name="forms_ok">ຕົກລົງ</string>
   <!-- Confirms adding a new choice option typed by the collector. -->
@@ -38,19 +36,12 @@
   <string name="forms_no">ບໍ່</string>
 
   <!-- Fallback title of a form that has no title in the compact (web) layout. -->
-  <string name="forms_untitled_form">ແບບຟອມ</string>
   <!-- Fallback title of a form that has no title in the mobile runner. -->
   <string name="forms_untitled_survey_form">ແບບຟອມສຳຫຼວດ</string>
   <!-- Title of the final review step; also the submit button label while answers still need review. -->
   <string name="forms_review_and_submit">ກວດສອບ ແລະ ສົ່ງ</string>
   <!-- Compact layout progress. %1$d = settled (answered or skipped) questions, %2$d = total questions. -->
-  <string name="forms_progress_answered_of_total">ຕອບແລ້ວ %1$d ຈາກ %2$d</string>
-  <string name="forms_expand_all">ຂະຫຍາຍທັງໝົດ</string>
-  <string name="forms_collapse_all">ຫຍໍ້ທັງໝົດ</string>
   <!-- Footer progress segments, joined with " • ". %1$d = number of questions. -->
-  <string name="forms_progress_answered_count">ຕອບແລ້ວ %1$d</string>
-  <string name="forms_progress_skipped_count">ຂ້າມ %1$d</string>
-  <string name="forms_progress_pending_count">ລໍຖ້າ %1$d</string>
   <!-- Mobile app bar subtitle on the final review step. %1$d = number of questions in the form. -->
   <plurals name="forms_review_and_finalize_summary">
     <item quantity="other">ກວດສອບ ແລະ ສະຫຼຸບ (%1$d ຄຳຖາມ)</item>
@@ -83,15 +74,8 @@
   <string name="forms_badge_calculated">ຄຳນວນອັດຕະໂນມັດ</string>
   <string name="forms_badge_read_only">ອ່ານຢ່າງດຽວ</string>
   <!-- Collapsed card summary of a question the collector skipped. -->
-  <string name="forms_status_skipped">ຂ້າມແລ້ວ</string>
   <!-- Collapsed card summary of a question with no answer yet. -->
-  <string name="forms_status_not_answered">ຍັງບໍ່ໄດ້ຕອບ</string>
   <!-- Screen reader descriptions of a question's status icon. -->
-  <string name="forms_status_answered">ຕອບແລ້ວ</string>
-  <string name="forms_status_pending">ລໍຖ້າ</string>
-  <string name="forms_status_needs_attention">ຕ້ອງກວດເບິ່ງ</string>
-  <string name="forms_collapse_question">ຫຍໍ້ຄຳຖາມ</string>
-  <string name="forms_expand_question">ຂະຫຍາຍຄຳຖາມ</string>
   <!-- Generic stand-in for a question that has no label. -->
   <string name="forms_this_question">ຄຳຖາມນີ້</string>
   <!-- Shown when a photo can't answer the question and no reason is given. -->
@@ -210,18 +194,6 @@
   <string name="forms_clear_all_vertices">ລ້າງຈຸດຍອດທັງໝົດ</string>
 
   <!-- Drawing geometry on the host's map (web) -->
-  <string name="forms_map_instruction_point">ຄລິກແຜນທີ່ເພື່ອວາງຈຸດນີ້.</string>
-  <string name="forms_map_instruction_line">ຄລິກແຜນທີ່ເພື່ອເພີ່ມຈຸດຍອດຂອງເສັ້ນຕາມລຳດັບ (ຢ່າງໜ້ອຍ 2).</string>
-  <string name="forms_map_instruction_polygon">ຄລິກແຜນທີ່ເພື່ອເພີ່ມມຸມຂອງຮູບຫຼາຍແຫຼ່ຽມຕາມລຳດັບ (ຢ່າງໜ້ອຍ 3), ຈາກນັ້ນຄລິກມຸມທຳອິດອີກຄັ້ງເພື່ອປິດຮູບ.</string>
-  <string name="forms_map_unfinished_point">ວາງຈຸດນີ້ກ່ອນສົ່ງ: ຄລິກແຜນທີ່ ຫຼື ຍົກເລີກການວາດ.</string>
-  <string name="forms_map_unfinished_line">ວາດເສັ້ນນີ້ໃຫ້ສຳເລັດກ່ອນສົ່ງ: ເພີ່ມຈຸດຍອດຢ່າງໜ້ອຍ 2 ຈຸດ ຫຼື ຍົກເລີກການວາດ.</string>
-  <string name="forms_map_unfinished_polygon">ວາດຮູບນີ້ໃຫ້ສຳເລັດກ່ອນສົ່ງ: ຄລິກມຸມທຳອິດອີກຄັ້ງເພື່ອປິດຮູບ ຫຼື ຍົກເລີກການວາດ.</string>
-  <string name="forms_map_no_point">ຍັງບໍ່ມີຈຸດ</string>
-  <string name="forms_map_point_placed">ວາງຈຸດແລ້ວ</string>
-  <string name="forms_drawing_on_map">ກຳລັງວາດເທິງແຜນທີ່</string>
-  <string name="forms_draw_on_map">ວາດເທິງແຜນທີ່</string>
-  <string name="forms_redraw">ວາດໃໝ່</string>
-  <string name="forms_zoom_to_fit">ຊູມໃຫ້ພໍດີ</string>
 
   <!-- Shown on a cascading choice question. %1$s = label of the question it depends on. -->
   <string name="forms_select_parent_first">ເລືອກຄຳຕອບສຳລັບ '%1$s' ກ່ອນ</string>

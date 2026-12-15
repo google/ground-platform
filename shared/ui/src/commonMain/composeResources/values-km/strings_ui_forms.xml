@@ -21,7 +21,6 @@
   <string name="forms_cancel">បោះបង់</string>
   <string name="forms_submit">ដាក់ស្នើ</string>
   <!-- Button that skips an optional question without answering it. -->
-  <string name="forms_skip">រំលង</string>
   <!-- Button / badge that opens an answer for editing. -->
   <string name="forms_edit">កែសម្រួល</string>
   <!-- Button that clears the current answer. -->
@@ -29,7 +28,6 @@
   <string name="forms_undo">មិនធ្វើវិញ</string>
   <string name="forms_redo">ធ្វើឡើងវិញ</string>
   <!-- Button that finishes drawing a geometry on the map. -->
-  <string name="forms_done">រួចរាល់</string>
   <!-- Confirm button of the date picker dialog. -->
   <string name="forms_ok">យល់ព្រម</string>
   <!-- Confirms adding a new choice option typed by the collector. -->
@@ -38,19 +36,12 @@
   <string name="forms_no">ទេ</string>
 
   <!-- Fallback title of a form that has no title in the compact (web) layout. -->
-  <string name="forms_untitled_form">សំណុំបែបបទ</string>
   <!-- Fallback title of a form that has no title in the mobile runner. -->
   <string name="forms_untitled_survey_form">សំណុំបែបបទស្ទង់មតិ</string>
   <!-- Title of the final review step; also the submit button label while answers still need review. -->
   <string name="forms_review_and_submit">ពិនិត្យ និងដាក់ស្នើ</string>
   <!-- Compact layout progress. %1$d = settled (answered or skipped) questions, %2$d = total questions. -->
-  <string name="forms_progress_answered_of_total">បានឆ្លើយ %1$d នៃ %2$d</string>
-  <string name="forms_expand_all">ពង្រីកទាំងអស់</string>
-  <string name="forms_collapse_all">បង្រួមទាំងអស់</string>
   <!-- Footer progress segments, joined with " • ". %1$d = number of questions. -->
-  <string name="forms_progress_answered_count">បានឆ្លើយ %1$d</string>
-  <string name="forms_progress_skipped_count">បានរំលង %1$d</string>
-  <string name="forms_progress_pending_count">កំពុងរង់ចាំ %1$d</string>
   <!-- Mobile app bar subtitle on the final review step. %1$d = number of questions in the form. -->
   <plurals name="forms_review_and_finalize_summary">
     <item quantity="other">ពិនិត្យ និងបញ្ចប់ (%1$d សំណួរ)</item>
@@ -83,15 +74,8 @@
   <string name="forms_badge_calculated">បានគណនា</string>
   <string name="forms_badge_read_only">សម្រាប់តែមើល</string>
   <!-- Collapsed card summary of a question the collector skipped. -->
-  <string name="forms_status_skipped">បានរំលង</string>
   <!-- Collapsed card summary of a question with no answer yet. -->
-  <string name="forms_status_not_answered">មិនទាន់ឆ្លើយ</string>
   <!-- Screen reader descriptions of a question's status icon. -->
-  <string name="forms_status_answered">បានឆ្លើយ</string>
-  <string name="forms_status_pending">កំពុងរង់ចាំ</string>
-  <string name="forms_status_needs_attention">ត្រូវការការយកចិត្តទុកដាក់</string>
-  <string name="forms_collapse_question">បង្រួមសំណួរ</string>
-  <string name="forms_expand_question">ពង្រីកសំណួរ</string>
   <!-- Generic stand-in for a question that has no label. -->
   <string name="forms_this_question">សំណួរនេះ</string>
   <!-- Shown when a photo can't answer the question and no reason is given. -->
@@ -210,18 +194,6 @@
   <string name="forms_clear_all_vertices">សម្អាតចំណុចកំពូលទាំងអស់</string>
 
   <!-- Drawing geometry on the host's map (web) -->
-  <string name="forms_map_instruction_point">ចុចលើផែនទី ដើម្បីដាក់ចំណុចនេះ។</string>
-  <string name="forms_map_instruction_line">ចុចលើផែនទី ដើម្បីបន្ថែមចំណុចកំពូលនៃបន្ទាត់តាមលំដាប់ (យ៉ាងហោចណាស់ 2)។</string>
-  <string name="forms_map_instruction_polygon">ចុចលើផែនទី ដើម្បីបន្ថែមជ្រុងនៃពហុកោណតាមលំដាប់ (យ៉ាងហោចណាស់ 3) រួចចុចលើជ្រុងទីមួយម្តងទៀត ដើម្បីបិទវា។</string>
-  <string name="forms_map_unfinished_point">ដាក់ចំណុចនេះមុនពេលដាក់ស្នើ៖ ចុចលើផែនទី ឬបោះបង់ការគូរ។</string>
-  <string name="forms_map_unfinished_line">បញ្ចប់បន្ទាត់នេះមុនពេលដាក់ស្នើ៖ បន្ថែមចំណុចកំពូលយ៉ាងហោចណាស់ 2 ឬបោះបង់ការគូរ។</string>
-  <string name="forms_map_unfinished_polygon">បញ្ចប់រូបរាងនេះមុនពេលដាក់ស្នើ៖ ចុចលើជ្រុងទីមួយម្តងទៀតដើម្បីបិទវា ឬបោះបង់ការគូរ។</string>
-  <string name="forms_map_no_point">មិនទាន់មានចំណុច</string>
-  <string name="forms_map_point_placed">បានដាក់ចំណុច</string>
-  <string name="forms_drawing_on_map">កំពុងគូរលើផែនទី</string>
-  <string name="forms_draw_on_map">គូរលើផែនទី</string>
-  <string name="forms_redraw">គូរឡើងវិញ</string>
-  <string name="forms_zoom_to_fit">ពង្រីកឱ្យសមល្មម</string>
 
   <!-- Shown on a cascading choice question. %1$s = label of the question it depends on. -->
   <string name="forms_select_parent_first">ជ្រើសរើសចម្លើយសម្រាប់ '%1$s' ជាមុនសិន</string>

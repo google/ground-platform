@@ -14,9 +14,6 @@
  */
 package org.openforis.collectone.ui
 
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
@@ -24,8 +21,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlin.test.Test
 
 /**
- * Which wording of a question's hint each runner shows: the mobile runner always shows the hint,
- * the web runner shows the question's web hint (`collectone:webHint`) when it has one.
+ * The mobile runner always shows the question's hint, not its web wording (`collectone:webHint`).
  */
 @OptIn(ExperimentalTestApi::class)
 class WebHintUiTest {
@@ -39,35 +35,14 @@ class WebHintUiTest {
   }
 
   @Test
-  fun webRunner_showsTheWebWording_notTheHint() = runComposeUiTest {
-    showWebRunner(boundaryForm(webHint = WEB_HINT))
-
-    onNodeWithText(WEB_HINT).assertExists()
-    onNodeWithText(HINT).assertDoesNotExist()
-  }
-
-  @Test
   fun mobileRunner_showsAHintWithoutWebWordingUnchanged() = runComposeUiTest {
     showMobileRunner(boundaryForm(webHint = null))
 
     onNodeWithText(HINT).assertExists()
   }
 
-  @Test
-  fun webRunner_showsAHintWithoutWebWordingUnchanged() = runComposeUiTest {
-    showWebRunner(boundaryForm(webHint = null))
-
-    onNodeWithText(HINT).assertExists()
-  }
-
   private fun ComposeUiTest.showMobileRunner(controller: FormRunnerViewModel) = setContent {
     AppTheme { MobileFormRunner(controller) }
-  }
-
-  private fun ComposeUiTest.showWebRunner(controller: FormRunnerViewModel) = setContent {
-    AppTheme {
-      CompactFormRunner(controller, modifier = Modifier.verticalScroll(rememberScrollState()))
-    }
   }
 
   /** A one-question form whose hint is [HINT], reworded for web as [webHint] when given. */

@@ -38,10 +38,6 @@ public fun formatIsoInstant(instant: Instant): String {
   return "${formatIsoDateTimeWithoutZone(instant)}${fraction}Z"
 }
 
-/** UTC `YYYY-MM-DDTHH:MM:SS.mmmZ`, always writing milliseconds (`.000` for whole seconds). */
-internal fun formatIsoInstantWithMillis(instant: Instant): String =
-  "${formatIsoDateTimeWithoutZone(instant)}.${millisOf(instant.getNano())}Z"
-
 /**
  * Seconds in an unsigned ISO-8601 UTC offset (`HH:MM`, `HH`); the caller applies the sign. Missing
  * or unparseable fields count as zero.

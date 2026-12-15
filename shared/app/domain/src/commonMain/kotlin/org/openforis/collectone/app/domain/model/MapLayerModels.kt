@@ -110,10 +110,3 @@ fun List<MapLayerItem>.withLayerVisible(layerId: String, visible: Boolean): List
   map {
     if (it.id == layerId) it.copy(isVisible = visible) else it
   }
-
-/**
- * These layers with the layer that draws [entity] shown; unchanged without an [entity] or when no
- * layer draws it.
- */
-fun List<MapLayerItem>.showingLayerOf(entity: GeospatialEntityItem?): List<MapLayerItem> =
-  if (entity == null) this else withLayerVisible(entity.layerId, visible = true)

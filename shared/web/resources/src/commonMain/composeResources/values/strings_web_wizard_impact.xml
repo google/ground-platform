@@ -157,25 +157,9 @@
   <string name="wizard_draft_badge">Draft</string>
   <string name="wizard_draft_mode_body">Clicking Create survey opens the survey on the main map in Draft mode so you can inspect your study area and layers or open the Survey editor before data collectors see it. When you're ready to go live, open the Survey editor, click the Draft status badge next to the survey name, and select Publish survey.</string>
 
-  <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <!-- CARE principle "C". -->
-  <!-- CARE principle "A". -->
-  <!-- CARE principle "R". -->
-  <!-- CARE principle "E", as checked in the wizard. -->
-  <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
-  <!-- Screen reader description of the icon of a CARE / FPIC criterion this survey meets. -->
-  <!-- Screen reader description of the warning icon of a CARE / FPIC criterion this survey doesn't meet. -->
-  <!-- What each CARE / FPIC criterion means for the survey, when met (_on) or not (_off). -->
-  <!-- Short title of the collapsible CARE card's summary row. -->
-  <!-- How many of the CARE / FPIC criteria the survey meets, e.g. 3 of 5 met. -->
-  <!-- Expands or collapses the CARE card's full analysis. -->
-  <!-- Screen reader state of the CARE card's expand/collapse control. -->
-  <!-- Compact chip shown while the CARE card is scrolled away, e.g. CARE & FPIC · 3/5. -->
-  <!-- Screen reader description of the sticky CARE chip. -->
   <!-- %1$s: the organization name. -->
   <!-- %1$s: comma-separated names of standard fields (e.g. "Community name, Land tenure type"). -->
   <!-- %1$s: comma-separated field names; %2$d: how many more fields are not named. -->
-  <!-- Dialog explaining the CARE Principles and Free, Prior and Informed Consent (FPIC). -->
   <string name="wizard_consent_title">Data collector consent &amp; governance terms</string>
   <string name="wizard_consent_supporting">Require data collectors to review and accept custom Free, Prior and Informed Consent (FPIC) or project terms before opening the survey.</string>
   <string name="wizard_consent_terms_label">Consent terms shown to data collectors</string>

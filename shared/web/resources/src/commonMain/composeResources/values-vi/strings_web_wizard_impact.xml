@@ -151,12 +151,6 @@
   <string name="wizard_draft_badge">Bản nháp</string>
   <string name="wizard_draft_mode_body">Khi nhấp vào Tạo khảo sát, khảo sát sẽ mở trên bản đồ chính ở chế độ Bản nháp để bạn có thể kiểm tra khu vực nghiên cứu và các lớp hoặc mở Trình chỉnh sửa khảo sát trước khi người thu thập dữ liệu nhìn thấy. Khi sẵn sàng đưa vào hoạt động, hãy mở Trình chỉnh sửa khảo sát, nhấp vào huy hiệu trạng thái Bản nháp bên cạnh tên khảo sát và chọn Xuất bản khảo sát.</string>
 
-  <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <!-- CARE principle "C". -->
-  <!-- CARE principle "A". -->
-  <!-- CARE principle "R". -->
-  <!-- CARE principle "E", as checked in the wizard. -->
-  <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
   <string name="wizard_consent_title">Điều khoản đồng thuận &amp; quản trị của người thu thập dữ liệu</string>
   <string name="wizard_consent_supporting">Yêu cầu người thu thập dữ liệu xem xét và chấp nhận điều khoản Đồng thuận tự nguyện, trước và được thông tin đầy đủ (FPIC) tùy chỉnh hoặc điều khoản dự án trước khi mở khảo sát.</string>
   <string name="wizard_consent_terms_label">Điều khoản đồng thuận hiển thị cho người thu thập dữ liệu</string>

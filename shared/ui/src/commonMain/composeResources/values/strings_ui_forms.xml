@@ -21,7 +21,6 @@
   <string name="forms_cancel">Cancel</string>
   <string name="forms_submit">Submit</string>
   <!-- Button that skips an optional question without answering it. -->
-  <string name="forms_skip">Skip</string>
   <!-- Button / badge that opens an answer for editing. -->
   <string name="forms_edit">Edit</string>
   <!-- Button that clears the current answer. -->
@@ -29,7 +28,6 @@
   <string name="forms_undo">Undo</string>
   <string name="forms_redo">Redo</string>
   <!-- Button that finishes drawing a geometry on the map. -->
-  <string name="forms_done">Done</string>
   <!-- Confirm button of the date picker dialog. -->
   <string name="forms_ok">OK</string>
   <!-- Confirms adding a new choice option typed by the collector. -->
@@ -38,19 +36,12 @@
   <string name="forms_no">No</string>
 
   <!-- Fallback title of a form that has no title in the compact (web) layout. -->
-  <string name="forms_untitled_form">Form</string>
   <!-- Fallback title of a form that has no title in the mobile runner. -->
   <string name="forms_untitled_survey_form">Survey form</string>
   <!-- Title of the final review step; also the submit button label while answers still need review. -->
   <string name="forms_review_and_submit">Review &amp; submit</string>
   <!-- Compact layout progress. %1$d = settled (answered or skipped) questions, %2$d = total questions. -->
-  <string name="forms_progress_answered_of_total">%1$d of %2$d answered</string>
-  <string name="forms_expand_all">Expand all</string>
-  <string name="forms_collapse_all">Collapse all</string>
   <!-- Footer progress segments, joined with " • ". %1$d = number of questions. -->
-  <string name="forms_progress_answered_count">%1$d answered</string>
-  <string name="forms_progress_skipped_count">%1$d skipped</string>
-  <string name="forms_progress_pending_count">%1$d pending</string>
   <!-- Mobile app bar subtitle on the final review step. %1$d = number of questions in the form. -->
   <plurals name="forms_review_and_finalize_summary">
     <item quantity="one">Review &amp; finalize (%1$d question)</item>
@@ -84,15 +75,8 @@
   <string name="forms_badge_calculated">Calculated</string>
   <string name="forms_badge_read_only">Read-only</string>
   <!-- Collapsed card summary of a question the collector skipped. -->
-  <string name="forms_status_skipped">Skipped</string>
   <!-- Collapsed card summary of a question with no answer yet. -->
-  <string name="forms_status_not_answered">Not answered</string>
   <!-- Screen reader descriptions of a question's status icon. -->
-  <string name="forms_status_answered">Answered</string>
-  <string name="forms_status_pending">Pending</string>
-  <string name="forms_status_needs_attention">Needs attention</string>
-  <string name="forms_collapse_question">Collapse question</string>
-  <string name="forms_expand_question">Expand question</string>
   <!-- Generic stand-in for a question that has no label. -->
   <string name="forms_this_question">This question</string>
   <!-- Shown when a photo can't answer the question and no reason is given. -->
@@ -224,18 +208,6 @@
   <string name="forms_clear_all_vertices">Clear all vertices</string>
 
   <!-- Drawing geometry on the host's map (web) -->
-  <string name="forms_map_instruction_point">Click the map to place this point.</string>
-  <string name="forms_map_instruction_line">Click the map to add the line's vertices, in order (at least 2).</string>
-  <string name="forms_map_instruction_polygon">Click the map to add the polygon's corners, in order (at least 3), then click the first corner again to close it.</string>
-  <string name="forms_map_unfinished_point">Place this point before submitting: click the map, or cancel the drawing.</string>
-  <string name="forms_map_unfinished_line">Finish this line before submitting: add at least 2 vertices, or cancel the drawing.</string>
-  <string name="forms_map_unfinished_polygon">Finish this shape before submitting: click the first corner again to close it, or cancel the drawing.</string>
-  <string name="forms_map_no_point">No point yet</string>
-  <string name="forms_map_point_placed">Point placed</string>
-  <string name="forms_drawing_on_map">Drawing on map</string>
-  <string name="forms_draw_on_map">Draw on map</string>
-  <string name="forms_redraw">Redraw</string>
-  <string name="forms_zoom_to_fit">Zoom to fit</string>
 
   <!-- Shown on a cascading choice question. %1$s = label of the question it depends on. -->
   <string name="forms_select_parent_first">Select an answer for '%1$s' first</string>
