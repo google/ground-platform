@@ -197,7 +197,8 @@ class DocsSymbolGuardrailTest {
   }
 
   private companion object {
-    val IGNORED_DIRS = setOf(".git", ".gradle", ".idea", ".kotlin", "build", "node_modules")
+    val IGNORED_DIRS =
+      setOf(".git", ".gradle", ".idea", ".kotlin", ".worktrees", "build", "node_modules")
     val PLACEHOLDER_CHARS = setOf('*', '<', '>', '{', '}')
     val INLINE_BACKTICK = Regex("""`([^`\n]+)`""")
     val LINE_SUFFIX = Regex(""":\d+(?:-\d+)?$""")
@@ -265,6 +266,7 @@ class DocsSymbolGuardrailTest {
         "CancellationException",
         "Clock",
         "Flow",
+        "Job",
         "LocalDate",
         "LocalDateTime",
         "MutableSharedFlow",
