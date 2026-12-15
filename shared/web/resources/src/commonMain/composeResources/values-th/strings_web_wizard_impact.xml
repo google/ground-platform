@@ -58,7 +58,6 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">ภาพรวม</string>
-  <string name="wizard_step_survey_area">พื้นที่สำรวจ</string>
   <string name="wizard_step_map_features">ฟีเจอร์แผนที่</string>
   <string name="wizard_step_forms">แบบฟอร์ม</string>
   <string name="wizard_step_sharing">การแชร์</string>
@@ -92,7 +91,6 @@
   <!-- Section title of a required choice (* marks it required). -->
 
   <!-- Wizard step 3: Survey area. -->
-  <string name="wizard_survey_area_subtitle_field">กำหนดขอบเขตทางภูมิศาสตร์เพื่อกำหนดกรอบแผนที่แบบสำรวจ และเตรียมภาพแผนที่ฐานแบบออฟไลน์ล่วงหน้าให้ผู้เก็บข้อมูลภาคสนาม</string>
   <!-- Badge of imagery available to everyone ("All users" is the name of the platform-wide organization). -->
   <!-- Imagery layer that comes with the platform. -->
   <!-- %1$s: the organization that added the imagery layer. -->
@@ -132,7 +130,6 @@
 
   <!-- Wizard validation messages. -->
   <string name="wizard_validation_copy_source_required">เลือกแบบสำรวจต้นทางที่จะคัดลอกก่อนดำเนินการต่อ</string>
-  <string name="wizard_validation_survey_area_required">เลือกหรือวาดพื้นที่สำรวจเพื่อดำเนินการต่อ</string>
   <string name="wizard_validation_form_variant_incompatible">แก้ไขคำถามในแบบฟอร์มที่ไม่รองรับรูปแบบฟอร์มที่เลือก (Web หรือ Google Earth) ก่อนดำเนินการต่อ</string>
   <!-- %1$s: the name of the file that couldn't be read. -->
 

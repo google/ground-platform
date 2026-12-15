@@ -33,7 +33,6 @@
   <string name="surveyeditor_republish">Republish</string>
   <string name="surveyeditor_read_only_closed">This survey is closed. Reopen it to make changes.</string>
   <string name="surveyeditor_read_only_archived">This survey is archived. Reopen it to make changes.</string>
-  <string name="surveyeditor_survey_area_required">A survey area is required.</string>
   <!-- Notice after removing the survey's organization. %1$s is the name of the general access option (e.g. Restricted). -->
 
   <!-- Sharing: errors when inviting a person or accepting an invite. -->
@@ -176,13 +175,6 @@
   <string name="surveyeditor_details_remove_item">Remove %1$s</string>
 
   <!-- Title of the required survey area section; * marks a required field. -->
-  <string name="surveyeditor_details_area_title">Survey area *</string>
-  <string name="surveyeditor_details_area_hint">Geographic coverage and boundary limits for data collection in this survey.</string>
-  <string name="surveyeditor_details_area_edit">Edit survey area</string>
-  <string name="surveyeditor_details_area_required">Select or draw a survey area to continue.</string>
-  <string name="surveyeditor_details_area_empty_title">No survey area set</string>
-  <string name="surveyeditor_details_area_empty_hint">Draw a boundary on the map or upload a GeoJSON or KML file.</string>
-  <string name="surveyeditor_details_area_set">Set survey area</string>
 
   <!-- Sharing pane. -->
   <string name="surveyeditor_sharing_subtitle">Choose who can open this survey and what data collectors can see.</string>
@@ -455,53 +447,11 @@
   <string name="surveyeditor_map_hint_select">Drag to pan • Scroll or pinch to zoom • Click a feature to select it</string>
 
   <!-- Survey area editor dialog (SurveyAreaEditor.kt). -->
-  <string name="surveyeditor_area_tab_draw">Draw</string>
-  <string name="surveyeditor_area_tab_upload">Upload</string>
-  <string name="surveyeditor_area_title">Survey area</string>
-  <string name="surveyeditor_area_close_editor">Close survey area editor</string>
-  <string name="surveyeditor_area_save">Save survey area</string>
   <!-- Part of an area summary like "3 parts • 1,204 vertices • 850 ha". -->
-  <plurals name="surveyeditor_area_parts_count">
-    <item quantity="one">%1$d part</item>
-    <item quantity="other">%1$d parts</item>
-  </plurals>
   <!-- Vertex count in an area summary. %1$s is the count with thousands separators. -->
-  <plurals name="surveyeditor_area_vertices_count">
-    <item quantity="one">%1$s vertex</item>
-    <item quantity="other">%1$s vertices</item>
-  </plurals>
-  <string name="surveyeditor_area_name">Area name</string>
-  <string name="surveyeditor_area_draw_instructions">Click the map to place corners for the boundary. Click an existing part to select it, then drag its corners to reshape it.</string>
-  <string name="surveyeditor_area_parts">Parts</string>
-  <string name="surveyeditor_area_no_parts">No parts yet. Draw at least one part to save the survey area.</string>
   <!-- %1$d is the 1-based number of the part. -->
-  <string name="surveyeditor_area_part_number">Part %1$d</string>
   <!-- Vertex count and area of one part. %2$s is the formatted area (e.g. "850 ha"). -->
-  <plurals name="surveyeditor_area_part_vertices_area">
-    <item quantity="one">%1$d vertex • %2$s</item>
-    <item quantity="other">%1$d vertices • %2$s</item>
-  </plurals>
   <!-- %1$d is the 1-based number of the part. -->
-  <string name="surveyeditor_area_delete_part">Delete part %1$d</string>
-  <string name="surveyeditor_area_draw_boundary_hint">Click the map to draw boundary…</string>
-  <plurals name="surveyeditor_area_drawing_corners">
-    <item quantity="one">Drawing (%1$d corner)</item>
-    <item quantity="other">Drawing (%1$d corners)</item>
-  </plurals>
-  <string name="surveyeditor_area_upload_geojson_title">GeoJSON or KML</string>
-  <string name="surveyeditor_area_upload_geojson_body">Polygons and multipolygons become survey area parts. Holes are removed.</string>
-  <string name="surveyeditor_area_choose_file">Choose file</string>
-  <string name="surveyeditor_area_upload_shapefile_title">Shapefile (.zip)</string>
-  <string name="surveyeditor_area_upload_shapefile_body">A zipped Shapefile with its .shp, .shx, .dbf and .prj files.</string>
-  <string name="surveyeditor_area_choose_shapefile">Choose Shapefile</string>
-  <string name="surveyeditor_area_shapefile_coming_soon">Shapefile import coming soon. For now, convert the Shapefile to GeoJSON or KML (for example in QGIS) and upload that.</string>
-  <string name="surveyeditor_area_upload_empty">Upload a boundary file to preview it here.</string>
-  <string name="surveyeditor_area_edit_in_draw_tab">Edit in Draw tab</string>
-  <plurals name="surveyeditor_area_ignored_features">
-    <item quantity="one">%1$d feature isn't a polygon and was ignored.</item>
-    <item quantity="other">%1$d features aren't polygons and were ignored.</item>
-  </plurals>
-  <string name="surveyeditor_area_no_polygons">This file has no polygons to use as a survey area.</string>
   <!-- Icon descriptions for file import issues. -->
   <string name="surveyeditor_area_issue_error">Error</string>
   <string name="surveyeditor_area_issue_warning">Warning</string>

@@ -31,7 +31,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
 import org.openforis.collectone.web.destinations.CreateSurveyWizardDestination
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
@@ -139,8 +138,6 @@ class CreateSurveyWizardPageTest {
       state.createSurveyWizard.startWizard()
       val wizard = state.createSurveyWizard
       wizard.updateTitle("Map features test")
-      wizard.nextStep() // SURVEY_AREA
-      state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
       wizard.nextStep() // MAP_FEATURES
       assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.progress.currentStep)
 
@@ -233,8 +230,6 @@ class CreateSurveyWizardPageTest {
       val wizard = state.createSurveyWizard
       wizard.startWizard()
       wizard.updateTitle("Freeform example preview test")
-      wizard.nextStep() // SURVEY_AREA
-      state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
       wizard.nextStep() // MAP_FEATURES
       assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.progress.currentStep)
       wizard.selectMapFeatureSource(WizardMapFeatureSource.FIELD_FREEFORM)
@@ -268,8 +263,6 @@ class CreateSurveyWizardPageTest {
       state.createSurveyWizard.startWizard()
       val wizard = state.createSurveyWizard
       wizard.updateTitle("Forms rail test")
-      wizard.nextStep() // SURVEY_AREA
-      state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
       wizard.nextStep() // MAP_FEATURES
       wizard.selectMapFeatureSource(WizardMapFeatureSource.FIELD_FREEFORM)
       wizard.nextStep() // FORM_QUESTIONS

@@ -33,7 +33,6 @@
   <string name="surveyeditor_republish">Chapisha upya</string>
   <string name="surveyeditor_read_only_closed">Utafiti huu umefungwa. Ufungue upya ili kufanya mabadiliko.</string>
   <string name="surveyeditor_read_only_archived">Utafiti huu umewekwa kumbukumbu. Ufungue upya ili kufanya mabadiliko.</string>
-  <string name="surveyeditor_survey_area_required">Eneo la utafiti linahitajika.</string>
   <!-- Notice after removing the survey's organization. %1$s is the name of the general access option (e.g. Restricted). -->
 
   <!-- Sharing: errors when inviting a person or accepting an invite. -->
@@ -174,13 +173,6 @@
   <string name="surveyeditor_details_remove_item">Ondoa %1$s</string>
 
   <!-- Title of the required survey area section; * marks a required field. -->
-  <string name="surveyeditor_details_area_title">Eneo la utafiti *</string>
-  <string name="surveyeditor_details_area_hint">Eneo la kijiografia na mipaka ya ukusanyaji wa data katika utafiti huu.</string>
-  <string name="surveyeditor_details_area_edit">Hariri eneo la utafiti</string>
-  <string name="surveyeditor_details_area_required">Chagua au chora eneo la utafiti ili kuendelea.</string>
-  <string name="surveyeditor_details_area_empty_title">Hakuna eneo la utafiti lililowekwa</string>
-  <string name="surveyeditor_details_area_empty_hint">Chora mpaka kwenye ramani au pakia faili ya GeoJSON au KML.</string>
-  <string name="surveyeditor_details_area_set">Weka eneo la utafiti</string>
 
   <!-- Sharing pane. -->
   <string name="surveyeditor_sharing_subtitle">Chagua nani anaweza kufungua utafiti huu na kile ambacho wakusanyaji data wanaweza kuona.</string>
@@ -453,53 +445,11 @@
   <string name="surveyeditor_map_hint_select">Buruta ili kusogeza • Sogeza gurudumu au bana ili kukuza • Bofya kipengele ili kukichagua</string>
 
   <!-- Survey area editor dialog (SurveyAreaEditor.kt). -->
-  <string name="surveyeditor_area_tab_draw">Chora</string>
-  <string name="surveyeditor_area_tab_upload">Pakia</string>
-  <string name="surveyeditor_area_title">Eneo la utafiti</string>
-  <string name="surveyeditor_area_close_editor">Funga kihariri cha eneo la utafiti</string>
-  <string name="surveyeditor_area_save">Hifadhi eneo la utafiti</string>
   <!-- Part of an area summary like "3 parts • 1,204 vertices • 850 ha". -->
-  <plurals name="surveyeditor_area_parts_count">
-    <item quantity="one">sehemu %1$d</item>
-    <item quantity="other">sehemu %1$d</item>
-  </plurals>
   <!-- Vertex count in an area summary. %1$s is the count with thousands separators. -->
-  <plurals name="surveyeditor_area_vertices_count">
-    <item quantity="one">kipeo %1$s</item>
-    <item quantity="other">vipeo %1$s</item>
-  </plurals>
-  <string name="surveyeditor_area_name">Jina la eneo</string>
-  <string name="surveyeditor_area_draw_instructions">Bofya ramani ili kuweka pembe za mpaka. Bofya sehemu iliyopo ili kuichagua, kisha buruta pembe zake ili kubadilisha umbo lake.</string>
-  <string name="surveyeditor_area_parts">Sehemu</string>
-  <string name="surveyeditor_area_no_parts">Bado hakuna sehemu. Chora angalau sehemu moja ili kuhifadhi eneo la utafiti.</string>
   <!-- %1$d is the 1-based number of the part. -->
-  <string name="surveyeditor_area_part_number">Sehemu %1$d</string>
   <!-- Vertex count and area of one part. %2$s is the formatted area (e.g. "850 ha"). -->
-  <plurals name="surveyeditor_area_part_vertices_area">
-    <item quantity="one">kipeo %1$d • %2$s</item>
-    <item quantity="other">vipeo %1$d • %2$s</item>
-  </plurals>
   <!-- %1$d is the 1-based number of the part. -->
-  <string name="surveyeditor_area_delete_part">Futa sehemu %1$d</string>
-  <string name="surveyeditor_area_draw_boundary_hint">Bofya ramani ili kuchora mpaka…</string>
-  <plurals name="surveyeditor_area_drawing_corners">
-    <item quantity="one">Inachora (pembe %1$d)</item>
-    <item quantity="other">Inachora (pembe %1$d)</item>
-  </plurals>
-  <string name="surveyeditor_area_upload_geojson_title">GeoJSON au KML</string>
-  <string name="surveyeditor_area_upload_geojson_body">Poligoni na poligoni-nyingi huwa sehemu za eneo la utafiti. Mashimo huondolewa.</string>
-  <string name="surveyeditor_area_choose_file">Chagua faili</string>
-  <string name="surveyeditor_area_upload_shapefile_title">Shapefile (.zip)</string>
-  <string name="surveyeditor_area_upload_shapefile_body">Shapefile iliyobanwa pamoja na faili zake za .shp, .shx, .dbf na .prj.</string>
-  <string name="surveyeditor_area_choose_shapefile">Chagua Shapefile</string>
-  <string name="surveyeditor_area_shapefile_coming_soon">Kuleta Shapefile kunakuja hivi karibuni. Kwa sasa, geuza Shapefile kuwa GeoJSON au KML (kwa mfano katika QGIS) na upakie hiyo.</string>
-  <string name="surveyeditor_area_upload_empty">Pakia faili ya mpaka ili kuikagua hapa.</string>
-  <string name="surveyeditor_area_edit_in_draw_tab">Hariri katika kichupo cha Chora</string>
-  <plurals name="surveyeditor_area_ignored_features">
-    <item quantity="one">Kipengele %1$d si poligoni na kimepuuzwa.</item>
-    <item quantity="other">Vipengele %1$d si poligoni na vimepuuzwa.</item>
-  </plurals>
-  <string name="surveyeditor_area_no_polygons">Faili hii haina poligoni za kutumia kama eneo la utafiti.</string>
   <!-- Icon descriptions for file import issues. -->
   <string name="surveyeditor_area_issue_error">Hitilafu</string>
   <string name="surveyeditor_area_issue_warning">Onyo</string>

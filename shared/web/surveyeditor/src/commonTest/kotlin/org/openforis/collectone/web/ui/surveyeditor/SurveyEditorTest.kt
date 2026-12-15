@@ -34,7 +34,6 @@ import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EntityRow
 import org.openforis.collectone.app.domain.model.editor.FormIds
 import org.openforis.collectone.app.domain.model.editor.GeometryText
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.messageKey
 import org.openforis.collectone.app.domain.validation.EntityDatasetValidator
 import org.openforis.collectone.map.GeometryType
@@ -42,8 +41,6 @@ import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.usecase.SimulatedCollaboratorAcceptance
 import org.openforis.collectone.web.domain.usecase.simulateAcceptInvite
-import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.surveyeditor_survey_area_required
 
 class SurveyEditorTest {
 
@@ -290,63 +287,6 @@ class SurveyEditorTest {
     assertEquals(listOf(layers[2], layers[0], layers[1]), state.ui.mapLayers.map { it.key })
     assertEquals(tables, state.ui.dataTables.map { it.key })
     assertEquals(kinds, state.ui.datasets.map { it.kind })
-  }
-
-  @Test
-  fun surveyArea_setAndClear() {
-    val state = surveyEditorViewModel()
-    val initialArea = assertNotNull(state.ui.details.surveyArea)
-    assertEquals("Othaya Sub-County, Nyeri", initialArea.name)
-    assertEquals(4, initialArea.vertexCount)
-
-    // Clear survey area: flags a survey details validation issue and blocks publishing
-    state.setSurveyArea(null)
-    assertNull(state.ui.details.surveyArea)
-    assertEquals(listOf(Res.string.surveyeditor_survey_area_required), state.ui.detailsIssues)
-    assertEquals(1, state.ui.issueCount)
-    assertFalse(state.ui.canPublish)
-
-    // Set a new survey area
-    val customArea =
-      SurveyArea(
-        name = "Chinga Dam & Reservoir",
-        parts =
-          listOf(
-            listOf(
-              LatLng(-0.4130, 36.9430),
-              LatLng(-0.4130, 36.9720),
-              LatLng(-0.4380, 36.9720),
-              LatLng(-0.4380, 36.9430),
-            )
-          ),
-        center = LatLng(-0.4258, 36.9574),
-        zoom = 13.0,
-      )
-    state.setSurveyArea(customArea)
-    val updated = assertNotNull(state.ui.details.surveyArea)
-    assertEquals("Chinga Dam & Reservoir", updated.name)
-    assertEquals(4, updated.vertexCount)
-    assertEquals(-0.4258, updated.center.latitude)
-    assertEquals(36.9574, updated.center.longitude)
-    assertEquals(emptyList(), state.ui.detailsIssues)
-    assertEquals(0, state.ui.issueCount)
-    assertTrue(state.ui.canPublish)
-  }
-
-  @Test
-  fun surveyArea_multiPartDefaultsToBoundingBoxCenter() {
-    val area =
-      SurveyArea(
-        name = "Islands",
-        parts =
-          listOf(
-            listOf(LatLng(0.0, 0.0), LatLng(0.0, 1.0), LatLng(1.0, 1.0)),
-            listOf(LatLng(3.0, 3.0), LatLng(3.0, 4.0), LatLng(4.0, 4.0)),
-          ),
-      )
-    assertEquals(LatLng(2.0, 2.0), area.center)
-    assertEquals(6, area.vertexCount)
-    assertTrue(area.zoom in 1.0..16.0)
   }
 
   @Test

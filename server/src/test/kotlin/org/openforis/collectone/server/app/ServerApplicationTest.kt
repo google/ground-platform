@@ -23,15 +23,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.runBlocking
-import org.openforis.collectone.core.geo.GeometryProtos
-import org.openforis.collectone.proto.survey.GetSurveyRequest
-import org.openforis.collectone.proto.survey.MapConfig
-import org.openforis.collectone.proto.survey.SurveyArea
-import org.openforis.collectone.proto.survey.SurveyDef
-import org.openforis.collectone.proto.userdata.SurveySeed
 import org.openforis.collectone.proto.userdata.UserDataSeed
 import org.openforis.collectone.server.auth.EmailPasslist
 import org.openforis.collectone.server.data.CollectOneStore
@@ -40,9 +32,6 @@ import org.openforis.collectone.server.messaging.InviteNotifier
 import org.openforis.collectone.server.messaging.SurveyTopicNotifier
 import org.openforis.collectone.server.service.EntityEnricher
 import org.openforis.collectone.server.service.GeoIdRegistrar
-import org.openforis.collectone.server.service.ServiceTestSeed
-import org.openforis.collectone.server.service.ServiceTestSeed.OTHER_SURVEY
-import org.openforis.collectone.server.service.asDevelopmentCaller
 
 /**
  * The assembled server, started and stopped over an in-memory store on a free port: what `main`
@@ -105,33 +94,6 @@ class ServerApplicationTest {
     application.start()
 
     assertEquals(404, status(application.port, "/debug"))
-  }
-
-  @Test
-  fun start_setsTheSeedsSurveyAreaOnStoredSurveysWithoutOne() {
-    val application =
-      application(
-        inputs(seed = seedWithArea(OTHER_SURVEY)),
-        store = InMemoryDataStore(ServiceTestSeed.seed),
-      )
-
-    application.start()
-
-    assertEquals(SEED_AREA, application.savedSurveyArea(OTHER_SURVEY))
-  }
-
-  @Test
-  fun start_withTheBackfillOff_leavesStoredSurveysUntouched() {
-    val application =
-      application(
-        inputs("SEED_AREA_BACKFILL_ENABLED" to "false", seed = seedWithArea(OTHER_SURVEY)),
-        store = InMemoryDataStore(ServiceTestSeed.seed),
-      )
-
-    application.start()
-
-    assertEquals(emptyList(), application.backfillSeedSurveyAreas())
-    assertNull(application.savedSurveyArea(OTHER_SURVEY))
   }
 
   @Test
@@ -222,41 +184,5 @@ class ServerApplicationTest {
     application.close()
 
     assertEquals(listOf("database"), closed)
-  }
-
-  private fun ServerApplication.savedSurveyArea(surveyId: String): SurveyArea? =
-    runBlocking(asDevelopmentCaller) {
-      backend.GetSurvey(GetSurveyRequest(survey_id = surveyId)).survey?.map_config?.survey_area
-    }
-
-  private fun seedWithArea(surveyId: String) =
-    UserDataSeed(
-      surveys =
-        listOf(
-          SurveySeed(
-            survey =
-              SurveyDef(survey_id = surveyId, map_config = MapConfig(survey_area = SEED_AREA))
-          )
-        )
-    )
-
-  private companion object {
-    val SEED_AREA =
-      SurveyArea(
-        name = "Seed area",
-        boundary =
-          GeometryProtos.multiPolygon(
-            listOf(
-              listOf(
-                listOf(
-                  GeometryProtos.position(latitude = -0.44, longitude = 36.92),
-                  GeometryProtos.position(latitude = -0.43, longitude = 36.92),
-                  GeometryProtos.position(latitude = -0.43, longitude = 36.93),
-                  GeometryProtos.position(latitude = -0.44, longitude = 36.93),
-                )
-              )
-            )
-          ),
-      )
   }
 }

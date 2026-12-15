@@ -33,15 +33,15 @@ stacks (`LayerDef`), and visual geometry styling (`GeometryStyle`) inside
 ## Map Configuration & Layer Stack (`MapConfig` and `LayerDef`)
 
 `MapConfig` defines the default initial viewport center coordinate, zoom level,
-the survey area, the ordered stack of map layers (`LayerDef`, rendered in
-bottom-to-top z-order), and optional custom imagery source IDs (`imagery_source_ids`):
+and the ordered stack of map layers (`LayerDef`, rendered in bottom-to-top z-order):
 
 ```protobuf
 message MapConfig {
   reserved 1;  // was `forms.GeoPoint initial_center`
   double initial_zoom = 2;
   repeated LayerDef layers = 3;
-  SurveyArea survey_area = 4;
+  reserved 4;  // was `SurveyArea survey_area`
+  reserved "survey_area";
 
   // Deprecated: clients ignore this field since collectors save map areas on
   // their own devices.
@@ -49,9 +49,8 @@ message MapConfig {
 
   openforis.collectone.v1.common.Position initial_center = 6;
 
-  // IDs of platform ("All users") or organization `ImagerySource`s made
-  // available in the survey's map layers selector.
-  repeated string imagery_source_ids = 7;
+  reserved 7;  // was `repeated string imagery_source_ids`
+  reserved "imagery_source_ids";
 }
 
 message LayerDef {
@@ -98,75 +97,6 @@ Custom imagery sources referenced by `MapConfig.imagery_source_ids` are defined 
 (`GetOverlayTileUrl`) and serves plot statistics, spectral time series, and historical
 scene tiles (`GetPlotStatistics`, `GetPlotTimeSeries`, `GetSceneTileUrl`) for the **Time
 Series & Imagery** panel.
-
-## Survey Area (`SurveyArea`)
-
-The survey area is the geographic extent of the survey. It is the default area
-that sample designs draw plots from (see
-[Generated Datasets](02-entity-datasets.md#generated-datasets-sample-designs)),
-it frames the initial camera, and it bounds the mobile offline download area.
-
-```protobuf
-message SurveyArea {
-  // Human-readable name (e.g. a place name or the uploaded file name).
-  string name = 1;
-
-  reserved 2;  // was `repeated forms.GeoShape parts`
-  reserved "parts";
-  reserved 3;  // was the English `source` text, e.g. "Drawn on map"
-  reserved "source";
-  reserved 4;  // was `forms.GeoPoint center`
-
-  // Explicit camera zoom level for framing the survey area.
-  double zoom = 5;
-
-  // The polygon parts: a MultiPolygon, one polygon per part.
-  openforis.collectone.v1.common.Geometry boundary = 6;
-
-  // Explicit center point of the survey area, in WGS 84.
-  openforis.collectone.v1.common.Position center = 7;
-
-  // How the area was defined; clients name it in the user's language.
-  SurveyAreaSource area_source = 8;
-}
-
-message SurveyAreaSource {
-  enum Kind {
-    KIND_UNSPECIFIED = 0;  // read as SELECTED_BOUNDARY
-    SELECTED_BOUNDARY = 1;
-    DRAWN = 2;
-    UPLOADED = 3;
-    PLACE_SEARCH = 4;
-    COORDINATES = 5;
-    COLLECT_EARTH_GRID = 6;
-  }
-  Kind kind = 1;
-  string file_name = 2;  // for UPLOADED
-  int32 plot_count = 3;  // for COLLECT_EARTH_GRID
-}
-```
-
-*   **One geometry format everywhere**: the boundary is the canonical
-    `Geometry` (see [Geometry](../data/05-geometry.md)) that map features use.
-    The former `parts` field (`forms.GeoShape` rings) is reserved.
-*   **Several parts**: a country with islands, or two disjoint project areas,
-    is expressed as several polygons of the MultiPolygon. Parts should not
-    overlap.
-*   **No holes**: interior rings are out of scope. Importers drop them and show
-    a visible warning.
-*   **Large boundaries**: vertex counts are limited by the per-tier
-    `QuotaLimits.max_area_vertices` quota (see
-    [Access Control & Quotas](04-access-control-and-quotas.md)), not by a schema
-    rule, so uploaded country boundaries with tens of thousands of vertices fit.
-    Clients simplify the geometry for display and keep full precision for
-    sampling.
-*   **Typed source**: the source is a kind plus the file name or plot count it
-    needs, never display text. Rows stored with the former English `source`
-    text (`"Drawn on map"`, `"Uploaded: plots.geojson"`, ...) decode to the
-    matching kind; anything else reads as a selected boundary.
-*   **Camera defaults**: when `initial_center` or `initial_zoom` is unset,
-    clients derive them from the bounding box of all parts. Explicit values
-    still override.
 
 ## Map Geometry Styling (`GeometryStyle`)
 

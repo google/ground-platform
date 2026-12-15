@@ -32,7 +32,6 @@ import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
 import org.openforis.collectone.app.data.repository.LocalStoreTransactionRunner
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
-import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
@@ -107,10 +106,6 @@ class CreateSurveyWizardViewModelUnitTest {
     wizard.updateDescription("Annual inventory")
     assertFalse(wizard.uiState.value.overview.isTitleInvalid)
     assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
-
-    wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)
-    f.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
 
     wizard.nextStep()
     assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.progress.currentStep)
@@ -282,15 +277,15 @@ class CreateSurveyWizardViewModelUnitTest {
     wizard.nextStep()
 
     val copied = f.surveyEditor.uiState.value.survey.draft
-    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)
+    assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.progress.currentStep)
     assertEquals(source.forms.map { it.form.title }, copied.forms.map { it.form.title })
     assertEquals(source.datasets.map { it.id }, copied.datasets.map { it.id })
     assertEquals("Copied survey", copied.details.title)
 
     // Going back and forward again doesn't copy the same source a second time.
-    f.surveyEditor.deleteForm(copied.forms.first().key)
+    f.surveyEditor.addForm()
     wizard.previousStep()
     wizard.nextStep()
-    assertEquals(copied.forms.size - 1, f.surveyEditor.uiState.value.survey.draft.forms.size)
+    assertEquals(copied.forms.size + 1, f.surveyEditor.uiState.value.survey.draft.forms.size)
   }
 }

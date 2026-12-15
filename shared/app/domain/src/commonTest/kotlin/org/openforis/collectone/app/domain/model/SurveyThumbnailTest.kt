@@ -27,7 +27,6 @@ import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityRow
 import org.openforis.collectone.app.domain.model.editor.LayerStyle
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.derivation.RuntimeEntityRows
@@ -40,8 +39,11 @@ import org.openforis.collectone.map.LatLng
 class SurveyThumbnailTest {
   @Test
   fun seededSurveys_frameDistinctSelectedAoisAndExcludeCrossContinentEntities() {
-    val surveys = SampleSurveysData.defaultSampleSurveys()
-    assertEquals(8, surveys.size)
+    val surveys =
+      SampleSurveysData.defaultSampleSurveys().filterNot {
+        it.id == "00000038-8f2a-5c1d-a4e0-7b9c3d5e6f01"
+      }
+    assertEquals(7, surveys.size)
 
     val expectedCentersById =
       mapOf(
@@ -55,8 +57,6 @@ class SurveyThumbnailTest {
         "00000032-8d62-5717-8074-f4917e0cd76d" to LatLng(0.2800, 34.7500),
         // Nyeri County, Kenya
         "00000033-6b50-51cd-ac94-baea2ea06d65" to LatLng(-0.4190, 36.9500),
-        // Geneva, Switzerland (All Question Types & Validation Showcase)
-        "00000038-8f2a-5c1d-a4e0-7b9c3d5e6f01" to LatLng(46.2260, 6.1470),
         // Central Kalimantan, Indonesia (Google Earth sample-plot interpretation)
         "00000037-7e4a-5b2c-9d18-3f8a61c4e902" to LatLng(-2.2136, 113.9213),
         // Mekong Delta, Vietnam
@@ -67,9 +67,6 @@ class SurveyThumbnailTest {
       val thumbnail = survey.thumbnail
       val expectedCenter = expectedCentersById.getValue(survey.id)
       assertTrue(thumbnail.hasContent, "Expected thumbnail content for ${survey.id}")
-      assertTrue(thumbnail.areaName.isNotBlank(), "Expected areaName for ${survey.id}")
-      assertEquals(1, thumbnail.areaParts.size, "Expected explicit AOI ring for ${survey.id}")
-      assertEquals(4, thumbnail.areaParts.first().size)
       assertTrue(thumbnail.placeLabels.isNotEmpty(), "Expected place labels for ${survey.id}")
       assertTrue(
         abs(thumbnail.center.latitude - expectedCenter.latitude) < 0.01,
@@ -87,16 +84,14 @@ class SurveyThumbnailTest {
     }
 
     val kenya = surveys.first { it.id == "00000033-6b50-51cd-ac94-baea2ea06d65" }
-    assertEquals("Othaya Sub-County, Nyeri", kenya.thumbnail.areaName)
     assertTrue(kenya.thumbnail.placeLabels.any { it.name.contains("Othaya", ignoreCase = true) })
     assertEquals(5, kenya.thumbnail.features.size)
     assertTrue(kenya.thumbnail.features.any { it.type == GeometryType.POLYGON })
     assertTrue(kenya.thumbnail.features.any { it.type == GeometryType.LINE_STRING })
     assertTrue(kenya.thumbnail.features.any { it.type == GeometryType.POINT })
 
-    // Every sample survey's entities sit inside its AOI and are framed tightly on its thumbnail.
+    // Every sample survey's entities are framed tightly on its thumbnail.
     val para = surveys.first { it.id == "00000034-c088-5ab9-8b98-e6bccb3dca71" }
-    assertEquals("Forest sample plots, Pará", para.thumbnail.areaName)
     assertEquals(5, para.thumbnail.features.size)
 
     val arusha = surveys.first { it.id == "00000036-1a1c-5c51-997f-28b67d813aa3" }
@@ -109,7 +104,6 @@ class SurveyThumbnailTest {
     assertEquals(6, kakamega.thumbnail.features.size)
 
     val kalimantan = surveys.first { it.id == "00000037-7e4a-5b2c-9d18-3f8a61c4e902" }
-    assertEquals("Sebangau Peat Dome, Central Kalimantan", kalimantan.thumbnail.areaName)
     assertEquals(5, kalimantan.thumbnail.features.size)
     assertTrue(kalimantan.thumbnail.features.all { it.type == GeometryType.POLYGON })
 
@@ -130,67 +124,7 @@ class SurveyThumbnailTest {
   }
 
   @Test
-  fun fromRuntime_withSurveyAreaWithoutParts_framesInAreaFeaturesOrCenterAtZoom() {
-    val centerOnlyArea =
-      SurveyArea(
-        name = "Kumasi Urban Core",
-        parts = emptyList(),
-        center = LatLng(6.6900, -1.6200),
-        zoom = 13.0,
-      )
-    val inBoundsEntity =
-      GeospatialEntityItem(
-        id = "in-bounds",
-        label = "Plot A",
-        datasetId = "plots",
-        datasetName = "Plots",
-        typeNoun = "Plot",
-        layerId = "layer-plots",
-        geoId = "P-1",
-        geometry = Geometry.Point(LatLng(6.6910, -1.6190)),
-        areaHectares = 0.1,
-        perimeterMeters = 40,
-        colorHex = 0xFF2E7D32,
-        properties = emptyMap(),
-        submissions = emptyList(),
-      )
-    val outOfBoundsEntity =
-      inBoundsEntity.copy(
-        id = "out-of-bounds",
-        geometry = Geometry.Point(LatLng(-0.4198, 36.9512)),
-      )
-
-    val thumbnail =
-      SurveyThumbnailGenerator.fromRuntime(
-        surveyArea = centerOnlyArea,
-        mapLayers = emptyList(),
-        entities = listOf(inBoundsEntity, outOfBoundsEntity),
-      )
-
-    assertTrue(thumbnail.areaParts.isEmpty())
-    assertEquals("Kumasi Urban Core", thumbnail.areaName)
-    assertTrue(thumbnail.hasContent)
-    assertEquals(LatLng(6.691, -1.619), thumbnail.center)
-    assertEquals(listOf("in-bounds"), thumbnail.features.map { it.id })
-    val spanLng = thumbnail.bounds.east - thumbnail.bounds.west
-    assertTrue(
-      spanLng >= SurveyThumbnailGenerator.MIN_FEATURE_FRAME_SPAN_DEG,
-      "Expected minimum feature span, got $spanLng",
-    )
-
-    val emptyAreaThumb =
-      SurveyThumbnailGenerator.fromRuntime(
-        surveyArea = centerOnlyArea,
-        mapLayers = emptyList(),
-        entities = listOf(outOfBoundsEntity),
-      )
-    assertEquals(LatLng(6.69, -1.62), emptyAreaThumb.center)
-    assertEquals(13.0, emptyAreaThumb.zoom)
-    assertTrue(emptyAreaThumb.features.isEmpty())
-  }
-
-  @Test
-  fun fromRuntime_withoutSurveyArea_framesFeaturesOrAnchorFallback() {
+  fun fromRuntime_framesFeaturesOrAnchorFallback() {
     val customEntity =
       GeospatialEntityItem(
         id = "andean-1",
@@ -209,11 +143,9 @@ class SurveyThumbnailTest {
       )
     val featureFramed =
       SurveyThumbnailGenerator.fromRuntime(
-        surveyArea = null,
         mapLayers = emptyList(),
         entities = listOf(customEntity),
       )
-    assertTrue(featureFramed.areaParts.isEmpty())
     assertEquals(1, featureFramed.features.size)
     assertTrue(abs(featureFramed.center.latitude - (-13.531)) < 0.005)
     assertTrue(abs(featureFramed.center.longitude - (-71.968)) < 0.005)
@@ -223,35 +155,19 @@ class SurveyThumbnailTest {
     )
 
     val anchorFramed = SurveyThumbnailGenerator.forNewSurvey()
-    assertTrue(anchorFramed.areaParts.isEmpty())
     assertTrue(anchorFramed.features.isEmpty())
     assertTrue(abs(anchorFramed.center.latitude - SurveyMapAnchor.DEFAULT.center.latitude) < 0.02)
     assertTrue(abs(anchorFramed.center.longitude - SurveyMapAnchor.DEFAULT.center.longitude) < 0.02)
   }
 
   @Test
-  fun saveDraft_regeneratesAndStoresSurveyThumbnailWithUpdatedAreaAndFeatures() {
+  fun saveDraft_regeneratesAndStoresSurveyThumbnailWithUpdatedFeatures() {
     val store = seededStore()
     val surveyRepo = SurveyRepositoryImpl(store)
     val editorRepo = SurveyEditorRepositoryImpl(store)
     val surveyId = "00000033-6b50-51cd-ac94-baea2ea06d65"
 
     val draft = runNow { editorRepo.getDraft(surveyId) }
-    val customArea =
-      SurveyArea(
-        name = "Custom Conservation Block",
-        center = LatLng(-0.4200, 36.9500),
-        zoom = 14.0,
-        parts =
-          listOf(
-            listOf(
-              LatLng(-0.4150, 36.9450),
-              LatLng(-0.4150, 36.9550),
-              LatLng(-0.4250, 36.9550),
-              LatLng(-0.4250, 36.9450),
-            )
-          ),
-      )
     val mapDataset = draft.datasets.first { it.kind == DatasetKind.MAP_LAYER }
     val newPointLayer = draft.datasets.first { it.id == "washing_stations" }
     val newRow =
@@ -266,7 +182,6 @@ class SurveyThumbnailTest {
       )
     val updatedDraft =
       draft.copy(
-        details = draft.details.copy(surveyArea = customArea),
         datasets =
           draft.datasets.map { d ->
             if (d.key == newPointLayer.key) {
@@ -274,16 +189,13 @@ class SurveyThumbnailTest {
             } else {
               d
             }
-          },
+          }
       )
 
     runNow { editorRepo.saveDraft(surveyId, updatedDraft) }
 
     val expectedNewFeatureId = RuntimeEntityRows.entityIdOf(newPointLayer, newRow, surveyId)
     val updatedSurvey = runNow { surveyRepo.getSurveys() }.first { it.id == surveyId }
-    assertEquals("Custom Conservation Block", updatedSurvey.thumbnail.areaName)
-    assertEquals(1, updatedSurvey.thumbnail.areaParts.size)
-    assertEquals(4, updatedSurvey.thumbnail.areaParts.first().size)
     assertTrue(
       updatedSurvey.thumbnail.features.any {
         it.id == expectedNewFeatureId && it.type == GeometryType.POINT
@@ -346,21 +258,6 @@ class SurveyThumbnailTest {
             surveyId = "draft-survey-1",
             title = "Draft with plots",
             description = "",
-            surveyArea =
-              SurveyArea(
-                name = "Nyeri Block",
-                center = LatLng(-0.4185, 36.9485),
-                zoom = 14.0,
-                parts =
-                  listOf(
-                    listOf(
-                      LatLng(-0.4100, 36.9400),
-                      LatLng(-0.4100, 36.9600),
-                      LatLng(-0.4300, 36.9600),
-                      LatLng(-0.4300, 36.9400),
-                    )
-                  ),
-              ),
           ),
         datasets = listOf(dataset),
         sharing = SharingSettings(ownerEmail = "owner@example.org"),

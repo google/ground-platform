@@ -33,7 +33,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.navigation.MemoryBrowserHistory
 import org.openforis.collectone.web.ui.WebAppState
@@ -209,24 +208,21 @@ class WebConsoleNavigationTest {
       onNodeWithText("Next").performClick()
       waitForIdle()
 
-      assertEquals(listOf("/surveys", "/surveys/new/survey-area"), history.paths)
-      assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)
-      onAllNodesWithText("Continue editing unsaved draft?").assertCountEquals(0)
-
-      state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
-      waitForIdle()
-
-      onNodeWithText("Next").performClick()
-      waitForIdle()
-
       assertEquals(listOf("/surveys", "/surveys/new/map-features"), history.paths)
       assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)
       onAllNodesWithText("Continue editing unsaved draft?").assertCountEquals(0)
 
-      // Stepping back in the wizard updates the URL in place without prompting.
-      onNodeWithText("Back").performClick()
+      onNodeWithText("Next").performClick()
       waitForIdle()
-      assertEquals(listOf("/surveys", "/surveys/new/survey-area"), history.paths)
+
+      assertEquals(listOf("/surveys", "/surveys/new/form-questions"), history.paths)
+      assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)
+      onAllNodesWithText("Continue editing unsaved draft?").assertCountEquals(0)
+
+      // Stepping back in the wizard updates the URL in place without prompting.
+      onAllNodesWithText("Back")[2].performClick()
+      waitForIdle()
+      assertEquals(listOf("/surveys", "/surveys/new/map-features"), history.paths)
       assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)
 
       // Leaving the wizard to Surveys and reopening it prompts once; continuing and clicking Next
@@ -243,7 +239,7 @@ class WebConsoleNavigationTest {
 
       onNodeWithText("Next").performClick()
       waitForIdle()
-      assertEquals(listOf("/surveys", "/surveys/new/map-features"), history.paths)
+      assertEquals(listOf("/surveys", "/surveys/new/form-questions"), history.paths)
       assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)
       onAllNodesWithText("Continue editing unsaved draft?").assertCountEquals(0)
     }

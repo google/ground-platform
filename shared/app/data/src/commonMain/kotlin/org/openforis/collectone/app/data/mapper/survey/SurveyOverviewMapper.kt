@@ -81,7 +81,6 @@ object SurveyOverviewMapper {
       is_downloaded = surveyDef.is_downloaded,
       thumbnail_theme = surveyDef.thumbnail_theme,
       entity_count = resolvedEntityCount,
-      survey_area = surveyDef.map_config?.survey_area,
       closed_at = surveyDef.closed_at,
       commit_timestamp = latestOf(surveyDef.commit_timestamp, acl?.commit_timestamp),
       record_version = maxOf(surveyDef.record_version, acl?.record_version ?: 0L),
@@ -228,19 +227,16 @@ object SurveyOverviewMapper {
     mapLayers: List<MapLayerItem> = emptyList(),
     entities: List<GeospatialEntityItem> = emptyList(),
   ): SurveyPreviewItem {
-    val surveyArea = overview.survey_area?.let(SurveyDatasetMapper::surveyAreaFromProto)
     val theme =
       MapThumbnailTheme.entries.firstOrNull { it.name == overview.thumbnail_theme }
         ?: MapThumbnailTheme.SAVANNA
     val thumbnail =
       if (entities.isEmpty() && overview.thumbnail_features.isNotEmpty()) {
         SurveyThumbnailGenerator.fromOverviewFeatures(
-          surveyArea = surveyArea,
-          features = thumbnailFeaturesFromOverviewProto(overview.thumbnail_features),
+          features = thumbnailFeaturesFromOverviewProto(overview.thumbnail_features)
         )
       } else {
         SurveyThumbnailGenerator.fromRuntime(
-          surveyArea = surveyArea,
           mapLayers = mapLayers,
           entities = entities,
         )
@@ -255,7 +251,6 @@ object SurveyOverviewMapper {
       entityCount =
         if (overview.entity_count > 0) overview.entity_count
         else entities.count { it.geometry != null },
-      surveyArea = surveyArea,
       thumbnail = thumbnail,
       ownerEmail = overview.owner_id,
       state = SurveyLifecycleMapper.surveyStateFromProto(overview.state),

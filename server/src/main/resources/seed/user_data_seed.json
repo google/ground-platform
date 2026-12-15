@@ -9,57 +9,6 @@
         "state": "PUBLISHED",
         "version": "2026092401",
         "mapConfig": {
-          "initialZoom": 12.5,
-          "surveyArea": {
-            "name": "Arusha City, Arusha",
-            "zoom": 12.5,
-            "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
-              "multiPolygon": {
-                "polygons": [
-                  {
-                    "rings": [
-                      {
-                        "positions": [
-                          {
-                            "longitude": 36.65,
-                            "latitude": -3.355
-                          },
-                          {
-                            "longitude": 36.71,
-                            "latitude": -3.355
-                          },
-                          {
-                            "longitude": 36.71,
-                            "latitude": -3.405
-                          },
-                          {
-                            "longitude": 36.65,
-                            "latitude": -3.405
-                          },
-                          {
-                            "longitude": 36.65,
-                            "latitude": -3.355
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            "center": {
-              "longitude": 36.68,
-              "latitude": -3.38
-            },
-            "areaSource": {
-              "kind": "SELECTED_BOUNDARY"
-            }
-          },
-          "initialCenter": {
-            "longitude": 36.68,
-            "latitude": -3.38
-          },
           "layers": [
             {
               "id": "layer-land-use-observations",
@@ -1004,57 +953,6 @@
         "state": "PUBLISHED",
         "version": "2026092401",
         "mapConfig": {
-          "initialZoom": 12.5,
-          "surveyArea": {
-            "name": "Forest sample plots, Pará",
-            "zoom": 12.5,
-            "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
-              "multiPolygon": {
-                "polygons": [
-                  {
-                    "rings": [
-                      {
-                        "positions": [
-                          {
-                            "longitude": -62.245,
-                            "latitude": -3.43
-                          },
-                          {
-                            "longitude": -62.175,
-                            "latitude": -3.43
-                          },
-                          {
-                            "longitude": -62.175,
-                            "latitude": -3.49
-                          },
-                          {
-                            "longitude": -62.245,
-                            "latitude": -3.49
-                          },
-                          {
-                            "longitude": -62.245,
-                            "latitude": -3.43
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            "center": {
-              "longitude": -62.21,
-              "latitude": -3.46
-            },
-            "areaSource": {
-              "kind": "SELECTED_BOUNDARY"
-            }
-          },
-          "initialCenter": {
-            "longitude": -62.21,
-            "latitude": -3.46
-          },
           "layers": [
             {
               "id": "layer-sample-plots",
@@ -3024,57 +2922,6 @@
         "state": "PUBLISHED",
         "version": "2026092401",
         "mapConfig": {
-          "initialZoom": 12.5,
-          "surveyArea": {
-            "name": "Kumasi, Ashanti Region",
-            "zoom": 12.5,
-            "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
-              "multiPolygon": {
-                "polygons": [
-                  {
-                    "rings": [
-                      {
-                        "positions": [
-                          {
-                            "longitude": -1.65,
-                            "latitude": 6.715
-                          },
-                          {
-                            "longitude": -1.59,
-                            "latitude": 6.715
-                          },
-                          {
-                            "longitude": -1.59,
-                            "latitude": 6.665
-                          },
-                          {
-                            "longitude": -1.65,
-                            "latitude": 6.665
-                          },
-                          {
-                            "longitude": -1.65,
-                            "latitude": 6.715
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            "center": {
-              "longitude": -1.62,
-              "latitude": 6.69
-            },
-            "areaSource": {
-              "kind": "SELECTED_BOUNDARY"
-            }
-          },
-          "initialCenter": {
-            "longitude": -1.62,
-            "latitude": 6.69
-          },
           "layers": [
             {
               "id": "layer-commodity-plots",
@@ -4599,57 +4446,6 @@
         "state": "CLOSED",
         "version": "2026092401",
         "mapConfig": {
-          "initialZoom": 12.5,
-          "surveyArea": {
-            "name": "Kakamega Central, Kakamega",
-            "zoom": 12.5,
-            "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
-              "multiPolygon": {
-                "polygons": [
-                  {
-                    "rings": [
-                      {
-                        "positions": [
-                          {
-                            "longitude": 34.72,
-                            "latitude": 0.305
-                          },
-                          {
-                            "longitude": 34.78,
-                            "latitude": 0.305
-                          },
-                          {
-                            "longitude": 34.78,
-                            "latitude": 0.255
-                          },
-                          {
-                            "longitude": 34.72,
-                            "latitude": 0.255
-                          },
-                          {
-                            "longitude": 34.72,
-                            "latitude": 0.305
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            "center": {
-              "longitude": 34.75,
-              "latitude": 0.28
-            },
-            "areaSource": {
-              "kind": "SELECTED_BOUNDARY"
-            }
-          },
-          "initialCenter": {
-            "longitude": 34.75,
-            "latitude": 0.28
-          },
           "layers": [
             {
               "id": "layer-past-individuals",
@@ -6653,57 +6449,6 @@
         "state": "PUBLISHED",
         "version": "v2026.09.1",
         "mapConfig": {
-          "initialZoom": 12.5,
-          "surveyArea": {
-            "name": "Othaya Sub-County, Nyeri",
-            "zoom": 12.5,
-            "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
-              "multiPolygon": {
-                "polygons": [
-                  {
-                    "rings": [
-                      {
-                        "positions": [
-                          {
-                            "longitude": 36.922,
-                            "latitude": -0.396
-                          },
-                          {
-                            "longitude": 36.978,
-                            "latitude": -0.396
-                          },
-                          {
-                            "longitude": 36.978,
-                            "latitude": -0.442
-                          },
-                          {
-                            "longitude": 36.922,
-                            "latitude": -0.442
-                          },
-                          {
-                            "longitude": 36.922,
-                            "latitude": -0.396
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            "center": {
-              "longitude": 36.9498,
-              "latitude": -0.4192
-            },
-            "areaSource": {
-              "kind": "SELECTED_BOUNDARY"
-            }
-          },
-          "initialCenter": {
-            "longitude": 36.9498,
-            "latitude": -0.4192
-          },
           "layers": [
             {
               "id": "layer-coffee-parcels",
@@ -9869,57 +9614,6 @@
         "state": "PUBLISHED",
         "version": "v2026.09.1",
         "mapConfig": {
-          "initialZoom": 12.5,
-          "surveyArea": {
-            "name": "Othaya Sub-County, Nyeri",
-            "zoom": 12.5,
-            "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
-              "multiPolygon": {
-                "polygons": [
-                  {
-                    "rings": [
-                      {
-                        "positions": [
-                          {
-                            "longitude": 36.922,
-                            "latitude": -0.396
-                          },
-                          {
-                            "longitude": 36.978,
-                            "latitude": -0.396
-                          },
-                          {
-                            "longitude": 36.978,
-                            "latitude": -0.442
-                          },
-                          {
-                            "longitude": 36.922,
-                            "latitude": -0.442
-                          },
-                          {
-                            "longitude": 36.922,
-                            "latitude": -0.396
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            "center": {
-              "longitude": 36.9498,
-              "latitude": -0.4192
-            },
-            "areaSource": {
-              "kind": "SELECTED_BOUNDARY"
-            }
-          },
-          "initialCenter": {
-            "longitude": 36.9498,
-            "latitude": -0.4192
-          },
           "layers": [
             {
               "id": "layer-coffee-parcels",
@@ -14012,59 +13706,7 @@
         "ownerId": "maya.lin@collect-one.example.org",
         "state": "PUBLISHED",
         "version": "2026120901",
-        "mapConfig": {
-          "initialZoom": 13.0,
-          "surveyArea": {
-            "name": "Geneva Botanical Test Area, Switzerland",
-            "zoom": 13.0,
-            "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
-              "multiPolygon": {
-                "polygons": [
-                  {
-                    "rings": [
-                      {
-                        "positions": [
-                          {
-                            "longitude": 6.122,
-                            "latitude": 46.245
-                          },
-                          {
-                            "longitude": 6.172,
-                            "latitude": 46.245
-                          },
-                          {
-                            "longitude": 6.172,
-                            "latitude": 46.207
-                          },
-                          {
-                            "longitude": 6.122,
-                            "latitude": 46.207
-                          },
-                          {
-                            "longitude": 6.122,
-                            "latitude": 46.245
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            "center": {
-              "longitude": 6.147,
-              "latitude": 46.226
-            },
-            "areaSource": {
-              "kind": "SELECTED_BOUNDARY"
-            }
-          },
-          "initialCenter": {
-            "longitude": 6.147,
-            "latitude": 46.226
-          }
-        },
+        "mapConfig": {},
         "commitTimestamp": "2026-02-02T02:40:50Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Geneva, Switzerland",
@@ -16355,57 +15997,6 @@
         "state": "PUBLISHED",
         "version": "1",
         "mapConfig": {
-          "initialZoom": 13.0,
-          "surveyArea": {
-            "name": "Sebangau Peat Dome, Central Kalimantan",
-            "zoom": 13.0,
-            "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
-              "multiPolygon": {
-                "polygons": [
-                  {
-                    "rings": [
-                      {
-                        "positions": [
-                          {
-                            "longitude": 113.9,
-                            "latitude": -2.195
-                          },
-                          {
-                            "longitude": 113.943,
-                            "latitude": -2.195
-                          },
-                          {
-                            "longitude": 113.943,
-                            "latitude": -2.232
-                          },
-                          {
-                            "longitude": 113.9,
-                            "latitude": -2.232
-                          },
-                          {
-                            "longitude": 113.9,
-                            "latitude": -2.195
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            "center": {
-              "longitude": 113.9213,
-              "latitude": -2.2136
-            },
-            "areaSource": {
-              "kind": "SELECTED_BOUNDARY"
-            }
-          },
-          "initialCenter": {
-            "longitude": 113.9213,
-            "latitude": -2.2136
-          },
           "layers": [
             {
               "id": "layer-interpretation-plots",
@@ -18414,57 +18005,6 @@
         "state": "PUBLISHED",
         "version": "v2026.09.1",
         "mapConfig": {
-          "initialZoom": 12.5,
-          "surveyArea": {
-            "name": "Coastal mangroves, Mekong Delta",
-            "zoom": 12.5,
-            "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
-              "multiPolygon": {
-                "polygons": [
-                  {
-                    "rings": [
-                      {
-                        "positions": [
-                          {
-                            "longitude": 106.3,
-                            "latitude": 9.85
-                          },
-                          {
-                            "longitude": 106.38,
-                            "latitude": 9.85
-                          },
-                          {
-                            "longitude": 106.38,
-                            "latitude": 9.79
-                          },
-                          {
-                            "longitude": 106.3,
-                            "latitude": 9.79
-                          },
-                          {
-                            "longitude": 106.3,
-                            "latitude": 9.85
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            "center": {
-              "longitude": 106.34,
-              "latitude": 9.82
-            },
-            "areaSource": {
-              "kind": "SELECTED_BOUNDARY"
-            }
-          },
-          "initialCenter": {
-            "longitude": 106.34,
-            "latitude": 9.82
-          },
           "layers": [
             {
               "id": "layer-coffee-parcels",
@@ -21426,57 +20966,6 @@
         "state": "PUBLISHED",
         "version": "v2026.09.1",
         "mapConfig": {
-          "initialZoom": 12.5,
-          "surveyArea": {
-            "name": "Coastal mangroves, Mekong Delta",
-            "zoom": 12.5,
-            "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
-              "multiPolygon": {
-                "polygons": [
-                  {
-                    "rings": [
-                      {
-                        "positions": [
-                          {
-                            "longitude": 106.3,
-                            "latitude": 9.85
-                          },
-                          {
-                            "longitude": 106.38,
-                            "latitude": 9.85
-                          },
-                          {
-                            "longitude": 106.38,
-                            "latitude": 9.79
-                          },
-                          {
-                            "longitude": 106.3,
-                            "latitude": 9.79
-                          },
-                          {
-                            "longitude": 106.3,
-                            "latitude": 9.85
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            "center": {
-              "longitude": 106.34,
-              "latitude": 9.82
-            },
-            "areaSource": {
-              "kind": "SELECTED_BOUNDARY"
-            }
-          },
-          "initialCenter": {
-            "longitude": 106.34,
-            "latitude": 9.82
-          },
           "layers": [
             {
               "id": "layer-coffee-parcels",

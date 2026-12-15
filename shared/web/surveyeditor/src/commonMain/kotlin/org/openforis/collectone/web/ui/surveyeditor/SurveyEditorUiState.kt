@@ -38,7 +38,6 @@ import org.openforis.collectone.web.resources.surveyeditor_read_only_archived
 import org.openforis.collectone.web.resources.surveyeditor_read_only_closed
 import org.openforis.collectone.web.resources.surveyeditor_republish
 import org.openforis.collectone.web.resources.surveyeditor_save_changes
-import org.openforis.collectone.web.resources.surveyeditor_survey_area_required
 
 /**
  * Screen state of the Survey editor page (survey details, sharing, Forms, Map layers, and Data
@@ -97,16 +96,9 @@ data class SurveyEditorUiState(
   val hasUnpublishedChanges: Boolean
     get() = survey.draft.copy(nextKeyId = 0) != survey.opened.copy(nextKeyId = 0)
 
-  /** Problems in the survey details (e.g. a missing survey area). */
+  /** Problems in the survey details. */
   val detailsIssues: List<StringResource>
-    get() {
-      val area = details.surveyArea
-      return if (area == null || area.parts.isEmpty()) {
-        listOf(Res.string.surveyeditor_survey_area_required)
-      } else {
-        emptyList()
-      }
-    }
+    get() = emptyList()
 
   /** Problems in the sharing settings. */
   val sharingIssues: List<DomainMessage>

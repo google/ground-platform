@@ -14,7 +14,6 @@
 package org.openforis.collectone.app.domain.model
 
 import kotlin.math.round
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.map.LatLng
 
 /**
@@ -22,8 +21,8 @@ import org.openforis.collectone.map.LatLng
  * (`nx`, `ny` in `[0, 1]`, `y` down), in which the camera, the mock GPS position, clustering, and
  * wayfinding work. Map features are stored in WGS 84 and projected into it.
  *
- * Derived at runtime from the survey's [SurveyArea] or its feature geometries, falling back to
- * [DEFAULT] when neither is available.
+ * Derived at runtime from the survey's feature geometries, falling back to [DEFAULT] when none are
+ * available.
  */
 data class SurveyMapAnchor(val center: LatLng, val zoom: Double, val label: String) {
   /** Geographic position of normalized survey coordinates. */
@@ -54,43 +53,26 @@ data class SurveyMapAnchor(val center: LatLng, val zoom: Double, val label: Stri
     /** Default zoom level matching the [SPAN_LONGITUDE] × [SPAN_LATITUDE] normalized map frame. */
     const val DEFAULT_ZOOM = 15.3
 
-    /** Neutral fallback anchor when a survey has neither a [SurveyArea] nor feature geometry. */
+    /** Neutral fallback anchor when a survey has no feature geometry. */
     val DEFAULT: SurveyMapAnchor =
       SurveyMapAnchor(center = LatLng(0.0, 0.0), zoom = DEFAULT_ZOOM, label = "")
 
-    /** Derives an anchor from [surveyArea], falling back to [DEFAULT] when absent. */
-    fun fromSurveyArea(surveyArea: SurveyArea?, label: String = ""): SurveyMapAnchor =
-      if (surveyArea != null) {
-        SurveyMapAnchor(
-          center = surveyArea.center,
-          zoom = DEFAULT_ZOOM,
-          label = label.ifBlank { surveyArea.name },
-        )
-      } else {
-        if (label.isNotBlank()) DEFAULT.copy(label = label) else DEFAULT
-      }
-
-    /**
-     * Derives an anchor from [survey]'s [SurveyArea], else the centroid of [entities]' WGS 84
-     * geometries, else [DEFAULT].
-     */
+    /** Derives an anchor from the centroid of [entities]' WGS 84 geometries, else [DEFAULT]. */
     fun fromSurvey(
       survey: SurveyPreviewItem?,
       entities: List<GeospatialEntityItem> = emptyList(),
     ): SurveyMapAnchor {
-      survey?.surveyArea?.let {
-        return fromSurveyArea(it, label = survey.location)
-      }
+      val label = survey?.location.orEmpty()
       val points = entities.mapNotNull { it.position }
       if (points.isNotEmpty()) {
         return SurveyMapAnchor(
           center =
             LatLng(points.map { it.latitude }.average(), points.map { it.longitude }.average()),
           zoom = DEFAULT_ZOOM,
-          label = survey?.location.orEmpty(),
+          label = label,
         )
       }
-      return fromSurveyArea(surveyArea = null, label = survey?.location.orEmpty())
+      return if (label.isNotBlank()) DEFAULT.copy(label = label) else DEFAULT
     }
   }
 }

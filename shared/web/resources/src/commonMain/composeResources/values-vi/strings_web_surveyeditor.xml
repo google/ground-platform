@@ -33,7 +33,6 @@
   <string name="surveyeditor_republish">Xuất bản lại</string>
   <string name="surveyeditor_read_only_closed">Khảo sát này đã đóng. Hãy mở lại để thực hiện thay đổi.</string>
   <string name="surveyeditor_read_only_archived">Khảo sát này đã được lưu trữ. Hãy mở lại để thực hiện thay đổi.</string>
-  <string name="surveyeditor_survey_area_required">Bắt buộc phải có khu vực khảo sát.</string>
   <!-- Notice after removing the survey's organization. %1$s is the name of the general access option (e.g. Restricted). -->
 
   <!-- Sharing: errors when inviting a person or accepting an invite. -->
@@ -171,13 +170,6 @@
   <string name="surveyeditor_details_remove_item">Gỡ bỏ %1$s</string>
 
   <!-- Title of the required survey area section; * marks a required field. -->
-  <string name="surveyeditor_details_area_title">Khu vực khảo sát *</string>
-  <string name="surveyeditor_details_area_hint">Phạm vi địa lý và ranh giới thu thập dữ liệu của khảo sát này.</string>
-  <string name="surveyeditor_details_area_edit">Chỉnh sửa khu vực khảo sát</string>
-  <string name="surveyeditor_details_area_required">Hãy chọn hoặc vẽ khu vực khảo sát để tiếp tục.</string>
-  <string name="surveyeditor_details_area_empty_title">Chưa đặt khu vực khảo sát</string>
-  <string name="surveyeditor_details_area_empty_hint">Vẽ ranh giới trên bản đồ hoặc tải lên tệp GeoJSON hay KML.</string>
-  <string name="surveyeditor_details_area_set">Đặt khu vực khảo sát</string>
 
   <!-- Sharing pane. -->
   <string name="surveyeditor_sharing_subtitle">Chọn những người có thể mở khảo sát này và những gì người thu thập dữ liệu có thể xem.</string>
@@ -441,48 +433,11 @@
   <string name="surveyeditor_map_hint_select">Kéo để di chuyển • Cuộn hoặc chụm để thu phóng • Nhấp vào một đối tượng để chọn</string>
 
   <!-- Survey area editor dialog (SurveyAreaEditor.kt). -->
-  <string name="surveyeditor_area_tab_draw">Vẽ</string>
-  <string name="surveyeditor_area_tab_upload">Tải lên</string>
-  <string name="surveyeditor_area_title">Khu vực khảo sát</string>
-  <string name="surveyeditor_area_close_editor">Đóng trình chỉnh sửa khu vực khảo sát</string>
-  <string name="surveyeditor_area_save">Lưu khu vực khảo sát</string>
   <!-- Part of an area summary like "3 parts • 1,204 vertices • 850 ha". -->
-  <plurals name="surveyeditor_area_parts_count">
-    <item quantity="other">%1$d phần</item>
-  </plurals>
   <!-- Vertex count in an area summary. %1$s is the count with thousands separators. -->
-  <plurals name="surveyeditor_area_vertices_count">
-    <item quantity="other">%1$s đỉnh</item>
-  </plurals>
-  <string name="surveyeditor_area_name">Tên khu vực</string>
-  <string name="surveyeditor_area_draw_instructions">Nhấp vào bản đồ để đặt các góc của ranh giới. Nhấp vào một phần hiện có để chọn, sau đó kéo các góc để thay đổi hình dạng.</string>
-  <string name="surveyeditor_area_parts">Các phần</string>
-  <string name="surveyeditor_area_no_parts">Chưa có phần nào. Hãy vẽ ít nhất một phần để lưu khu vực khảo sát.</string>
   <!-- %1$d is the 1-based number of the part. -->
-  <string name="surveyeditor_area_part_number">Phần %1$d</string>
   <!-- Vertex count and area of one part. %2$s is the formatted area (e.g. "850 ha"). -->
-  <plurals name="surveyeditor_area_part_vertices_area">
-    <item quantity="other">%1$d đỉnh • %2$s</item>
-  </plurals>
   <!-- %1$d is the 1-based number of the part. -->
-  <string name="surveyeditor_area_delete_part">Xóa phần %1$d</string>
-  <string name="surveyeditor_area_draw_boundary_hint">Nhấp vào bản đồ để vẽ ranh giới…</string>
-  <plurals name="surveyeditor_area_drawing_corners">
-    <item quantity="other">Đang vẽ (%1$d góc)</item>
-  </plurals>
-  <string name="surveyeditor_area_upload_geojson_title">GeoJSON hoặc KML</string>
-  <string name="surveyeditor_area_upload_geojson_body">Đa giác và đa giác bội sẽ trở thành các phần của khu vực khảo sát. Các lỗ hổng sẽ bị loại bỏ.</string>
-  <string name="surveyeditor_area_choose_file">Chọn tệp</string>
-  <string name="surveyeditor_area_upload_shapefile_title">Shapefile (.zip)</string>
-  <string name="surveyeditor_area_upload_shapefile_body">Shapefile đã nén cùng các tệp .shp, .shx, .dbf và .prj.</string>
-  <string name="surveyeditor_area_choose_shapefile">Chọn Shapefile</string>
-  <string name="surveyeditor_area_shapefile_coming_soon">Tính năng nhập Shapefile sắp ra mắt. Hiện tại, hãy chuyển đổi Shapefile sang GeoJSON hoặc KML (ví dụ: trong QGIS) rồi tải tệp đó lên.</string>
-  <string name="surveyeditor_area_upload_empty">Tải lên tệp ranh giới để xem trước tại đây.</string>
-  <string name="surveyeditor_area_edit_in_draw_tab">Chỉnh sửa trong thẻ Vẽ</string>
-  <plurals name="surveyeditor_area_ignored_features">
-    <item quantity="other">%1$d đối tượng không phải đa giác và đã bị bỏ qua.</item>
-  </plurals>
-  <string name="surveyeditor_area_no_polygons">Tệp này không có đa giác nào để dùng làm khu vực khảo sát.</string>
   <!-- Icon descriptions for file import issues. -->
   <string name="surveyeditor_area_issue_error">Lỗi</string>
   <string name="surveyeditor_area_issue_warning">Cảnh báo</string>

@@ -69,8 +69,10 @@ import org.openforis.collectone.web.ui.common.openPlatformTextFilePicker
 import org.openforis.collectone.web.ui.surveyeditor.DatasetActions
 import org.openforis.collectone.web.ui.surveyeditor.InfoLine
 import org.openforis.collectone.web.ui.surveyeditor.IssueList
-import org.openforis.collectone.web.ui.surveyeditor.area.GEOMETRY_FILE_ACCEPT
 import org.openforis.collectone.web.ui.surveyeditor.toIssueLine
+
+private const val GEOMETRY_FILE_ACCEPT =
+  ".geojson,.json,.kml,application/geo+json,application/vnd.google-earth.kml+xml"
 
 /**
  * Asks how to add a Map layer: start empty or import a GeoJSON or KML file. Imports are previewed

@@ -120,11 +120,8 @@ class NoCallerAccessTest {
 
   @Test
   fun theServersOwnWork_needsNoCaller() = runTest {
-    val seed = loadSeed(null)
-
     // None of these reads the caller: they aren't RPCs, and nothing can reach them through one.
     assertEquals(emptyList(), backend.purgeTrashedSurveys(Instant.ofEpochSecond(0, 0)))
-    backend.backfillSeedSurveyAreas(seed)
     backend.registerCaller(
       Caller(userId = "uid-new", email = "new@example.org", emailVerified = true)
     )

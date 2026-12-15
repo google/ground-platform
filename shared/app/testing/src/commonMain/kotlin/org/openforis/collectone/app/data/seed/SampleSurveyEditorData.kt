@@ -16,7 +16,6 @@ package org.openforis.collectone.app.data.seed
 import org.openforis.collectone.app.data.seed.backend.BackendStaticSurveyEditorData
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 
 /**
@@ -31,8 +30,6 @@ object SampleSurveyEditorData {
 
   fun mekongDeltaDraft(derived: SurveyEditorDraft): SurveyEditorDraft =
     BackendStaticSurveyEditorData.mekongDeltaDraft(derived)
-
-  fun kenyaSurveyArea(): SurveyArea = BackendStaticSurveyEditorData.kenyaSurveyArea()
 
   fun kenyaSharing(): SharingSettings = BackendStaticSurveyEditorData.kenyaSharing()
 

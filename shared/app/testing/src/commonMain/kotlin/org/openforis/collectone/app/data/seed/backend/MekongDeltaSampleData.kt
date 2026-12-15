@@ -18,7 +18,6 @@ import kotlin.math.roundToLong
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.plainCoordinatesLabel
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
@@ -33,14 +32,14 @@ internal object MekongDeltaSampleData {
   private val relocation by lazy {
     relocationFor(
       authored = BackendStaticEntitiesData.defaultGeospatialEntities(),
-      targetArea = BackendStaticSurveyEditorData.mekongDeltaSurveyArea(),
+      targetCenter = BackendStaticSurveyEditorData.mekongDeltaCenter(),
     )
   }
 
   fun entities(): List<GeospatialEntityItem> =
     relocateEntities(
       authored = BackendStaticEntitiesData.defaultGeospatialEntities(),
-      targetArea = BackendStaticSurveyEditorData.mekongDeltaSurveyArea(),
+      targetCenter = BackendStaticSurveyEditorData.mekongDeltaCenter(),
     )
 
   fun standaloneSubmissions(): List<SubmissionPreviewItem> =
@@ -55,9 +54,9 @@ internal object MekongDeltaSampleData {
 
   fun relocateEntities(
     authored: List<GeospatialEntityItem>,
-    targetArea: SurveyArea,
+    targetCenter: LatLng,
   ): List<GeospatialEntityItem> {
-    val reloc = relocationFor(authored, targetArea)
+    val reloc = relocationFor(authored, targetCenter)
     return authored.map { entity ->
       entity.copy(
         geometry = entity.geometry?.let(reloc::geometry),
@@ -69,20 +68,20 @@ internal object MekongDeltaSampleData {
   fun relocateSubmissionGeometries(
     authoredEntities: List<GeospatialEntityItem>,
     geometries: List<SubmissionGeometryPolygon>,
-    targetArea: SurveyArea,
+    targetCenter: LatLng,
   ): List<SubmissionGeometryPolygon> {
-    val reloc = relocationFor(authoredEntities, targetArea)
+    val reloc = relocationFor(authoredEntities, targetCenter)
     return geometries.map { it.copy(geometry = reloc.geometry(it.geometry)) }
   }
 
   private fun relocationFor(
     authored: List<GeospatialEntityItem>,
-    targetArea: SurveyArea,
+    targetCenter: LatLng,
   ): SeedRelocation {
     val coords = authored.flatMap { it.geometry?.coordinates.orEmpty() }
     return SeedRelocation(
       from = LngLatBounds.of(coords).center,
-      to = targetArea.center,
+      to = targetCenter,
     )
   }
 

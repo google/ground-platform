@@ -51,7 +51,6 @@ object BackendStaticSurveysData {
           description =
             "Single GPS point (map pan allowed, <= 10m accuracy required) and land-use classification. Forms auto-create land_use_observations entities via save_to.",
           location = "Arusha, Tanzania",
-          surveyArea = BackendStaticSurveyEditorData.arushaSurveyArea(),
           isDownloaded = true,
           thumbnailTheme = MapThumbnailTheme.SAVANNA,
           entityCount = 3,
@@ -64,7 +63,6 @@ object BackendStaticSurveysData {
           description =
             "Predefined permanent sample plot entities (SP-01 to SP-05) with forest stand assessment form: selecting the sample plot entity, taking a canopy photo, canopy cover %, and basal area.",
           location = "Pará, Brazil",
-          surveyArea = BackendStaticSurveyEditorData.paraSurveyArea(),
           isDownloaded = true,
           thumbnailTheme = MapThumbnailTheme.RAINFOREST,
           entityCount = 5,
@@ -75,7 +73,6 @@ object BackendStaticSurveysData {
           description =
             "Map the boundary of a forest-risk commodity plot (GPS override / manual pan allowed) and capture the plot center point. Forms auto-create commodity_plots entities via save_to.",
           location = "Ashanti Region, Ghana",
-          surveyArea = BackendStaticSurveyEditorData.ashantiSurveyArea(),
           isDownloaded = true,
           thumbnailTheme = MapThumbnailTheme.WATERSHED,
           entityCount = 3,
@@ -88,7 +85,6 @@ object BackendStaticSurveysData {
           description =
             "Household longitudinal survey using a preloaded roster of past household individuals (IND-101 to IND-106) for residency reconciliation, occupation updates, and new member enrollment.",
           location = "Kakamega, Western Province",
-          surveyArea = BackendStaticSurveyEditorData.kakamegaSurveyArea(),
           isDownloaded = true,
           thumbnailTheme = MapThumbnailTheme.COASTAL_DELTA,
           entityCount = 6,
@@ -103,7 +99,6 @@ object BackendStaticSurveysData {
           description =
             "EUDR traceability polygon mapping, shade-tree biodiversity inventory, and cooperative coffee parcel monitoring in Nyeri County.",
           location = "Nyeri County, Kenya",
-          surveyArea = BackendStaticSurveyEditorData.kenyaSurveyArea(),
           isDownloaded = true,
           thumbnailTheme = MapThumbnailTheme.HIGHLAND_AGRI,
           entityCount = 5,
@@ -114,7 +109,6 @@ object BackendStaticSurveysData {
           description =
             "Two-form test survey: one form with every supported question type (all optional and skippable, with no GPS accuracy or distance blocks) and a second form demonstrating diverse validation checks (excluding GPS accuracy and required).",
           location = "Geneva, Switzerland",
-          surveyArea = AllQuestionTypesShowcaseData.surveyArea(),
           isDownloaded = true,
           thumbnailTheme = MapThumbnailTheme.HIGHLAND_AGRI,
           entityCount = 0,
@@ -127,7 +121,6 @@ object BackendStaticSurveysData {
           description =
             "Visual interpretation of predefined permanent sample plots (PLT-GE-01 to PLT-GE-05) in Google Earth 3D & historical imagery: land-use transition, canopy stratum, crown cover %, disturbance drivers, and EUDR deforestation-free status (`save_to` updates `marker-symbol` ○ → ◐ → ✓).",
           location = "Central Kalimantan, Indonesia",
-          surveyArea = BackendStaticSurveyEditorData.kalimantanSurveyArea(),
           isDownloaded = true,
           thumbnailTheme = MapThumbnailTheme.RAINFOREST,
           entityCount = 5,
@@ -140,7 +133,6 @@ object BackendStaticSurveysData {
           description =
             "Coastal shoreline erosion monitoring and sapling survival rate audits across intertidal restoration zones.",
           location = "Cần Thơ, Vietnam",
-          surveyArea = BackendStaticSurveyEditorData.mekongDeltaSurveyArea(),
           isDownloaded = false,
           thumbnailTheme = MapThumbnailTheme.PEATLAND,
           entityCount = 204,
@@ -153,7 +145,6 @@ object BackendStaticSurveysData {
           ownerEmail = ownerEmailForSurvey(survey.id),
           thumbnail =
             SurveyThumbnailGenerator.fromRuntime(
-              surveyArea = survey.surveyArea,
               mapLayers = BackendStaticMapLayersData.mapLayersForSurvey(survey.id),
               entities = BackendStaticEntitiesData.entitiesForSurvey(survey.id),
             ),

@@ -30,110 +30,29 @@ message MapConfig {
   // `initial_center` (6).
   reserved 1;
 
-  // Default initial map zoom level. When unset, clients fit the bounding box
-  // of `survey_area`; an explicit value overrides it.
+  // Default initial map zoom level. An explicit value overrides the default
+  // framing.
   double initial_zoom = 2;
 
   // Ordered stack of visual layers rendered on the survey map (bottom-to-top
   // z-order).
   repeated LayerDef layers = 3;
 
-  // Geographic extent of the survey: the default area for sample designs,
-  // the initial camera, and the mobile offline download area.
-  SurveyArea survey_area = 4;
+  // Geographic extent of the survey (`survey_area`) (held out of the MVP).
+  reserved 4;
+  reserved "survey_area";
 
   // Available offline basemap tile packages for field use. Deprecated:
   // clients ignore it, since collectors save map areas on their devices.
   repeated OfflineTilePackageDef offline_tile_packages = 5;
 
-  // Default initial map center in WGS 84. When unset, clients derive it from
-  // the bounding box of `survey_area`; an explicit value overrides it.
+  // Default initial map center in WGS 84. An explicit value overrides the
+  // default framing.
   openforis.collectone.v1.common.Position initial_center = 6;
 
   // Custom imagery sources offered for the survey (`imagery_source_ids`) (held out of the MVP).
   reserved 7;
   reserved "imagery_source_ids";
-}
-
-// Geographic extent of a survey, made of one or more polygon parts (e.g. a
-// mainland and its islands).
-//
-// `boundary` is a MultiPolygon whose polygons each have only an exterior ring.
-// Holes are not supported:
-// importers drop interior rings with a visible warning. Parts should not
-// overlap. Vertex counts are bounded by the `QuotaLimits.max_area_vertices`
-// quota rather than by a schema rule, so country-scale boundaries fit.
-message SurveyArea {
-  // Human-readable name (e.g. a place name or the uploaded file name).
-  string name = 1;
-
-  // Formerly the polygon parts as `repeated forms.GeoShape`; replaced by
-  // `boundary`. Clients read rows that still carry them as described in
-  // `docs/technical/model/data/05-geometry.md`.
-  reserved 2;
-  reserved "parts";
-
-  // Formerly how the area was defined, as English text (e.g., "Drawn on map"
-  // or "Uploaded: plots.geojson"); replaced by `area_source` (8). Clients read
-  // rows that still carry it.
-  reserved 3;
-  reserved "source";
-
-  // Formerly the center as `forms.GeoPoint`; replaced by `center` (7), which
-  // took over the field name. Clients read rows that still carry it as
-  // described in `docs/technical/model/data/05-geometry.md`.
-  reserved 4;
-
-  // Explicit camera zoom level for framing the survey area.
-  double zoom = 5;
-
-  // The area's polygon parts in WGS 84: a MultiPolygon with one polygon per
-  // part, each an exterior ring only.
-  openforis.collectone.v1.common.Geometry boundary = 6;
-
-  // Explicit center point of the survey area, in WGS 84.
-  openforis.collectone.v1.common.Position center = 7;
-
-  // How the area was defined. Clients name it in the user's language.
-  SurveyAreaSource area_source = 8;
-}
-
-// How a survey area was defined.
-message SurveyAreaSource {
-  // Kind of source.
-  enum Kind {
-    // Unknown source; clients treat it as a selected boundary.
-    KIND_UNSPECIFIED = 0;
-
-    // A boundary chosen for the survey, such as its organization's country.
-    SELECTED_BOUNDARY = 1;
-
-    // Drawn on the map.
-    DRAWN = 2;
-
-    // Uploaded as a file named `file_name`.
-    UPLOADED = 3;
-
-    // Coordinates typed in by the survey organizer.
-    COORDINATES = 5;
-
-    // A place found with the place search (`PLACE_SEARCH`), held out of the MVP.
-    reserved 4;
-    reserved "PLACE_SEARCH";
-
-    // The plot grid of a Collect Earth project (`COLLECT_EARTH_GRID`), held out of the MVP.
-    reserved 6;
-    reserved "COLLECT_EARTH_GRID";
-  }
-
-  Kind kind = 1;
-
-  // Name of the uploaded file, for `UPLOADED`.
-  string file_name = 2;
-
-  // Number of plots in a Collect Earth grid (`plot_count`), held out of the MVP.
-  reserved 3;
-  reserved "plot_count";
 }
 
 // Definition of a visual map layer in the survey map view.

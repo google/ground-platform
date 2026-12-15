@@ -58,7 +58,6 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">Tổng quan</string>
-  <string name="wizard_step_survey_area">Khu vực khảo sát</string>
   <string name="wizard_step_map_features">Đối tượng bản đồ</string>
   <string name="wizard_step_forms">Biểu mẫu</string>
   <string name="wizard_step_sharing">Chia sẻ</string>
@@ -92,7 +91,6 @@
   <!-- Section title of a required choice (* marks it required). -->
 
   <!-- Wizard step 3: Survey area. -->
-  <string name="wizard_survey_area_subtitle_field">Xác định ranh giới địa lý để định khung bản đồ khảo sát và chuẩn bị trước hình ảnh bản đồ nền ngoại tuyến cho người thu thập dữ liệu tại thực địa.</string>
   <!-- Badge of imagery available to everyone ("All users" is the name of the platform-wide organization). -->
   <!-- Imagery layer that comes with the platform. -->
   <!-- %1$s: the organization that added the imagery layer. -->
@@ -132,7 +130,6 @@
 
   <!-- Wizard validation messages. -->
   <string name="wizard_validation_copy_source_required">Chọn một khảo sát nguồn để sao chép trước khi tiếp tục.</string>
-  <string name="wizard_validation_survey_area_required">Chọn hoặc vẽ khu vực khảo sát để tiếp tục.</string>
   <string name="wizard_validation_form_variant_incompatible">Giải quyết các câu hỏi biểu mẫu không tương thích với các biến thể biểu mẫu đã chọn (Web hoặc Google Earth) trước khi tiếp tục.</string>
   <!-- %1$s: the name of the file that couldn't be read. -->
 

@@ -290,16 +290,6 @@ class OnboardingViewModelTest {
   }
 
   @Test
-  fun searchQuery_findsSurveysByTheCoordinatesOfTheirAreaCentroid() {
-    val f = Fixture()
-
-    // The Arusha sample survey's area is centered on 3.38°S, 36.68°E.
-    f.viewModel.updateSearchQuery("36.6800")
-
-    assertEquals(listOf("Arusha, Tanzania"), f.uiState.filteredSurveys.map { it.location })
-  }
-
-  @Test
   fun downloadAndRemove_updateRepositoryAndEmitNotices() = runTest {
     val f = Fixture()
     f.viewModel.events.test {

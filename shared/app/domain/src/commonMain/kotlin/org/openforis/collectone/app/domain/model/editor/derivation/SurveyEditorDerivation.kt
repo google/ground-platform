@@ -21,7 +21,6 @@ import org.openforis.collectone.app.domain.model.EntityShape
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
-import org.openforis.collectone.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.Collaborator
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
@@ -38,13 +37,11 @@ import org.openforis.collectone.app.domain.model.editor.LayerStyle
 import org.openforis.collectone.app.domain.model.editor.PropertyType
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SaveToRules
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.app.domain.model.editor.dataset
 import org.openforis.collectone.app.domain.model.editor.form
 import org.openforis.collectone.app.domain.model.editor.structure.uniqueName
-import org.openforis.collectone.app.domain.model.editor.toLatLng
 import org.openforis.collectone.app.domain.model.formatHexColorCss
 import org.openforis.collectone.core.forms.model.FormDefinition
 import org.openforis.collectone.map.GeometryType
@@ -103,7 +100,6 @@ object SurveyEditorDerivation {
     collaborators: List<Collaborator> = emptyList(),
     ownerProfile: CachedProfile? = null,
   ): SurveyEditorDraft {
-    val anchor = SurveyMapAnchor.fromSurvey(survey, entities)
     val datasets =
       mapLayers
         .map { layer -> deriveDataset(layer, entities.filter { it.layerId == layer.id }) }
@@ -151,13 +147,6 @@ object SurveyEditorDerivation {
       surveyId = surveyId,
       stored =
         blank.copy(
-          details =
-            blank.details.copy(
-              surveyArea =
-                survey?.surveyArea
-                  ?: if (survey?.isDraft == true || survey?.location == "No survey area yet") null
-                  else defaultSurveyArea(survey, anchor)
-            ),
           forms = editorForms,
           datasets = datasets.toList(),
           sharing =
@@ -167,20 +156,6 @@ object SurveyEditorDerivation {
             ),
         ),
       survey = survey,
-    )
-  }
-
-  /** Default survey area derived from [anchor] for surveys without a survey area of their own. */
-  fun defaultSurveyArea(survey: SurveyPreviewItem?, anchor: SurveyMapAnchor): SurveyArea {
-    val nw = anchor.toLatLng(0.0, 0.0)
-    val ne = anchor.toLatLng(1.0, 0.0)
-    val se = anchor.toLatLng(1.0, 1.0)
-    val sw = anchor.toLatLng(0.0, 1.0)
-    return SurveyArea(
-      name = survey?.location?.takeIf { it.isNotBlank() } ?: anchor.label,
-      center = anchor.center,
-      zoom = anchor.zoom,
-      parts = listOf(listOf(nw, ne, se, sw)),
     )
   }
 

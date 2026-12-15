@@ -26,7 +26,6 @@ import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.seed.SurveyEditorSamples
 import org.openforis.collectone.app.domain.model.Measurement
 import org.openforis.collectone.app.domain.model.MeasurementUnit
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.formatFixed
 import org.openforis.collectone.map.Basemap
 import org.openforis.collectone.map.CameraPosition
@@ -34,7 +33,6 @@ import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.MapLayer
-import org.openforis.collectone.web.ui.surveyeditor.area.surveyAreaThumbnailContent
 import org.openforis.collectone.web.ui.surveyeditor.layermap.LAYER_EDITOR_CENTROIDS_SOURCE
 import org.openforis.collectone.web.ui.surveyeditor.layermap.LAYER_EDITOR_SELECTED
 import org.openforis.collectone.web.ui.surveyeditor.layermap.LAYER_EDITOR_SOURCE
@@ -140,40 +138,6 @@ class LayerEditorGeometryTest {
     val content = layerEditorContent(plots, null, Color.Green, Basemap.None())
     val centroids = content.sources.first { it.id == LAYER_EDITOR_CENTROIDS_SOURCE }.features
     assertTrue(centroids.isEmpty())
-  }
-
-  @Test
-  fun surveyAreaThumbnailContent_hasPartsVerticesAndCenter() {
-    val area =
-      SurveyArea(
-        name = "Plot",
-        parts =
-          listOf(
-            listOf(LatLng(0.0, 0.0), LatLng(0.0, 1.0), LatLng(1.0, 1.0)),
-            listOf(LatLng(2.0, 2.0), LatLng(2.0, 3.0), LatLng(3.0, 3.0)),
-          ),
-      )
-    val ids = surveyAreaThumbnailContent(area, Color.Blue).sources.single().features.map { it.id }
-    assertEquals(
-      listOf("part-0", "part-1") + (0 until 6).map { "vertex-$it" } + "center",
-      ids,
-    )
-  }
-
-  @Test
-  fun surveyAreaThumbnailContent_skipsVertexDotsForDetailedAreas() {
-    val ring =
-      (0 until 300).map { i ->
-        val a = 2 * kotlin.math.PI * i / 300
-        LatLng(kotlin.math.sin(a), kotlin.math.cos(a))
-      }
-    val ids =
-      surveyAreaThumbnailContent(SurveyArea("Circle", listOf(ring)), Color.Blue)
-        .sources
-        .single()
-        .features
-        .map { it.id }
-    assertEquals(listOf("part-0", "center"), ids)
   }
 
   @Test

@@ -58,8 +58,6 @@ object SurveyEditorDraftMapper {
         mapLayers = mapLayers,
         entities = entities,
       )
-    val surveyArea =
-      surveyDef.map_config?.survey_area?.let(SurveyDatasetMapper::surveyAreaFromProto)
     val tabularDatasets =
       surveyDef.entity_datasets
         .filter { it.type == EntityType.TABULAR }
@@ -97,10 +95,6 @@ object SurveyEditorDraftMapper {
       }
 
     return base.copy(
-      details =
-        base.details.copy(
-          surveyArea = surveyArea ?: base.details.surveyArea.takeIf { !surveyPreview.isDraft }
-        ),
       datasets = mergedMapDatasets + tabularDatasets,
       sharing = sharing,
     )

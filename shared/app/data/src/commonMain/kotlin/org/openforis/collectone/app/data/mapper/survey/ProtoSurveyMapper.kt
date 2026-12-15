@@ -66,9 +66,6 @@ object ProtoSurveyMapper {
     commitTimestamp: Instant = ofEpochSecond(1_770_000_000L, 0L),
   ): Pair<SurveyDef, SurveyAcl> {
     val layerDefs = mapLayers.map(SurveyDatasetMapper::mapLayerToProto)
-    // Without an editor draft, the survey list's copy of the area is the survey's area.
-    val surveyArea = if (editorDraft != null) editorDraft.details.surveyArea else survey.surveyArea
-    val surveyAreaProto = surveyArea?.let(SurveyDatasetMapper::surveyAreaToProto)
 
     val surveyDef =
       SurveyDef(
@@ -80,13 +77,7 @@ object ProtoSurveyMapper {
         version = forms.firstOrNull()?.version ?: "1",
         forms = surveyFormDefs(config),
         entity_datasets = extraDatasetsToProto(editorDraft),
-        map_config =
-          MapConfig(
-            initial_center = surveyAreaProto?.center,
-            initial_zoom = surveyAreaProto?.zoom ?: 0.0,
-            layers = layerDefs,
-            survey_area = surveyAreaProto,
-          ),
+        map_config = MapConfig(layers = layerDefs),
         form_launch_configs = forms.map(::formLaunchConfigToProto),
         commit_timestamp = commitTimestamp,
         closed_at = survey.closedAt?.let(::parseIsoToInstant),

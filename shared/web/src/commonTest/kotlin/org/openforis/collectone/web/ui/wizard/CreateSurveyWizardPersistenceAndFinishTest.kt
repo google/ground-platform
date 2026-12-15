@@ -25,7 +25,6 @@ import org.openforis.collectone.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
-import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
 import org.openforis.collectone.app.data.sync.Rebaser
 import org.openforis.collectone.app.data.sync.RecordFolds
 import org.openforis.collectone.app.di.AppDataHolder
@@ -86,10 +85,8 @@ class CreateSurveyWizardPersistenceAndFinishTest {
       val wizard = state.createSurveyWizard
       val surveyId = wizard.uiState.value.progress.workingSurveyId
 
-      // Step 1: Overview -> Step 2: Survey area -> Step 3: Map features
+      // Step 1: Overview -> Step 2: Map features
       wizard.updateTitle("Synced Survey")
-      wizard.nextStep()
-      state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
       wizard.nextStep()
       assertTrue(state.surveyEditor.uiState.value.survey.draft.forms.isNotEmpty())
       assertTrue(state.surveyEditor.uiState.value.survey.draft.datasets.isNotEmpty())
@@ -138,8 +135,6 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     val workingId = wizard.uiState.value.progress.workingSurveyId
     wizard.updateTitle("Resumable Survey")
     wizard.updateDescription("Kept across reloads")
-    wizard.nextStep() // SURVEY_AREA
-    state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
     wizard.nextStep() // MAP_FEATURES
     // Import file isn't the default, so this is the organizer's own choice.
     wizard.selectMapFeatureSource(WizardMapFeatureSource.IMPORT_FILE)
@@ -184,7 +179,11 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     val wizard = state.createSurveyWizard
     wizard.startWizard()
     val firstWorkingId = wizard.uiState.value.progress.workingSurveyId
-    state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
+    runDirect {
+      val draft = holder.surveyEditorRepository.getDraft(firstWorkingId)
+      val autoFilled = draft.copy(details = draft.details.copy(title = ""))
+      holder.localStore.transaction { putSurveyWorkingCopyDraft(firstWorkingId, autoFilled) }
+    }
     assertNotNull(runDirect { holder.surveyEditorRepository.getWorkingCopyDraft(firstWorkingId) })
 
     // After a reload, the empty unfinished survey is replaced by a fresh one without asking.
@@ -209,7 +208,7 @@ class CreateSurveyWizardPersistenceAndFinishTest {
 
     wizard.updateTitle("Unsaved Wizard Draft")
     wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)
+    assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.progress.currentStep)
 
     // Leaving the wizard without canceling (e.g., clicking the logo) and re-opening it prompts
     // whether to continue or discard the unsaved draft.
@@ -217,7 +216,7 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     assertTrue(wizard.uiState.value.progress.isPromptingUnsavedDraft)
     assertEquals(firstWorkingId, wizard.uiState.value.progress.workingSurveyId)
     assertEquals("Unsaved Wizard Draft", wizard.uiState.value.overview.title)
-    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)
+    assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.progress.currentStep)
 
     // Continuing keeps the previous draft and step.
     wizard.continueUnsavedDraft()

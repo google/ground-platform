@@ -25,7 +25,6 @@ import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.app.domain.repository.AuthRepository
@@ -33,12 +32,10 @@ import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
-import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.surveyeditor_survey_area_required
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
 import org.openforis.collectone.web.ui.text.loadEditorDefaultNames
 
-/** Screen state of the Survey editor's Details pane (metadata, area, quotas). */
+/** Screen state of the Survey editor's Details pane (metadata, sharing). */
 data class SurveyDetailsUiState(
   val surveyId: String = "",
   val details: SurveyDetails = SurveyDetails(surveyId = "", title = "", description = ""),
@@ -67,20 +64,10 @@ data class SurveyDetailsUiState(
     get() = datasets.filter { it.kind == DatasetKind.DATA_TABLE }
 
   val detailsIssues: List<org.jetbrains.compose.resources.StringResource>
-    get() {
-      val area = details.surveyArea
-      return if (area == null || area.parts.isEmpty()) {
-        listOf(Res.string.surveyeditor_survey_area_required)
-      } else {
-        emptyList()
-      }
-    }
+    get() = emptyList()
 }
 
-/**
- * ViewModel for the Survey editor's Details pane: title, description, and survey area over
- * [draftEditing].
- */
+/** ViewModel for the Survey editor's Details pane: title and description over [draftEditing]. */
 class SurveyDetailsViewModel(
   private val draftEditing: SurveyDraftEditingRepository,
   authRepository: AuthRepository,
@@ -124,8 +111,6 @@ class SurveyDetailsViewModel(
   override fun updateDetails(transform: (SurveyDetails) -> SurveyDetails) {
     draftEditing.editWith(defaultNames.value) { details = transform(details) }
   }
-
-  override fun setSurveyArea(area: SurveyArea?) = updateDetails { it.copy(surveyArea = area) }
 
   /** Cancels this ViewModel's coroutine scope when used outside a ViewModelStore. */
   fun close() = coroutineScope.cancel()

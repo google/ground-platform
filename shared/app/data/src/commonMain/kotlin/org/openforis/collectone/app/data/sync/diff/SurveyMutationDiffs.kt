@@ -28,7 +28,6 @@ import org.openforis.collectone.proto.survey.MapConfig
 import org.openforis.collectone.proto.survey.PeerDataVisibility
 import org.openforis.collectone.proto.survey.SharingPolicy
 import org.openforis.collectone.proto.survey.SurveyAcl
-import org.openforis.collectone.proto.survey.SurveyArea
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
 import org.openforis.collectone.proto.survey.SurveyState
@@ -136,20 +135,12 @@ internal object SurveyMutationDiffs {
     val withoutSparseFields = { m: MapConfig? ->
       m?.copy(
         layers = emptyList(),
-        survey_area = null,
         offline_tile_packages = emptyList(),
       )
     }
     if (withoutSparseFields(oldMap) != withoutSparseFields(newMap)) {
       emit(null, SurveyDef(map_config = newMap))
       return
-    }
-    if (oldMap?.survey_area != newMap.survey_area) {
-      if (newMap.survey_area == null) {
-        emit(SurveyDef(map_config = MapConfig(survey_area = SurveyArea())), null)
-      } else {
-        emit(null, SurveyDef(map_config = MapConfig(survey_area = newMap.survey_area)))
-      }
     }
     MutationDiffs.keyed(oldMap?.layers.orEmpty(), newMap.layers, { it.id }) { id, v ->
       if (v != null) emit(null, SurveyDef(map_config = MapConfig(layers = listOf(v))))

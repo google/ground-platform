@@ -26,8 +26,6 @@ import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
-import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailGenerator
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
@@ -77,20 +75,6 @@ class ProtoSurveyMapperRoundTripTest {
       )
     )
 
-  private val surveyArea =
-    SurveyArea(
-      name = "Othaya",
-      parts =
-        listOf(
-          listOf(
-            LatLng(-0.396, 36.922),
-            LatLng(-0.396, 36.978),
-            LatLng(-0.442, 36.978),
-            LatLng(-0.442, 36.922),
-          )
-        ),
-    )
-
   private val survey =
     SurveyPreviewItem(
       id = "survey-1",
@@ -100,11 +84,9 @@ class ProtoSurveyMapperRoundTripTest {
       isDownloaded = true,
       thumbnailTheme = MapThumbnailTheme.HIGHLAND_AGRI,
       entityCount = 3,
-      surveyArea = surveyArea,
-      // Thumbnails are derived on read from the survey's area, layers, and entities.
+      // Thumbnails are derived on read from the survey's layers and entities.
       thumbnail =
         SurveyThumbnailGenerator.fromRuntime(
-          surveyArea = surveyArea,
           mapLayers = mapLayers,
           entities = emptyList(),
         ),
@@ -135,22 +117,6 @@ class ProtoSurveyMapperRoundTripTest {
       survey,
       SurveyOverviewMapper.surveyPreviewFromProto(surveyDef, acl, mapLayers = mapLayers),
     )
-  }
-
-  @Test
-  fun editorDraft_decidesTheSurveyArea_evenWhenItHasNone() {
-    val draft = SurveyEditorDraft.blank(survey.id)
-
-    val (surveyDef, _) =
-      ProtoSurveyMapper.surveyToProto(
-        survey = survey,
-        forms = forms,
-        mapLayers = mapLayers,
-        config = null,
-        editorDraft = draft,
-      )
-
-    assertEquals(null, surveyDef.map_config?.survey_area)
   }
 
   @Test

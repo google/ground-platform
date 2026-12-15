@@ -33,7 +33,7 @@ class WizardTextTest {
   @Test
   fun stepLabels() {
     assertEquals(
-      listOf("Overview", "Survey area", "Map features", "Forms", "Sharing"),
+      listOf("Overview", "Map features", "Forms", "Sharing"),
       english(CreateSurveyWizardStep.entries.map { it.labelRes }),
     )
   }
@@ -47,7 +47,7 @@ class WizardTextTest {
     assertEquals(
       listOf(
         "Configure map layers and forms step by step.",
-        "Clone forms, map layer schemas, and survey area without data.",
+        "Clone forms and map layer schemas without data.",
       ),
       english(WizardStartMethod.entries.map { it.descriptionRes }),
     )

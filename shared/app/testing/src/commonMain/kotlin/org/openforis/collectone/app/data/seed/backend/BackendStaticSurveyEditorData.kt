@@ -25,7 +25,6 @@ import org.openforis.collectone.app.domain.model.editor.EntityRow
 import org.openforis.collectone.app.domain.model.editor.PropertyType
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.map.LatLng
 
@@ -44,7 +43,6 @@ object BackendStaticSurveyEditorData {
   /** The seeded draft for the Kenya coffee survey: [derived] plus the extras below. */
   fun kenyaCoffeeDraft(derived: SurveyEditorDraft): SurveyEditorDraft =
     derived.copy(
-      details = derived.details.copy(surveyArea = kenyaSurveyArea()),
       sharing = kenyaSharing(),
       datasets = derived.datasets + listOf(farmers(), treeSpecies()),
     )
@@ -54,130 +52,22 @@ object BackendStaticSurveyEditorData {
    * the signed-in user ([mekongDeltaSharing]).
    */
   fun mekongDeltaDraft(derived: SurveyEditorDraft): SurveyEditorDraft =
-    derived.copy(
-      details =
-        derived.details.copy(surveyArea = derived.details.surveyArea ?: mekongDeltaSurveyArea()),
-      sharing = mekongDeltaSharing(),
-    )
+    derived.copy(sharing = mekongDeltaSharing())
 
-  /** Survey area of the Arusha land use survey: the city of Arusha, Tanzania. */
-  fun arushaSurveyArea() =
-    SurveyArea(
-      name = "Arusha City, Arusha",
-      center = LatLng(-3.3800, 36.6800),
-      zoom = 12.5,
-      parts =
-        listOf(
-          listOf(
-            LatLng(-3.3550, 36.6500),
-            LatLng(-3.3550, 36.7100),
-            LatLng(-3.4050, 36.7100),
-            LatLng(-3.4050, 36.6500),
-          )
-        ),
-    )
+  /** Center of the Arusha land use survey: the city of Arusha, Tanzania. */
+  fun arushaCenter(): LatLng = LatLng(-3.3800, 36.6800)
 
-  /** Survey area of the Pará forest assessment: a block of forest sample plots. */
-  fun paraSurveyArea() =
-    SurveyArea(
-      name = "Forest sample plots, Pará",
-      center = LatLng(-3.4600, -62.2100),
-      zoom = 12.5,
-      parts =
-        listOf(
-          listOf(
-            LatLng(-3.4300, -62.2450),
-            LatLng(-3.4300, -62.1750),
-            LatLng(-3.4900, -62.1750),
-            LatLng(-3.4900, -62.2450),
-          )
-        ),
-    )
+  /** Center of the Pará forest assessment: a block of forest sample plots. */
+  fun paraCenter(): LatLng = LatLng(-3.4600, -62.2100)
 
-  /** Survey area of the Ashanti commodity plot survey: around Kumasi, Ghana. */
-  fun ashantiSurveyArea() =
-    SurveyArea(
-      name = "Kumasi, Ashanti Region",
-      center = LatLng(6.6900, -1.6200),
-      zoom = 12.5,
-      parts =
-        listOf(
-          listOf(
-            LatLng(6.7150, -1.6500),
-            LatLng(6.7150, -1.5900),
-            LatLng(6.6650, -1.5900),
-            LatLng(6.6650, -1.6500),
-          )
-        ),
-    )
+  /** Center of the Ashanti commodity plot survey: around Kumasi, Ghana. */
+  fun ashantiCenter(): LatLng = LatLng(6.6900, -1.6200)
 
-  /** Survey area of the Kakamega household panel: Kakamega town, Kenya. */
-  fun kakamegaSurveyArea() =
-    SurveyArea(
-      name = "Kakamega Central, Kakamega",
-      center = LatLng(0.2800, 34.7500),
-      zoom = 12.5,
-      parts =
-        listOf(
-          listOf(
-            LatLng(0.3050, 34.7200),
-            LatLng(0.3050, 34.7800),
-            LatLng(0.2550, 34.7800),
-            LatLng(0.2550, 34.7200),
-          )
-        ),
-    )
+  /** Center of the Kakamega household panel: Kakamega town, Kenya. */
+  fun kakamegaCenter(): LatLng = LatLng(0.2800, 34.7500)
 
-  /** Survey area of the Kalimantan Google Earth sample-plot interpretation survey. */
-  fun kalimantanSurveyArea() =
-    SurveyArea(
-      name = "Sebangau Peat Dome, Central Kalimantan",
-      center = LatLng(-2.2136, 113.9213),
-      zoom = 13.0,
-      parts =
-        listOf(
-          listOf(
-            LatLng(-2.1950, 113.9000),
-            LatLng(-2.1950, 113.9430),
-            LatLng(-2.2320, 113.9430),
-            LatLng(-2.2320, 113.9000),
-          )
-        ),
-    )
-
-  /** Survey area of the Mekong Delta mangrove restoration: its coastal mangrove belt. */
-  fun mekongDeltaSurveyArea() =
-    SurveyArea(
-      name = "Coastal mangroves, Mekong Delta",
-      center = LatLng(9.8200, 106.3400),
-      zoom = 12.5,
-      parts =
-        listOf(
-          listOf(
-            LatLng(9.8500, 106.3000),
-            LatLng(9.8500, 106.3800),
-            LatLng(9.7900, 106.3800),
-            LatLng(9.7900, 106.3000),
-          )
-        ),
-    )
-
-  /** Survey area of the Kenya coffee survey: Othaya Sub-County, Nyeri. */
-  fun kenyaSurveyArea() =
-    SurveyArea(
-      name = "Othaya Sub-County, Nyeri",
-      center = LatLng(-0.4192, 36.9498),
-      zoom = 12.5,
-      parts =
-        listOf(
-          listOf(
-            LatLng(-0.3960, 36.9220),
-            LatLng(-0.3960, 36.9780),
-            LatLng(-0.4420, 36.9780),
-            LatLng(-0.4420, 36.9220),
-          )
-        ),
-    )
+  /** Center of the Mekong Delta mangrove restoration: its coastal mangrove belt. */
+  fun mekongDeltaCenter(): LatLng = LatLng(9.8200, 106.3400)
 
   fun kenyaSharing() =
     SharingSettings(

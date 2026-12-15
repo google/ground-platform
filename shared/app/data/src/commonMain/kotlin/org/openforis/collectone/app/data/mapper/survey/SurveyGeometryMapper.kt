@@ -21,26 +21,17 @@ import org.openforis.collectone.proto.common.Geometry
 import org.openforis.collectone.proto.common.GeometryType as GeometryTypeProto
 import org.openforis.collectone.proto.common.Position
 import org.openforis.collectone.proto.forms.GeoPoint
-import org.openforis.collectone.proto.forms.GeoShape
 import org.openforis.collectone.proto.survey.DataTableRow
-import org.openforis.collectone.proto.survey.SurveyArea as SurveyAreaProto
 
 /**
- * Maps the Survey editor's vertex lists (Map layer rows and survey area parts) to the canonical
- * geometry of `DataTableRow.geometry` and `SurveyArea.boundary`, and back. Rows and areas stored
- * before those fields (`repeated forms.GeoPoint` field 3 of `DataTableRow`, `repeated
- * forms.GeoShape` field 2 and the `forms.GeoPoint` center 4 of `SurveyArea`, all reserved now)
- * still decode (`docs/technical/model/data/05-geometry.md`, "Migration").
+ * Maps the Survey editor's vertex lists (Map layer rows) to the canonical geometry of
+ * `DataTableRow.geometry`, and back. Rows stored before that field (`repeated forms.GeoPoint` field
+ * 3 of `DataTableRow`, reserved now) still decode (`docs/technical/model/data/05-geometry.md`,
+ * "Migration").
  */
 internal object SurveyGeometryMapper {
   /** Reserved field number of the legacy vertices of `DataTableRow`. */
   const val ROW_LEGACY_VERTICES = 3
-
-  /** Reserved field number of `SurveyArea.parts`. */
-  const val AREA_LEGACY_PARTS = 2
-
-  /** Reserved field number of the legacy `forms.GeoPoint` center of `SurveyArea`. */
-  const val AREA_LEGACY_CENTER = 4
 
   /**
    * The geometry of a Map layer row of [type] with [vertices], or `null` for a row without any. A
@@ -64,45 +55,6 @@ internal object SurveyGeometryMapper {
       ?: ReservedFields.values(row.unknownFields, ROW_LEGACY_VERTICES, GeoPoint.ADAPTER).map {
         LatLng.coerced(it.latitude, it.longitude)
       }
-
-  /** The boundary of an area made of [parts], each an open ring; `null` when there are none. */
-  fun areaBoundaryToProto(parts: List<List<LatLng>>): Geometry? =
-    parts
-      .takeIf { it.isNotEmpty() }
-      ?.let { GeometryProtos.multiPolygon(it.map { ring -> listOf(ring.map(::position)) }) }
-
-  /**
-   * The parts of [area], each an open ring: the exterior rings of its boundary, else the rings a
-   * legacy area stored.
-   */
-  fun areaParts(area: SurveyAreaProto): List<List<LatLng>> {
-    val boundary = area.boundary
-    if (
-      boundary != null &&
-        GeometryProtos.typeOf(boundary) == GeometryTypeProto.GEOMETRY_TYPE_MULTI_POLYGON
-    ) {
-      return boundary.multi_polygon?.polygons.orEmpty().map { polygon ->
-        GeometryProtos.open(polygon.rings.firstOrNull()?.positions.orEmpty()).map(::latLng)
-      }
-    }
-    return ReservedFields.values(area.unknownFields, AREA_LEGACY_PARTS, GeoShape.ADAPTER).map {
-      shape ->
-      shape.points.map { LatLng.coerced(it.latitude, it.longitude) }
-    }
-  }
-
-  /** The center of an area as stored in `SurveyArea.center`. */
-  fun areaCenterToProto(center: LatLng): Position = position(center)
-
-  /**
-   * The center of [area]: its `center`, else the `forms.GeoPoint` a legacy area stored, else
-   * `null`.
-   */
-  fun areaCenter(area: SurveyAreaProto): LatLng? =
-    area.center?.let(::latLng)
-      ?: ReservedFields.values(area.unknownFields, AREA_LEGACY_CENTER, GeoPoint.ADAPTER)
-        .lastOrNull()
-        ?.let { LatLng.coerced(it.latitude, it.longitude) }
 
   /** Every vertex of [geometry], without the closing vertex of polygon rings. */
   private fun vertices(geometry: Geometry): List<LatLng> =

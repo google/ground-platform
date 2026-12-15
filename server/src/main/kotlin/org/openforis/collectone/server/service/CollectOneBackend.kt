@@ -23,7 +23,6 @@ import org.openforis.collectone.proto.survey.SurveyServiceServer
 import org.openforis.collectone.proto.survey.SurveyState
 import org.openforis.collectone.proto.sync.SyncServiceServer
 import org.openforis.collectone.proto.userdata.ClientVersionServiceServer
-import org.openforis.collectone.proto.userdata.UserDataSeed
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.data.SpannerDataStore
@@ -158,14 +157,6 @@ private constructor(
     collaborators.entityEnricher.reset()
     collaborators.geoIdRegistrar.reset()
   }
-
-  /**
-   * Sets the survey areas of [seed]'s sample surveys on stored surveys that have none yet
-   * ([SeedSurveyAreaBackfill]); returns the IDs of the surveys it changed. Run at startup: it's
-   * idempotent and never replaces an existing area.
-   */
-  suspend fun backfillSeedSurveyAreas(seed: UserDataSeed): List<String> =
-    SeedSurveyAreaBackfill(store, collaborators.topicNotifier).run(seed)
 
   /**
    * Registers [caller] before its RPC: on its first call, or when its email, verification, or

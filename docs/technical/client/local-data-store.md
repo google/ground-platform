@@ -499,8 +499,7 @@ sync state behind it is kept on the device
     the `Uploads` sub-screen and sync notices are `UploadsEvent`s the shell
     applies. `SurveyEditorViewModels` (`SurveyEditorViewModel`,
     `SurveyDetailsViewModel`, `SurveySharingViewModel`,
-    `SurveyDatasetsViewModel`, and `SurveyFormsViewModel`, plus
-    `SurveyAreaEditorViewModel`) drive the Survey editor over a shared
+    `SurveyDatasetsViewModel`, and `SurveyFormsViewModel`) drive the Survey editor over a shared
     `SurveyDraftEditingRepository`: the working draft, section navigation and
     panel width, lifecycle and publishing/discarding, sharing, and Map layer / Data
     table editing. They observe the active survey's

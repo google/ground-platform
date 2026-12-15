@@ -33,7 +33,6 @@
   <string name="surveyeditor_republish">Republicar</string>
   <string name="surveyeditor_read_only_closed">Esta pesquisa está encerrada. Reabra-a para fazer alterações.</string>
   <string name="surveyeditor_read_only_archived">Esta pesquisa está arquivada. Reabra-a para fazer alterações.</string>
-  <string name="surveyeditor_survey_area_required">É necessária uma área da pesquisa.</string>
   <!-- Notice after removing the survey's organization. %1$s is the name of the general access option (e.g. Restricted). -->
 
   <!-- Sharing: errors when inviting a person or accepting an invite. -->
@@ -174,13 +173,6 @@
   <string name="surveyeditor_details_remove_item">Remover %1$s</string>
 
   <!-- Title of the required survey area section; * marks a required field. -->
-  <string name="surveyeditor_details_area_title">Área da pesquisa *</string>
-  <string name="surveyeditor_details_area_hint">Cobertura geográfica e limites para a coleta de dados nesta pesquisa.</string>
-  <string name="surveyeditor_details_area_edit">Editar área da pesquisa</string>
-  <string name="surveyeditor_details_area_required">Selecione ou desenhe uma área da pesquisa para continuar.</string>
-  <string name="surveyeditor_details_area_empty_title">Nenhuma área da pesquisa definida</string>
-  <string name="surveyeditor_details_area_empty_hint">Desenhe um limite no mapa ou envie um arquivo GeoJSON ou KML.</string>
-  <string name="surveyeditor_details_area_set">Definir área da pesquisa</string>
 
   <!-- Sharing pane. -->
   <string name="surveyeditor_sharing_subtitle">Escolha quem pode abrir esta pesquisa e o que os coletores de dados podem ver.</string>
@@ -453,53 +445,11 @@
   <string name="surveyeditor_map_hint_select">Arraste para mover • Role ou faça pinça para dar zoom • Clique em um elemento para selecioná-lo</string>
 
   <!-- Survey area editor dialog (SurveyAreaEditor.kt). -->
-  <string name="surveyeditor_area_tab_draw">Desenhar</string>
-  <string name="surveyeditor_area_tab_upload">Enviar</string>
-  <string name="surveyeditor_area_title">Área da pesquisa</string>
-  <string name="surveyeditor_area_close_editor">Fechar o editor da área da pesquisa</string>
-  <string name="surveyeditor_area_save">Salvar área da pesquisa</string>
   <!-- Part of an area summary like "3 parts • 1,204 vertices • 850 ha". -->
-  <plurals name="surveyeditor_area_parts_count">
-    <item quantity="one">%1$d parte</item>
-    <item quantity="other">%1$d partes</item>
-  </plurals>
   <!-- Vertex count in an area summary. %1$s is the count with thousands separators. -->
-  <plurals name="surveyeditor_area_vertices_count">
-    <item quantity="one">%1$s vértice</item>
-    <item quantity="other">%1$s vértices</item>
-  </plurals>
-  <string name="surveyeditor_area_name">Nome da área</string>
-  <string name="surveyeditor_area_draw_instructions">Clique no mapa para posicionar os cantos do limite. Clique em uma parte existente para selecioná-la e arraste os cantos para remodelá-la.</string>
-  <string name="surveyeditor_area_parts">Partes</string>
-  <string name="surveyeditor_area_no_parts">Nenhuma parte ainda. Desenhe pelo menos uma parte para salvar a área da pesquisa.</string>
   <!-- %1$d is the 1-based number of the part. -->
-  <string name="surveyeditor_area_part_number">Parte %1$d</string>
   <!-- Vertex count and area of one part. %2$s is the formatted area (e.g. "850 ha"). -->
-  <plurals name="surveyeditor_area_part_vertices_area">
-    <item quantity="one">%1$d vértice • %2$s</item>
-    <item quantity="other">%1$d vértices • %2$s</item>
-  </plurals>
   <!-- %1$d is the 1-based number of the part. -->
-  <string name="surveyeditor_area_delete_part">Excluir parte %1$d</string>
-  <string name="surveyeditor_area_draw_boundary_hint">Clique no mapa para desenhar o limite…</string>
-  <plurals name="surveyeditor_area_drawing_corners">
-    <item quantity="one">Desenhando (%1$d canto)</item>
-    <item quantity="other">Desenhando (%1$d cantos)</item>
-  </plurals>
-  <string name="surveyeditor_area_upload_geojson_title">GeoJSON ou KML</string>
-  <string name="surveyeditor_area_upload_geojson_body">Polígonos e multipolígonos se tornam partes da área da pesquisa. Os buracos são removidos.</string>
-  <string name="surveyeditor_area_choose_file">Escolher arquivo</string>
-  <string name="surveyeditor_area_upload_shapefile_title">Shapefile (.zip)</string>
-  <string name="surveyeditor_area_upload_shapefile_body">Um Shapefile compactado com os arquivos .shp, .shx, .dbf e .prj.</string>
-  <string name="surveyeditor_area_choose_shapefile">Escolher Shapefile</string>
-  <string name="surveyeditor_area_shapefile_coming_soon">A importação de Shapefile estará disponível em breve. Por enquanto, converta o Shapefile para GeoJSON ou KML (por exemplo, no QGIS) e envie esse arquivo.</string>
-  <string name="surveyeditor_area_upload_empty">Envie um arquivo de limite para visualizá-lo aqui.</string>
-  <string name="surveyeditor_area_edit_in_draw_tab">Editar na guia Desenhar</string>
-  <plurals name="surveyeditor_area_ignored_features">
-    <item quantity="one">%1$d elemento não é um polígono e foi ignorado.</item>
-    <item quantity="other">%1$d elementos não são polígonos e foram ignorados.</item>
-  </plurals>
-  <string name="surveyeditor_area_no_polygons">Este arquivo não tem polígonos para usar como área da pesquisa.</string>
   <!-- Icon descriptions for file import issues. -->
   <string name="surveyeditor_area_issue_error">Erro</string>
   <string name="surveyeditor_area_issue_warning">Aviso</string>

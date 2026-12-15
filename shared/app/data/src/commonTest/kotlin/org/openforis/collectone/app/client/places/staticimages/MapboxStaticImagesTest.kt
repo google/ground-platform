@@ -20,7 +20,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnail
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailFeature
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailGenerator
@@ -30,32 +29,19 @@ import org.openforis.collectone.map.LngLatBounds
 
 class MapboxStaticImagesTest {
   @Test
-  fun url_neverEmitsAoiBoundingBoxAndOmitsGeoJsonWhenFeaturesEmpty() {
-    val secondRing =
-      listOf(
-        LatLng(-3.5100, -62.2600),
-        LatLng(-3.5100, -62.2400),
-        LatLng(-3.5300, -62.2400),
-        LatLng(-3.5300, -62.2600),
-      )
-    val aoiOnlyThumb =
-      SurveyThumbnailGenerator.fromRuntime(
-        surveyArea = SurveyArea(name = "Pará Islands", parts = listOf(denseParaRing(), secondRing)),
-        mapLayers = emptyList(),
-        entities = emptyList(),
-      )
-    assertEquals(2, aoiOnlyThumb.areaParts.size)
-    assertTrue(aoiOnlyThumb.features.isEmpty())
+  fun url_omitsGeoJsonWhenFeaturesEmpty() {
+    val emptyThumb = SurveyThumbnailGenerator.forNewSurvey()
+    assertTrue(emptyThumb.features.isEmpty())
 
     val url =
       MapboxStaticImages.url(
-        aoiOnlyThumb,
+        emptyThumb,
         accessToken = "pk.test_123",
         widthPx = 640,
         heightPx = 280,
         highDpi = true,
       )
-    assertFalse(url.contains("/geojson("), "AOI rings must never be rendered in geojson(...)")
+    assertFalse(url.contains("/geojson("), "Empty features must not emit geojson(...)")
     assertFalse(url.contains("/auto/"), "Viewport must use explicit [west,south,east,north]")
     assertTrue(
       url.startsWith("https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/static/[")
@@ -127,13 +113,6 @@ class MapboxStaticImagesTest {
   }
 
   private fun buildParaFeatureThumbnail(): SurveyThumbnail {
-    val aoiRing =
-      listOf(
-        LatLng(-3.4000, -62.3000),
-        LatLng(-3.4000, -62.1000),
-        LatLng(-3.5500, -62.1000),
-        LatLng(-3.5500, -62.3000),
-      )
     val lineVertices =
       (0 until 32).map { index ->
         LatLng(
@@ -142,7 +121,6 @@ class MapboxStaticImagesTest {
         )
       }
     return SurveyThumbnailGenerator.fromOverviewFeatures(
-      surveyArea = SurveyArea(name = "Pará Reserve", parts = listOf(aoiRing)),
       features =
         listOf(
           SurveyThumbnailFeature(
@@ -163,7 +141,7 @@ class MapboxStaticImagesTest {
             vertices = listOf(LatLng(-3.46012345, -62.21567891)),
             colorHex = 0xFFEF6C00L,
           ),
-        ),
+        )
     )
   }
 
@@ -225,7 +203,6 @@ class MapboxStaticImagesTest {
       }
     val hugeThumbnail =
       SurveyThumbnail(
-        areaName = "Archipelago",
         features = manyFeatures,
         bounds = LngLatBounds(west = 190.0, south = 89.0, east = -195.0, north = -89.0),
       )
@@ -247,7 +224,6 @@ class MapboxStaticImagesTest {
     // Zero-span bounds with degenerate features omit geojson(...) and expand bounds safely.
     val degenerateBoundsThumb =
       SurveyThumbnail(
-        areaParts = emptyList(),
         features =
           listOf(
             SurveyThumbnailFeature(
@@ -295,11 +271,7 @@ class MapboxStaticImagesTest {
         }
       }
     }
-    val thumbnail =
-      SurveyThumbnailGenerator.fromOverviewFeatures(
-        surveyArea = null,
-        features = gridPlots,
-      )
+    val thumbnail = SurveyThumbnailGenerator.fromOverviewFeatures(features = gridPlots)
 
     // Even sampling preserves both the first (northernmost) and last (southernmost) grid plots.
     assertEquals(150, thumbnail.features.size)

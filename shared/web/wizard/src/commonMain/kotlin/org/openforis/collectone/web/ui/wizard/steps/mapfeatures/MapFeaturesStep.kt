@@ -112,7 +112,6 @@ internal fun MapFeaturesStepContent(
     PrimaryMapLayerEditorRow(
       uiState = uiState,
       actions = actions,
-      editorUiState = editorUiState,
       editorActions = editorActions,
       primaryLayer = primaryLayer,
       pickTextFile = pickTextFile,
@@ -146,7 +145,6 @@ private data class PrimaryLayerImportState(
 private fun PrimaryMapLayerEditorRow(
   uiState: CreateSurveyWizardUiState,
   actions: CreateSurveyWizardActions,
-  editorUiState: SurveyEditorUiState,
   editorActions: SurveyEditorActions,
   primaryLayer: org.openforis.collectone.app.domain.model.editor.EntityDataset,
   pickTextFile: TextFilePicker,
@@ -155,7 +153,6 @@ private fun PrimaryMapLayerEditorRow(
   onSelectPreviewRow: (String?) -> Unit,
   importState: PrimaryLayerImportState,
 ) {
-  val surveyArea = editorUiState.details.surveyArea
   val showingExampleFeatures =
     uiState.mapFeatures.mapFeatureSource == WizardMapFeatureSource.FIELD_FREEFORM &&
       primaryLayer.rows.isEmpty()
@@ -166,9 +163,9 @@ private fun PrimaryMapLayerEditorRow(
       emptyList()
     }
   val mapDataset =
-    remember(primaryLayer, showingExampleFeatures, surveyArea, exampleLabels) {
+    remember(primaryLayer, showingExampleFeatures, exampleLabels) {
       if (showingExampleFeatures) {
-        seedPreviewFeaturesForFreeformLayer(primaryLayer, surveyArea) { number ->
+        seedPreviewFeaturesForFreeformLayer(primaryLayer) { number ->
           exampleLabels.getOrElse(number - 1) { "Example $number" }
         }
       } else {
@@ -194,7 +191,6 @@ private fun PrimaryMapLayerEditorRow(
           geometryEditable =
             uiState.mapFeatures.mapFeatureSource != WizardMapFeatureSource.FIELD_FREEFORM,
           showAddButtonInHeader = false,
-          backdropPolygons = surveyArea?.parts.orEmpty(),
           isExamplePreview = showingExampleFeatures,
         )
       }

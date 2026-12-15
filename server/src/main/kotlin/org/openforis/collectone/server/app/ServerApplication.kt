@@ -85,13 +85,11 @@ constructor(
     get() = server.activeLocalPort()
 
   /**
-   * Brings the server up: loads the mobile client version policy, backfills the seed's survey areas
-   * ([backfillSeedSurveyAreas]), schedules the trash purge, checks media storage, starts listening,
-   * and logs [startupSummary].
+   * Brings the server up: loads the mobile client version policy, schedules the trash purge, checks
+   * media storage, starts listening, and logs [startupSummary].
    */
   fun start() {
     runBlocking { backend.refreshMobileClientVersionPolicy() }
-    backfillSeedSurveyAreas()
     trashPurge.schedule()
     checkMediaStorage()
     server.start().join()
@@ -124,20 +122,6 @@ constructor(
         )
       else -> logger.error("Media storage self-check FAILED: {}", result.problem)
     }
-  }
-
-  /**
-   * Sets the seed's survey areas on stored sample surveys that have none, and returns their IDs.
-   * Surveys with an area are left alone, so this does nothing on later starts. Staged revisions
-   * share the live database, so they turn it off ([ServerConfig.seedAreaBackfillEnabled]) to leave
-   * the database untouched until release.
-   */
-  internal fun backfillSeedSurveyAreas(): List<String> {
-    if (!config.seedAreaBackfillEnabled) return emptyList()
-    return runBlocking { backend.backfillSeedSurveyAreas(inputs.seed) }
-      .also {
-        if (it.isNotEmpty()) logger.info("Backfilled the survey area of sample surveys {}", it)
-      }
   }
 
   /** What the running server is and how it is configured, one line per topic, for the log. */

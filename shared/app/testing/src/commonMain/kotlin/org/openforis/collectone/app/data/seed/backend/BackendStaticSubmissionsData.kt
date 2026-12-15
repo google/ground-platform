@@ -45,25 +45,25 @@ object BackendStaticSubmissionsData {
         MekongDeltaSampleData.relocateSubmissionGeometries(
           authoredEntities = BackendStaticEntitiesData.authoredEntitiesForSurvey(surveyId),
           geometries = authoredSubmissionGeometriesForSurvey(surveyId),
-          targetArea = BackendStaticSurveyEditorData.arushaSurveyArea(),
+          targetCenter = BackendStaticSurveyEditorData.arushaCenter(),
         )
       "00000034-c088-5ab9-8b98-e6bccb3dca71" ->
         MekongDeltaSampleData.relocateSubmissionGeometries(
           authoredEntities = BackendStaticEntitiesData.authoredEntitiesForSurvey(surveyId),
           geometries = authoredSubmissionGeometriesForSurvey(surveyId),
-          targetArea = BackendStaticSurveyEditorData.paraSurveyArea(),
+          targetCenter = BackendStaticSurveyEditorData.paraCenter(),
         )
       "00000031-ffc6-5c8e-934c-d14ec07533ad" ->
         MekongDeltaSampleData.relocateSubmissionGeometries(
           authoredEntities = BackendStaticEntitiesData.authoredEntitiesForSurvey(surveyId),
           geometries = authoredSubmissionGeometriesForSurvey(surveyId),
-          targetArea = BackendStaticSurveyEditorData.ashantiSurveyArea(),
+          targetCenter = BackendStaticSurveyEditorData.ashantiCenter(),
         )
       "00000032-8d62-5717-8074-f4917e0cd76d" ->
         MekongDeltaSampleData.relocateSubmissionGeometries(
           authoredEntities = BackendStaticEntitiesData.authoredEntitiesForSurvey(surveyId),
           geometries = authoredSubmissionGeometriesForSurvey(surveyId),
-          targetArea = BackendStaticSurveyEditorData.kakamegaSurveyArea(),
+          targetCenter = BackendStaticSurveyEditorData.kakamegaCenter(),
         )
       BackendStaticEntitiesData.GOOGLE_EARTH_SURVEY_ID -> emptyList()
       AllQuestionTypesShowcaseData.SURVEY_ID -> emptyList()

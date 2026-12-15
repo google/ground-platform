@@ -28,7 +28,7 @@ class RouteSegmentsTest {
     for (step in CreateSurveyWizardStep.entries.drop(1)) {
       assertEquals(step, RouteSegments.wizardStep(checkNotNull(RouteSegments.of(step))))
     }
-    assertEquals("survey-area", RouteSegments.of(CreateSurveyWizardStep.SURVEY_AREA))
+    assertEquals("map-features", RouteSegments.of(CreateSurveyWizardStep.MAP_FEATURES))
     assertNull(RouteSegments.wizardStep("step-7"))
   }
 

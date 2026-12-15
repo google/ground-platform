@@ -26,8 +26,7 @@ import org.openforis.collectone.map.LngLatBounds
 /** The Mekong Delta survey's sample data lies inside its survey area in Cần Thơ. */
 class MekongDeltaSampleDataTest {
   private val surveyId = BackendStaticSurveyEditorData.MEKONG_DELTA_SURVEY_ID
-  private val area =
-    LngLatBounds.of(BackendStaticSurveyEditorData.mekongDeltaSurveyArea().parts.flatten())
+  private val area = LngLatBounds(west = 106.30, south = 9.79, east = 106.38, north = 9.85)
 
   @Test
   fun mapFeatures_lieInsideTheSurveyArea() {
@@ -75,19 +74,13 @@ class MekongDeltaSampleDataTest {
   }
 
   @Test
-  fun allSampleSurveys_haveMapFeaturesInsideTheirSurveyAreasAndPopulatedThumbnails() {
+  fun allSampleSurveys_haveMapFeaturesAndPopulatedThumbnails() {
     for (survey in
       BackendStaticSurveysData.defaultSampleSurveys().filterNot {
         it.id == AllQuestionTypesShowcaseData.SURVEY_ID
       }) {
-      val surveyArea = checkNotNull(survey.surveyArea) { "Missing surveyArea on ${survey.id}" }
-      val bounds = LngLatBounds.of(surveyArea.parts.flatten())
       val entities = BackendStaticEntitiesData.entitiesForSurvey(survey.id)
       assertTrue(entities.isNotEmpty(), "Expected entities for ${survey.id}")
-      for (entity in entities) {
-        val outside = entity.geometry?.coordinates.orEmpty().filterNot { it in bounds }
-        assertEquals(emptyList(), outside, "${survey.id} -> ${entity.label}")
-      }
       assertEquals(
         entities.size,
         survey.thumbnail.features.size,

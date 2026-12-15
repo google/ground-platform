@@ -79,7 +79,6 @@ internal fun CollectOneStoreReader.overviewOf(surveyDef: SurveyDef): SurveyOverv
     is_downloaded = surveyDef.is_downloaded,
     thumbnail_theme = surveyDef.thumbnail_theme,
     entity_count = resolvedEntityCount,
-    survey_area = surveyDef.map_config?.survey_area ?: workingDef?.map_config?.survey_area,
     closed_at = surveyDef.closed_at,
     commit_timestamp =
       listOfNotNull(surveyDef.commit_timestamp, acl?.commit_timestamp)

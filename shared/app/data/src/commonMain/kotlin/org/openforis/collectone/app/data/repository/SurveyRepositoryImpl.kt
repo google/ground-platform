@@ -247,7 +247,6 @@ class SurveyRepositoryImpl(
           else existing.entityCount,
         thumbnail =
           SurveyThumbnailGenerator.fromRuntime(
-            surveyArea = existing.surveyArea,
             mapLayers = currentLayers,
             entities = currentEntities,
             tileUrlTemplate = existing.thumbnail.tileUrlTemplate,

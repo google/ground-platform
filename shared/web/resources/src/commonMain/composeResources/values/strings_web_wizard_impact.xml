@@ -58,7 +58,6 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">Overview</string>
-  <string name="wizard_step_survey_area">Survey area</string>
   <string name="wizard_step_map_features">Map features</string>
   <string name="wizard_step_forms">Forms</string>
   <string name="wizard_step_sharing">Sharing</string>
@@ -78,7 +77,7 @@
   <string name="wizard_start_from_scratch">Build a new survey</string>
   <string name="wizard_start_from_scratch_description">Configure map layers and forms step by step.</string>
   <string name="wizard_start_copy_existing">Copy an existing survey</string>
-  <string name="wizard_start_copy_existing_description">Clone forms, map layer schemas, and survey area without data.</string>
+  <string name="wizard_start_copy_existing_description">Clone forms and map layer schemas without data.</string>
   <string name="wizard_no_surveys_to_copy">No existing surveys available to copy.</string>
   <string name="wizard_copy_source_label">Source survey to copy</string>
   <string name="wizard_copy_source_supporting">Copies Forms, Map layer schemas, sample plot designs, and Purposes without copying previously collected records.</string>
@@ -96,7 +95,6 @@
   <!-- Shown with a spinner while the list of purposes is loading. -->
 
   <!-- Wizard step 3: Survey area. -->
-  <string name="wizard_survey_area_subtitle_field">Define the geographic boundary to frame the survey map and pre-stage offline basemap imagery for field collectors.</string>
   <!-- Badge of imagery available to everyone ("All users" is the name of the platform-wide organization). -->
   <!-- Imagery layer that comes with the platform. -->
   <!-- %1$s: the organization that added the imagery layer. -->
@@ -138,7 +136,6 @@
 
   <!-- Wizard validation messages. -->
   <string name="wizard_validation_copy_source_required">Select a source survey to copy before continuing.</string>
-  <string name="wizard_validation_survey_area_required">Select or draw a survey area to continue.</string>
   <string name="wizard_validation_form_variant_incompatible">Resolve form questions that aren't compatible with the selected form variants (Web or Google Earth) before continuing.</string>
   <!-- %1$s: the name of the file that couldn't be read. -->
 

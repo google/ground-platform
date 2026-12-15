@@ -451,7 +451,7 @@ words it: a question's validation is a list of `ValidationCondition`s
 rule: the survey author's own nouns stay data (`MapLayerItem.singularNoun`/`pluralNoun`,
 `GeospatialEntityItem.typeNoun`), blank when the author gave none, and the UI falls back to a generic
 noun in the user's language (`ui/text/FeatureTypeText.kt`); what the app itself decides is a typed
-value, such as `OfflineImageryType`, `SurveyAreaSource`, or a submission without an entity (a standalone
+value, such as `OfflineImageryType`, or a submission without an entity (a standalone
 field log). ViewModels build notices as `UiText`
 (for example `DataCollectionEvent.Notice`), and `NoticeRepository.show(UiText)` resolves them
 in the user's language; a later notice or clear wins over one still being resolved. Form content is

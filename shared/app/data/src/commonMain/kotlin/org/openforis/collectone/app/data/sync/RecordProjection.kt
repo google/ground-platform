@@ -111,7 +111,6 @@ private fun LocalStoreTransaction.refreshSurveyAfterEntityDeltas(
         if (existing.entityCount == 0 || existing.isDownloaded) geoCount else existing.entityCount,
       thumbnail =
         SurveyThumbnailGenerator.fromRuntime(
-          surveyArea = existing.surveyArea,
           mapLayers = currentLayers,
           entities = updatedEntities,
           tileUrlTemplate = existing.thumbnail.tileUrlTemplate,

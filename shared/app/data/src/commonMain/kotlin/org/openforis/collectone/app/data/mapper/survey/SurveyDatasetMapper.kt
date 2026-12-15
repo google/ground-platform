@@ -23,11 +23,9 @@ import org.openforis.collectone.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.app.domain.model.editor.EntityRow
 import org.openforis.collectone.app.domain.model.editor.LayerStyle
 import org.openforis.collectone.app.domain.model.editor.PropertyType
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.formatHexColorCss
 import org.openforis.collectone.app.domain.model.parseHexColorOrDefault
 import org.openforis.collectone.map.GeometryType
-import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.proto.survey.DataTableRow
 import org.openforis.collectone.proto.survey.EntityDatasetDef
@@ -36,11 +34,10 @@ import org.openforis.collectone.proto.survey.EntityType
 import org.openforis.collectone.proto.survey.FormGeometrySource
 import org.openforis.collectone.proto.survey.GeometryStyle
 import org.openforis.collectone.proto.survey.LayerDef
-import org.openforis.collectone.proto.survey.SurveyArea as SurveyAreaProto
 
 /**
- * Maps a survey's map layers, survey area, and entity datasets (data tables and map layers) between
- * the domain models the survey editor works on and their `SurveyDef` messages.
+ * Maps a survey's map layers and entity datasets (data tables and map layers) between the domain
+ * models the survey editor works on and their `SurveyDef` messages.
  */
 internal object SurveyDatasetMapper {
   /**
@@ -97,27 +94,6 @@ internal object SurveyDatasetMapper {
    */
   const val LEGACY_SINGULAR_NOUN = "location"
   const val LEGACY_PLURAL_NOUN = "locations"
-
-  fun surveyAreaToProto(area: SurveyArea): SurveyAreaProto =
-    SurveyAreaProto(
-      name = area.name,
-      boundary = SurveyGeometryMapper.areaBoundaryToProto(area.parts),
-      area_source = SurveyAreaSourceMapper.toProto(area.source),
-      center = SurveyGeometryMapper.areaCenterToProto(area.center),
-      zoom = area.zoom,
-    )
-
-  fun surveyAreaFromProto(proto: SurveyAreaProto): SurveyArea {
-    val parts = SurveyGeometryMapper.areaParts(proto)
-    val center = SurveyGeometryMapper.areaCenter(proto) ?: LatLng(0.0, 0.0)
-    return SurveyArea(
-      name = proto.name,
-      parts = parts,
-      center = center,
-      zoom = if (proto.zoom > 0.0) proto.zoom else 12.0,
-      source = SurveyAreaSourceMapper.fromProto(proto),
-    )
-  }
 
   fun entityDatasetToProto(ds: EntityDataset): EntityDatasetDef =
     EntityDatasetDef(

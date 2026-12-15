@@ -13,13 +13,12 @@
  */
 package org.openforis.collectone.web.domain.model.editor
 
-/** The 5 guided steps of the Open Foris Collect One Survey Creation Wizard. */
+/** The 4 guided steps of the Open Foris Collect One Survey Creation Wizard. */
 enum class CreateSurveyWizardStep(val stepNumber: Int) {
   OVERVIEW(stepNumber = 1),
-  SURVEY_AREA(stepNumber = 2),
-  MAP_FEATURES(stepNumber = 3),
-  FORM_QUESTIONS(stepNumber = 4),
-  SHARING(stepNumber = 5),
+  MAP_FEATURES(stepNumber = 2),
+  FORM_QUESTIONS(stepNumber = 3),
+  SHARING(stepNumber = 4),
 }
 
 /** How the survey structure is initialized in Step 1 (`Overview`). */
@@ -28,7 +27,7 @@ enum class WizardStartMethod {
   COPY_EXISTING,
 }
 
-/** How the primary Map layer's features are populated in Step 3 (`Map features`). */
+/** How the primary Map layer's features are populated in Step 2 (`Map features`). */
 enum class WizardMapFeatureSource(val tags: List<String> = emptyList()) {
   FIELD_FREEFORM(tags = listOf("Ground")),
   IMPORT_FILE,

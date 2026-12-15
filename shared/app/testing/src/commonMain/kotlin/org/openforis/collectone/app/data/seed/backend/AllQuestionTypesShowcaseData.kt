@@ -14,10 +14,8 @@
 package org.openforis.collectone.app.data.seed.backend
 
 import org.openforis.collectone.app.domain.model.FormPreviewItem
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.core.forms.model.FormDefinition
 import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
-import org.openforis.collectone.map.LatLng
 
 /**
  * Sample survey showcasing every supported question type (all optional and skippable, with no GPS
@@ -28,22 +26,6 @@ object AllQuestionTypesShowcaseData {
   const val SURVEY_ID = "00000038-8f2a-5c1d-a4e0-7b9c3d5e6f01"
   const val FORM_ALL_QUESTIONS_ID = "form-all-question-types"
   const val FORM_VALIDATION_CHECKS_ID = "form-validation-checks"
-
-  fun surveyArea() =
-    SurveyArea(
-      name = "Geneva Botanical Test Area, Switzerland",
-      center = LatLng(46.2260, 6.1470),
-      zoom = 13.0,
-      parts =
-        listOf(
-          listOf(
-            LatLng(46.2450, 6.1220),
-            LatLng(46.2450, 6.1720),
-            LatLng(46.2070, 6.1720),
-            LatLng(46.2070, 6.1220),
-          )
-        ),
-    )
 
   fun forms(): List<FormPreviewItem> =
     listOf(

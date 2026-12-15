@@ -16,59 +16,14 @@ package org.openforis.collectone.app.domain.model.editor
 import org.openforis.collectone.app.domain.model.CachedProfile
 import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.InvitationStatus
+import org.openforis.collectone.core.geo.GeoCoord
 import org.openforis.collectone.map.LatLng
-
-/**
- * Defines the geographic survey area for the survey: one or more polygon parts (e.g. a mainland and
- * its islands), mirroring `SurveyArea.parts` (`repeated GeoShape`). Each part is an open ring (the
- * first vertex isn't repeated at the end). Holes aren't supported.
- *
- * [center] and [zoom] default to the bounding box of all parts.
- */
-data class SurveyArea(
-  val name: String,
-  val parts: List<List<LatLng>>,
-  val center: LatLng = SurveyAreaGeometry.boundsCenter(parts) ?: LatLng(0.0, 0.0),
-  val zoom: Double = SurveyAreaGeometry.zoomToFit(parts),
-  /** How the area was defined (`SurveyArea.area_source`). */
-  val source: SurveyAreaSource = SurveyAreaSource.SelectedBoundary,
-) {
-  /** Every vertex of every part. */
-  val allVertices: List<LatLng>
-    get() = parts.flatten()
-
-  val vertexCount: Int
-    get() = parts.sumOf { it.size }
-
-  /**
-   * Geographic center of the area ([SurveyAreaGeometry.centroid]), from which the survey's
-   * coordinates are shown; `null` when the area has no vertices.
-   */
-  val centroid: LatLng?
-    get() = SurveyAreaGeometry.centroid(parts)
-}
-
-/** How a [SurveyArea] was defined (`SurveyAreaSource`); the UI names it in the user's language. */
-sealed interface SurveyAreaSource {
-  /** A boundary chosen for the survey, such as its organization's country. */
-  data object SelectedBoundary : SurveyAreaSource
-
-  /** Drawn on the map. */
-  data object Drawn : SurveyAreaSource
-
-  /** Uploaded as the file named [fileName]. */
-  data class Uploaded(val fileName: String) : SurveyAreaSource
-
-  /** Coordinates typed in by the survey organizer. */
-  data object Coordinates : SurveyAreaSource
-}
 
 /** Survey-level metadata (mirrors the descriptive fields of `SurveyDef`). */
 data class SurveyDetails(
   val surveyId: String,
   val title: String,
   val description: String,
-  val surveyArea: SurveyArea? = null,
 )
 
 /** Collaborator roles (mirrors `openforis.collectone.v1.survey.Role`). */
@@ -238,4 +193,18 @@ fun parseHexColor(hex: String): Long? {
   if (digits.length != 6) return null
   val rgb = digits.toLongOrNull(16) ?: return null
   return 0xFF000000L or rgb
+}
+
+/** This coordinate as a [LatLng], clamped into range (see [LatLng.coerced]). */
+fun GeoCoord.toLatLng() = LatLng.coerced(latitude = lat, longitude = lng)
+
+/** Formats [v] with exactly [decimals] fraction digits (no platform `String.format` in common). */
+fun formatFixed(v: Double, decimals: Int): String {
+  var factor = 1L
+  repeat(decimals) { factor *= 10 }
+  val scaled = kotlin.math.round(kotlin.math.abs(v) * factor).toLong()
+  val whole = scaled / factor
+  val frac = (scaled % factor).toString().padStart(decimals, '0')
+  val sign = if (v < 0 && scaled != 0L) "-" else ""
+  return if (decimals == 0) "$sign$whole" else "$sign$whole.$frac"
 }

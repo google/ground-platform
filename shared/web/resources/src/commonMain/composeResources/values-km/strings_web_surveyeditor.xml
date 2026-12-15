@@ -33,7 +33,6 @@
   <string name="surveyeditor_republish">បោះពុម្ពផ្សាយឡើងវិញ</string>
   <string name="surveyeditor_read_only_closed">ការស្ទង់មតិនេះត្រូវបានបិទ។ សូមបើកវាឡើងវិញ ដើម្បីធ្វើការផ្លាស់ប្តូរ។</string>
   <string name="surveyeditor_read_only_archived">ការស្ទង់មតិនេះត្រូវបានទុកក្នុងបណ្ណសារ។ សូមបើកវាឡើងវិញ ដើម្បីធ្វើការផ្លាស់ប្តូរ។</string>
-  <string name="surveyeditor_survey_area_required">តំបន់ស្ទង់មតិគឺចាំបាច់។</string>
   <!-- Notice after removing the survey's organization. %1$s is the name of the general access option (e.g. Restricted). -->
 
   <!-- Sharing: errors when inviting a person or accepting an invite. -->
@@ -171,13 +170,6 @@
   <string name="surveyeditor_details_remove_item">លុប %1$s ចេញ</string>
 
   <!-- Title of the required survey area section; * marks a required field. -->
-  <string name="surveyeditor_details_area_title">តំបន់ស្ទង់មតិ *</string>
-  <string name="surveyeditor_details_area_hint">វិសាលភាពភូមិសាស្ត្រ និងព្រំដែនសម្រាប់ការប្រមូលទិន្នន័យក្នុងការស្ទង់មតិនេះ។</string>
-  <string name="surveyeditor_details_area_edit">កែសម្រួលតំបន់ស្ទង់មតិ</string>
-  <string name="surveyeditor_details_area_required">សូមជ្រើសរើស ឬគូរតំបន់ស្ទង់មតិ ដើម្បីបន្ត។</string>
-  <string name="surveyeditor_details_area_empty_title">មិនទាន់កំណត់តំបន់ស្ទង់មតិ</string>
-  <string name="surveyeditor_details_area_empty_hint">គូរព្រំប្រទល់នៅលើផែនទី ឬផ្ទុកឡើងឯកសារ GeoJSON ឬ KML។</string>
-  <string name="surveyeditor_details_area_set">កំណត់តំបន់ស្ទង់មតិ</string>
 
   <!-- Sharing pane. -->
   <string name="surveyeditor_sharing_subtitle">ជ្រើសរើសអ្នកដែលអាចបើកការស្ទង់មតិនេះ និងអ្វីដែលអ្នកប្រមូលទិន្នន័យអាចមើលឃើញ។</string>
@@ -441,48 +433,11 @@
   <string name="surveyeditor_map_hint_select">អូសដើម្បីរំកិល • រមូរ ឬច្បិចដើម្បីពង្រីក • ចុចធាតុដើម្បីជ្រើសរើសវា</string>
 
   <!-- Survey area editor dialog (SurveyAreaEditor.kt). -->
-  <string name="surveyeditor_area_tab_draw">គូរ</string>
-  <string name="surveyeditor_area_tab_upload">ផ្ទុកឡើង</string>
-  <string name="surveyeditor_area_title">តំបន់ស្ទង់មតិ</string>
-  <string name="surveyeditor_area_close_editor">បិទកម្មវិធីកែសម្រួលតំបន់ស្ទង់មតិ</string>
-  <string name="surveyeditor_area_save">រក្សាទុកតំបន់ស្ទង់មតិ</string>
   <!-- Part of an area summary like "3 parts • 1,204 vertices • 850 ha". -->
-  <plurals name="surveyeditor_area_parts_count">
-    <item quantity="other">%1$d ផ្នែក</item>
-  </plurals>
   <!-- Vertex count in an area summary. %1$s is the count with thousands separators. -->
-  <plurals name="surveyeditor_area_vertices_count">
-    <item quantity="other">%1$s ចំណុចកំពូល</item>
-  </plurals>
-  <string name="surveyeditor_area_name">ឈ្មោះតំបន់</string>
-  <string name="surveyeditor_area_draw_instructions">ចុចលើផែនទីដើម្បីដាក់ជ្រុងនៃព្រំដែន។ ចុចផ្នែកដែលមានស្រាប់ដើម្បីជ្រើសរើសវា បន្ទាប់មកអូសជ្រុងរបស់វាដើម្បីប្តូររាង។</string>
-  <string name="surveyeditor_area_parts">ផ្នែក</string>
-  <string name="surveyeditor_area_no_parts">មិនទាន់មានផ្នែក។ សូមគូរយ៉ាងហោចណាស់ផ្នែកមួយ ដើម្បីរក្សាទុកតំបន់ស្ទង់មតិ។</string>
   <!-- %1$d is the 1-based number of the part. -->
-  <string name="surveyeditor_area_part_number">ផ្នែក %1$d</string>
   <!-- Vertex count and area of one part. %2$s is the formatted area (e.g. "850 ha"). -->
-  <plurals name="surveyeditor_area_part_vertices_area">
-    <item quantity="other">%1$d ចំណុចកំពូល • %2$s</item>
-  </plurals>
   <!-- %1$d is the 1-based number of the part. -->
-  <string name="surveyeditor_area_delete_part">លុបផ្នែក %1$d</string>
-  <string name="surveyeditor_area_draw_boundary_hint">ចុចលើផែនទីដើម្បីគូរព្រំដែន…</string>
-  <plurals name="surveyeditor_area_drawing_corners">
-    <item quantity="other">កំពុងគូរ (%1$d ជ្រុង)</item>
-  </plurals>
-  <string name="surveyeditor_area_upload_geojson_title">GeoJSON ឬ KML</string>
-  <string name="surveyeditor_area_upload_geojson_body">ពហុកោណ និងពហុកោណច្រើនក្លាយជាផ្នែកនៃតំបន់ស្ទង់មតិ។ រន្ធត្រូវបានដកចេញ។</string>
-  <string name="surveyeditor_area_choose_file">ជ្រើសរើសឯកសារ</string>
-  <string name="surveyeditor_area_upload_shapefile_title">Shapefile (.zip)</string>
-  <string name="surveyeditor_area_upload_shapefile_body">Shapefile ដែលបានបង្ហាប់ ជាមួយឯកសារ .shp, .shx, .dbf និង .prj របស់វា។</string>
-  <string name="surveyeditor_area_choose_shapefile">ជ្រើសរើស Shapefile</string>
-  <string name="surveyeditor_area_shapefile_coming_soon">ការនាំចូល Shapefile នឹងមកដល់ឆាប់ៗ។ សម្រាប់ពេលនេះ សូមបម្លែង Shapefile ទៅជា GeoJSON ឬ KML (ឧទាហរណ៍ក្នុង QGIS) ហើយផ្ទុកឡើងឯកសារនោះ។</string>
-  <string name="surveyeditor_area_upload_empty">ផ្ទុកឡើងឯកសារព្រំដែន ដើម្បីមើលវាជាមុននៅទីនេះ។</string>
-  <string name="surveyeditor_area_edit_in_draw_tab">កែសម្រួលក្នុងផ្ទាំង គូរ</string>
-  <plurals name="surveyeditor_area_ignored_features">
-    <item quantity="other">ធាតុ %1$d មិនមែនជាពហុកោណ ហើយត្រូវបានមិនអើពើ។</item>
-  </plurals>
-  <string name="surveyeditor_area_no_polygons">ឯកសារនេះគ្មានពហុកោណសម្រាប់ប្រើជាតំបន់ស្ទង់មតិទេ។</string>
   <!-- Icon descriptions for file import issues. -->
   <string name="surveyeditor_area_issue_error">កំហុស</string>
   <string name="surveyeditor_area_issue_warning">ការព្រមាន</string>

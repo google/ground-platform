@@ -62,10 +62,12 @@ import org.openforis.collectone.web.ui.common.TextFilePickResult
 import org.openforis.collectone.web.ui.common.TextFilePicker
 import org.openforis.collectone.web.ui.surveyeditor.IssueList
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorActions
-import org.openforis.collectone.web.ui.surveyeditor.area.GEOMETRY_FILE_ACCEPT
 import org.openforis.collectone.web.ui.surveyeditor.toIssueLine
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardActions
 import org.openforis.collectone.web.ui.wizard.steps.WizardSectionTitle
+
+private const val GEOMETRY_FILE_ACCEPT =
+  ".geojson,.json,.kml,application/geo+json,application/vnd.google-earth.kml+xml"
 
 // ---------------------------------------------------------------------------------------------
 // Step 4: Map features

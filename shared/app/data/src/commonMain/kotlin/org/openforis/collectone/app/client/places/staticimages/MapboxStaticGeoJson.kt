@@ -16,9 +16,11 @@ package org.openforis.collectone.app.client.places.staticimages
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.round
-import org.openforis.collectone.app.domain.model.editor.SurveyAreaGeometry
+import org.openforis.collectone.app.domain.model.editor.toLatLng
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailFeature
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailGenerator
+import org.openforis.collectone.core.geo.GeoCoord
+import org.openforis.collectone.core.geo.io.GeoSimplifier
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
@@ -156,12 +158,15 @@ internal object MapboxStaticGeoJson {
     val openVertices = stripClosingVertex(vertices)
     val simplified =
       if (openVertices.size >= 3) {
-        SurveyAreaGeometry.displayParts(
-            listOf(openVertices),
-            maxVerticesPerPart = MapboxStaticImages.MAX_FEATURE_VERTICES,
-          )
-          .firstOrNull()
-          ?.let { limitVertices(it, MapboxStaticImages.MAX_FEATURE_VERTICES) }
+        val simplifiedRing =
+          if (openVertices.size <= MapboxStaticImages.MAX_FEATURE_VERTICES) openVertices
+          else
+            GeoSimplifier.simplifyRingToMaxVertices(
+                openVertices.map { GeoCoord(it.latitude, it.longitude) },
+                MapboxStaticImages.MAX_FEATURE_VERTICES,
+              )
+              .map { it.toLatLng() }
+        limitVertices(simplifiedRing, MapboxStaticImages.MAX_FEATURE_VERTICES)
       } else {
         null
       } ?: return null

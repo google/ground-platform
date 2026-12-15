@@ -371,25 +371,24 @@ all their Forms and layers. Saving **projects** the draft back
 written to the store in one transaction, keeping each map feature's Submissions
 and removing only the rows the editor deleted since the draft was opened. The
 saved draft is stored per survey for what the runtime does not hold (sharing
-people, survey area, Data tables); when it is reopened its Map layer
+people, Data tables); when it is reopened its Map layer
 rows are refreshed from the current map features so field edits show up too.
 
 The editor's models are pure Kotlin in `shared/app/domain`'s
 `domain/model/editor/` (`SurveyEditorDraft.kt`, `SurveyEditorModels.kt`,
-`SurveyAreaGeometry.kt`,
 `derivation/SurveyEditorDerivation.kt`, `SurveyEditorProjection.kt`,
 `SurveyAccess.kt`, `FormDatasetLinks.kt`) and `shared/web/domain`'s
 `domain/model/editor/` (`MapLayerImporter.kt`,
 `DataTableImporter.kt`), so repositories and the local data store depend only on
 the domain. The page is driven by the decomposed `SurveyEditorViewModels` bundle
 (`ui/surveyeditor/`: `SurveyEditorViewModel`, `SurveyDetailsViewModel`,
-`SurveySharingViewModel`, `SurveyDatasetsViewModel`, and `SurveyFormsViewModel`,
-plus `SurveyAreaEditorViewModel`), exposing a `StateFlow` of
+`SurveySharingViewModel`, `SurveyDatasetsViewModel`, and `SurveyFormsViewModel`),
+exposing a `StateFlow` of
 `SurveyEditorUiState`—grouped into three immutable sub-states (`survey`,
 `context`, and `session`)—and implementing `SurveyEditorActions`;
 the Compose screens in `ui/surveyeditor/` (`SurveyEditorPage.kt`, and in its
 subpackages `dataset/EntityDatasetEditor.kt`,
-`area/SurveyAreaEditor.kt` (`SurveyAreaEditorViewModel`), `layermap/InteractiveLayerMap.kt`, and
+`layermap/InteractiveLayerMap.kt`, and
 `layermap/LayerEditorGeometry.kt`) take `(uiState, actions)`
 and hold only transient UI state such as dialogs and the selected table row.
 `SurveyEditorDestination` (`destinations/SurveyDestinations.kt`) is the thin shell that
@@ -410,12 +409,11 @@ copy with `saveDraft(surveyId, draft, previous = opened)` and emits
 `SurveyEditorEvent.Closed`; **Delete survey** emits `SurveyEditorEvent.Deleted`;
 the app shell returns to the dashboard (or surveys list on delete).
 Switching the active survey resets the session. Invites go
-through `InviteCollaboratorUseCase`. The map inside the Map layer editor and the survey
-area **Draw** tab only need `MapFeatureEditor` (add a feature, replace its
-vertices), which `SurveyEditorActions` extends and the Draw tab backs with a
-scratch `SurveyAreaEditorViewModel.drawEditor`.
+through `InviteCollaboratorUseCase`. The map inside the Map layer editor only
+needs `MapFeatureEditor` (add a feature, replace its vertices), which
+`SurveyEditorActions` extends.
 
-The layer editor map and the survey area thumbnail are `AppMap`s from
+The layer editor map is an `AppMap` from
 `shared/map`, like the survey map. Features are drawn as map style layers;
 vertex and midpoint handles, labels, and the in-progress drawing are a draw-only
 Compose overlay placed with `MapCameraState.project`. Vertex and feature drags

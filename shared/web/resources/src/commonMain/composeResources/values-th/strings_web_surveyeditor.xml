@@ -33,7 +33,6 @@
   <string name="surveyeditor_republish">เผยแพร่อีกครั้ง</string>
   <string name="surveyeditor_read_only_closed">แบบสำรวจนี้ปิดแล้ว เปิดอีกครั้งเพื่อทำการเปลี่ยนแปลง</string>
   <string name="surveyeditor_read_only_archived">แบบสำรวจนี้ถูกเก็บถาวรแล้ว เปิดอีกครั้งเพื่อทำการเปลี่ยนแปลง</string>
-  <string name="surveyeditor_survey_area_required">จำเป็นต้องมีพื้นที่สำรวจ</string>
   <!-- Notice after removing the survey's organization. %1$s is the name of the general access option (e.g. Restricted). -->
 
   <!-- Sharing: errors when inviting a person or accepting an invite. -->
@@ -171,13 +170,6 @@
   <string name="surveyeditor_details_remove_item">นำ %1$s ออก</string>
 
   <!-- Title of the required survey area section; * marks a required field. -->
-  <string name="surveyeditor_details_area_title">พื้นที่สำรวจ *</string>
-  <string name="surveyeditor_details_area_hint">ขอบเขตทางภูมิศาสตร์และขีดจำกัดพื้นที่สำหรับการเก็บข้อมูลในแบบสำรวจนี้</string>
-  <string name="surveyeditor_details_area_edit">แก้ไขพื้นที่สำรวจ</string>
-  <string name="surveyeditor_details_area_required">เลือกหรือวาดพื้นที่สำรวจเพื่อดำเนินการต่อ</string>
-  <string name="surveyeditor_details_area_empty_title">ยังไม่ได้กำหนดพื้นที่สำรวจ</string>
-  <string name="surveyeditor_details_area_empty_hint">วาดขอบเขตบนแผนที่ หรืออัปโหลดไฟล์ GeoJSON หรือ KML</string>
-  <string name="surveyeditor_details_area_set">กำหนดพื้นที่สำรวจ</string>
 
   <!-- Sharing pane. -->
   <string name="surveyeditor_sharing_subtitle">เลือกว่าใครเปิดแบบสำรวจนี้ได้ และผู้เก็บข้อมูลเห็นข้อมูลอะไรได้บ้าง</string>
@@ -441,48 +433,11 @@
   <string name="surveyeditor_map_hint_select">ลากเพื่อเลื่อน • เลื่อนเมาส์หรือบีบนิ้วเพื่อซูม • คลิกฟีเจอร์เพื่อเลือก</string>
 
   <!-- Survey area editor dialog (SurveyAreaEditor.kt). -->
-  <string name="surveyeditor_area_tab_draw">วาด</string>
-  <string name="surveyeditor_area_tab_upload">อัปโหลด</string>
-  <string name="surveyeditor_area_title">พื้นที่สำรวจ</string>
-  <string name="surveyeditor_area_close_editor">ปิดเครื่องมือแก้ไขพื้นที่สำรวจ</string>
-  <string name="surveyeditor_area_save">บันทึกพื้นที่สำรวจ</string>
   <!-- Part of an area summary like "3 parts • 1,204 vertices • 850 ha". -->
-  <plurals name="surveyeditor_area_parts_count">
-    <item quantity="other">%1$d ส่วน</item>
-  </plurals>
   <!-- Vertex count in an area summary. %1$s is the count with thousands separators. -->
-  <plurals name="surveyeditor_area_vertices_count">
-    <item quantity="other">%1$s จุดยอด</item>
-  </plurals>
-  <string name="surveyeditor_area_name">ชื่อพื้นที่</string>
-  <string name="surveyeditor_area_draw_instructions">คลิกแผนที่เพื่อวางมุมของขอบเขต คลิกส่วนที่มีอยู่เพื่อเลือก แล้วลากมุมเพื่อปรับรูปทรง</string>
-  <string name="surveyeditor_area_parts">ส่วน</string>
-  <string name="surveyeditor_area_no_parts">ยังไม่มีส่วน วาดอย่างน้อยหนึ่งส่วนเพื่อบันทึกพื้นที่สำรวจ</string>
   <!-- %1$d is the 1-based number of the part. -->
-  <string name="surveyeditor_area_part_number">ส่วนที่ %1$d</string>
   <!-- Vertex count and area of one part. %2$s is the formatted area (e.g. "850 ha"). -->
-  <plurals name="surveyeditor_area_part_vertices_area">
-    <item quantity="other">%1$d จุดยอด • %2$s</item>
-  </plurals>
   <!-- %1$d is the 1-based number of the part. -->
-  <string name="surveyeditor_area_delete_part">ลบส่วนที่ %1$d</string>
-  <string name="surveyeditor_area_draw_boundary_hint">คลิกแผนที่เพื่อวาดขอบเขต…</string>
-  <plurals name="surveyeditor_area_drawing_corners">
-    <item quantity="other">กำลังวาด (%1$d มุม)</item>
-  </plurals>
-  <string name="surveyeditor_area_upload_geojson_title">GeoJSON หรือ KML</string>
-  <string name="surveyeditor_area_upload_geojson_body">รูปหลายเหลี่ยมและรูปหลายเหลี่ยมหลายส่วนจะกลายเป็นส่วนของพื้นที่สำรวจ รูภายในจะถูกนำออก</string>
-  <string name="surveyeditor_area_choose_file">เลือกไฟล์</string>
-  <string name="surveyeditor_area_upload_shapefile_title">Shapefile (.zip)</string>
-  <string name="surveyeditor_area_upload_shapefile_body">Shapefile ที่บีบอัดเป็น zip พร้อมไฟล์ .shp, .shx, .dbf และ .prj</string>
-  <string name="surveyeditor_area_choose_shapefile">เลือก Shapefile</string>
-  <string name="surveyeditor_area_shapefile_coming_soon">การนำเข้า Shapefile จะพร้อมใช้งานเร็ว ๆ นี้ ในตอนนี้ให้แปลง Shapefile เป็น GeoJSON หรือ KML (เช่น ใน QGIS) แล้วอัปโหลดไฟล์นั้น</string>
-  <string name="surveyeditor_area_upload_empty">อัปโหลดไฟล์ขอบเขตเพื่อดูตัวอย่างที่นี่</string>
-  <string name="surveyeditor_area_edit_in_draw_tab">แก้ไขในแท็บวาด</string>
-  <plurals name="surveyeditor_area_ignored_features">
-    <item quantity="other">ฟีเจอร์ %1$d รายการไม่ใช่รูปหลายเหลี่ยมและถูกละเว้น</item>
-  </plurals>
-  <string name="surveyeditor_area_no_polygons">ไฟล์นี้ไม่มีรูปหลายเหลี่ยมที่ใช้เป็นพื้นที่สำรวจได้</string>
   <!-- Icon descriptions for file import issues. -->
   <string name="surveyeditor_area_issue_error">ข้อผิดพลาด</string>
   <string name="surveyeditor_area_issue_warning">คำเตือน</string>

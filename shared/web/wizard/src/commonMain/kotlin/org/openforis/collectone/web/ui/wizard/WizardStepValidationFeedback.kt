@@ -49,16 +49,6 @@ internal fun WizardSessionRepository.flagCurrentStepValidationErrors(
             )
         )
       }
-    CreateSurveyWizardStep.SURVEY_AREA ->
-      update {
-        it.copy(
-          validation =
-            it.validation.copy(
-              showSurveyAreaValidationErrors = true,
-              validationAttemptCount = it.validation.validationAttemptCount + 1,
-            )
-        )
-      }
     CreateSurveyWizardStep.FORM_QUESTIONS -> {
       selectFirstFormVariantIssueQuestion()
       update {

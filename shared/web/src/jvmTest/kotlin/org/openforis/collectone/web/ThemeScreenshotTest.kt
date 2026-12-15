@@ -43,7 +43,6 @@ import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.domain.model.editor.EditorStatusBadge
 import org.openforis.collectone.app.ui.common.UserProfileCard
 import org.openforis.collectone.ui.AppTheme
-import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.navigation.MemoryBrowserHistory
 import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.createSurveyWizard
@@ -178,16 +177,6 @@ class ThemeScreenshotTest {
           state.createSurveyWizard.startWizard()
           state.createSurveyWizard.updateTitle("Shade Canopy Audit 2026")
           state to MemoryBrowserHistory(initialPath = "/surveys/new")
-        },
-      ),
-      WebScene(
-        id = "12_web_wizard_survey_area",
-        prepare = { dark ->
-          val state = makeState(dark, signedIn = true)
-          state.createSurveyWizard.startWizard()
-          state.createSurveyWizard.updateTitle("Shade Canopy Audit 2026")
-          state.createSurveyWizard.selectStep(CreateSurveyWizardStep.SURVEY_AREA)
-          state to MemoryBrowserHistory(initialPath = "/surveys/new/survey-area")
         },
       ),
       WebScene(

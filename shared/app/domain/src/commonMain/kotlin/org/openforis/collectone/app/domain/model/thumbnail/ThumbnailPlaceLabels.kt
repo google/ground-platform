@@ -14,7 +14,6 @@
 package org.openforis.collectone.app.domain.model.thumbnail
 
 import org.openforis.collectone.app.domain.model.SurveyMapAnchor
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.position
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
@@ -44,30 +43,16 @@ internal object ThumbnailPlaceLabels {
     )
 
   /**
-   * Resolves 1–2 concise place labels (`mapbox.places` gazetteer + survey area name) inside
-   * [bounds] for rendering on the offline Canvas fallback.
+   * Resolves 1–2 concise place labels (`mapbox.places` gazetteer) inside [bounds] for rendering on
+   * the offline Canvas fallback.
    */
   internal fun resolvePlaceLabels(
     anchor: SurveyMapAnchor,
-    surveyArea: SurveyArea?,
     bounds: LngLatBounds,
     center: LatLng,
   ): List<SurveyThumbnailPlaceLabel> {
     val inBounds = MAPBOX_GAZETTEER_PLACES.filter { place -> place.position in bounds }
     val chosen = mutableListOf<SurveyThumbnailPlaceLabel>()
-    val areaShortName = surveyArea?.name?.substringBefore(',')?.trim()?.takeIf { it.isNotBlank() }
-    if (areaShortName != null) {
-      val matchingGazetteer = inBounds.firstOrNull {
-        areaShortName.contains(it.name, ignoreCase = true) ||
-          it.name.contains(areaShortName, ignoreCase = true)
-      }
-      if (matchingGazetteer != null) {
-        chosen.add(matchingGazetteer)
-      } else {
-        val labelPos = if (surveyArea.center in bounds) surveyArea.center else center
-        chosen.add(SurveyThumbnailPlaceLabel(name = areaShortName, position = labelPos))
-      }
-    }
 
     for (candidate in inBounds) {
       if (chosen.size >= SurveyThumbnailGenerator.MAX_PLACE_LABELS) break

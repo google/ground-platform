@@ -33,7 +33,6 @@
   <string name="surveyeditor_republish">Republier</string>
   <string name="surveyeditor_read_only_closed">Cette enquête est clôturée. Rouvrez-la pour la modifier.</string>
   <string name="surveyeditor_read_only_archived">Cette enquête est archivée. Rouvrez-la pour la modifier.</string>
-  <string name="surveyeditor_survey_area_required">Une zone d’enquête est obligatoire.</string>
   <!-- Notice after removing the survey's organization. %1$s is the name of the general access option (e.g. Restricted). -->
 
   <!-- Sharing: errors when inviting a person or accepting an invite. -->
@@ -174,13 +173,6 @@
   <string name="surveyeditor_details_remove_item">Retirer %1$s</string>
 
   <!-- Title of the required survey area section; * marks a required field. -->
-  <string name="surveyeditor_details_area_title">Zone d’enquête *</string>
-  <string name="surveyeditor_details_area_hint">Couverture géographique et limites de la collecte de données pour cette enquête.</string>
-  <string name="surveyeditor_details_area_edit">Modifier la zone d’enquête</string>
-  <string name="surveyeditor_details_area_required">Sélectionnez ou dessinez une zone d’enquête pour continuer.</string>
-  <string name="surveyeditor_details_area_empty_title">Aucune zone d’enquête définie</string>
-  <string name="surveyeditor_details_area_empty_hint">Dessinez une limite sur la carte ou importez un fichier GeoJSON ou KML.</string>
-  <string name="surveyeditor_details_area_set">Définir la zone d’enquête</string>
 
   <!-- Sharing pane. -->
   <string name="surveyeditor_sharing_subtitle">Choisissez qui peut ouvrir cette enquête et ce que les collecteurs de données peuvent voir.</string>
@@ -453,53 +445,11 @@
   <string name="surveyeditor_map_hint_select">Faites glisser pour vous déplacer • Faites défiler ou pincez pour zoomer • Cliquez sur une entité pour la sélectionner</string>
 
   <!-- Survey area editor dialog (SurveyAreaEditor.kt). -->
-  <string name="surveyeditor_area_tab_draw">Dessiner</string>
-  <string name="surveyeditor_area_tab_upload">Téléverser</string>
-  <string name="surveyeditor_area_title">Zone d’enquête</string>
-  <string name="surveyeditor_area_close_editor">Fermer l’éditeur de zone d’enquête</string>
-  <string name="surveyeditor_area_save">Enregistrer la zone d’enquête</string>
   <!-- Part of an area summary like "3 parts • 1,204 vertices • 850 ha". -->
-  <plurals name="surveyeditor_area_parts_count">
-    <item quantity="one">%1$d partie</item>
-    <item quantity="other">%1$d parties</item>
-  </plurals>
   <!-- Vertex count in an area summary. %1$s is the count with thousands separators. -->
-  <plurals name="surveyeditor_area_vertices_count">
-    <item quantity="one">%1$s sommet</item>
-    <item quantity="other">%1$s sommets</item>
-  </plurals>
-  <string name="surveyeditor_area_name">Nom de la zone</string>
-  <string name="surveyeditor_area_draw_instructions">Cliquez sur la carte pour placer les angles de la limite. Cliquez sur une partie existante pour la sélectionner, puis faites glisser ses angles pour la remodeler.</string>
-  <string name="surveyeditor_area_parts">Parties</string>
-  <string name="surveyeditor_area_no_parts">Aucune partie pour le moment. Dessinez au moins une partie pour enregistrer la zone d’enquête.</string>
   <!-- %1$d is the 1-based number of the part. -->
-  <string name="surveyeditor_area_part_number">Partie %1$d</string>
   <!-- Vertex count and area of one part. %2$s is the formatted area (e.g. "850 ha"). -->
-  <plurals name="surveyeditor_area_part_vertices_area">
-    <item quantity="one">%1$d sommet • %2$s</item>
-    <item quantity="other">%1$d sommets • %2$s</item>
-  </plurals>
   <!-- %1$d is the 1-based number of the part. -->
-  <string name="surveyeditor_area_delete_part">Supprimer la partie %1$d</string>
-  <string name="surveyeditor_area_draw_boundary_hint">Cliquez sur la carte pour dessiner la limite…</string>
-  <plurals name="surveyeditor_area_drawing_corners">
-    <item quantity="one">Dessin en cours (%1$d angle)</item>
-    <item quantity="other">Dessin en cours (%1$d angles)</item>
-  </plurals>
-  <string name="surveyeditor_area_upload_geojson_title">GeoJSON ou KML</string>
-  <string name="surveyeditor_area_upload_geojson_body">Les polygones et multipolygones deviennent des parties de la zone d’enquête. Les trous sont supprimés.</string>
-  <string name="surveyeditor_area_choose_file">Choisir un fichier</string>
-  <string name="surveyeditor_area_upload_shapefile_title">Shapefile (.zip)</string>
-  <string name="surveyeditor_area_upload_shapefile_body">Un Shapefile compressé avec ses fichiers .shp, .shx, .dbf et .prj.</string>
-  <string name="surveyeditor_area_choose_shapefile">Choisir un Shapefile</string>
-  <string name="surveyeditor_area_shapefile_coming_soon">L’import de Shapefile arrive bientôt. En attendant, convertissez le Shapefile en GeoJSON ou KML (par exemple dans QGIS) et téléversez ce fichier.</string>
-  <string name="surveyeditor_area_upload_empty">Téléversez un fichier de limites pour le prévisualiser ici.</string>
-  <string name="surveyeditor_area_edit_in_draw_tab">Modifier dans l’onglet Dessiner</string>
-  <plurals name="surveyeditor_area_ignored_features">
-    <item quantity="one">%1$d entité n’est pas un polygone et a été ignorée.</item>
-    <item quantity="other">%1$d entités ne sont pas des polygones et ont été ignorées.</item>
-  </plurals>
-  <string name="surveyeditor_area_no_polygons">Ce fichier ne contient aucun polygone utilisable comme zone d’enquête.</string>
   <!-- Icon descriptions for file import issues. -->
   <string name="surveyeditor_area_issue_error">Erreur</string>
   <string name="surveyeditor_area_issue_warning">Avertissement</string>

@@ -34,12 +34,10 @@ import org.openforis.collectone.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.app.domain.model.editor.EntityRow
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.map.GeometryType
-import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
@@ -137,31 +135,14 @@ class WizardDomainTest {
     val baseDraft = SurveyEditorDraft.blank(surveyId = "s-1")
     val surveyPreview = SurveyRepositoryImpl(store).getSurveys().first()
 
-    val finishedWithArea =
+    val finished =
       WizardDraftEdits.finishedSurveyPreview(
         preview = surveyPreview,
         title = "Final title",
         description = "Final desc",
-        savedDraft =
-          baseDraft.copy(
-            details =
-              baseDraft.details.copy(
-                surveyArea = SurveyArea("Mau Forest", listOf(listOf(LatLng(0.0, 35.0))))
-              ),
-            datasets = listOf(freeformLayer),
-          ),
+        savedDraft = baseDraft.copy(datasets = listOf(freeformLayer)),
       )
-    assertEquals("Mau Forest", finishedWithArea.location)
-    assertEquals(1, finishedWithArea.entityCount)
-
-    val finishedWithoutLocation =
-      WizardDraftEdits.finishedSurveyPreview(
-        preview = surveyPreview,
-        title = "Final title",
-        description = "Final desc",
-        savedDraft = baseDraft.copy(details = baseDraft.details.copy(surveyArea = null)),
-      )
-    assertEquals(WizardDraftEdits.NO_SURVEY_AREA_LOCATION, finishedWithoutLocation.location)
+    assertEquals(1, finished.entityCount)
   }
 
   @Test

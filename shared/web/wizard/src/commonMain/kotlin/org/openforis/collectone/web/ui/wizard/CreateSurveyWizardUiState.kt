@@ -16,7 +16,6 @@ package org.openforis.collectone.web.ui.wizard
 import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
@@ -25,18 +24,16 @@ import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_validation_copy_source_required
 import org.openforis.collectone.web.resources.wizard_validation_form_variant_incompatible
-import org.openforis.collectone.web.resources.wizard_validation_survey_area_required
 import org.openforis.collectone.web.resources.wizard_validation_title_required
 
 /**
- * Immutable UI state for the full-page 5-step Collect One Survey Creation Wizard
+ * Immutable UI state for the full-page 4-step Collect One Survey Creation Wizard
  * (`CreateSurveyWizardPage`): the wizard's [progress], and one sub-state per step, which is what
  * that step's views take.
  */
 data class CreateSurveyWizardUiState(
   val progress: WizardProgressState = WizardProgressState(),
   val overview: WizardOverviewState = WizardOverviewState(),
-  val area: WizardSurveyAreaState = WizardSurveyAreaState(),
   val mapFeatures: WizardMapFeaturesState = WizardMapFeaturesState(),
   val formQuestions: WizardFormQuestionsState = WizardFormQuestionsState(),
   val sharing: WizardSharingState = WizardSharingState(),
@@ -62,12 +59,6 @@ data class CreateSurveyWizardUiState(
           } else {
             null
           }
-        CreateSurveyWizardStep.SURVEY_AREA ->
-          if (area.isSurveyAreaInvalid) {
-            Res.string.wizard_validation_survey_area_required
-          } else {
-            null
-          }
         CreateSurveyWizardStep.FORM_QUESTIONS ->
           if (formQuestions.isFormQuestionsInvalid) {
             Res.string.wizard_validation_form_variant_incompatible
@@ -83,13 +74,12 @@ data class CreateSurveyWizardUiState(
       when (progress.currentStep) {
         CreateSurveyWizardStep.OVERVIEW ->
           overview.title.isNotBlank() && overview.isStartMethodReady
-        CreateSurveyWizardStep.SURVEY_AREA -> area.isSurveyAreaValid
         CreateSurveyWizardStep.MAP_FEATURES -> true
         CreateSurveyWizardStep.FORM_QUESTIONS -> !formQuestions.hasFormVariantIncompatibility
         CreateSurveyWizardStep.SHARING -> true
       }
 
-  /** Whether Step 2 (`Survey area`) shows the secondary skip action. */
+  /** Whether the current step shows a secondary skip action. */
   val canSkipCurrentStep: Boolean
     get() = false
 }
@@ -139,24 +129,10 @@ data class WizardOverviewState(
       }
 }
 
-/** Step 2 (`Survey area`): the survey area boundary. */
-data class WizardSurveyAreaState(
-  val surveyArea: SurveyArea? = null,
-  val showSurveyAreaValidationErrors: Boolean = false,
-) {
-  /** Whether a non-empty survey area boundary is defined. */
-  val isSurveyAreaValid: Boolean
-    get() = surveyArea != null && surveyArea.parts.isNotEmpty()
-
-  /** Whether the step should display a validation error. */
-  val isSurveyAreaInvalid: Boolean
-    get() = showSurveyAreaValidationErrors && !isSurveyAreaValid
-}
-
-/** Step 3 (`Map features`): where map features come from, and the primary Map layer. */
+/** Step 2 (`Map features`): where map features come from, and the primary Map layer. */
 data class WizardMapFeaturesState(
   val mapFeatureSource: WizardMapFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
-  /** Whether [mapFeatureSource] was already decided before Step 3. */
+  /** Whether [mapFeatureSource] was already decided before Step 2. */
   val mapFeatureSourcePreselected: Boolean = false,
   val primaryMapLayer: EntityDataset? = null,
 )

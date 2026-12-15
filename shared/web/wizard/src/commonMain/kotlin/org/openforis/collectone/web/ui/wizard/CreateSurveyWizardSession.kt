@@ -59,7 +59,6 @@ internal data class WizardSessionProgress(
  */
 internal data class WizardValidationFlags(
   val showOverviewValidationErrors: Boolean = false,
-  val showSurveyAreaValidationErrors: Boolean = false,
   val showFormQuestionsValidationErrors: Boolean = false,
   val validationAttemptCount: Int = 0,
 )
@@ -161,11 +160,6 @@ internal fun buildCreateSurveyWizardUiState(
   return CreateSurveyWizardUiState(
     progress = progressState(s),
     overview = overviewState(s, details, existingSurveys),
-    area =
-      WizardSurveyAreaState(
-        surveyArea = details.surveyArea,
-        showSurveyAreaValidationErrors = s.validation.showSurveyAreaValidationErrors,
-      ),
     formQuestions =
       WizardFormQuestionsState(
         showFormQuestionsValidationErrors = s.validation.showFormQuestionsValidationErrors,

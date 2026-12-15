@@ -22,13 +22,11 @@ import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.proto.common.GeometryType as GeometryTypeProto
 import org.openforis.collectone.proto.forms.GeoPoint
-import org.openforis.collectone.proto.forms.GeoShape
 import org.openforis.collectone.proto.survey.DataTableRow
-import org.openforis.collectone.proto.survey.SurveyArea
 
 /**
- * Map layer rows and survey areas store canonical geometry and positions; rows and areas stored
- * with the legacy `forms.GeoPoint` / `forms.GeoShape` fields still decode.
+ * Map layer rows store canonical geometry and positions; rows stored with the legacy
+ * `forms.GeoPoint` field still decode.
  */
 class SurveyGeometryMapperTest {
   private val a = LatLng(-0.4180, 36.9480)
@@ -73,53 +71,5 @@ class SurveyGeometryMapperTest {
     val row = DataTableRow.ADAPTER.decode(buffer.readByteString())
 
     assertEquals(listOf(a, b), SurveyGeometryMapper.rowVertices(row))
-  }
-
-  @Test
-  fun area_roundTripsEveryPart() {
-    val parts = listOf(listOf(a, b, c), listOf(c, b, a))
-    val area = SurveyArea(boundary = SurveyGeometryMapper.areaBoundaryToProto(parts))
-
-    assertEquals(GeometryTypeProto.GEOMETRY_TYPE_MULTI_POLYGON, area.boundary?.type)
-    assertEquals(parts, SurveyGeometryMapper.areaParts(area))
-  }
-
-  @Test
-  fun legacyArea_decodesItsStoredRings() {
-    val ring = listOf(a, b, c)
-    val buffer = Buffer().write(SurveyArea(name = "Area").encodeByteString())
-    GeoShape.ADAPTER.encodeWithTag(
-      ProtoWriter(buffer),
-      2,
-      GeoShape(points = ring.map { GeoPoint(latitude = it.latitude, longitude = it.longitude) }),
-    )
-    val area = SurveyArea.ADAPTER.decode(buffer.readByteString())
-
-    assertEquals(listOf(ring), SurveyGeometryMapper.areaParts(area))
-  }
-
-  @Test
-  fun areaCenter_roundTrips() {
-    val area = SurveyArea(center = SurveyGeometryMapper.areaCenterToProto(a))
-
-    assertEquals(a, SurveyGeometryMapper.areaCenter(area))
-  }
-
-  @Test
-  fun legacyArea_decodesItsStoredCenter() {
-    val buffer = Buffer().write(SurveyArea(name = "Area").encodeByteString())
-    GeoPoint.ADAPTER.encodeWithTag(
-      ProtoWriter(buffer),
-      SurveyGeometryMapper.AREA_LEGACY_CENTER,
-      GeoPoint(latitude = a.latitude, longitude = a.longitude),
-    )
-    val area = SurveyArea.ADAPTER.decode(buffer.readByteString())
-
-    assertEquals(a, SurveyGeometryMapper.areaCenter(area))
-  }
-
-  @Test
-  fun areaWithoutCenter_hasNone() {
-    assertNull(SurveyGeometryMapper.areaCenter(SurveyArea(name = "Area")))
   }
 }

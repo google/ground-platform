@@ -17,16 +17,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.createSurveyWizard
-import org.openforis.collectone.web.ui.surveyEditor
 
 class CreateSurveyWizardViewModelTest {
 
@@ -53,19 +50,12 @@ class CreateSurveyWizardViewModelTest {
   }
 
   @Test
-  fun blankSurveyFlow_advancesThroughAreaMapFeaturesAndFormQuestions() {
+  fun blankSurveyFlow_advancesThroughMapFeaturesAndFormQuestions() {
     val state = WebAppState(dataHolder = sampleDataHolder())
     state.createSurveyWizard.startWizard()
     val wizard = state.createSurveyWizard
 
     wizard.updateTitle("Visual LULC Interpretation")
-    wizard.nextStep() // SURVEY_AREA
-    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)
-    assertFalse(wizard.uiState.value.canSkipCurrentStep)
-    assertNull(wizard.uiState.value.area.surveyArea)
-    assertFalse(wizard.uiState.value.canProceedFromCurrentStep)
-    state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
-    assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
     wizard.nextStep() // MAP_FEATURES
 
     wizard.selectMapFeatureSource(WizardMapFeatureSource.IMPORT_FILE)

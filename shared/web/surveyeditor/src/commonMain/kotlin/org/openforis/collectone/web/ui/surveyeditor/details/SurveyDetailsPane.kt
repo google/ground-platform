@@ -71,7 +71,6 @@ import org.openforis.collectone.web.ui.surveyeditor.SurveyDetailsActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyDetailsUiState
 import org.openforis.collectone.web.ui.surveyeditor.SurveyLifecycleActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyNavigationActions
-import org.openforis.collectone.web.ui.surveyeditor.area.SurveyAreaSection
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -109,10 +108,6 @@ internal fun SurveyDetailsPane(
         modifier = Modifier.fillMaxWidth(),
       )
       SurveyStatusSection(uiState = uiState, issueCount = issueCount, actions = lifecycleActions)
-      SurveyAreaSection(
-        uiState = uiState,
-        actions = detailsActions,
-      )
     }
 
     SurveyContentsSummarySection(uiState = uiState, navigationActions = navigationActions)

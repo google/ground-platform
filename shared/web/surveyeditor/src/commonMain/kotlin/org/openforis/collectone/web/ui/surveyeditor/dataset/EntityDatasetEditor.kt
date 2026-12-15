@@ -264,7 +264,6 @@ private fun DatasetEditorBody(
           selectedRow = selectedRow,
           onSelectRow = onSelectRow,
           modifier = Modifier.fillMaxWidth().weight(1.4f),
-          backdropPolygons = uiState.details.surveyArea?.parts.orEmpty(),
           geometryEditable = !uiState.isReadOnly,
         )
       }

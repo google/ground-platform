@@ -40,7 +40,6 @@ import org.openforis.collectone.proto.survey.MapConfig
 import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SharingPolicy
 import org.openforis.collectone.proto.survey.SurveyAcl
-import org.openforis.collectone.proto.survey.SurveyArea
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
 import org.openforis.collectone.proto.survey.SurveyState
@@ -292,7 +291,6 @@ class MutationDiffsTest {
         MapConfig(
           initial_zoom = 5.0,
           layers = listOf(LayerDef(id = "l1"), LayerDef(id = "l2")),
-          survey_area = SurveyArea(name = "Area"),
         ),
     )
 
@@ -321,26 +319,17 @@ class MutationDiffsTest {
   }
 
   @Test
-  fun survey_areaAndLayerEdits_staySparseWithinTheMapConfig() {
+  fun survey_layerEdits_staySparseWithinTheMapConfig() {
     val edited =
-      survey.copy(
-        map_config =
-          survey.map_config!!.copy(
-            layers = listOf(LayerDef(id = "l1")),
-            survey_area = SurveyArea(name = "Area 2"),
-          )
-      )
+      survey.copy(map_config = survey.map_config!!.copy(layers = listOf(LayerDef(id = "l1"))))
 
     val mutations = SurveyMutationDiffs.survey(survey, edited)
 
     assertEquals(
       listOf(
         SurveyMutation(
-          upsert = SurveyDef(map_config = MapConfig(survey_area = SurveyArea(name = "Area 2")))
-        ),
-        SurveyMutation(
           delete = SurveyDef(map_config = MapConfig(layers = listOf(LayerDef(id = "l2"))))
-        ),
+        )
       ),
       mutations,
     )
@@ -415,15 +404,6 @@ class MutationDiffsTest {
     assertEquals(
       listOf(SurveyMutation(delete = SurveyDef(map_config = MapConfig()))),
       SurveyMutationDiffs.survey(survey, survey.copy(map_config = null)),
-    )
-    assertEquals(
-      listOf(
-        SurveyMutation(delete = SurveyDef(map_config = MapConfig(survey_area = SurveyArea())))
-      ),
-      SurveyMutationDiffs.survey(
-        survey,
-        survey.copy(map_config = survey.map_config!!.copy(survey_area = null)),
-      ),
     )
   }
 

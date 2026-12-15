@@ -16,11 +16,8 @@ package org.openforis.collectone.web.ui.wizard
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
-import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.navigation.CreateSurveyRoute
 import org.openforis.collectone.web.navigation.NavigationRecorder
@@ -28,42 +25,8 @@ import org.openforis.collectone.web.navigation.NavigationRequest
 import org.openforis.collectone.web.navigation.SurveysRoute
 import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.createSurveyWizard
-import org.openforis.collectone.web.ui.surveyEditor
 
 class CreateSurveyWizardImportAndAreaTest {
-
-  @Test
-  fun surveyArea_isRequired_andCannotBeSkipped() {
-    val state = WebAppState(dataHolder = sampleDataHolder())
-    state.createSurveyWizard.startWizard()
-    val wizard = state.createSurveyWizard
-
-    wizard.updateTitle("Field Survey Requiring Area")
-    wizard.nextStep() // SURVEY_AREA
-
-    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)
-    assertNull(wizard.uiState.value.area.surveyArea)
-    assertFalse(wizard.uiState.value.canSkipCurrentStep)
-    assertFalse(wizard.uiState.value.canProceedFromCurrentStep)
-    assertFalse(wizard.uiState.value.area.isSurveyAreaValid)
-    assertFalse(wizard.uiState.value.area.isSurveyAreaInvalid)
-
-    // Attempting to advance or skip without setting a survey area stays on Step 3 and flags error.
-    wizard.skipStep()
-    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)
-    wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)
-    assertTrue(wizard.uiState.value.area.isSurveyAreaInvalid)
-
-    // Setting a survey area clears validation error and allows advancing to Step 4.
-    state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
-    assertTrue(wizard.uiState.value.area.isSurveyAreaValid)
-    assertFalse(wizard.uiState.value.area.isSurveyAreaInvalid)
-    assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
-
-    wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.progress.currentStep)
-  }
 
   @Test
   fun mapFeatureSource_exposesGroundTag() {

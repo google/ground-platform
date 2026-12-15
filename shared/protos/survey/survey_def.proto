@@ -241,8 +241,9 @@ message SurveyOverview {
   // Precomputed or catalog entity count for summary display.
   int32 entity_count = 14;
 
-  // Survey area boundary used to render the catalog card thumbnail.
-  SurveyArea survey_area = 15;
+  // Survey area boundary (`survey_area`) (held out of the MVP).
+  reserved 15;
+  reserved "survey_area";
 
   // Survey outcome answer (held out of the MVP).
   reserved 16;

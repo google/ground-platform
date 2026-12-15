@@ -58,7 +58,6 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">Muhtasari</string>
-  <string name="wizard_step_survey_area">Eneo la utafiti</string>
   <string name="wizard_step_map_features">Vipengele vya ramani</string>
   <string name="wizard_step_forms">Fomu</string>
   <string name="wizard_step_sharing">Kushiriki</string>
@@ -92,7 +91,6 @@
   <!-- Section title of a required choice (* marks it required). -->
 
   <!-- Wizard step 3: Survey area. -->
-  <string name="wizard_survey_area_subtitle_field">Bainisha mpaka wa kijiografia ili kuweka mipaka ya ramani ya utafiti na kuandaa mapema taswira ya ramani ya msingi ya nje ya mtandao kwa wakusanyaji wa uwandani.</string>
   <!-- Badge of imagery available to everyone ("All users" is the name of the platform-wide organization). -->
   <!-- Imagery layer that comes with the platform. -->
   <!-- %1$s: the organization that added the imagery layer. -->
@@ -134,7 +132,6 @@
 
   <!-- Wizard validation messages. -->
   <string name="wizard_validation_copy_source_required">Chagua utafiti chanzo wa kunakili kabla ya kuendelea.</string>
-  <string name="wizard_validation_survey_area_required">Chagua au chora eneo la utafiti ili kuendelea.</string>
   <string name="wizard_validation_form_variant_incompatible">Tatua maswali ya fomu yasiyoendana na matoleo ya fomu yaliyochaguliwa (Wavuti au Google Earth) kabla ya kuendelea.</string>
   <!-- %1$s: the name of the file that couldn't be read. -->
 

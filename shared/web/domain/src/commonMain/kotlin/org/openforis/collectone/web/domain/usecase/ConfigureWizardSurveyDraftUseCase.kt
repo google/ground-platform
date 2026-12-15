@@ -35,12 +35,12 @@ import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 
 /**
  * Pure domain transformations that configure and synchronize a [SurveyEditorDraft] as the user
- * progresses through the 5-step Survey Creation Wizard.
+ * progresses through the 4-step Survey Creation Wizard.
  */
 class ConfigureWizardSurveyDraftUseCase {
   /**
-   * Clones forms, map layer schemas, and survey area from [sourceDraft] into [targetDraft] without
-   * copying collected feature rows.
+   * Clones forms and map layer schemas from [sourceDraft] into [targetDraft] without copying
+   * collected feature rows.
    */
   fun copyStructureFromSource(
     targetDraft: SurveyEditorDraft,
@@ -52,10 +52,6 @@ class ConfigureWizardSurveyDraftUseCase {
         entry.copy(form = entry.form.copy(formId = FormIds.newFormId()))
       }
     return targetDraft.copy(
-      details =
-        targetDraft.details.copy(
-          surveyArea = sourceDraft.details.surveyArea ?: targetDraft.details.surveyArea
-        ),
       forms = copiedForms,
       datasets = copiedDatasets,
       nextKeyId = maxOf(targetDraft.nextKeyId, sourceDraft.nextKeyId + 10),

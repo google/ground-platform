@@ -37,15 +37,12 @@ data class SurveyThumbnailPlaceLabel(val name: String, val position: LatLng)
 /**
  * Client-side satellite map thumbnail specification stored alongside a [SurveyPreviewItem].
  *
- * Holds the simplified area of interest boundary rings ([areaParts]), in-bounds map features
- * ([features]), offline fallback place labels ([placeLabels]), and the framed rectangular
- * geographic [bounds], [center], and [zoom]. Online hosts render a satellite image of the framed
- * area (its URL comes from `SurveyMapThumbnailRepository.imageUrl`); offline hosts, and hosts
- * without an imagery provider, render the framed vector overlay inside [bounds].
+ * Holds the in-bounds map features ([features]), offline fallback place labels ([placeLabels]), and
+ * the framed rectangular geographic [bounds], [center], and [zoom]. Online hosts render a satellite
+ * image of the framed area (its URL comes from `SurveyMapThumbnailRepository.imageUrl`); offline
+ * hosts, and hosts without an imagery provider, render the framed vector overlay inside [bounds].
  */
 data class SurveyThumbnail(
-  val areaName: String = "",
-  val areaParts: List<List<LatLng>> = emptyList(),
   val features: List<SurveyThumbnailFeature> = emptyList(),
   val placeLabels: List<SurveyThumbnailPlaceLabel> = emptyList(),
   val center: LatLng = DEFAULT_CENTER,
@@ -53,9 +50,9 @@ data class SurveyThumbnail(
   val zoom: Double = DEFAULT_ZOOM,
   val tileUrlTemplate: String = DEFAULT_SATELLITE_TILE_URL,
 ) {
-  /** Whether the thumbnail carries an explicit area of interest, area name, or map features. */
+  /** Whether the thumbnail carries map features. */
   val hasContent: Boolean
-    get() = areaParts.isNotEmpty() || features.isNotEmpty() || areaName.isNotBlank()
+    get() = features.isNotEmpty()
 
   companion object {
     /**

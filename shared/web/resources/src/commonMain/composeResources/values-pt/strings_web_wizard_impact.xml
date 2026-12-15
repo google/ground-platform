@@ -58,7 +58,6 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">Visão geral</string>
-  <string name="wizard_step_survey_area">Área da pesquisa</string>
   <string name="wizard_step_map_features">Elementos do mapa</string>
   <string name="wizard_step_forms">Formulários</string>
   <string name="wizard_step_sharing">Compartilhamento</string>
@@ -92,7 +91,6 @@
   <!-- Section title of a required choice (* marks it required). -->
 
   <!-- Wizard step 3: Survey area. -->
-  <string name="wizard_survey_area_subtitle_field">Defina o limite geográfico para enquadrar o mapa da pesquisa e preparar as imagens do mapa base off-line para os coletores em campo.</string>
   <!-- Badge of imagery available to everyone ("All users" is the name of the platform-wide organization). -->
   <!-- Imagery layer that comes with the platform. -->
   <!-- %1$s: the organization that added the imagery layer. -->
@@ -134,7 +132,6 @@
 
   <!-- Wizard validation messages. -->
   <string name="wizard_validation_copy_source_required">Selecione uma pesquisa de origem para copiar antes de continuar.</string>
-  <string name="wizard_validation_survey_area_required">Selecione ou desenhe uma área da pesquisa para continuar.</string>
   <string name="wizard_validation_form_variant_incompatible">Resolva as perguntas do formulário que não são compatíveis com as variantes selecionadas (Web ou Google Earth) antes de continuar.</string>
   <!-- %1$s: the name of the file that couldn't be read. -->
 

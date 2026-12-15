@@ -52,7 +52,6 @@ object SurveyEditorSamples {
       title = "Kenya Coffee Shade Monitoring",
       description =
         "Monitor shade tree cover and parcel boundaries across smallholder coffee farms.",
-      surveyArea = SampleSurveyEditorData.kenyaSurveyArea(),
     )
 
   fun sharing() = SampleSurveyEditorData.kenyaSharing()

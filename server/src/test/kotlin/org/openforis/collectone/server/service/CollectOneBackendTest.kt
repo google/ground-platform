@@ -18,26 +18,19 @@ import io.grpc.StatusException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
-import kotlinx.coroutines.test.runTest
-import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.survey.GetSurveyRequest
-import org.openforis.collectone.proto.survey.MapConfig
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
-import org.openforis.collectone.proto.survey.SurveyArea
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
-import org.openforis.collectone.proto.userdata.SurveySeed
 import org.openforis.collectone.proto.userdata.UserDataSeed
-import org.openforis.collectone.server.service.ServiceTestSeed.OTHER_SURVEY
 import org.openforis.collectone.server.service.ServiceTestSeed.SURVEY
 import org.openforis.collectone.server.service.ServiceTestSeed.SURVEY_TITLE
 
 /**
- * Behavior of [CollectOneBackend] itself on [ServiceTestSeed]: resetting to the seed, refusing sync
- * tokens from another data epoch, and backfilling the seed's survey areas. The RPCs it delegates
- * are covered by the per-service tests ([SurveyServiceImplTest], [DataServiceImplTest]).
+ * Behavior of [CollectOneBackend] itself on [ServiceTestSeed]: resetting to the seed and refusing
+ * sync tokens from another data epoch. The RPCs it delegates are covered by the per-service tests
+ * ([SurveyServiceImplTest], [DataServiceImplTest]).
  */
 open class CollectOneBackendTest {
   /** A backend loaded with [seed]; overridden to test other stores. */
@@ -86,104 +79,5 @@ open class CollectOneBackendTest {
       }
 
     assertEquals(Status.Code.FAILED_PRECONDITION, error.status.code)
-  }
-
-  @Test
-  fun backfillSeedSurveyAreas_setsTheSeedAreaOnStoredSurveysWithoutOne() = devTest {
-    val versionBefore = savedSurvey(OTHER_SURVEY).record_version
-
-    val backfilled = backend.backfillSeedSurveyAreas(seedWithAreas(OTHER_SURVEY to SEED_AREA))
-
-    assertEquals(listOf(OTHER_SURVEY), backfilled)
-    val saved = savedSurvey(OTHER_SURVEY)
-    assertEquals(SEED_AREA, saved.map_config?.survey_area)
-    assertTrue(saved.record_version > versionBefore, "The record version increases")
-  }
-
-  @Test
-  fun backfillSeedSurveyAreas_alsoSetsTheAreaOnTheWorkingCopy() = devTest {
-    backend.backfillSeedSurveyAreas(seedWithAreas(SURVEY to SEED_AREA))
-
-    val workingCopy =
-      backend
-        .GetSurvey(
-          GetSurveyRequest(survey_id = SURVEY, working_copy = GetSurveyRequest.WorkingCopy())
-        )
-        .survey
-    assertEquals(SEED_AREA, workingCopy?.map_config?.survey_area)
-  }
-
-  @Test
-  fun backfillSeedSurveyAreas_runAgain_changesNothing() = devTest {
-    val seed = seedWithAreas(OTHER_SURVEY to SEED_AREA)
-    backend.backfillSeedSurveyAreas(seed)
-    val afterFirstRun = savedSurvey(OTHER_SURVEY)
-
-    val backfilled = backend.backfillSeedSurveyAreas(seed)
-
-    assertEquals(emptyList(), backfilled)
-    assertEquals(afterFirstRun, savedSurvey(OTHER_SURVEY))
-  }
-
-  @Test
-  fun backfillSeedSurveyAreas_keepsAnAreaAlreadySet() = devTest {
-    backend.MutateSurvey(
-      MutateSurveyRequest(
-        survey_id = OTHER_SURVEY,
-        mutations =
-          listOf(
-            SurveyMutation(upsert = SurveyDef(map_config = MapConfig(survey_area = CHOSEN_AREA)))
-          ),
-      )
-    )
-
-    val backfilled = backend.backfillSeedSurveyAreas(seedWithAreas(OTHER_SURVEY to SEED_AREA))
-
-    assertEquals(emptyList(), backfilled)
-    assertEquals(CHOSEN_AREA, savedSurvey(OTHER_SURVEY).map_config?.survey_area)
-  }
-
-  @Test
-  fun backfillSeedSurveyAreas_ignoresSeedSurveysThatAreNotStored() = runTest {
-    val backfilled =
-      backend.backfillSeedSurveyAreas(seedWithAreas(testId("survey-missing") to SEED_AREA))
-
-    assertEquals(emptyList(), backfilled)
-  }
-
-  private suspend fun savedSurvey(surveyId: String): SurveyDef =
-    requireNotNull(backend.GetSurvey(GetSurveyRequest(survey_id = surveyId)).survey)
-
-  private fun seedWithAreas(vararg areas: Pair<String, SurveyArea>) =
-    UserDataSeed(
-      surveys =
-        areas.map { (surveyId, area) ->
-          SurveySeed(
-            survey = SurveyDef(survey_id = surveyId, map_config = MapConfig(survey_area = area))
-          )
-        }
-    )
-
-  private companion object {
-    val SEED_AREA = squareArea("Seed area", south = -0.44, west = 36.92)
-    val CHOSEN_AREA = squareArea("Chosen area", south = 1.0, west = 30.0)
-
-    fun squareArea(name: String, south: Double, west: Double) =
-      SurveyArea(
-        name = name,
-        boundary =
-          GeometryProtos.multiPolygon(
-            listOf(
-              listOf(
-                listOf(
-                  GeometryProtos.position(latitude = south, longitude = west),
-                  GeometryProtos.position(latitude = south + 0.01, longitude = west),
-                  GeometryProtos.position(latitude = south + 0.01, longitude = west + 0.01),
-                  GeometryProtos.position(latitude = south, longitude = west + 0.01),
-                )
-              )
-            )
-          ),
-      )
   }
 }

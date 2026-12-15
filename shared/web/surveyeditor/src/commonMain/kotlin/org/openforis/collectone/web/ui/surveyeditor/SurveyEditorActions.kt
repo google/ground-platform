@@ -21,7 +21,6 @@ import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
 import org.openforis.collectone.map.LatLng
@@ -102,12 +101,9 @@ interface SurveyLifecycleActions {
   fun continueWorkingCopy()
 }
 
-/** Edits to the survey details: title, area, and organization. */
+/** Edits to the survey details: title and description. */
 interface SurveyDetailsActions {
   fun updateDetails(transform: (SurveyDetails) -> SurveyDetails)
-
-  /** Sets or clears the survey area and boundaries. */
-  fun setSurveyArea(area: SurveyArea?)
 }
 
 /** Who can open the survey: general access and the collaborators on its access list. */

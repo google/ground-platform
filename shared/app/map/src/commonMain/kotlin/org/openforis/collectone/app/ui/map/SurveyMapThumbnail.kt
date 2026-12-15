@@ -69,7 +69,6 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnail
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailFeature
-import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailPlaceLabel
 import org.openforis.collectone.app.domain.model.thumbnail.WebMercatorThumbnailProjection
 import org.openforis.collectone.app.domain.model.thumbnail.sanitizeThumbnailBounds
 import org.openforis.collectone.app.domain.repository.SurveyMapThumbnailRepository
@@ -483,8 +482,6 @@ private fun DrawScope.drawFallbackLabels(
   val labelsToDraw =
     if (thumbnail.placeLabels.isNotEmpty()) {
       thumbnail.placeLabels.take(2)
-    } else if (thumbnail.areaName.isNotBlank()) {
-      listOf(SurveyThumbnailPlaceLabel(thumbnail.areaName, thumbnail.center))
     } else {
       emptyList()
     }

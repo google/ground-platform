@@ -27,7 +27,7 @@ object RouteSegments {
   private const val FORMS = "forms"
   private const val DATASETS = "datasets"
 
-  /** `SURVEY_AREA` -> `survey-area`. */
+  /** `MAP_FEATURES` -> `map-features`. */
   private val Enum<*>.slug: String
     get() = name.lowercase().replace('_', '-')
 

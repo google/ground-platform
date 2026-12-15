@@ -18,39 +18,21 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityRow
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 
 // ---------------------------------------------------------------------------------------------
-// Step 4: Map features
+// Step 2: Map features
 // ---------------------------------------------------------------------------------------------
 
 internal fun seedPreviewFeaturesForFreeformLayer(
   dataset: EntityDataset,
-  surveyArea: SurveyArea?,
   exampleLabel: (Int) -> String = { "Example $it" },
 ): EntityDataset {
-  val areaPoints = surveyArea?.parts?.flatten().orEmpty()
-  val centerLat: Double
-  val centerLng: Double
-  val latSpan: Double
-  val lngSpan: Double
-  if (areaPoints.isNotEmpty()) {
-    val minLat = areaPoints.minOf { it.latitude }
-    val maxLat = areaPoints.maxOf { it.latitude }
-    val minLng = areaPoints.minOf { it.longitude }
-    val maxLng = areaPoints.maxOf { it.longitude }
-    centerLat = (minLat + maxLat) / 2.0
-    centerLng = (minLng + maxLng) / 2.0
-    latSpan = ((maxLat - minLat).coerceAtLeast(0.008)) * 0.22
-    lngSpan = ((maxLng - minLng).coerceAtLeast(0.008)) * 0.22
-  } else {
-    centerLat = -0.4167
-    centerLng = 36.95
-    latSpan = 0.012
-    lngSpan = 0.012
-  }
+  val centerLat = -0.4167
+  val centerLng = 36.95
+  val latSpan = 0.012
+  val lngSpan = 0.012
   val offsets = listOf(-0.6 to -0.45, 0.08 to 0.45, 0.55 to -0.2)
   val previewRows = offsets.mapIndexed { idx, (dLatFactor, dLngFactor) ->
     val lat = centerLat + latSpan * dLatFactor

@@ -15,7 +15,6 @@ package org.openforis.collectone.app.domain.model
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.LatLng
 
@@ -46,36 +45,7 @@ class SurveyMapAnchorTest {
   }
 
   @Test
-  fun fromSurvey_prefersSurveyAreaOverEntities() {
-    val area =
-      SurveyArea(
-        name = "Test Valley",
-        center = LatLng(10.0, 20.0),
-        zoom = 14.0,
-        parts = emptyList(),
-      )
-    val survey =
-      SurveyPreviewItem(
-        id = "s-1",
-        title = "T",
-        description = "",
-        location = "",
-        isDownloaded = true,
-        thumbnailTheme = MapThumbnailTheme.SAVANNA,
-        entityCount = 1,
-        surveyArea = area,
-      )
-    val entity = testEntity("e-1", LatLng(1.0, 2.0))
-
-    val derived = SurveyMapAnchor.fromSurvey(survey, listOf(entity))
-
-    assertEquals(LatLng(10.0, 20.0), derived.center)
-    assertEquals(SurveyMapAnchor.DEFAULT_ZOOM, derived.zoom)
-    assertEquals("Test Valley", derived.label)
-  }
-
-  @Test
-  fun fromSurvey_fallsBackToEntityCentroidWhenAreaMissing() {
+  fun fromSurvey_derivesCentroidFromEntities() {
     val entities = listOf(testEntity("e-1", LatLng(2.0, 4.0)), testEntity("e-2", LatLng(4.0, 8.0)))
 
     val derived = SurveyMapAnchor.fromSurvey(survey = null, entities = entities)

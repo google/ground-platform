@@ -34,7 +34,7 @@ class WebUrlsTest {
         SurveyEditorRoute("survey-1", section = "forms/q1"),
         SurveyEditorRoute("survey-1", section = "datasets/d1"),
         CreateSurveyRoute(),
-        CreateSurveyRoute(step = "survey-area"),
+        CreateSurveyRoute(step = "map-features"),
       )
 
     for (route in routes) {
@@ -51,7 +51,7 @@ class WebUrlsTest {
       WebUrls.pathOf(SurveyEditorRoute("s-1", "forms/q1")),
     )
     assertEquals("/surveys/new", WebUrls.pathOf(CreateSurveyRoute()))
-    assertEquals("/surveys/new/survey-area", WebUrls.pathOf(CreateSurveyRoute("survey-area")))
+    assertEquals("/surveys/new/map-features", WebUrls.pathOf(CreateSurveyRoute("map-features")))
   }
 
   @Test

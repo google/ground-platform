@@ -17,7 +17,6 @@ import org.openforis.collectone.app.domain.model.editor.Collaborator
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnail
 import org.openforis.collectone.core.forms.model.FormDefinition
 
@@ -70,11 +69,6 @@ data class SurveyPreviewItem(
   val entityCount: Int,
   /** Client-side generated satellite map thumbnail of the area of interest and map features. */
   val thumbnail: SurveyThumbnail = SurveyThumbnail(),
-  /**
-   * The survey's area (`SurveyDef.map_config.survey_area`), or `null` if it has none. The survey's
-   * coordinates are its [SurveyArea.centroid].
-   */
-  val surveyArea: SurveyArea? = null,
   /** Email of the survey's owner (`SurveyDef.owner_id`), or empty if unknown. */
   val ownerEmail: String = "",
   /** Lifecycle state (`SurveyDef.state`); closed and archived surveys are read-only. */

@@ -14,12 +14,10 @@
 package org.openforis.collectone.app.ui.onboarding
 
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
-import org.openforis.collectone.app.domain.model.plainCoordinatesLabel
 
 /**
  * The surveys matching the Download survey screen's search [query], case-insensitively, in their
- * original order: by title, description, location, or the coordinates of their area's centroid (as
- * [plainCoordinatesLabel] writes them, e.g. `1.28°S, 36.82°E`). A blank query matches every survey.
+ * original order: by title, description, or location. A blank query matches every survey.
  */
 internal fun List<SurveyPreviewItem>.matchingQuery(query: String): List<SurveyPreviewItem> {
   val trimmed = query.trim()
@@ -27,12 +25,6 @@ internal fun List<SurveyPreviewItem>.matchingQuery(query: String): List<SurveyPr
   return filter { survey ->
     survey.title.contains(trimmed, ignoreCase = true) ||
       survey.description.contains(trimmed, ignoreCase = true) ||
-      survey.location.contains(trimmed, ignoreCase = true) ||
-      survey.coordinatesMatch(trimmed)
+      survey.location.contains(trimmed, ignoreCase = true)
   }
-}
-
-private fun SurveyPreviewItem.coordinatesMatch(query: String): Boolean {
-  val centroid = surveyArea?.centroid ?: return false
-  return plainCoordinatesLabel(centroid).contains(query, ignoreCase = true)
 }

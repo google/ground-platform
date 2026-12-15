@@ -37,9 +37,6 @@ import org.openforis.collectone.map.GeometryType
  * `ConfigureWizardSurveyDraftUseCase`.
  */
 object WizardDraftEdits {
-  /** Survey location shown on survey cards when neither the area nor the organization names one. */
-  const val NO_SURVEY_AREA_LOCATION = "No survey area yet"
-
   /**
    * The draft a fresh wizard session stores for [created]: a blank title and description (so Step 1
    * prompts cleanly for a title even though the survey has a default one). Applying it in the same
@@ -109,8 +106,7 @@ object WizardDraftEdits {
 
   /**
    * The stored survey card of [preview] once the wizard finishes: still a draft, with [title],
-   * [description], [organizationId], and the sharing of [savedDraft], a location from the survey
-   * area (else [organization]'s country), the number of map features on its map layers, and a
+   * [description], the sharing of [savedDraft], the number of map features on its map layers, and a
    * thumbnail.
    */
   fun finishedSurveyPreview(
@@ -122,8 +118,6 @@ object WizardDraftEdits {
     preview.copy(
       title = title,
       description = description,
-      location = savedDraft.details.surveyArea?.name?.ifBlank { null } ?: NO_SURVEY_AREA_LOCATION,
-      surveyArea = savedDraft.details.surveyArea ?: preview.surveyArea,
       state = SurveyLifecycleState.DRAFT,
       sharingPolicy = savedDraft.sharing.policy,
       peerDataVisibility = savedDraft.sharing.peerDataVisibility,

@@ -25,7 +25,6 @@ internal object SurveyMapConfigMutations {
     var mc = base
     if (del.initial_center != null) mc = mc.copy(initial_center = null)
     if (del.initial_zoom != 0.0) mc = mc.copy(initial_zoom = 0.0)
-    if (del.survey_area != null) mc = mc.copy(survey_area = null)
     if (del.layers.isNotEmpty()) {
       mc =
         mc.copy(
@@ -65,7 +64,6 @@ internal object SurveyMapConfigMutations {
     var mc = base
     if (up.initial_center != null) mc = mc.copy(initial_center = up.initial_center)
     if (up.initial_zoom != 0.0) mc = mc.copy(initial_zoom = up.initial_zoom)
-    if (up.survey_area != null) mc = mc.copy(survey_area = up.survey_area)
     if (up.layers.isNotEmpty()) {
       mc =
         mc.copy(

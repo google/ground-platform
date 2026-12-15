@@ -63,7 +63,6 @@ import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
 import org.openforis.collectone.web.ui.wizard.steps.FormQuestionsStepContent
 import org.openforis.collectone.web.ui.wizard.steps.OverviewStepContent
 import org.openforis.collectone.web.ui.wizard.steps.SharingStepContent
-import org.openforis.collectone.web.ui.wizard.steps.SurveyAreaStepContent
 import org.openforis.collectone.web.ui.wizard.steps.mapfeatures.MapFeaturesStepContent
 
 private val WizardContentMaxWidth = 860.dp
@@ -169,17 +168,6 @@ private fun WizardStepBody(
         OverviewStepContent(
           uiState = uiState,
           actions = actions,
-          scrollState = scrollState,
-        )
-      }
-    }
-    CreateSurveyWizardStep.SURVEY_AREA -> {
-      val scrollState = rememberScrollState()
-      WizardStepContainer(scrollState = scrollState) {
-        SurveyAreaStepContent(
-          uiState = uiState,
-          editorUiState = editorUiState,
-          editorActions = editorActions,
           scrollState = scrollState,
         )
       }

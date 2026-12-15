@@ -34,22 +34,22 @@ object BackendStaticEntitiesData {
       "00000036-1a1c-5c51-997f-28b67d813aa3" ->
         MekongDeltaSampleData.relocateEntities(
           authored = authoredEntitiesForSurvey(surveyId),
-          targetArea = BackendStaticSurveyEditorData.arushaSurveyArea(),
+          targetCenter = BackendStaticSurveyEditorData.arushaCenter(),
         )
       "00000031-ffc6-5c8e-934c-d14ec07533ad" ->
         MekongDeltaSampleData.relocateEntities(
           authored = authoredEntitiesForSurvey(surveyId),
-          targetArea = BackendStaticSurveyEditorData.ashantiSurveyArea(),
+          targetCenter = BackendStaticSurveyEditorData.ashantiCenter(),
         )
       "00000034-c088-5ab9-8b98-e6bccb3dca71" ->
         MekongDeltaSampleData.relocateEntities(
           authored = authoredEntitiesForSurvey(surveyId),
-          targetArea = BackendStaticSurveyEditorData.paraSurveyArea(),
+          targetCenter = BackendStaticSurveyEditorData.paraCenter(),
         )
       "00000032-8d62-5717-8074-f4917e0cd76d" ->
         MekongDeltaSampleData.relocateEntities(
           authored = authoredEntitiesForSurvey(surveyId),
-          targetArea = BackendStaticSurveyEditorData.kakamegaSurveyArea(),
+          targetCenter = BackendStaticSurveyEditorData.kakamegaCenter(),
         )
       GOOGLE_EARTH_SURVEY_ID -> googleEarthInterpretationPlots()
       AllQuestionTypesShowcaseData.SURVEY_ID -> emptyList()

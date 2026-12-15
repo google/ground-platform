@@ -55,14 +55,4 @@ class SurveyEditorScopeOwnershipTest {
     assertFalse(formEditor.coroutineScope.isActive)
     draftEditing.close()
   }
-
-  @Test
-  fun surveyAreaEditorViewModel_closeCancelsOwnedScope() {
-    val scope = viewModelScopeOn(ViewModelDispatcher)
-    val viewModel = SurveyAreaEditorViewModel(initial = null, coroutineScope = scope)
-
-    assertTrue(scope.isActive)
-    viewModel.close()
-    assertFalse(scope.isActive)
-  }
 }
