@@ -51,12 +51,6 @@ data class FormEditingState(
   val undoRedo: SurveyUndoRedoStack = SurveyUndoRedoStack(),
 )
 
-/** Why the editor changed something of the draft by itself, for the organizer to read. */
-sealed interface SurveyDraftNotice {
-  /** Moving the survey out of its organization restricted who can open it. */
-  data object AccessRestrictedWithoutOrganization : SurveyDraftNotice
-}
-
 /**
  * One editing session of a survey's draft: the working copy being edited and what goes with it. It
  * isn't stored; the working copy is autosaved while it's edited.
@@ -76,7 +70,6 @@ data class SurveyDraftEditingSession(
   /** Whether the draft is being saved; autosave and discarding are paused meanwhile. */
   val isSaving: Boolean = false,
   val section: SurveyEditorSection = SurveyEditorSection.Details,
-  val notice: SurveyDraftNotice? = null,
   /** The undo and redo history of each dataset edited in this session, by dataset key. */
   val datasetUndoRedo: Map<String, SurveyUndoRedoStack> = emptyMap(),
   /** The editing state of each Form whose editor was opened in this session, by Form key. */
@@ -125,9 +118,5 @@ data class SurveyDraftEditingSession(
     copy(forms = forms.mapValues { (_, form) -> form.copy(undoRedo = form.undoRedo.clear()) })
 }
 
-/** A draft with the section and notice the editor shows with it, as one edit changes them. */
-data class SurveyDraftEdit(
-  val draft: SurveyEditorDraft,
-  val section: SurveyEditorSection,
-  val notice: SurveyDraftNotice?,
-)
+/** A draft with the section the editor shows with it, as one edit changes them. */
+data class SurveyDraftEdit(val draft: SurveyEditorDraft, val section: SurveyEditorSection)

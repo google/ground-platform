@@ -16,7 +16,10 @@
 
 # Open Foris Collect One Data Model
 
-The Open Foris Collect One data model is defined as Protocol Buffer (`proto3`) schemas under [`shared/protos/`](../../../shared/protos/) across **9 packages** (48 `.proto` files). Each `openforis.collectone.v1.<name>` proto package sets `option java_package = "org.openforis.collectone.proto.<name>";` so Wire generates Kotlin classes under `org.openforis.collectone.proto.*` while keeping wire, gRPC, and Spanner proto type names unchanged:
+> **Note:** Some features described in this document are not in the current build; they are held out and tracked in #2768.
+
+
+The Open Foris Collect One data model is defined as Protocol Buffer (`proto3`) schemas under [`shared/protos/`](../../../shared/protos/) in `shared/protos/`. Each `openforis.collectone.v1.<name>` proto package sets `option java_package = "org.openforis.collectone.proto.<name>";` so Wire generates Kotlin classes under `org.openforis.collectone.proto.*` while keeping wire, gRPC, and Spanner proto type names unchanged:
 
 | Package | Responsibility |
 | :--- | :--- |
@@ -24,9 +27,6 @@ The Open Foris Collect One data model is defined as Protocol Buffer (`proto3`) s
 | **`openforis.collectone.v1.survey`** | Surveys (`SurveyDef`, `SurveyOverview`), map configuration (`MapConfig`, `LayerDef`), entity datasets (`EntityDatasetDef`, `SamplingDesign`), access control and quotas (`SurveyAcl`, `QuotaLimits`), organizations and imagery sources (`Organization`, `ImagerySource`), and gRPC services (`SurveyService`, `OrganizationService`, `GeoDataService`). |
 | **`openforis.collectone.v1.forms`** | XForms/XLSForm-compatible form definitions (`FormDef`, `ModelDef`, `ViewDef`) and reflection-free submission payloads (`RecordInstance`). |
 | **`openforis.collectone.v1.data`** | Operational records (`EntityRecord`, `SubmissionRecord`, `AuditRecord`, `ImpactEvent`, `ImpactAggregate`, `PlaceRecord`, `PlotLock`, `MutationLogRecord`), mutations (`DataMutation`), media transfers, and `DataService`. |
-| **`openforis.collectone.v1.library`** | Organization-owned concepts (`ConceptDef`), form templates (`FormTemplateDef`), Purpose Packs and starter templates (`PurposePackDef`, `StarterTemplateDef`), export profiles (`ExportProfileDef`), `OrganizationLibraryRecord`, and `LibraryService`. |
-| **`openforis.collectone.v1.earthengine`** | Google Earth Engine REST API v1 `Expression` computation graphs stored in `EarthEngineTileSource`. |
-| **`openforis.collectone.v1.feedback`** | In-app bug/improvement reporting (`FeedbackReport`, `FeedbackMutation`, `DeviceDiagnostics`, triage enums) and `FeedbackService`. |
 | **`openforis.collectone.v1.sync`** | Batched multi-scope delta catch-up (`SyncScope`, `ScopeCursor`, `ScopeChanges`, `SyncService.SyncChanges`). |
 | **`openforis.collectone.v1.userdata`** | Offline mobile sync persistence (`ClientSyncState`, `PendingMutationRecord`), mobile version policy (`ClientVersionService`, `ClientVersionPolicy`), and server startup fixtures (`UserDataSeed`). |
 
@@ -100,9 +100,8 @@ flowchart TD
 - **[Instances](forms/03-instances.md)**: `PrimaryInstance`, `RecordSchema`, `FieldDefinition`, and `SecondaryInstance`.
 - **[Bindings](forms/04-bindings.md)**: `FieldBinding` data types, skip logic, calculations, constraints, preloads, and `entity_saveto`.
 - **[Body & Controls](forms/05-body.md)**: `ControlDef`, `ControlType`, `ChoiceItem`, `ItemsetDef`, and `GeoConfig`.
-- **[Groups](forms/06-groups.md)** & **[Repeats](forms/07-repeats.md)**: `GroupDef` and `RepeatDef` containers.
 - **[Events & Actions](forms/08-events.md)**: `ActionDef` and lifecycle `EventType` triggers.
-- **[Translations](forms/09-translations.md)**, **[Media](forms/10-media.md)**, & **[URIs](forms/11-uri.md)**: `TranslationCatalog`, `LocalizedString`, `MediaRef`, and `jr://` URIs.
+- **[Media](forms/10-media.md)** & **[URIs](forms/11-uri.md)**: `MediaRef` and `jr://` URIs.
 - **[Submission Configuration](forms/12-submission.md)**: `SubmissionConfig`.
 - **[Experimental Features](forms/13-experimental.md)**: Extension ranges, `experimental_` field naming, and `google.protobuf.Any` custom payloads.
 - **[Compact Representation](forms/14-compact-representation.md)**: Compact SMS/text serialization.
@@ -115,13 +114,7 @@ flowchart TD
 - **[Entity Records](data/01-entity-records.md)**: `EntityRecord` stateful instances, geometries, properties, `PlotLock`, `QualityRollup`, `EntityConflict`, and `geo_id`.
 - **[Submission Records](data/02-submission-records.md)**: `SubmissionRecord` transactions, `RecordMetadata`, `RecordInstance` payloads, `ReviewStatus`, `SubmissionGeometryPolygonDef`, and `SubmissionMediaDef`.
 - **[Audit Records and Provenance](data/03-audit-records.md)**: `AuditRecord` and `FieldDelta` mutation history (`openforis.collectone.v1.data`), `common.AuditInfo` (`openforis.collectone.v1.common`), and `MutationLogRecord`.
-- **[Impact Events and Survey Outcomes](data/04-impact-events.md)**: `ImpactEvent` and `ImpactAggregate` (`openforis.collectone.v1.data`), `survey.SurveyOutcome` (`openforis.collectone.v1.survey`), and export profile field mapping.
 - **[Geometry](data/05-geometry.md)**: The canonical GeoJSON `common.Geometry`, `Position`, and `BoundingBox` (`openforis.collectone.v1.common`) of map features, layers, and survey areas, derived display text, and migration from older rows.
 
 Additional `openforis.collectone.v1.data` schemas define `DataService`, `DataMutation` (`EntityMutation`, `SubmissionMutation`), `PlaceRecord`, `PlotLock` RPCs, `MediaTransfer` RPCs (`PrepareMediaUpload`, `GetMediaDownloadUrl`), `MutationLogRecord` / `AppliedMutationWatermark`, `EntityCluster`, and `QueueFilterMode`.
 
-### Library & Dictionary (`openforis.collectone.v1.library`)
-
-- **[Introduction](library/00-introduction.md)**: Organization libraries, the global "All users" library, resolution rules, permissions, `OrganizationLibraryRecord`, and `LibraryService`.
-- **[Concepts and the Dictionary](library/01-concepts.md)**: `ConceptDef`, `CodeList`, IDs and versioning, `common.ConceptRef` (`openforis.collectone.v1.common`) field linking, and XForms/XLSForm serialization.
-- **[Templates and Purpose Packs](library/02-templates-and-purpose-packs.md)**: `FormTemplateDef`, `PurposePackDef`, `StarterTemplateDef`, `ExportProfileDef`, survey purposes, and hiding global entries.

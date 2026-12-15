@@ -89,7 +89,7 @@
   <string name="web_personal_surveys">Personal surveys</string>
   <string name="web_surveys">Surveys</string>
   <!-- Surveys page header summary; %1$s is the survey count phrase (e.g. "3 surveys"), %2$s the organization count phrase (e.g. "2 organizations"). -->
-  <string name="web_search_surveys_placeholder">Search surveys by name, location, or organization</string>
+  <string name="web_search_surveys_placeholder">Search surveys by name or location</string>
   <string name="web_clear_search">Clear search</string>
   <string name="web_search_surveys">Search surveys</string>
   <string name="web_no_surveys_match_search">No surveys match your search.</string>
@@ -118,8 +118,8 @@
   <!-- Data table header toggle for expanding or collapsing Whisp columns. %1$d = count of Whisp columns. -->
   <string name="web_more_submission_actions">More submission actions</string>
   <string name="web_sign_in">Sign in</string>
-  <string name="web_sign_in_tagline">Map ecosystems, design field surveys, and verify ground observations with your organization.</string>
-  <string name="web_sign_in_description">Sign in to see the surveys and organizations shared with your account.</string>
+  <string name="web_sign_in_tagline">Map ecosystems, design field surveys, and verify ground observations with your team.</string>
+  <string name="web_sign_in_description">Sign in to see the surveys shared with your account.</string>
   <string name="web_signing_in">Signing in…</string>
   <string name="web_sign_in_with_google">Sign in with Google</string>
   <string name="web_sign_in_google_accounts_only">Authentication is currently limited to Google Accounts.</string>

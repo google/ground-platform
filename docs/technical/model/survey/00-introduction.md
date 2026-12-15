@@ -19,7 +19,7 @@
 The Open Foris Collect One (`openforis.collectone.v1.survey` and `openforis.collectone.v1.data`) data
 model specification defines the strongly typed Protocol Buffer (`proto3`)
 schemas governing survey administration, geospatial entity registries, access
-control lists (ACLs), tiered quotas, field data submissions, and append-only
+control lists (ACLs), field data submissions, and append-only
 audit trails. These protocol buffer definitions serve as the canonical schemas
 for both **data storage** (persistent server database records and offline client
 caches) and **RPCs** (client-server synchronization and service-to-service
@@ -35,54 +35,39 @@ and operational records that power Open Foris Collect One web and mobile applica
 ## Package and File Architecture
 
 All Open Foris Collect One schemas reside under `shared/protos/` and are organized into
-modular `.proto` files across nine packages: `openforis.collectone.v1.common` (shared
-primitives), `openforis.collectone.v1.survey` (survey definitions, organizations, and
+modular `.proto` files across six packages: `openforis.collectone.v1.common` (shared
+primitives), `openforis.collectone.v1.survey` (survey definitions and
 metadata), `openforis.collectone.v1.forms` (form definitions and records),
 `openforis.collectone.v1.data` (operational user data records),
-`openforis.collectone.v1.library` (concepts, templates, and Purpose Packs),
-`openforis.collectone.v1.earthengine` (Earth Engine expression graphs),
-`openforis.collectone.v1.feedback` (in-app feedback reports),
 `openforis.collectone.v1.sync` (batched multi-scope delta sync), and
 `openforis.collectone.v1.userdata` (mobile sync state, client version policy, and server
 seeds). The files in `common`, `survey`, and `data` cover:
 
-*   **`common/audit_info.proto`**, **`common/concept_ref.proto`**, and
+*   **`common/audit_info.proto`** and
     **`common/geometry.proto`** (`openforis.collectone.v1.common`): Shared primitives
-    imported across packages — resource provenance (`AuditInfo`), dictionary links
-    (`ConceptRef`), and canonical GeoJSON vector geometry (`Geometry`, `GeometryType`,
+    imported across packages — resource provenance (`AuditInfo`)
+    and canonical GeoJSON vector geometry (`Geometry`, `GeometryType`,
     `Position`, `BoundingBox`).
 *   **`survey/survey_def.proto`** (`openforis.collectone.v1.survey`): Defines
     `SurveyDef` (the root survey container), `SurveyOverview`, `SurveyThumbnailFeature`,
-    `SurveyOutcome`, and `SurveyState`. The messages it holds are in files of the same
-    package: form launch, platform availability, template provenance, and concept links
-    (`FormLaunchConfig`, `FormAvailability`, `FormTemplateOrigin`, `FormConceptLinks`)
+    and `SurveyState`. The messages it holds are in files of the same
+    package: form launch
+    (`FormLaunchConfig`)
     in `survey/form_launch_config.proto`; Entity Dataset schemas (`EntityDatasetDef`,
     `DataTableRow`, `ImportProvenance`, `EntityPropertyDefinition`, `GeometryStyle`) in
-    `survey/entity_dataset_def.proto`; sampling designs (`SamplingDesign`,
-    `SubPlotDesign`) in `survey/sampling_design.proto`; and map visualization
+    `survey/entity_dataset_def.proto`; and map visualization
     (`MapConfig`, `SurveyArea`, `SurveyAreaSource`, `LayerDef`, `FormGeometrySource`) in
     `survey/map_config.proto`.
 *   **`survey/acl.proto`** (`openforis.collectone.v1.survey`): Defines standalone
-    access control and quota models (`SurveyAcl`, `AclEntry`, `CachedProfile`, `Role`,
-    `SharingPolicy`, `PeerDataVisibility`, `QuotaTier`, `QuotaLimits`) using unique user
+    access control models (`SurveyAcl`, `AclEntry`, `CachedProfile`, `Role`,
+    `SharingPolicy`, `PeerDataVisibility`) using unique user
     identifiers (e.g., Firebase Auth UIDs).
-*   **`survey/organization.proto`** (`openforis.collectone.v1.survey`): Defines
-    `Organization`, the optional multi-tenant owner of surveys
-    (`SurveyDef.organization_id`), its optional profile (`OrganizationType`
-    and ISO 3166-1 alpha-2 `country_code`), its opt-out from platform-wide
-    impact aggregates (`exclude_from_platform_aggregates`), per-organization
-    `quota_limits`, platform-level `OrganizationCreationPolicy`, custom imagery
-    sources (`ImagerySource` with `XyzTileSource` and admin-only
-    `EarthEngineTileSource`), and its memberships (`OrganizationMember` with
-    `OrganizationRole` Member / Manager and `MembershipStatus`).
-*   **`survey/survey_service.proto`**, **`survey/organization_service.proto`**, and
-    **`survey/geo_data_service.proto`** (`openforis.collectone.v1.survey`): Define the
-    `SurveyService`, `OrganizationService`, and `GeoDataService` gRPC services (survey
-    and organization CRUD/delta sync, invite acceptance, overlay tile resolution, and
-    Earth Engine plot statistics, time series, and scene tiles).
+*   **`survey/survey_service.proto`** (`openforis.collectone.v1.survey`): Defines the
+    `SurveyService` gRPC service (survey
+    CRUD/delta sync and invite acceptance).
 *   **`data/entity_record.proto`** (`openforis.collectone.v1.data`): Defines
     `EntityRecord` (a persistent, versioned tabular or geospatial entity instance within
-    an Entity Dataset), `PlotLock`, `QualityRollup`, and `EntityConflict`.
+    an Entity Dataset), `QualityRollup`, and `EntityConflict`.
 *   **`data/submission_record.proto`** (`openforis.collectone.v1.data`): Defines
     `SubmissionRecord` (a finalized, versioned form submission transaction linked to a
     survey, form, and optional entity, embedding either a reflection-free
@@ -93,13 +78,8 @@ seeds). The files in `common`, `survey`, and `data` cover:
     (`openforis.collectone.v1.data`): Define `AuditRecord`, `FieldDelta`, and
     `ListAuditRecords` request/response messages for platform-wide append-only mutation
     auditing. (Resource-level `AuditInfo` lives in `common/audit_info.proto`.)
-*   **`data/impact_event.proto`**, **`data/impact_aggregate.proto`**, and
-    **`data/impact_queries.proto`** (`openforis.collectone.v1.data`): Define
-    `ImpactEvent`, `ImpactAggregate`, and the impact recording and query RPC messages.
-*   **`data/place_record.proto`**, **`data/plot_lock.proto`**,
-    **`data/media_transfer.proto`**, and **`data/mutation_log.proto`**
-    (`openforis.collectone.v1.data`): Define `PlaceRecord` (place search),
-    `AcquirePlotLock` / `ReleasePlotLock` (collaborative desk interpretation leases),
+*   **`data/media_transfer.proto`** and **`data/mutation_log.proto`**
+    (`openforis.collectone.v1.data`): Define
     `PrepareMediaUpload` / `GetMediaDownloadUrl` (signed media transfer URLs), and
     `MutationLogRecord` / `AppliedMutationWatermark` (upload logs and client watermarks).
 *   **`data/data_mutation.proto`**, **`data/entity_queries.proto`**,
@@ -117,7 +97,7 @@ seeds). The files in `common`, `survey`, and `data` cover:
     organizational policies.
 2.  **Unique User Identity**: All ownership, ACL, and audit fields reference
     immutable user identifiers (such as Firebase Auth UIDs) rather than mutable
-    email addresses (`AclEntry` and `OrganizationMember` also record `email`
+    email addresses (`AclEntry` also records `email`
     for pending invitations until the invitee signs in and binds their
     `user_id`).
 3.  **Reflection-Free Runtime Compatibility**: Operational submission records

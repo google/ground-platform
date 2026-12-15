@@ -83,7 +83,7 @@
   <string name="web_personal_surveys">Enquêtes personnelles</string>
   <string name="web_surveys">Enquêtes</string>
   <!-- Surveys page header summary; %1$s is the survey count phrase (e.g. "3 surveys"), %2$s the organization count phrase (e.g. "2 organizations"). -->
-  <string name="web_search_surveys_placeholder">Rechercher des enquêtes par nom, lieu ou organisation</string>
+  <string name="web_search_surveys_placeholder">Rechercher des enquêtes par nom ou par lieu</string>
   <string name="web_clear_search">Effacer la recherche</string>
   <string name="web_search_surveys">Rechercher des enquêtes</string>
   <string name="web_no_surveys_match_search">Aucune enquête ne correspond à votre recherche.</string>
@@ -108,8 +108,8 @@
   <string name="web_entity_tab_history">Historique</string>
   <string name="web_more_submission_actions">Plus d’actions sur la soumission</string>
   <string name="web_sign_in">Se connecter</string>
-  <string name="web_sign_in_tagline">Cartographiez des écosystèmes, concevez des enquêtes de terrain et vérifiez les observations au sol avec votre organisation.</string>
-  <string name="web_sign_in_description">Connectez-vous pour voir les enquêtes et organisations partagées avec votre compte.</string>
+  <string name="web_sign_in_tagline">Cartographiez des écosystèmes, concevez des enquêtes de terrain et vérifiez les observations avec votre équipe.</string>
+  <string name="web_sign_in_description">Connectez-vous pour voir les enquêtes partagées avec votre compte.</string>
   <string name="web_signing_in">Connexion…</string>
   <string name="web_sign_in_with_google">Se connecter avec Google</string>
   <string name="web_sign_in_google_accounts_only">L’authentification est actuellement limitée aux comptes Google.</string>

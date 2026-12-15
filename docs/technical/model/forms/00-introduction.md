@@ -16,6 +16,9 @@
 
 # Introduction
 
+> **Note:** Some features described in this document are not in the current build; they are held out and tracked in #2768.
+
+
 The ProtoForms specification defines a standard for representing
 [XForms](https://getodk.github.io/xforms-spec/) as strongly typed,
 well-defined [Protocol Buffers](https://protobuf.dev/) (proto3). It maintains

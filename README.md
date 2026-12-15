@@ -18,16 +18,13 @@
 
 This directory contains the Kotlin Multiplatform (KMP) and Compose Multiplatform
 (CMP) shared modules, Protocol Buffer data models, platform applications
-(`androidApp`, `iosApp`, `webApp`, `mobileWebApp`, `balloonFormApp`), developer tools, and technical documentation
+(`androidApp`, `webApp`, `mobileWebApp`), developer tools, and technical documentation
 for **Collect One**.
 
 This branch currently ships the app as **Open Foris Ground**: a trimmed-down
 subset of Collect One. The features held out of it are tracked in
 [#2768](https://github.com/google/ground-platform/issues/2768), and the
 [roadmap](ROADMAP.md) describes the order in which they return.
-
-> [!NOTE]
-> iOS targets (`iosApp/` and `ios*` source sets) are opt-in in Gradle via `-Pcollectone.ios=true` so default Linux builds don't require Xcode. On macOS (and in the dedicated `iOS Simulator IPA` / `iOS Device IPA` CI workflows), `iosApp/` builds and runs with Xcode (`xcodegen generate` from `iosApp/project.yml`).
 
 ## Directory Structure
 
@@ -38,10 +35,8 @@ its local `README.md`:
 | :--- | :--- |
 | [`shared/`](shared/README.md) | Shared Protocol Buffer schemas, assets, and Kotlin/Compose Multiplatform modules (`protos`, `assets`, `core`, `ui`, `map`, `app`, `web`, `mobile`) |
 | [`androidApp/`](androidApp/README.md) | Thin Android application wrapper (APK/AAB) hosting `MobileApp()` from `shared/mobile` |
-| [`iosApp/`](iosApp/README.md) | Thin iOS Xcode / SwiftUI wrapper (opt-in via `-Pcollectone.ios=true`) embedding `AppMobile.framework` from `shared/mobile` |
-| [`webApp/`](webApp/README.md) | Thin Kotlin/Wasm Web Console host (`WebConsoleApp()` from `shared/web`); also bundles `balloonFormApp` under `/balloon/` |
+| [`webApp/`](webApp/README.md) | Thin Kotlin/Wasm Web Console host (`WebConsoleApp()` from `shared/web`) |
 | [`mobileWebApp/`](mobileWebApp/README.md) | Kotlin/Wasm mobile app in the browser (`MobileApp()`), with its simulated device `workbench/` for testing and UX review |
-| [`balloonFormApp/`](balloonFormApp/README.md) | Standalone Kotlin/Wasm form runner embedded in KML placemark balloons (depends only on `:shared:core` and `:shared:ui`) |
 | [`server/`](server/README.md) | Kotlin/JVM backend (`c1-server`): gRPC / gRPC-Web services, Cloud Spanner store, invite emails, FCM tickles, Whisp client, and `/debug` inspectors |
 | [`devTools/`](devTools/README.md) | Local development tooling, including the [`launchpad/`](devTools/launchpad/README.md) orchestration dashboard |
 | [`e2eTests/`](e2eTests/README.md) | Playwright headless Chromium golden-screenshot integration tests against production Wasm bundles and a local server |
@@ -130,7 +125,7 @@ Gradle property → environment variable → `local.properties`).
 # Backend endpoint for webApp, mobileWebApp, and androidApp
 USER_DATA_SERVICE_URL=http://localhost:8080
 
-# Mapbox public token (required for native maps, map labels, and Places search)
+# Mapbox public token (required for native maps and map labels)
 MAPBOX_ACCESS_TOKEN=pk.your_mapbox_public_token_here
 
 # Firebase Authentication web app config (single-line JSON; omit for local dev fake sign-in)
@@ -151,9 +146,9 @@ WHISP_API_KEY=your-whisp-api-key
 
 | Key | Used by | Purpose |
 | :--- | :--- | :--- |
-| `USER_DATA_SERVICE_URL` | `webApp`, `mobileWebApp`, `androidApp`, `iosApp` | Backend gRPC / gRPC-Web URL (`http://localhost:8080` locally; HTTPS URL in deployed builds). |
+| `USER_DATA_SERVICE_URL` | `webApp`, `mobileWebApp`, `androidApp` | Backend gRPC / gRPC-Web URL (`http://localhost:8080` locally; HTTPS URL in deployed builds). |
 | `MOBILE_WEB_URL` | `webApp` | Optional mobile web app URL for non-production (`dev`/`staging`) builds. Shows a **Mobile** link in the web header and automatically redirects mobile browsers (bypass with `?desktop=1`). Defaults to `http://localhost:8093` in local `dev`; set to `none` to disable. |
-| `MAPBOX_ACCESS_TOKEN` | `webApp`, `mobileWebApp`, `androidApp`, `iosApp` | Public Mapbox token (`pk.…`) for map rendering, labels, and Places search. |
+| `MAPBOX_ACCESS_TOKEN` | `webApp`, `mobileWebApp`, `androidApp` | Public Mapbox token (`pk.…`) for map rendering and labels. |
 | `FIREBASE_WEB_CONFIG` | `webApp`, `mobileWebApp` | Single-line Firebase web app JSON config for Google sign-in; omit or set `none` to use local fake sign-in. |
 | `DEV_SIGN_IN`, `APP_ENV` | `webApp`, `mobileWebApp` | Optional build toggles: dev role switcher (`true`/`false`) and explicit environment (`dev`/`staging`/`prod`). |
 | `PASSLIST` | `server` | Optional comma-separated email/domain allowlist of who can sign in besides administrators, enforced strictly on the server (never bundled into client builds). |
@@ -166,7 +161,6 @@ WHISP_API_KEY=your-whisp-api-key
 
 Platform-specific setup:
 - **Android**: place your Firebase `google-services.json` (gitignored) in `androidApp/` if using Firebase Auth; see [`androidApp/README.md`](androidApp/README.md).
-- **iOS**: pass `--team-id <APPLE_TEAM_ID>` to `iosApp/scripts/build-ipa.sh` for signed builds; see [`iosApp/README.md`](iosApp/README.md).
 - **Server**: see [`server/README.md`](server/README.md) for the full list of runtime environment variables and Cloud Run deployment instructions.
 
 ## Building

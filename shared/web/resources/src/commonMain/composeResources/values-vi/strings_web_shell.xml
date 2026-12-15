@@ -83,7 +83,7 @@
   <string name="web_personal_surveys">Khảo sát cá nhân</string>
   <string name="web_surveys">Khảo sát</string>
   <!-- Surveys page header summary; %1$s is the survey count phrase (e.g. "3 surveys"), %2$s the organization count phrase (e.g. "2 organizations"). -->
-  <string name="web_search_surveys_placeholder">Tìm khảo sát theo tên, vị trí hoặc tổ chức</string>
+  <string name="web_search_surveys_placeholder">Tìm khảo sát theo tên hoặc vị trí</string>
   <string name="web_clear_search">Xóa nội dung tìm kiếm</string>
   <string name="web_search_surveys">Tìm kiếm khảo sát</string>
   <string name="web_no_surveys_match_search">Không có khảo sát nào khớp với nội dung tìm kiếm.</string>
@@ -108,8 +108,8 @@
   <string name="web_entity_tab_history">Lịch sử</string>
   <string name="web_more_submission_actions">Thao tác khác với bài gửi</string>
   <string name="web_sign_in">Đăng nhập</string>
-  <string name="web_sign_in_tagline">Lập bản đồ hệ sinh thái, thiết kế khảo sát thực địa và xác minh quan sát mặt đất cùng tổ chức của bạn.</string>
-  <string name="web_sign_in_description">Đăng nhập để xem các khảo sát và tổ chức được chia sẻ với tài khoản của bạn.</string>
+  <string name="web_sign_in_tagline">Lập bản đồ hệ sinh thái, thiết kế khảo sát thực địa và xác minh quan sát mặt đất cùng nhóm của bạn.</string>
+  <string name="web_sign_in_description">Đăng nhập để xem các khảo sát được chia sẻ với tài khoản của bạn.</string>
   <string name="web_signing_in">Đang đăng nhập…</string>
   <string name="web_sign_in_with_google">Đăng nhập bằng Google</string>
   <string name="web_sign_in_google_accounts_only">Hiện chỉ hỗ trợ xác thực bằng Tài khoản Google.</string>

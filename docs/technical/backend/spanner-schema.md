@@ -16,6 +16,9 @@
 
 # Server: Cloud Spanner Schema
 
+> **Note:** Some features described in this document are not in the current build; they are held out and tracked in #2768.
+
+
 Authors: [Gino Miceli](https://github.com/gino-m) \
 Status: Implemented (partial — live on Cloud Spanner; see [Status](#status)) \
 Last modified: 2026-12-13

@@ -64,7 +64,7 @@
   <string name="wizard_step_sharing">Kushiriki</string>
 
   <!-- Wizard step 1: Overview. -->
-  <string name="wizard_overview_subtitle">Ipe utafiti wako jina, chagua shirika linaloliendesha, na uchague jinsi ungependa kuanza.</string>
+  <string name="wizard_overview_subtitle">Ipe utafiti wako jina na uongeze maelezo.</string>
   <string name="wizard_survey_identity">Utambulisho wa utafiti</string>
   <string name="wizard_validation_title_required">Weka kichwa cha utafiti ili kuendelea.</string>
   <!-- Label of a required text field (* marks it required). -->
@@ -76,9 +76,9 @@
   <!-- Organization dropdown option for a survey not run by any organization. -->
   <string name="wizard_start_method_title">Ungependa kuanza vipi?</string>
   <string name="wizard_start_from_scratch">Tengeneza utafiti mpya</string>
-  <string name="wizard_start_from_scratch_description">Weka matabaka ya ramani na fomu hatua kwa hatua au kutoka kwa vifurushi vya madhumuni.</string>
+  <string name="wizard_start_from_scratch_description">Weka matabaka ya ramani na fomu hatua kwa hatua.</string>
   <string name="wizard_start_copy_existing">Nakili utafiti uliopo</string>
-  <string name="wizard_start_copy_existing_description">Nakili fomu, miundo ya matabaka ya ramani, eneo la utafiti, na vifurushi vya madhumuni bila data.</string>
+  <string name="wizard_start_copy_existing_description">Nakili fomu, miundo ya matabaka ya ramani, na eneo la utafiti bila data.</string>
   <string name="wizard_no_surveys_to_copy">Hakuna tafiti zilizopo za kunakili.</string>
   <string name="wizard_copy_source_label">Utafiti chanzo wa kunakili</string>
   <string name="wizard_copy_source_supporting">Hunakili Fomu, miundo ya Matabaka ya ramani, miundo ya viwanja vya sampuli, na Madhumuni bila kunakili rekodi zilizokusanywa awali.</string>
@@ -150,7 +150,7 @@
   <string name="wizard_untitled">Bila jina</string>
 
   <!-- Wizard step 6: Sharing. -->
-  <string name="wizard_sharing_subtitle">Kagua utayari wa athari na uhamishaji wa utafiti wako, weka chaguomsingi za mamlaka ya data, na ualike washirika.</string>
+  <string name="wizard_sharing_subtitle">Sanidi ufikiaji, ridhaa, na ualike washirika.</string>
   <string name="wizard_draft_mode_title">Huanza katika hali ya Rasimu</string>
   <!-- Badge of a survey that isn't published yet. -->
   <string name="wizard_draft_badge">Rasimu</string>

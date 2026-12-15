@@ -79,7 +79,6 @@
   <!-- Bytes in a database row. %1$d = size in bytes, %2$s = the first bytes as hexadecimal. -->
   <string name="mobile_debug_bytes_cell">%1$d bytes: %2$s</string>
   <!-- Confirmation after opening the project website. %1$s: website URL. -->
-  <string name="mobile_settings_opened_website">%1$s aberto</string>
 
   <!-- Download survey screen -->
   <string name="mobile_download_survey_title">Baixar pesquisa</string>
@@ -194,14 +193,9 @@
 
   <!-- Main survey screen: straight-line navigation (wayfinding) banner -->
   <!-- Navigation target type pill. %1$s: map feature type (e.g. "Plot"). -->
-  <string name="mobile_wayfinding_entity">Navegação até: %1$s</string>
   <!-- Navigation target type pill when navigating to a place found by search. -->
-  <string name="mobile_wayfinding_place">Navegação até o lugar</string>
   <!-- Navigation target type pill when navigating to a form submission. -->
-  <string name="mobile_wayfinding_submission">Navegação até a submissão</string>
-  <string name="mobile_walk_closer_content_description">Simular aproximação do destino</string>
   <!-- Demo button that simulates walking closer to the navigation target. -->
-  <string name="mobile_walk_closer">Aproximar-se</string>
 
   <!-- Main survey screen: basemap / layers sheet -->
   <string name="mobile_basemap_title">Mapa base</string>
@@ -250,9 +244,7 @@
   <!-- Accessibility description of the button that removes the map feature filter from Uploads. -->
   <string name="mobile_uploads_show_all_features">Mostrar envios de todos os elementos do mapa</string>
   <!-- Button that retries a failed upload. -->
-  <string name="mobile_retry">Tentar novamente</string>
   <!-- Button that uploads a pending change now. -->
-  <string name="mobile_upload">Enviar</string>
 
   <!-- Downloaded surveys screen -->
   <string name="mobile_downloaded_surveys_title">Pesquisas baixadas</string>
@@ -333,9 +325,9 @@
   <!-- Button that resumes saving a paused layer of a saved area. -->
   <string name="mobile_resume">Retomar</string>
   <!-- Notice in the mobile app in a web browser, where saving map areas is only simulated. -->
-  <string name="mobile_offline_area_simulated_notice">Download simulado. Os mapas offline só funcionam nos apps para Android e iOS.</string>
+  <string name="mobile_offline_area_simulated_notice">Download simulado. Os mapas offline só funcionam no app para Android.</string>
   <!-- Banner on Offline maps in the mobile app in a web browser, where saving map areas is only simulated. -->
-  <string name="mobile_offline_maps_simulated_banner">Aqui os downloads são simulados: nenhuma imagem é salva e os nomes das áreas são fictícios. Para usar mapas sem internet, salve áreas no app para Android ou iOS.</string>
+  <string name="mobile_offline_maps_simulated_banner">Aqui os downloads são simulados: nenhuma imagem é salva e os nomes das áreas são fictícios. Para usar mapas sem internet, salve áreas no app para Android.</string>
   <!-- Label on a saved area or layer that was only simulated (mobile app in a web browser). -->
   <string name="mobile_offline_maps_simulated_label">Simulado</string>
   <!-- Empty state of Offline maps when no area is saved. -->

@@ -35,7 +35,6 @@
   <string name="surveyeditor_read_only_archived">Khảo sát này đã được lưu trữ. Hãy mở lại để thực hiện thay đổi.</string>
   <string name="surveyeditor_survey_area_required">Bắt buộc phải có khu vực khảo sát.</string>
   <!-- Notice after removing the survey's organization. %1$s is the name of the general access option (e.g. Restricted). -->
-  <string name="surveyeditor_access_changed_no_organization">Quyền truy cập chung đã được đổi thành "%1$s" vì khảo sát không còn thuộc về tổ chức nào.</string>
 
   <!-- Sharing: errors when inviting a person or accepting an invite. -->
   <string name="surveyeditor_invite_invalid_email">Hãy nhập địa chỉ email hợp lệ.</string>
@@ -177,7 +176,7 @@
   <string name="surveyeditor_details_area_edit">Chỉnh sửa khu vực khảo sát</string>
   <string name="surveyeditor_details_area_required">Hãy chọn hoặc vẽ khu vực khảo sát để tiếp tục.</string>
   <string name="surveyeditor_details_area_empty_title">Chưa đặt khu vực khảo sát</string>
-  <string name="surveyeditor_details_area_empty_hint">Tìm kiếm một địa điểm, vẽ ranh giới trên bản đồ hoặc tải lên tệp GeoJSON hay KML.</string>
+  <string name="surveyeditor_details_area_empty_hint">Vẽ ranh giới trên bản đồ hoặc tải lên tệp GeoJSON hay KML.</string>
   <string name="surveyeditor_details_area_set">Đặt khu vực khảo sát</string>
 
   <!-- Sharing pane. -->
@@ -195,12 +194,8 @@
   <string name="surveyeditor_sharing_data_access">Quyền truy cập và khả năng hiển thị dữ liệu</string>
   <string name="surveyeditor_sharing_add_by_email">Thêm người bằng email</string>
   <string name="surveyeditor_sharing_invite">Mời</string>
-  <string name="surveyeditor_sharing_org_managers">Người quản lý tổ chức</string>
   <!-- %1$s is the organization name. -->
-  <string name="surveyeditor_sharing_org_managers_hint">Kế thừa từ %1$s. Người quản lý có thể chỉnh sửa khảo sát này, quản lý việc chia sẻ và xuất dữ liệu. Thay đổi người quản lý tổ chức trên trang Thành viên của tổ chức.</string>
-  <string name="surveyeditor_sharing_no_managers">Chưa có người quản lý nào.</string>
   <!-- %1$s is the organization name. -->
-  <string name="surveyeditor_sharing_manager_of">Người quản lý của %1$s</string>
   <string name="surveyeditor_sharing_share_link_title">Liên kết chia sẻ và mã QR</string>
   <!-- Badge for a survey that is only reachable through its link. -->
   <string name="surveyeditor_sharing_badge_unlisted">Không công khai</string>
@@ -218,7 +213,6 @@
   <!-- General access sliders: audience stops. -->
   <string name="surveyeditor_access_contributors_and_organizers">Người đóng góp và người tổ chức</string>
   <string name="surveyeditor_access_invited_people">Người được mời</string>
-  <string name="surveyeditor_access_anyone_in_organization">Mọi người trong tổ chức của bạn</string>
   <string name="surveyeditor_access_anyone">Bất kỳ ai</string>
   <string name="surveyeditor_access_who_can_view">Ai có thể xem dữ liệu</string>
   <string name="surveyeditor_access_who_can_collect">Ai có thể thu thập dữ liệu</string>
@@ -227,13 +221,9 @@
   <string name="surveyeditor_access_view_hint_contributors">Người thu thập dữ liệu chỉ thấy bài gửi của chính mình. Người tổ chức khảo sát có thể xem tất cả bài gửi và danh tính người đóng góp.</string>
   <string name="surveyeditor_access_view_hint_invited">Những người được thêm ở trên có thể xem tất cả đối tượng bản đồ, câu trả lời, ảnh và các nội dung đa phương tiện đã tải lên khác. Chỉ người tổ chức khảo sát mới có thể xem danh tính người đóng góp.</string>
   <!-- %1$s is the organization name. -->
-  <string name="surveyeditor_access_view_hint_organization">Mọi người trong %1$s có thể xem tất cả đối tượng bản đồ, câu trả lời, ảnh và các nội dung đa phương tiện đã tải lên khác. Chỉ người tổ chức khảo sát mới có thể xem danh tính người đóng góp.</string>
-  <string name="surveyeditor_access_view_hint_organization_unset">Mọi người trong tổ chức của bạn có thể xem tất cả đối tượng bản đồ, câu trả lời, ảnh và các nội dung đa phương tiện đã tải lên khác. Hãy chọn một tổ chức trong Chi tiết khảo sát.</string>
   <string name="surveyeditor_access_view_hint_anyone">Bất kỳ ai cũng có thể xem tất cả đối tượng bản đồ, câu trả lời, ảnh và các nội dung đa phương tiện đã tải lên khác. Chỉ người tổ chức khảo sát mới có thể xem danh tính người đóng góp. Người tham gia phải chấp nhận thông báo đồng ý trước khi thu thập dữ liệu.</string>
   <string name="surveyeditor_access_collect_hint_invited">Chỉ những người được thêm ở trên mới có thể mở khảo sát này và thu thập dữ liệu.</string>
   <!-- %1$s is the organization name (used twice). -->
-  <string name="surveyeditor_access_collect_hint_organization">Thành viên của %1$s có thể mở khảo sát này và thu thập dữ liệu. Người quản lý của %1$s cũng có thể chỉnh sửa khảo sát.</string>
-  <string name="surveyeditor_access_collect_hint_organization_unset">Thành viên trong tổ chức của bạn có thể mở khảo sát này và thu thập dữ liệu. Hãy chọn một tổ chức trong Chi tiết khảo sát.</string>
   <string name="surveyeditor_access_collect_hint_anyone">Bất kỳ ai cũng có thể mở khảo sát này và gửi dữ liệu.</string>
   <string name="surveyeditor_access_unlisted_option">Không công khai (chỉ những người có liên kết hoặc mã QR)</string>
   <string name="surveyeditor_access_public_option">Công khai (được liệt kê trong danh bạ khảo sát)</string>

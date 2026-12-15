@@ -38,7 +38,6 @@ import org.openforis.collectone.app.domain.model.editor.withForm
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEdit
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingSession
-import org.openforis.collectone.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.usecase.SurveyLifecycleFixture
 import org.openforis.collectone.web.ui.surveyeditor.FakeSurveyEditorRepository
@@ -69,13 +68,9 @@ class InMemorySurveyDraftEditingRepositoryTest {
   }
 
   @Test
-  fun edit_freezesTheOpenedDraft_andChangesDraftSectionAndNoticeTogether() {
+  fun edit_freezesTheOpenedDraft_andChangesDraftAndSectionTogether() {
     repository.edit {
-      SurveyDraftEdit(
-        draft = it.draft.titled("Renamed"),
-        section = SurveyEditorSection.Sharing,
-        notice = SurveyDraftNotice.AccessRestrictedWithoutOrganization,
-      )
+      SurveyDraftEdit(draft = it.draft.titled("Renamed"), section = SurveyEditorSection.Sharing)
     }
 
     val session = repository.session.value
@@ -83,7 +78,6 @@ class InMemorySurveyDraftEditingRepositoryTest {
     assertEquals(saved, session.opened)
     assertEquals("Renamed", session.draft?.details?.title)
     assertEquals(SurveyEditorSection.Sharing, session.section)
-    assertEquals(SurveyDraftNotice.AccessRestrictedWithoutOrganization, session.notice)
     assertEquals("Renamed", repository.draft.details.title)
     assertEquals(saved, repository.opened)
   }
@@ -263,15 +257,8 @@ class InMemorySurveyDraftEditingRepositoryTest {
     repository.setSaving(true)
     assertTrue(repository.session.value.isSaving)
 
-    repository.setNotice(SurveyDraftNotice.AccessRestrictedWithoutOrganization, clearSaving = true)
+    repository.setSaving(false)
     assertFalse(repository.session.value.isSaving)
-    assertEquals(
-      SurveyDraftNotice.AccessRestrictedWithoutOrganization,
-      repository.session.value.notice,
-    )
-
-    repository.setNotice(null)
-    assertNull(repository.session.value.notice)
 
     repository.promptWorkingCopy()
     assertTrue(repository.session.value.isPromptingWorkingCopy)

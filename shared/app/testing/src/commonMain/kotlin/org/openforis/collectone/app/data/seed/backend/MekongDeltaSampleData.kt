@@ -25,9 +25,9 @@ import org.openforis.collectone.map.LngLatBounds
 
 /**
  * Sample data of the Mekong Delta mangrove survey
- * ([BackendStaticSurveyEditorData.ORGANIZATION_SHARED_SURVEY_ID]) and other non-Nyeri sample
- * surveys: the sample map features and submissions, moved from where they were authored in Nyeri to
- * the center of each survey's area, so they lie inside it.
+ * ([BackendStaticSurveyEditorData.MEKONG_DELTA_SURVEY_ID]) and other non-Nyeri sample surveys: the
+ * sample map features and submissions, moved from where they were authored in Nyeri to the center
+ * of each survey's area, so they lie inside it.
  */
 internal object MekongDeltaSampleData {
   private val relocation by lazy {

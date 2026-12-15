@@ -16,6 +16,9 @@
 
 # Survey Structure
 
+> **Note:** Some features described in this document are not in the current build; they are held out and tracked in #2768.
+
+
 The top-level `SurveyDef` message (defined in `survey_def.proto`) is the root
 organizational container in Open Foris Collect One. It encapsulates one or more ProtoForms
 form definitions (`openforis.collectone.v1.forms.FormDef`), lookup tables, and map

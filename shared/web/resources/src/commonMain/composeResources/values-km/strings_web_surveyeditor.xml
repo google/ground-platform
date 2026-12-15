@@ -35,7 +35,6 @@
   <string name="surveyeditor_read_only_archived">ការស្ទង់មតិនេះត្រូវបានទុកក្នុងបណ្ណសារ។ សូមបើកវាឡើងវិញ ដើម្បីធ្វើការផ្លាស់ប្តូរ។</string>
   <string name="surveyeditor_survey_area_required">តំបន់ស្ទង់មតិគឺចាំបាច់។</string>
   <!-- Notice after removing the survey's organization. %1$s is the name of the general access option (e.g. Restricted). -->
-  <string name="surveyeditor_access_changed_no_organization">ការចូលប្រើទូទៅត្រូវបានប្តូរទៅ "%1$s" ដោយសារការស្ទង់មតិលែងជាកម្មសិទ្ធិរបស់ស្ថាប័នណាមួយទៀតហើយ។</string>
 
   <!-- Sharing: errors when inviting a person or accepting an invite. -->
   <string name="surveyeditor_invite_invalid_email">សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលដែលត្រឹមត្រូវ។</string>
@@ -177,7 +176,7 @@
   <string name="surveyeditor_details_area_edit">កែសម្រួលតំបន់ស្ទង់មតិ</string>
   <string name="surveyeditor_details_area_required">សូមជ្រើសរើស ឬគូរតំបន់ស្ទង់មតិ ដើម្បីបន្ត។</string>
   <string name="surveyeditor_details_area_empty_title">មិនទាន់កំណត់តំបន់ស្ទង់មតិ</string>
-  <string name="surveyeditor_details_area_empty_hint">ស្វែងរកទីកន្លែង គូរព្រំដែនលើផែនទី ឬផ្ទុកឡើងឯកសារ GeoJSON ឬ KML។</string>
+  <string name="surveyeditor_details_area_empty_hint">គូរព្រំប្រទល់នៅលើផែនទី ឬផ្ទុកឡើងឯកសារ GeoJSON ឬ KML។</string>
   <string name="surveyeditor_details_area_set">កំណត់តំបន់ស្ទង់មតិ</string>
 
   <!-- Sharing pane. -->
@@ -195,12 +194,8 @@
   <string name="surveyeditor_sharing_data_access">ការចូលប្រើទិន្នន័យ និងភាពមើលឃើញ</string>
   <string name="surveyeditor_sharing_add_by_email">បន្ថែមមនុស្សតាមអ៊ីមែល</string>
   <string name="surveyeditor_sharing_invite">អញ្ជើញ</string>
-  <string name="surveyeditor_sharing_org_managers">អ្នកគ្រប់គ្រងស្ថាប័ន</string>
   <!-- %1$s is the organization name. -->
-  <string name="surveyeditor_sharing_org_managers_hint">ទទួលបន្តពី %1$s។ អ្នកគ្រប់គ្រងអាចកែសម្រួលការស្ទង់មតិនេះ គ្រប់គ្រងការចែករំលែក និងនាំចេញទិន្នន័យ។ សូមប្តូរអ្នកគ្រប់គ្រងស្ថាប័ននៅទំព័រ សមាជិក របស់វា។</string>
-  <string name="surveyeditor_sharing_no_managers">មិនទាន់មានអ្នកគ្រប់គ្រង។</string>
   <!-- %1$s is the organization name. -->
-  <string name="surveyeditor_sharing_manager_of">អ្នកគ្រប់គ្រងនៃ %1$s</string>
   <string name="surveyeditor_sharing_share_link_title">តំណចែករំលែក និងកូដ QR</string>
   <!-- Badge for a survey that is only reachable through its link. -->
   <string name="surveyeditor_sharing_badge_unlisted">មិនមានក្នុងបញ្ជី</string>
@@ -218,7 +213,6 @@
   <!-- General access sliders: audience stops. -->
   <string name="surveyeditor_access_contributors_and_organizers">អ្នករួមចំណែក និងអ្នករៀបចំ</string>
   <string name="surveyeditor_access_invited_people">អ្នកដែលបានអញ្ជើញ</string>
-  <string name="surveyeditor_access_anyone_in_organization">នរណាម្នាក់ក្នុងស្ថាប័នរបស់អ្នក</string>
   <string name="surveyeditor_access_anyone">នរណាក៏បាន</string>
   <string name="surveyeditor_access_who_can_view">អ្នកដែលអាចមើលទិន្នន័យ</string>
   <string name="surveyeditor_access_who_can_collect">អ្នកដែលអាចប្រមូលទិន្នន័យ</string>
@@ -227,13 +221,9 @@
   <string name="surveyeditor_access_view_hint_contributors">អ្នកប្រមូលទិន្នន័យឃើញតែការដាក់ស្នើរបស់ខ្លួនប៉ុណ្ណោះ។ អ្នករៀបចំការស្ទង់មតិអាចមើលការដាក់ស្នើទាំងអស់ និងអត្តសញ្ញាណអ្នករួមចំណែក។</string>
   <string name="surveyeditor_access_view_hint_invited">អ្នកដែលបានបន្ថែមខាងលើអាចមើលធាតុផែនទី ចម្លើយ រូបថត និងមេឌៀផ្សេងទៀតដែលបានផ្ទុកឡើងទាំងអស់។ មានតែអ្នករៀបចំការស្ទង់មតិប៉ុណ្ណោះដែលអាចមើលអត្តសញ្ញាណអ្នករួមចំណែក។</string>
   <!-- %1$s is the organization name. -->
-  <string name="surveyeditor_access_view_hint_organization">នរណាម្នាក់ក្នុង %1$s អាចមើលធាតុផែនទី ចម្លើយ រូបថត និងមេឌៀផ្សេងទៀតដែលបានផ្ទុកឡើងទាំងអស់។ មានតែអ្នករៀបចំការស្ទង់មតិប៉ុណ្ណោះដែលអាចមើលអត្តសញ្ញាណអ្នករួមចំណែក។</string>
-  <string name="surveyeditor_access_view_hint_organization_unset">នរណាម្នាក់ក្នុងស្ថាប័នរបស់អ្នកអាចមើលធាតុផែនទី ចម្លើយ រូបថត និងមេឌៀផ្សេងទៀតដែលបានផ្ទុកឡើងទាំងអស់។ សូមជ្រើសរើសស្ថាប័នក្នុង ព័ត៌មានលម្អិតការស្ទង់មតិ។</string>
   <string name="surveyeditor_access_view_hint_anyone">នរណាក៏អាចមើលធាតុផែនទី ចម្លើយ រូបថត និងមេឌៀផ្សេងទៀតដែលបានផ្ទុកឡើងទាំងអស់។ មានតែអ្នករៀបចំការស្ទង់មតិប៉ុណ្ណោះដែលអាចមើលអត្តសញ្ញាណអ្នករួមចំណែក។ អ្នកចូលរួមត្រូវតែទទួលយកសេចក្តីជូនដំណឹងអំពីការយល់ព្រម មុនពេលប្រមូលទិន្នន័យ។</string>
   <string name="surveyeditor_access_collect_hint_invited">មានតែអ្នកដែលបានបន្ថែមខាងលើប៉ុណ្ណោះដែលអាចបើកការស្ទង់មតិនេះ និងប្រមូលទិន្នន័យ។</string>
   <!-- %1$s is the organization name (used twice). -->
-  <string name="surveyeditor_access_collect_hint_organization">សមាជិកនៃ %1$s អាចបើកការស្ទង់មតិនេះ និងប្រមូលទិន្នន័យ។ អ្នកគ្រប់គ្រងនៃ %1$s ក៏អាចកែសម្រួលការស្ទង់មតិបានដែរ។</string>
-  <string name="surveyeditor_access_collect_hint_organization_unset">សមាជិកនៃស្ថាប័នរបស់អ្នកអាចបើកការស្ទង់មតិនេះ និងប្រមូលទិន្នន័យ។ សូមជ្រើសរើសស្ថាប័នក្នុង ព័ត៌មានលម្អិតការស្ទង់មតិ។</string>
   <string name="surveyeditor_access_collect_hint_anyone">នរណាក៏អាចបើកការស្ទង់មតិនេះ និងដាក់ស្នើទិន្នន័យបាន។</string>
   <string name="surveyeditor_access_unlisted_option">មិនមានក្នុងបញ្ជី (មានតែអ្នកដែលមានតំណ ឬកូដ QR)</string>
   <string name="surveyeditor_access_public_option">សាធារណៈ (មានក្នុងបញ្ជីការស្ទង់មតិ)</string>

@@ -77,59 +77,6 @@ private val InitialsColors =
   )
 
 /**
- * Normalizes an organization's [logoUrl] for display and editing: trims whitespace, returns `null`
- * for blank strings, and ignores legacy `avatar:<n>` illustrated portrait keys so organizations
- * without an uploaded logo fall back to their letter badge.
- */
-fun effectiveOrganizationLogoUrl(logoUrl: String?): String? =
-  logoUrl?.trim()?.takeIf { it.isNotEmpty() && !it.startsWith(AVATAR_SCHEME) }
-
-/**
- * An organization's avatar: its uploaded or linked logo when set, otherwise a circular letter badge
- * derived from [name] matching the fallback badge used for users without avatars. Legacy
- * `avatar:<n>` illustrated portraits are ignored.
- */
-@Composable
-fun OrganizationAvatar(
-  name: String,
-  logoUrl: String?,
-  modifier: Modifier = Modifier,
-  size: Dp = 40.dp,
-) {
-  val bitmap = rememberProfileImageBitmap(effectiveOrganizationLogoUrl(logoUrl))
-  Box(modifier = modifier.size(size).clip(CircleShape), contentAlignment = Alignment.Center) {
-    if (bitmap != null) {
-      Surface(
-        color = Color.White,
-        shape = CircleShape,
-        modifier =
-          Modifier.fillMaxSize()
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
-      ) {
-        Image(
-          bitmap = bitmap,
-          contentDescription = null,
-          contentScale = ContentScale.Fit,
-          modifier = Modifier.fillMaxSize().clip(CircleShape),
-        )
-      }
-    } else {
-      val color = InitialsColors[name.hashCode().mod(InitialsColors.size)]
-      Surface(color = color, modifier = Modifier.fillMaxSize()) {
-        Box(contentAlignment = Alignment.Center) {
-          Text(
-            InviteLinks.initials(name),
-            color = Color.White,
-            fontWeight = FontWeight.Medium,
-            fontSize = (size.value * 0.38f).sp,
-          )
-        }
-      }
-    }
-  }
-}
-
-/**
  * A person's profile picture: their cached photo when they've joined, otherwise initials. Pending
  * invitees (no cached profile yet) get a muted, outlined initial.
  */

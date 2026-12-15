@@ -61,7 +61,6 @@ internal fun buildShellUiState(
         isSaving = editing.isSaving,
         section = editing.section,
         sidePanelWidthDp = panelWidth,
-        organizationNotice = editing.notice?.toEditorText(),
         datasetUndoRedo = editing.datasetUndoRedo,
       ),
   )

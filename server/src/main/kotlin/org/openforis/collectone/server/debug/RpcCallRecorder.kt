@@ -305,7 +305,6 @@ class RpcCallRecorder(private val maxEntries: Int = DEFAULT_MAX_ENTRIES) {
     private val SUMMARY_KEYS =
       listOf(
         "survey" to listOf("surveyId", "survey_id"),
-        "org" to listOf("organizationId", "organization_id"),
         "entity" to listOf("entityId", "entity_id"),
         "submission" to listOf("submissionId", "submission_id"),
         "query" to listOf("query"),

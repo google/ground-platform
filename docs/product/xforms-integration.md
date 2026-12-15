@@ -16,6 +16,9 @@
 
 # XForms Integration & Entity-First Map Architecture
 
+> **Note:** Not in the current build; held out and tracked in #2768.
+
+
 Authors: [Gino Miceli](https://github.com/gino-m) \
 Last modified: 2026-12-13
 

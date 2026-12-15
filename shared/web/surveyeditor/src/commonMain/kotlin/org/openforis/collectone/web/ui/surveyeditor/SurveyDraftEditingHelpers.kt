@@ -17,28 +17,21 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SurveyAccess
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.repository.SettingsRepository
-import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.web.domain.model.editor.ActiveSurveyDraft
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEdit
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingSession
-import org.openforis.collectone.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
-import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.surveyeditor_access_changed_no_organization
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
-import org.openforis.collectone.web.ui.text.EditorText
 
 internal fun SurveyDraftEditingRepository.applyEdit(
   defaultNames: EditorDefaultNames,
   block: SurveyDraftEdits.() -> Unit,
 ): (SurveyDraftEdit) -> SurveyDraftEdit = { before ->
-  val edits =
-    SurveyDraftEdits(before.draft, before.section, before.notice, defaultNames).apply(block)
-  SurveyDraftEdit(edits.toDraft(), edits.section, edits.organizationNotice)
+  val edits = SurveyDraftEdits(before.draft, before.section, defaultNames).apply(block)
+  SurveyDraftEdit(edits.toDraft(), edits.section)
 }
 
 internal fun SurveyDraftEditingRepository.editWith(
@@ -81,12 +74,3 @@ internal fun canManageSurveyFor(
       sharing = draft.sharing,
     )
 }
-
-internal fun SurveyDraftNotice.toEditorText(): EditorText =
-  when (this) {
-    SurveyDraftNotice.AccessRestrictedWithoutOrganization ->
-      EditorText.Resource(
-        Res.string.surveyeditor_access_changed_no_organization,
-        listOf(SharingPolicy.RESTRICTED.labelRes),
-      )
-  }

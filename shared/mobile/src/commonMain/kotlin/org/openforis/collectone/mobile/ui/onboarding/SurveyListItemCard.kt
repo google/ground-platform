@@ -87,7 +87,6 @@ import org.openforis.collectone.ui.controls.OutlinedCard
  *   device`, [onRemoveClick])
  * - Survey title and visibility icon
  * - Survey location & coordinates
- * - Organization the survey belongs to, if any
  * - Survey description
  * - `Available offline` on downloaded surveys, or a Download CTA
  *
@@ -98,7 +97,6 @@ import org.openforis.collectone.ui.controls.OutlinedCard
 @Composable
 internal fun SurveyListItemCard(
   survey: SurveyPreviewItem,
-  organizationName: String?,
   onDownloadClick: () -> Unit,
   onRemoveClick: () -> Unit,
   onOpenSurveyClick: () -> Unit,
@@ -143,7 +141,7 @@ internal fun SurveyListItemCard(
         modifier = Modifier.fillMaxWidth().weight(1f).padding(14.dp),
         verticalArrangement = Arrangement.SpaceBetween,
       ) {
-        SurveyCardDetailsBlock(survey = survey, organizationName = organizationName)
+        SurveyCardDetailsBlock(survey = survey)
         SurveyCardActionRow(survey = survey, onDownloadClick = onDownloadClick)
       }
     }
@@ -206,7 +204,7 @@ private fun SurveyCardThumbnailHeader(
 }
 
 @Composable
-private fun SurveyCardDetailsBlock(survey: SurveyPreviewItem, organizationName: String?) {
+private fun SurveyCardDetailsBlock(survey: SurveyPreviewItem) {
   Column(
     modifier = Modifier.fillMaxWidth().grayscale(survey.isClosed),
     verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -245,12 +243,7 @@ private fun SurveyCardDetailsBlock(survey: SurveyPreviewItem, organizationName: 
         modifier = Modifier.size(12.dp),
       )
       Text(
-        text =
-          if (organizationName != null) {
-            "${survey.location} · $organizationName"
-          } else {
-            survey.location
-          },
+        text = survey.location,
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.primary,
         fontWeight = FontWeight.SemiBold,

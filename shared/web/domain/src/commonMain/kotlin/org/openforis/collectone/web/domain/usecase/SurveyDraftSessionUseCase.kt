@@ -108,7 +108,6 @@ class SurveyDraftSessionUseCase(
               opened = null,
               isPromptingWorkingCopy = false,
               isSaving = false,
-              notice = null,
               datasetUndoRedo = emptyMap(),
             )
           if (sameSession) ended.withoutFormUndoRedo() else ended
@@ -141,7 +140,6 @@ class SurveyDraftSessionUseCase(
           draft = null,
           opened = null,
           isPromptingWorkingCopy = false,
-          notice = null,
           datasetUndoRedo = emptyMap(),
           section = if (stillExists) current else SurveyEditorSection.Details,
         )

@@ -64,7 +64,7 @@
   <string name="wizard_step_sharing">Sharing</string>
 
   <!-- Wizard step 1: Overview. -->
-  <string name="wizard_overview_subtitle">Name your survey, choose the organization running it, and pick how you'd like to start.</string>
+  <string name="wizard_overview_subtitle">Name your survey and add a description.</string>
   <string name="wizard_survey_identity">Survey details</string>
   <string name="wizard_validation_title_required">Enter a survey title to continue.</string>
   <!-- Label of a required text field (* marks it required). -->
@@ -76,9 +76,9 @@
   <!-- Organization dropdown option for a survey not run by any organization. -->
   <string name="wizard_start_method_title">How would you like to start?</string>
   <string name="wizard_start_from_scratch">Build a new survey</string>
-  <string name="wizard_start_from_scratch_description">Configure map layers and forms step by step or from purpose packs.</string>
+  <string name="wizard_start_from_scratch_description">Configure map layers and forms step by step.</string>
   <string name="wizard_start_copy_existing">Copy an existing survey</string>
-  <string name="wizard_start_copy_existing_description">Clone forms, map layer schemas, survey area, and purpose packs without data.</string>
+  <string name="wizard_start_copy_existing_description">Clone forms, map layer schemas, and survey area without data.</string>
   <string name="wizard_no_surveys_to_copy">No existing surveys available to copy.</string>
   <string name="wizard_copy_source_label">Source survey to copy</string>
   <string name="wizard_copy_source_supporting">Copies Forms, Map layer schemas, sample plot designs, and Purposes without copying previously collected records.</string>
@@ -154,7 +154,7 @@
   <string name="wizard_untitled">Untitled</string>
 
   <!-- Wizard step 6: Sharing. -->
-  <string name="wizard_sharing_subtitle">Review your survey's impact and export readiness, configure data sovereignty defaults, and invite collaborators.</string>
+  <string name="wizard_sharing_subtitle">Configure access, consent, and invite collaborators.</string>
   <string name="wizard_draft_mode_title">Starts in Draft mode</string>
   <!-- Badge of a survey that isn't published yet. -->
   <string name="wizard_draft_badge">Draft</string>

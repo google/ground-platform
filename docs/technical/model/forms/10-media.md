@@ -16,6 +16,9 @@
 
 # Media
 
+> **Note:** Some features described in this document are not in the current build; they are held out and tracked in #2768.
+
+
 ProtoForms provides first-class support for multi-media attachments in labels,
 hints, and select choices. Instead of ad-hoc `<value form="...">` tags, media
 resources are represented as strongly typed `MediaRef` messages.

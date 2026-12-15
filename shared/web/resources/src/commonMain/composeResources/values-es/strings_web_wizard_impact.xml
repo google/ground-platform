@@ -64,7 +64,7 @@
   <string name="wizard_step_sharing">Compartir</string>
 
   <!-- Wizard step 1: Overview. -->
-  <string name="wizard_overview_subtitle">Asigne un nombre a su encuesta, elija la organización que la realiza y elija cómo quiere empezar.</string>
+  <string name="wizard_overview_subtitle">Ponle nombre a tu encuesta y añade una descripción.</string>
   <string name="wizard_survey_identity">Identidad de la encuesta</string>
   <string name="wizard_validation_title_required">Ingrese un título para la encuesta para continuar.</string>
   <!-- Label of a required text field (* marks it required). -->
@@ -76,9 +76,9 @@
   <!-- Organization dropdown option for a survey not run by any organization. -->
   <string name="wizard_start_method_title">¿Cómo quiere empezar?</string>
   <string name="wizard_start_from_scratch">Crear una encuesta nueva</string>
-  <string name="wizard_start_from_scratch_description">Configure las capas de mapa y los formularios paso a paso o a partir de paquetes de propósitos.</string>
+  <string name="wizard_start_from_scratch_description">Configure las capas de mapa y los formularios paso a paso.</string>
   <string name="wizard_start_copy_existing">Copiar una encuesta existente</string>
-  <string name="wizard_start_copy_existing_description">Clone los formularios, los esquemas de las capas de mapa, el área de la encuesta y los paquetes de propósitos, sin los datos.</string>
+  <string name="wizard_start_copy_existing_description">Clone los formularios, los esquemas de las capas de mapa y el área de la encuesta, sin los datos.</string>
   <string name="wizard_no_surveys_to_copy">No hay encuestas existentes disponibles para copiar.</string>
   <string name="wizard_copy_source_label">Encuesta de origen que se copiará</string>
   <string name="wizard_copy_source_supporting">Copia los formularios, los esquemas de las capas de mapa, los diseños de parcelas de muestreo y los propósitos, sin copiar los registros recolectados anteriormente.</string>
@@ -150,7 +150,7 @@
   <string name="wizard_untitled">Sin título</string>
 
   <!-- Wizard step 6: Sharing. -->
-  <string name="wizard_sharing_subtitle">Revise la preparación de su encuesta para el impacto y la exportación, configure los valores predeterminados de soberanía de datos e invite a colaboradores.</string>
+  <string name="wizard_sharing_subtitle">Configura el acceso, el consentimiento e invita a colaboradores.</string>
   <string name="wizard_draft_mode_title">Comienza en modo borrador</string>
   <!-- Badge of a survey that isn't published yet. -->
   <string name="wizard_draft_badge">Borrador</string>

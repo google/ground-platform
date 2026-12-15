@@ -211,7 +211,6 @@ class MobileSurveyCardLayoutTest {
             listOf(current, other).forEach { survey ->
               SurveyListItemCard(
                 survey = survey,
-                organizationName = null,
                 onDownloadClick = {},
                 onRemoveClick = {},
                 onOpenSurveyClick = {},

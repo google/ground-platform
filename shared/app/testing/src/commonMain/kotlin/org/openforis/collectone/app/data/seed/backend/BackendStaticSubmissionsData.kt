@@ -32,7 +32,7 @@ object BackendStaticSubmissionsData {
       "00000032-8d62-5717-8074-f4917e0cd76d" -> emptyList()
       BackendStaticEntitiesData.GOOGLE_EARTH_SURVEY_ID -> emptyList()
       AllQuestionTypesShowcaseData.SURVEY_ID -> emptyList()
-      BackendStaticSurveyEditorData.ORGANIZATION_SHARED_SURVEY_ID ->
+      BackendStaticSurveyEditorData.MEKONG_DELTA_SURVEY_ID ->
         MekongDeltaSampleData.standaloneSubmissions()
       else -> defaultStandaloneSubmissions()
     }
@@ -67,7 +67,7 @@ object BackendStaticSubmissionsData {
         )
       BackendStaticEntitiesData.GOOGLE_EARTH_SURVEY_ID -> emptyList()
       AllQuestionTypesShowcaseData.SURVEY_ID -> emptyList()
-      BackendStaticSurveyEditorData.ORGANIZATION_SHARED_SURVEY_ID ->
+      BackendStaticSurveyEditorData.MEKONG_DELTA_SURVEY_ID ->
         MekongDeltaSampleData.submissionGeometries()
       else -> defaultSubmissionGeometries()
     }
@@ -275,7 +275,7 @@ object BackendStaticSubmissionsData {
               rectangle(west = 36.95027, south = -0.41963, east = 36.95237, north = -0.41765),
           ),
         )
-      BackendStaticSurveyEditorData.ORGANIZATION_SHARED_SURVEY_ID ->
+      BackendStaticSurveyEditorData.MEKONG_DELTA_SURVEY_ID ->
         MekongDeltaSampleData.submissionGeometries()
       else -> defaultSubmissionGeometries()
     }

@@ -35,7 +35,6 @@
   <string name="surveyeditor_read_only_archived">Utafiti huu umewekwa kumbukumbu. Ufungue upya ili kufanya mabadiliko.</string>
   <string name="surveyeditor_survey_area_required">Eneo la utafiti linahitajika.</string>
   <!-- Notice after removing the survey's organization. %1$s is the name of the general access option (e.g. Restricted). -->
-  <string name="surveyeditor_access_changed_no_organization">Ufikiaji wa jumla umebadilishwa kuwa "%1$s" kwa sababu utafiti haumo tena katika shirika.</string>
 
   <!-- Sharing: errors when inviting a person or accepting an invite. -->
   <string name="surveyeditor_invite_invalid_email">Weka anwani sahihi ya barua pepe.</string>
@@ -180,7 +179,7 @@
   <string name="surveyeditor_details_area_edit">Hariri eneo la utafiti</string>
   <string name="surveyeditor_details_area_required">Chagua au chora eneo la utafiti ili kuendelea.</string>
   <string name="surveyeditor_details_area_empty_title">Hakuna eneo la utafiti lililowekwa</string>
-  <string name="surveyeditor_details_area_empty_hint">Tafuta mahali, chora mpaka kwenye ramani, au pakia faili ya GeoJSON au KML.</string>
+  <string name="surveyeditor_details_area_empty_hint">Chora mpaka kwenye ramani au pakia faili ya GeoJSON au KML.</string>
   <string name="surveyeditor_details_area_set">Weka eneo la utafiti</string>
 
   <!-- Sharing pane. -->
@@ -198,12 +197,8 @@
   <string name="surveyeditor_sharing_data_access">Ufikiaji na mwonekano wa data</string>
   <string name="surveyeditor_sharing_add_by_email">Ongeza watu kwa barua pepe</string>
   <string name="surveyeditor_sharing_invite">Alika</string>
-  <string name="surveyeditor_sharing_org_managers">Wasimamizi wa shirika</string>
   <!-- %1$s is the organization name. -->
-  <string name="surveyeditor_sharing_org_managers_hint">Imerithiwa kutoka %1$s. Wasimamizi wanaweza kuhariri utafiti huu, kudhibiti kushiriki na kuhamisha data. Badilisha wanaosimamia shirika kwenye ukurasa wake wa Wanachama.</string>
-  <string name="surveyeditor_sharing_no_managers">Bado hakuna wasimamizi.</string>
   <!-- %1$s is the organization name. -->
-  <string name="surveyeditor_sharing_manager_of">Msimamizi wa %1$s</string>
   <string name="surveyeditor_sharing_share_link_title">Kiungo cha kushiriki na msimbo wa QR</string>
   <!-- Badge for a survey that is only reachable through its link. -->
   <string name="surveyeditor_sharing_badge_unlisted">Haijaorodheshwa</string>
@@ -221,7 +216,6 @@
   <!-- General access sliders: audience stops. -->
   <string name="surveyeditor_access_contributors_and_organizers">Wachangiaji na waratibu</string>
   <string name="surveyeditor_access_invited_people">Watu walioalikwa</string>
-  <string name="surveyeditor_access_anyone_in_organization">Mtu yeyote katika shirika lako</string>
   <string name="surveyeditor_access_anyone">Mtu yeyote</string>
   <string name="surveyeditor_access_who_can_view">Nani anaweza kuona data</string>
   <string name="surveyeditor_access_who_can_collect">Nani anaweza kukusanya data</string>
@@ -230,13 +224,9 @@
   <string name="surveyeditor_access_view_hint_contributors">Wakusanyaji data huona mawasilisho yao wenyewe pekee. Waratibu wa utafiti wanaweza kuona mawasilisho yote na utambulisho wa wachangiaji.</string>
   <string name="surveyeditor_access_view_hint_invited">Watu walioongezwa hapo juu wanaweza kuona vipengele vyote vya ramani, majibu, picha na midia nyingine iliyopakiwa. Ni waratibu wa utafiti pekee wanaoweza kuona utambulisho wa wachangiaji.</string>
   <!-- %1$s is the organization name. -->
-  <string name="surveyeditor_access_view_hint_organization">Mtu yeyote katika %1$s anaweza kuona vipengele vyote vya ramani, majibu, picha na midia nyingine iliyopakiwa. Ni waratibu wa utafiti pekee wanaoweza kuona utambulisho wa wachangiaji.</string>
-  <string name="surveyeditor_access_view_hint_organization_unset">Mtu yeyote katika shirika lako anaweza kuona vipengele vyote vya ramani, majibu, picha na midia nyingine iliyopakiwa. Chagua shirika katika Maelezo ya utafiti.</string>
   <string name="surveyeditor_access_view_hint_anyone">Mtu yeyote anaweza kuona vipengele vyote vya ramani, majibu, picha na midia nyingine iliyopakiwa. Ni waratibu wa utafiti pekee wanaoweza kuona utambulisho wa wachangiaji. Washiriki lazima wakubali ilani ya idhini kabla ya kukusanya data.</string>
   <string name="surveyeditor_access_collect_hint_invited">Ni watu walioongezwa hapo juu pekee wanaoweza kufungua utafiti huu na kukusanya data.</string>
   <!-- %1$s is the organization name (used twice). -->
-  <string name="surveyeditor_access_collect_hint_organization">Wanachama wa %1$s wanaweza kufungua utafiti huu na kukusanya data. Wasimamizi wa %1$s wanaweza pia kuhariri utafiti.</string>
-  <string name="surveyeditor_access_collect_hint_organization_unset">Wanachama wa shirika lako wanaweza kufungua utafiti huu na kukusanya data. Chagua shirika katika Maelezo ya utafiti.</string>
   <string name="surveyeditor_access_collect_hint_anyone">Mtu yeyote anaweza kufungua utafiti huu na kuwasilisha data.</string>
   <string name="surveyeditor_access_unlisted_option">Haijaorodheshwa (watu wenye kiungo au msimbo wa QR pekee)</string>
   <string name="surveyeditor_access_public_option">Wa umma (umeorodheshwa katika saraka ya tafiti)</string>

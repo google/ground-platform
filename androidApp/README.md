@@ -16,6 +16,9 @@
 
 # Collect One Android Application
 
+> **Note:** Some features described in this document are not in the current build; they are held out and tracked in #2768.
+
+
 This directory is the runnable Android application entry point (`APK` / `AAB`)
 for Collect One.
 

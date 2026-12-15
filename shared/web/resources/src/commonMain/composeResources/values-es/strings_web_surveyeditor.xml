@@ -35,7 +35,6 @@
   <string name="surveyeditor_read_only_archived">Esta encuesta está archivada. Vuelva a abrirla para hacer cambios.</string>
   <string name="surveyeditor_survey_area_required">El área de la encuesta es obligatoria.</string>
   <!-- Notice after removing the survey's organization. %1$s is the name of the general access option (e.g. Restricted). -->
-  <string name="surveyeditor_access_changed_no_organization">El acceso general se cambió a "%1$s" porque la encuesta ya no pertenece a una organización.</string>
 
   <!-- Sharing: errors when inviting a person or accepting an invite. -->
   <string name="surveyeditor_invite_invalid_email">Introduzca una dirección de correo electrónico válida.</string>
@@ -180,7 +179,7 @@
   <string name="surveyeditor_details_area_edit">Editar área de la encuesta</string>
   <string name="surveyeditor_details_area_required">Seleccione o dibuje un área de la encuesta para continuar.</string>
   <string name="surveyeditor_details_area_empty_title">No se definió el área de la encuesta</string>
-  <string name="surveyeditor_details_area_empty_hint">Busque un lugar, dibuje un límite en el mapa o suba un archivo GeoJSON o KML.</string>
+  <string name="surveyeditor_details_area_empty_hint">Dibuja un límite en el mapa o sube un archivo GeoJSON o KML.</string>
   <string name="surveyeditor_details_area_set">Definir área de la encuesta</string>
 
   <!-- Sharing pane. -->
@@ -198,12 +197,8 @@
   <string name="surveyeditor_sharing_data_access">Acceso y visibilidad de datos</string>
   <string name="surveyeditor_sharing_add_by_email">Añadir personas por correo electrónico</string>
   <string name="surveyeditor_sharing_invite">Invitar</string>
-  <string name="surveyeditor_sharing_org_managers">Administradores de la organización</string>
   <!-- %1$s is the organization name. -->
-  <string name="surveyeditor_sharing_org_managers_hint">Heredado de %1$s. Los administradores pueden editar esta encuesta, administrar el uso compartido y exportar datos. Cambie quién administra la organización desde su página Miembros.</string>
-  <string name="surveyeditor_sharing_no_managers">Todavía no hay administradores.</string>
   <!-- %1$s is the organization name. -->
-  <string name="surveyeditor_sharing_manager_of">Administrador de %1$s</string>
   <string name="surveyeditor_sharing_share_link_title">Compartir enlace y código QR</string>
   <!-- Badge for a survey that is only reachable through its link. -->
   <string name="surveyeditor_sharing_badge_unlisted">No listada</string>
@@ -221,7 +216,6 @@
   <!-- General access sliders: audience stops. -->
   <string name="surveyeditor_access_contributors_and_organizers">Colaboradores y organizadores</string>
   <string name="surveyeditor_access_invited_people">Personas invitadas</string>
-  <string name="surveyeditor_access_anyone_in_organization">Cualquier persona de su organización</string>
   <string name="surveyeditor_access_anyone">Cualquier persona</string>
   <string name="surveyeditor_access_who_can_view">Quién puede ver los datos</string>
   <string name="surveyeditor_access_who_can_collect">Quién puede recopilar datos</string>
@@ -230,13 +224,9 @@
   <string name="surveyeditor_access_view_hint_contributors">Los recolectores de datos solo ven sus propios envíos. Los organizadores de la encuesta pueden ver todos los envíos y la identidad de los colaboradores.</string>
   <string name="surveyeditor_access_view_hint_invited">Las personas añadidas arriba pueden ver todos los elementos del mapa, respuestas, fotos y otros archivos multimedia subidos. Solo los organizadores de la encuesta pueden ver la identidad de los colaboradores.</string>
   <!-- %1$s is the organization name. -->
-  <string name="surveyeditor_access_view_hint_organization">Cualquier persona de %1$s puede ver todos los elementos del mapa, respuestas, fotos y otros archivos multimedia subidos. Solo los organizadores de la encuesta pueden ver la identidad de los colaboradores.</string>
-  <string name="surveyeditor_access_view_hint_organization_unset">Cualquier persona de su organización puede ver todos los elementos del mapa, respuestas, fotos y otros archivos multimedia subidos. Elija una organización en Detalles de la encuesta.</string>
   <string name="surveyeditor_access_view_hint_anyone">Cualquier persona puede ver todos los elementos del mapa, respuestas, fotos y otros archivos multimedia subidos. Solo los organizadores de la encuesta pueden ver la identidad de los colaboradores. Los participantes deben aceptar un aviso de consentimiento antes de recopilar datos.</string>
   <string name="surveyeditor_access_collect_hint_invited">Solo las personas añadidas arriba pueden abrir esta encuesta y recopilar datos.</string>
   <!-- %1$s is the organization name (used twice). -->
-  <string name="surveyeditor_access_collect_hint_organization">Los miembros de %1$s pueden abrir esta encuesta y recopilar datos. Los administradores de %1$s también pueden editar la encuesta.</string>
-  <string name="surveyeditor_access_collect_hint_organization_unset">Los miembros de su organización pueden abrir esta encuesta y recopilar datos. Elija una organización en Detalles de la encuesta.</string>
   <string name="surveyeditor_access_collect_hint_anyone">Cualquier persona puede abrir esta encuesta y enviar datos.</string>
   <string name="surveyeditor_access_unlisted_option">No listada (solo personas con un enlace o código QR)</string>
   <string name="surveyeditor_access_public_option">Pública (aparece en el directorio de encuestas)</string>

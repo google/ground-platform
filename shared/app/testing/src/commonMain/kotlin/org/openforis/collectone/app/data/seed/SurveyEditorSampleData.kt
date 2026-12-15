@@ -25,7 +25,6 @@ import org.openforis.collectone.app.domain.model.editor.EntityRow
 import org.openforis.collectone.app.domain.model.editor.LayerStyle
 import org.openforis.collectone.app.domain.model.editor.PropertyType
 import org.openforis.collectone.app.domain.model.editor.RelevanceOperator
-import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
@@ -58,18 +57,15 @@ object SurveyEditorSamples {
 
   fun sharing() = SampleSurveyEditorData.kenyaSharing()
 
-  /** ID of the sample survey shared with everyone in its organization. */
-  const val ORGANIZATION_SHARED_SURVEY_ID: String =
-    SampleSurveyEditorData.ORGANIZATION_SHARED_SURVEY_ID
+  /** ID of the Mekong Delta sample survey, owned by another user who invited the signed-in one. */
+  const val MEKONG_DELTA_SURVEY_ID: String = SampleSurveyEditorData.MEKONG_DELTA_SURVEY_ID
 
   /**
-   * A minimal draft for [ORGANIZATION_SHARED_SURVEY_ID]: owned by a Mekong Mangrove Alliance member
-   * and open to everyone in that organization ([SharingPolicy.ORGANIZATION]).
+   * A minimal draft for [MEKONG_DELTA_SURVEY_ID]: owned by another user and shared with the
+   * signed-in user.
    */
-  fun organizationSharedDraft(): SurveyEditorDraft =
-    SampleSurveyEditorData.organizationSharedDraft(
-      SurveyEditorDraft.blank(ORGANIZATION_SHARED_SURVEY_ID)
-    )
+  fun mekongDeltaDraft(): SurveyEditorDraft =
+    SampleSurveyEditorData.mekongDeltaDraft(SurveyEditorDraft.blank(MEKONG_DELTA_SURVEY_ID))
 
   private fun square(lat: Double, lng: Double, d: Double) =
     listOf(

@@ -64,7 +64,7 @@
   <string name="wizard_step_sharing">ការចែករំលែក</string>
 
   <!-- Wizard step 1: Overview. -->
-  <string name="wizard_overview_subtitle">ដាក់ឈ្មោះការស្ទង់មតិរបស់អ្នក ជ្រើសរើសស្ថាប័នដែលដំណើរការវា និងជ្រើសរើសរបៀបដែលអ្នកចង់ចាប់ផ្តើម។</string>
+  <string name="wizard_overview_subtitle">ដាក់ឈ្មោះការស្ទង់មតិរបស់អ្នក ហើយបន្ថែមការពិពណ៌នា។</string>
   <string name="wizard_survey_identity">អត្តសញ្ញាណការស្ទង់មតិ</string>
   <string name="wizard_validation_title_required">បញ្ចូលចំណងជើងការស្ទង់មតិ ដើម្បីបន្ត។</string>
   <!-- Label of a required text field (* marks it required). -->
@@ -76,9 +76,9 @@
   <!-- Organization dropdown option for a survey not run by any organization. -->
   <string name="wizard_start_method_title">តើអ្នកចង់ចាប់ផ្តើមដោយរបៀបណា?</string>
   <string name="wizard_start_from_scratch">បង្កើតការស្ទង់មតិថ្មី</string>
-  <string name="wizard_start_from_scratch_description">កំណត់ស្រទាប់ផែនទី និងសំណុំបែបបទម្តងមួយជំហាន ឬពីកញ្ចប់គោលបំណង។</string>
+  <string name="wizard_start_from_scratch_description">កំណត់ស្រទាប់ផែនទី និងសំណុំបែបបទម្តងមួយជំហាន។</string>
   <string name="wizard_start_copy_existing">ចម្លងការស្ទង់មតិដែលមានស្រាប់</string>
-  <string name="wizard_start_copy_existing_description">ចម្លងសំណុំបែបបទ គ្រោងស្រទាប់ផែនទី តំបន់ស្ទង់មតិ និងកញ្ចប់គោលបំណង ដោយគ្មានទិន្នន័យ។</string>
+  <string name="wizard_start_copy_existing_description">ចម្លងសំណុំបែបបទ គ្រោងស្រទាប់ផែនទី និងតំបន់ស្ទង់មតិ ដោយគ្មានទិន្នន័យ។</string>
   <string name="wizard_no_surveys_to_copy">គ្មានការស្ទង់មតិដែលមានស្រាប់សម្រាប់ចម្លងទេ។</string>
   <string name="wizard_copy_source_label">ការស្ទង់មតិប្រភពដែលត្រូវចម្លង</string>
   <string name="wizard_copy_source_supporting">ចម្លងសំណុំបែបបទ គ្រោងស្រទាប់ផែនទី ការរចនាក្បាលដីសំណាក និងគោលបំណង ដោយមិនចម្លងកំណត់ត្រាដែលបានប្រមូលពីមុន។</string>
@@ -148,7 +148,7 @@
   <string name="wizard_untitled">គ្មានចំណងជើង</string>
 
   <!-- Wizard step 6: Sharing. -->
-  <string name="wizard_sharing_subtitle">ពិនិត្យការត្រៀមខ្លួនសម្រាប់ផលប៉ះពាល់ និងការនាំចេញនៃការស្ទង់មតិរបស់អ្នក កំណត់លំនាំដើមអធិបតេយ្យភាពទិន្នន័យ និងអញ្ជើញអ្នកសហការ។</string>
+  <string name="wizard_sharing_subtitle">កំណត់រចនាសម្ព័ន្ធការចូលប្រើ ការយល់ព្រម និងអញ្ជើញអ្នកសហការ។</string>
   <string name="wizard_draft_mode_title">ចាប់ផ្តើមក្នុងរបៀបសេចក្តីព្រាង</string>
   <!-- Badge of a survey that isn't published yet. -->
   <string name="wizard_draft_badge">សេចក្តីព្រាង</string>

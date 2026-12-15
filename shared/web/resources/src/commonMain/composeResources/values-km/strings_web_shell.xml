@@ -83,7 +83,7 @@
   <string name="web_personal_surveys">ការស្ទង់មតិផ្ទាល់ខ្លួន</string>
   <string name="web_surveys">ការស្ទង់មតិ</string>
   <!-- Surveys page header summary; %1$s is the survey count phrase (e.g. "3 surveys"), %2$s the organization count phrase (e.g. "2 organizations"). -->
-  <string name="web_search_surveys_placeholder">ស្វែងរកការស្ទង់មតិតាមឈ្មោះ ទីតាំង ឬស្ថាប័ន</string>
+  <string name="web_search_surveys_placeholder">ស្វែងរកការស្ទង់មតិតាមឈ្មោះ ឬទីតាំង</string>
   <string name="web_clear_search">សម្អាតការស្វែងរក</string>
   <string name="web_search_surveys">ស្វែងរកការស្ទង់មតិ</string>
   <string name="web_no_surveys_match_search">គ្មានការស្ទង់មតិត្រូវនឹងការស្វែងរករបស់អ្នកទេ។</string>
@@ -108,8 +108,8 @@
   <string name="web_entity_tab_history">ប្រវត្តិ</string>
   <string name="web_more_submission_actions">សកម្មភាពការដាក់ស្នើបន្ថែម</string>
   <string name="web_sign_in">ចូលគណនី</string>
-  <string name="web_sign_in_tagline">គូសផែនទីប្រព័ន្ធអេកូឡូស៊ី រចនាការស្ទង់មតិនៅវាល និងផ្ទៀងផ្ទាត់ការសង្កេតនៅទីតាំងជាមួយស្ថាប័នរបស់អ្នក។</string>
-  <string name="web_sign_in_description">ចូលគណនី ដើម្បីមើលការស្ទង់មតិ និងស្ថាប័នដែលបានចែករំលែកជាមួយគណនីរបស់អ្នក។</string>
+  <string name="web_sign_in_tagline">គូសផែនទីប្រព័ន្ធអេកូឡូស៊ី រចនាការស្ទង់មតិវាល និងផ្ទៀងផ្ទាត់ការសង្កេតលើដីជាមួយក្រុមរបស់អ្នក។</string>
+  <string name="web_sign_in_description">ចូលគណនីដើម្បីមើលការស្ទង់មតិដែលបានចែករំលែកជាមួយគណនីរបស់អ្នក។</string>
   <string name="web_signing_in">កំពុងចូលគណនី…</string>
   <string name="web_sign_in_with_google">ចូលដោយប្រើ Google</string>
   <string name="web_sign_in_google_accounts_only">បច្ចុប្បន្ន ការផ្ទៀងផ្ទាត់ត្រូវបានកំណត់ត្រឹមគណនី Google ប៉ុណ្ណោះ។</string>

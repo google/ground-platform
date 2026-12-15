@@ -16,6 +16,9 @@
 
 # Experimental Features
 
+> **Note:** Some features described in this document are not in the current build; they are held out and tracked in #2768.
+
+
 Tooling authors and runtime engines sometimes experiment with custom
 capabilities prior to formal standardization. In ProtoForms, such capabilities
 should be defined through standard Protocol Buffer extensibility mechanisms

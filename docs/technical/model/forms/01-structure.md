@@ -16,6 +16,9 @@
 
 # Structure
 
+> **Note:** Some features described in this document are not in the current build; they are held out and tracked in #2768.
+
+
 A ProtoForms definition is organized around a root `FormDef` message containing
 form-level metadata (`form_id`, `title`, `version`, `default_language`,
 `custom_extensions`, and `sort_order`) alongside two principal sub-messages:

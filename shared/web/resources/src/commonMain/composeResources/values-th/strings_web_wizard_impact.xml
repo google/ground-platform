@@ -64,7 +64,7 @@
   <string name="wizard_step_sharing">การแชร์</string>
 
   <!-- Wizard step 1: Overview. -->
-  <string name="wizard_overview_subtitle">ตั้งชื่อแบบสำรวจ เลือกองค์กรที่ดำเนินการ และเลือกวิธีที่คุณต้องการเริ่มต้น</string>
+  <string name="wizard_overview_subtitle">ตั้งชื่อแบบสำรวจของคุณและเพิ่มคำอธิบาย</string>
   <string name="wizard_survey_identity">ข้อมูลระบุแบบสำรวจ</string>
   <string name="wizard_validation_title_required">ป้อนชื่อแบบสำรวจเพื่อดำเนินการต่อ</string>
   <!-- Label of a required text field (* marks it required). -->
@@ -76,9 +76,9 @@
   <!-- Organization dropdown option for a survey not run by any organization. -->
   <string name="wizard_start_method_title">คุณต้องการเริ่มต้นอย่างไร</string>
   <string name="wizard_start_from_scratch">สร้างแบบสำรวจใหม่</string>
-  <string name="wizard_start_from_scratch_description">กำหนดค่าชั้นข้อมูลแผนที่และแบบฟอร์มทีละขั้นตอนหรือจากชุดวัตถุประสงค์</string>
+  <string name="wizard_start_from_scratch_description">กำหนดค่าชั้นข้อมูลแผนที่และแบบฟอร์มทีละขั้นตอน</string>
   <string name="wizard_start_copy_existing">คัดลอกแบบสำรวจที่มีอยู่</string>
-  <string name="wizard_start_copy_existing_description">โคลนแบบฟอร์ม สคีมาชั้นข้อมูลแผนที่ พื้นที่สำรวจ และชุดวัตถุประสงค์โดยไม่รวมข้อมูล</string>
+  <string name="wizard_start_copy_existing_description">โคลนแบบฟอร์ม สคีมาชั้นข้อมูลแผนที่ และพื้นที่สำรวจโดยไม่รวมข้อมูล</string>
   <string name="wizard_no_surveys_to_copy">ไม่มีแบบสำรวจที่คัดลอกได้</string>
   <string name="wizard_copy_source_label">แบบสำรวจต้นทางที่จะคัดลอก</string>
   <string name="wizard_copy_source_supporting">คัดลอกแบบฟอร์ม สคีมาชั้นข้อมูลแผนที่ การออกแบบแปลงตัวอย่าง และวัตถุประสงค์ โดยไม่คัดลอกระเบียนที่เก็บไว้ก่อนหน้า</string>
@@ -148,7 +148,7 @@
   <string name="wizard_untitled">ไม่มีชื่อ</string>
 
   <!-- Wizard step 6: Sharing. -->
-  <string name="wizard_sharing_subtitle">ตรวจสอบความพร้อมด้านผลกระทบและการส่งออกของแบบสำรวจ กำหนดค่าเริ่มต้นด้านอธิปไตยทางข้อมูล และเชิญผู้ทำงานร่วมกัน</string>
+  <string name="wizard_sharing_subtitle">กำหนดค่าการเข้าถึง ความยินยอม และเชิญผู้ทำงานร่วมกัน</string>
   <string name="wizard_draft_mode_title">เริ่มต้นในโหมดฉบับร่าง</string>
   <!-- Badge of a survey that isn't published yet. -->
   <string name="wizard_draft_badge">ฉบับร่าง</string>

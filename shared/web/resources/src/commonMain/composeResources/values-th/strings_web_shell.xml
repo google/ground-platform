@@ -83,7 +83,7 @@
   <string name="web_personal_surveys">แบบสำรวจส่วนตัว</string>
   <string name="web_surveys">แบบสำรวจ</string>
   <!-- Surveys page header summary; %1$s is the survey count phrase (e.g. "3 surveys"), %2$s the organization count phrase (e.g. "2 organizations"). -->
-  <string name="web_search_surveys_placeholder">ค้นหาแบบสำรวจตามชื่อ ตำแหน่ง หรือองค์กร</string>
+  <string name="web_search_surveys_placeholder">ค้นหาแบบสำรวจตามชื่อหรือตำแหน่ง</string>
   <string name="web_clear_search">ล้างการค้นหา</string>
   <string name="web_search_surveys">ค้นหาแบบสำรวจ</string>
   <string name="web_no_surveys_match_search">ไม่มีแบบสำรวจที่ตรงกับการค้นหาของคุณ</string>
@@ -108,8 +108,8 @@
   <string name="web_entity_tab_history">ประวัติ</string>
   <string name="web_more_submission_actions">การดำเนินการอื่นๆ สำหรับการส่งข้อมูล</string>
   <string name="web_sign_in">ลงชื่อเข้าใช้</string>
-  <string name="web_sign_in_tagline">ทำแผนที่ระบบนิเวศ ออกแบบแบบสำรวจภาคสนาม และตรวจสอบข้อมูลจากการสังเกตในพื้นที่ร่วมกับองค์กรของคุณ</string>
-  <string name="web_sign_in_description">ลงชื่อเข้าใช้เพื่อดูแบบสำรวจและองค์กรที่แชร์กับบัญชีของคุณ</string>
+  <string name="web_sign_in_tagline">ทำแผนที่ระบบนิเวศ ออกแบบแบบสำรวจภาคสนาม และตรวจสอบข้อมูลจากการสังเกตในพื้นที่ร่วมกับทีมของคุณ</string>
+  <string name="web_sign_in_description">ลงชื่อเข้าใช้เพื่อดูแบบสำรวจที่แชร์กับบัญชีของคุณ</string>
   <string name="web_signing_in">กำลังลงชื่อเข้าใช้…</string>
   <string name="web_sign_in_with_google">ลงชื่อเข้าใช้ด้วย Google</string>
   <string name="web_sign_in_google_accounts_only">ขณะนี้การตรวจสอบสิทธิ์รองรับเฉพาะบัญชี Google เท่านั้น</string>

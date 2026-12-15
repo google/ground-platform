@@ -16,6 +16,9 @@
 
 # Packages and Extensions
 
+> **Note:** Some features described in this document are not in the current build; they are held out and tracked in #2768.
+
+
 In Protocol Buffers, package declarations and typed imports replace XML
 namespaces to prevent naming collisions and manage modularity.
 

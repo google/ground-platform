@@ -167,6 +167,31 @@ class ProtoJsonUnitTest {
   }
 
   @Test
+  fun legacyRepeatValue_isSkipped_andTheOtherFieldsAreKept() {
+    val tree = """{"fields": {"dbh": {"scalarValue": {"doubleValue": 1.5}}}}"""
+    val repeat = """{"repeatValue": {"nodes": [$tree]}}"""
+    val species = """{"scalarValue": {"stringValue": "Adansonia digitata"}}"""
+    val slope = """{"scalarValue": {"int32Value": 4}}"""
+    val plot = """{"nodeValue": {"fields": {"trees": $repeat, "slope": $slope}}}"""
+    val expected =
+      buildRecordInstance(formId = "f", version = "1") {
+          string("species", "Adansonia digitata")
+          node("plot") { int32("slope", 4) }
+        }
+        .copy(metadata = null)
+
+    // Fields as an object, then as `key`/`value` entries.
+    val asObject = """{"fields": {"species": $species, "trees": $repeat, "plot": $plot}}"""
+    val asEntries =
+      """{"fields": [{"key": "species", "value": $species}, {"key": "trees", "value": $repeat},""" +
+        """ {"key": "plot", "value": $plot}]}"""
+    listOf(asObject, asEntries).forEach { data ->
+      val json = """{"formId": "f", "formVersion": "1", "data": $data}"""
+      assertEquals(expected, ProtoJsonSerializer.deserializeRecordInstance(json))
+    }
+  }
+
+  @Test
   fun testInvalidJsonThrowsIllegalArgumentException() {
     assertFailsWith<IllegalArgumentException> {
       ProtoJsonSerializer.deserializeFormDef("{not valid json")

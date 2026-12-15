@@ -126,8 +126,6 @@ data class SurveyMapDataState(
   val anchor: SurveyMapAnchor = SurveyMapAnchor.DEFAULT,
   /** The active survey's location label (e.g. `"Nyeri County, Kenya"`), for place search. */
   val surveyLocationLabel: String = "",
-  /** Name of the active survey's organization (never the synthetic `"All users"` one). */
-  val activeSurveyOrganizationName: String? = null,
   /** The survey's map layers, styled with the published Survey editor draft (if any). */
   val mapLayers: List<MapLayerItem> = emptyList(),
   /** All map features in the active survey. */

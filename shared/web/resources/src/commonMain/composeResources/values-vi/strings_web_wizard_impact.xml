@@ -64,7 +64,7 @@
   <string name="wizard_step_sharing">Chia sẻ</string>
 
   <!-- Wizard step 1: Overview. -->
-  <string name="wizard_overview_subtitle">Đặt tên cho khảo sát, chọn tổ chức thực hiện và chọn cách bạn muốn bắt đầu.</string>
+  <string name="wizard_overview_subtitle">Đặt tên cho khảo sát của bạn và thêm mô tả.</string>
   <string name="wizard_survey_identity">Thông tin nhận dạng khảo sát</string>
   <string name="wizard_validation_title_required">Nhập tiêu đề khảo sát để tiếp tục.</string>
   <!-- Label of a required text field (* marks it required). -->
@@ -76,9 +76,9 @@
   <!-- Organization dropdown option for a survey not run by any organization. -->
   <string name="wizard_start_method_title">Bạn muốn bắt đầu như thế nào?</string>
   <string name="wizard_start_from_scratch">Xây dựng khảo sát mới</string>
-  <string name="wizard_start_from_scratch_description">Cấu hình lớp bản đồ và biểu mẫu theo từng bước hoặc từ các gói mục đích.</string>
+  <string name="wizard_start_from_scratch_description">Cấu hình lớp bản đồ và biểu mẫu theo từng bước.</string>
   <string name="wizard_start_copy_existing">Sao chép khảo sát hiện có</string>
-  <string name="wizard_start_copy_existing_description">Sao chép biểu mẫu, lược đồ lớp bản đồ, khu vực khảo sát và gói mục đích mà không kèm dữ liệu.</string>
+  <string name="wizard_start_copy_existing_description">Sao chép biểu mẫu, lược đồ lớp bản đồ và khu vực khảo sát mà không kèm dữ liệu.</string>
   <string name="wizard_no_surveys_to_copy">Không có khảo sát hiện có nào để sao chép.</string>
   <string name="wizard_copy_source_label">Khảo sát nguồn để sao chép</string>
   <string name="wizard_copy_source_supporting">Sao chép Biểu mẫu, lược đồ Lớp bản đồ, thiết kế lô mẫu và Mục đích mà không sao chép các bản ghi đã thu thập trước đó.</string>
@@ -148,7 +148,7 @@
   <string name="wizard_untitled">Chưa đặt tên</string>
 
   <!-- Wizard step 6: Sharing. -->
-  <string name="wizard_sharing_subtitle">Xem lại mức độ sẵn sàng về tác động và xuất dữ liệu của khảo sát, cấu hình mặc định về chủ quyền dữ liệu và mời cộng tác viên.</string>
+  <string name="wizard_sharing_subtitle">Cấu hình quyền truy cập, sự đồng ý và mời cộng tác viên.</string>
   <string name="wizard_draft_mode_title">Bắt đầu ở chế độ Bản nháp</string>
   <!-- Badge of a survey that isn't published yet. -->
   <string name="wizard_draft_badge">Bản nháp</string>

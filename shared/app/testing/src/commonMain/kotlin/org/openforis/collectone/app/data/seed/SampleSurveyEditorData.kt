@@ -24,20 +24,19 @@ import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
  * and into the Kotlin gRPC backend service).
  */
 object SampleSurveyEditorData {
-  const val ORGANIZATION_SHARED_SURVEY_ID: String =
-    BackendStaticSurveyEditorData.ORGANIZATION_SHARED_SURVEY_ID
+  const val MEKONG_DELTA_SURVEY_ID: String = BackendStaticSurveyEditorData.MEKONG_DELTA_SURVEY_ID
 
   fun kenyaCoffeeDraft(derived: SurveyEditorDraft): SurveyEditorDraft =
     BackendStaticSurveyEditorData.kenyaCoffeeDraft(derived)
 
-  fun organizationSharedDraft(derived: SurveyEditorDraft): SurveyEditorDraft =
-    BackendStaticSurveyEditorData.organizationSharedDraft(derived)
+  fun mekongDeltaDraft(derived: SurveyEditorDraft): SurveyEditorDraft =
+    BackendStaticSurveyEditorData.mekongDeltaDraft(derived)
 
   fun kenyaSurveyArea(): SurveyArea = BackendStaticSurveyEditorData.kenyaSurveyArea()
 
   fun kenyaSharing(): SharingSettings = BackendStaticSurveyEditorData.kenyaSharing()
 
-  fun organizationSharing(): SharingSettings = BackendStaticSurveyEditorData.organizationSharing()
+  fun mekongDeltaSharing(): SharingSettings = BackendStaticSurveyEditorData.mekongDeltaSharing()
 
   fun farmers(): EntityDataset = BackendStaticSurveyEditorData.farmers()
 

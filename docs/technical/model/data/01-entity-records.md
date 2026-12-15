@@ -16,6 +16,9 @@
 
 # Entity Records
 
+> **Note:** Some features described in this document are not in the current build; they are held out and tracked in #2768.
+
+
 `EntityRecord` (defined in `entity_record.proto`) represents a persistent,
 versioned entity instance within an Entity Dataset (`EntityDatasetDef`).
 

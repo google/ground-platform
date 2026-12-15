@@ -46,8 +46,8 @@ class WizardTextTest {
     )
     assertEquals(
       listOf(
-        "Configure map layers and forms step by step or from purpose packs.",
-        "Clone forms, map layer schemas, survey area, and purpose packs without data.",
+        "Configure map layers and forms step by step.",
+        "Clone forms, map layer schemas, and survey area without data.",
       ),
       english(WizardStartMethod.entries.map { it.descriptionRes }),
     )

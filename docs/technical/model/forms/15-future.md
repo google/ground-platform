@@ -16,6 +16,9 @@
 
 # Future Roadmap
 
+> **Note:** Some features described in this document are not in the current build; they are held out and tracked in #2768.
+
+
 The ProtoForms specification is designed to bridge mobile data collection with
 modern distributed cloud infrastructure. Key areas of ongoing development and
 future standardization include:

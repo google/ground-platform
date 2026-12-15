@@ -16,6 +16,9 @@
 
 # Engineering Onboarding Guide
 
+> **Note:** Some features described in this document are not in the current build; they are held out and tracked in #2768.
+
+
 **TL;DR**: **Open Foris Collect One** ("Collect One") is an open-source, map-first survey, satellite visual interpretation, and offline field data collection platform built with **Kotlin Multiplatform**, **Compose Multiplatform**, **Protocol Buffers (ProtoForms / ODK XForms)**, **gRPC-Web**, and **Cloud Spanner**. Developed as open source by volunteers at Google to be maintained by the **Food and Agriculture Organization of the United Nations (FAO)** under the Open Foris initiative, Collect One unifies the capabilities of **Open Foris Ground** and **Collect Earth Online (CEO)** into a single codebase spanning Web, Android, iOS, Google Earth KML balloons, and a stateless cloud backend.
 
 ## Required Background Knowledge

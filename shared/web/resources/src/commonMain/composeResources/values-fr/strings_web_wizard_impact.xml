@@ -64,7 +64,7 @@
   <string name="wizard_step_sharing">Partage</string>
 
   <!-- Wizard step 1: Overview. -->
-  <string name="wizard_overview_subtitle">Nommez votre enquête, choisissez l’organisation qui la mène et choisissez comment démarrer.</string>
+  <string name="wizard_overview_subtitle">Nommez votre enquête et ajoutez une description.</string>
   <string name="wizard_survey_identity">Identité de l’enquête</string>
   <string name="wizard_validation_title_required">Saisissez un titre d’enquête pour continuer.</string>
   <!-- Label of a required text field (* marks it required). -->
@@ -76,9 +76,9 @@
   <!-- Organization dropdown option for a survey not run by any organization. -->
   <string name="wizard_start_method_title">Comment souhaitez-vous commencer ?</string>
   <string name="wizard_start_from_scratch">Créer une nouvelle enquête</string>
-  <string name="wizard_start_from_scratch_description">Configurez les couches cartographiques et les formulaires étape par étape ou à partir de packs de finalités.</string>
+  <string name="wizard_start_from_scratch_description">Configurez les couches cartographiques et les formulaires étape par étape.</string>
   <string name="wizard_start_copy_existing">Copier une enquête existante</string>
-  <string name="wizard_start_copy_existing_description">Dupliquez les formulaires, les schémas de couches cartographiques, la zone d’enquête et les packs de finalités, sans les données.</string>
+  <string name="wizard_start_copy_existing_description">Dupliquez les formulaires, les schémas de couches cartographiques et la zone d’enquête, sans les données.</string>
   <string name="wizard_no_surveys_to_copy">Aucune enquête existante à copier.</string>
   <string name="wizard_copy_source_label">Enquête source à copier</string>
   <string name="wizard_copy_source_supporting">Copie les formulaires, les schémas de couches cartographiques, les plans de placettes d’échantillonnage et les finalités, sans copier les enregistrements déjà collectés.</string>
@@ -150,7 +150,7 @@
   <string name="wizard_untitled">Sans titre</string>
 
   <!-- Wizard step 6: Sharing. -->
-  <string name="wizard_sharing_subtitle">Vérifiez l’état de préparation de votre enquête pour l’impact et l’export, configurez les paramètres par défaut de souveraineté des données et invitez des collaborateurs.</string>
+  <string name="wizard_sharing_subtitle">Configurez l'accès, le consentement et invitez des collaborateurs.</string>
   <string name="wizard_draft_mode_title">Démarre en mode Brouillon</string>
   <!-- Badge of a survey that isn't published yet. -->
   <string name="wizard_draft_badge">Brouillon</string>

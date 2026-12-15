@@ -83,7 +83,7 @@
   <string name="web_personal_surveys">ແບບສຳຫຼວດສ່ວນຕົວ</string>
   <string name="web_surveys">ແບບສຳຫຼວດ</string>
   <!-- Surveys page header summary; %1$s is the survey count phrase (e.g. "3 surveys"), %2$s the organization count phrase (e.g. "2 organizations"). -->
-  <string name="web_search_surveys_placeholder">ຊອກຫາແບບສຳຫຼວດຕາມຊື່, ສະຖານທີ່ ຫຼື ອົງກອນ</string>
+  <string name="web_search_surveys_placeholder">ຄົ້ນຫາແບບສຳຫຼວດຕາມຊື່ ຫຼື ສະຖານທີ່</string>
   <string name="web_clear_search">ລ້າງການຊອກຫາ</string>
   <string name="web_search_surveys">ຊອກຫາແບບສຳຫຼວດ</string>
   <string name="web_no_surveys_match_search">ບໍ່ມີແບບສຳຫຼວດທີ່ກົງກັບການຊອກຫາຂອງທ່ານ.</string>
@@ -108,8 +108,8 @@
   <string name="web_entity_tab_history">ປະຫວັດ</string>
   <string name="web_more_submission_actions">ການດຳເນີນການເພີ່ມເຕີມສຳລັບການສົ່ງຂໍ້ມູນ</string>
   <string name="web_sign_in">ເຂົ້າລະບົບ</string>
-  <string name="web_sign_in_tagline">ທຳແຜນທີ່ລະບົບນິເວດ, ອອກແບບແບບສຳຫຼວດພາກສະໜາມ ແລະ ຢັ້ງຢືນຂໍ້ມູນສັງເກດການພາກພື້ນດິນຮ່ວມກັບອົງກອນຂອງທ່ານ.</string>
-  <string name="web_sign_in_description">ເຂົ້າລະບົບເພື່ອເບິ່ງແບບສຳຫຼວດ ແລະ ອົງກອນທີ່ແບ່ງປັນກັບບັນຊີຂອງທ່ານ.</string>
+  <string name="web_sign_in_tagline">ສ້າງແຜນທີ່ລະບົບນິເວດ, ອອກແບບການສຳຫຼວດພາກສະໜາມ ແລະ ຢັ້ງຢືນການສັງເກດພາກພື້ນດິນຮ່ວມກັບທີມຂອງທ່ານ.</string>
+  <string name="web_sign_in_description">ເຂົ້າສູ່ລະບົບເພື່ອເບິ່ງແບບສຳຫຼວດທີ່ແຊຣ໌ກັບບັນຊີຂອງທ່ານ.</string>
   <string name="web_signing_in">ກຳລັງເຂົ້າລະບົບ…</string>
   <string name="web_sign_in_with_google">ເຂົ້າລະບົບດ້ວຍ Google</string>
   <string name="web_sign_in_google_accounts_only">ປັດຈຸບັນການຢືນຢັນຕົວຕົນຈຳກັດສະເພາະບັນຊີ Google ເທົ່ານັ້ນ.</string>

@@ -24,18 +24,16 @@ import org.openforis.collectone.app.domain.model.editor.withDataset
 import org.openforis.collectone.app.domain.model.editor.withDatasetsSyncedToForm
 import org.openforis.collectone.app.domain.model.editor.withForm
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftDatasets
-import org.openforis.collectone.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
 
 /**
  * Mutable working copy of a Survey editor draft for one edit, mirroring the draft's fields plus the
- * editor's selected [section] and [organizationNotice]. See [SurveyDraftSession.edit].
+ * editor's selected [section]. See [SurveyDraftSession.edit].
  */
 internal class SurveyDraftEdits(
   draft: SurveyEditorDraft,
   section: SurveyEditorSection,
-  organizationNotice: SurveyDraftNotice?,
   /** Starting names of the items this edit creates, in the language the editor shows. */
   val defaultNames: EditorDefaultNames = EditorDefaultNames.ENGLISH,
 ) {
@@ -44,7 +42,6 @@ internal class SurveyDraftEdits(
   var forms: List<SurveyEditorForm> = draft.forms
   var datasets: List<EntityDataset> = draft.datasets
   var section: SurveyEditorSection = section
-  var organizationNotice: SurveyDraftNotice? = organizationNotice
   var nextId = draft.nextKeyId
 
   fun newKey(prefix: String) = "$prefix${nextId++}"
@@ -60,7 +57,7 @@ internal class SurveyDraftEdits(
 
   fun dataset(key: String): EntityDataset? = datasets.firstOrNull { it.key == key }
 
-  /** Replaces the working copy's draft with [draft], keeping the section and notice. */
+  /** Replaces the working copy's draft with [draft], keeping the section. */
   fun setDraft(draft: SurveyEditorDraft) {
     details = draft.details
     sharing = draft.sharing

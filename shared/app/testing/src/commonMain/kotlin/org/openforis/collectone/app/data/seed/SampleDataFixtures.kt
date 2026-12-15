@@ -43,8 +43,7 @@ fun LocalStoreTransaction.writeSampleData() {
     val customSharing =
       when (surveyId) {
         SampleSurveysData.DEFAULT_ACTIVE_SURVEY_ID -> SampleSurveyEditorData.kenyaSharing()
-        SampleSurveyEditorData.ORGANIZATION_SHARED_SURVEY_ID ->
-          SampleSurveyEditorData.organizationSharing()
+        SampleSurveyEditorData.MEKONG_DELTA_SURVEY_ID -> SampleSurveyEditorData.mekongDeltaSharing()
         else -> null
       }
     putSurveyConfig(
@@ -66,9 +65,9 @@ fun LocalStoreTransaction.writeSampleData() {
     ),
   )
   putSurveyEditorDraft(
-    SampleSurveyEditorData.ORGANIZATION_SHARED_SURVEY_ID,
-    SampleSurveyEditorData.organizationSharedDraft(
-      deriveEditorDraft(SampleSurveyEditorData.ORGANIZATION_SHARED_SURVEY_ID)
+    SampleSurveyEditorData.MEKONG_DELTA_SURVEY_ID,
+    SampleSurveyEditorData.mekongDeltaDraft(
+      deriveEditorDraft(SampleSurveyEditorData.MEKONG_DELTA_SURVEY_ID)
     ),
   )
   putMutations(SampleMutationsData.defaultMutations())

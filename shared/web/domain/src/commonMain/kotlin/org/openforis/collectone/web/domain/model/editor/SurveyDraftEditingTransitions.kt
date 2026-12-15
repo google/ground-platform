@@ -25,8 +25,8 @@ import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
  */
 object SurveyDraftEditingTransitions {
   /**
-   * Applies [transform] to the draft, section, and notice of [session], freezing the opened
-   * snapshot on the first edit. Returns [session] unchanged if read-only or nothing changed.
+   * Applies [transform] to the draft and section of [session], freezing the opened snapshot on the
+   * first edit. Returns [session] unchanged if read-only or nothing changed.
    */
   fun commitEdit(
     session: SurveyDraftEditingSession,
@@ -36,18 +36,15 @@ object SurveyDraftEditingTransitions {
     if (session.isReadOnly(active)) return session
     val before = session.draft(active)
     val openedBefore = session.opened(active)
-    val edit = transform(SurveyDraftEdit(before, session.section, session.notice))
+    val edit = transform(SurveyDraftEdit(before, session.section))
     val after = edit.draft
-    if (after == before && edit.section == session.section && edit.notice == session.notice) {
-      return session
-    }
+    if (after == before && edit.section == session.section) return session
     return session.copy(
       surveyId = session.surveyId(active),
       opened = openedBefore,
       draft = after,
       isPromptingWorkingCopy = false,
       section = edit.section,
-      notice = edit.notice,
     )
   }
 

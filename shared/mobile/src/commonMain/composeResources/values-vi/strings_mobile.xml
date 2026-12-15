@@ -79,7 +79,6 @@
   <!-- Bytes in a database row. %1$d = size in bytes, %2$s = the first bytes as hexadecimal. -->
   <string name="mobile_debug_bytes_cell">%1$d byte: %2$s</string>
   <!-- Confirmation after opening the project website. %1$s: website URL. -->
-  <string name="mobile_settings_opened_website">Đã mở %1$s</string>
 
   <!-- Download survey screen -->
   <string name="mobile_download_survey_title">Tải xuống khảo sát</string>
@@ -178,14 +177,9 @@
 
   <!-- Main survey screen: straight-line navigation (wayfinding) banner -->
   <!-- Navigation target type pill. %1$s: map feature type (e.g. "Plot"). -->
-  <string name="mobile_wayfinding_entity">Dẫn đường đến %1$s</string>
   <!-- Navigation target type pill when navigating to a place found by search. -->
-  <string name="mobile_wayfinding_place">Dẫn đường đến địa điểm</string>
   <!-- Navigation target type pill when navigating to a form submission. -->
-  <string name="mobile_wayfinding_submission">Dẫn đường đến bài gửi</string>
-  <string name="mobile_walk_closer_content_description">Mô phỏng đi bộ lại gần mục tiêu</string>
   <!-- Demo button that simulates walking closer to the navigation target. -->
-  <string name="mobile_walk_closer">Đi lại gần</string>
 
   <!-- Main survey screen: basemap / layers sheet -->
   <string name="mobile_basemap_title">Bản đồ nền</string>
@@ -232,9 +226,7 @@
   <!-- Accessibility description of the button that removes the map feature filter from Uploads. -->
   <string name="mobile_uploads_show_all_features">Hiển thị mục tải lên của tất cả đối tượng bản đồ</string>
   <!-- Button that retries a failed upload. -->
-  <string name="mobile_retry">Thử lại</string>
   <!-- Button that uploads a pending change now. -->
-  <string name="mobile_upload">Tải lên</string>
 
   <!-- Downloaded surveys screen -->
   <string name="mobile_downloaded_surveys_title">Khảo sát đã tải xuống</string>
@@ -311,9 +303,9 @@
   <!-- Button that resumes saving a paused layer of a saved area. -->
   <string name="mobile_resume">Tiếp tục</string>
   <!-- Notice in the mobile app in a web browser, where saving map areas is only simulated. -->
-  <string name="mobile_offline_area_simulated_notice">Tải xuống mô phỏng. Bản đồ ngoại tuyến chỉ hoạt động trong ứng dụng Android và iOS.</string>
+  <string name="mobile_offline_area_simulated_notice">Tải xuống mô phỏng. Bản đồ ngoại tuyến chỉ hoạt động trong ứng dụng Android.</string>
   <!-- Banner on Offline maps in the mobile app in a web browser, where saving map areas is only simulated. -->
-  <string name="mobile_offline_maps_simulated_banner">Tải xuống ở đây chỉ là mô phỏng: không có hình ảnh nào được lưu và tên khu vực chỉ là tên mẫu. Để dùng bản đồ khi không có internet, hãy lưu khu vực trong ứng dụng Android hoặc iOS.</string>
+  <string name="mobile_offline_maps_simulated_banner">Tải xuống ở đây chỉ là mô phỏng: không có hình ảnh nào được lưu và tên khu vực chỉ là tên mẫu. Để dùng bản đồ khi không có internet, hãy lưu khu vực trong ứng dụng Android.</string>
   <!-- Label on a saved area or layer that was only simulated (mobile app in a web browser). -->
   <string name="mobile_offline_maps_simulated_label">Mô phỏng</string>
   <!-- Empty state of Offline maps when no area is saved. -->

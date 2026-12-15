@@ -45,13 +45,10 @@ Hosting has to send the same headers.
 | :--- | :--- | :--- |
 | Every path of both sites, except the overrides below | App policy | App policy |
 | `/debug`, `/debug/**` (web console site) | Server debug pages policy | App policy |
-| `/balloon/**` (web console site) | Balloon form policy | Balloon form policy |
-| `/balloon-auth.html` (web console site) | Its own header, plus the `<meta>` policy in the page | App policy |
 
 The app policy is on every path, not only on pages, because hosting serves
 `index.html` for any path that has no file. It is the first entry of
-`hosting.headers`, and the entries for `/debug`, `/debug/**`, `/balloon/**`, and
-`/balloon-auth.html` come after it: when several entries set the same header for
+`hosting.headers`, and the entries for `/debug` and `/debug/**` come after it: when several entries set the same header for
 a path, Firebase Hosting sends the value of the last one. Keep that order. After
 a deployment, check it with
 `curl -sI https://<site>/balloon/balloon-form.html | grep -i content-security`,
@@ -119,7 +116,7 @@ https://fonts.gstatic.com; img-src 'self' data: blob:; style-src 'self'
 'unsafe-inline'; font-src 'self' data:; media-src 'none'; frame-src 'none';
 worker-src 'none'`.
 
-### Sign-In Page for Google Earth (`/balloon-auth.html`)
+### Sign-In Page for Google Earth
 
 Unchanged: `webApp/firebase.json` sends `Content-Security-Policy:
 frame-ancestors 'none'; base-uri 'none'; object-src 'none'` alongside
@@ -179,8 +176,7 @@ To enforce them:
     then has to write that origin too.
 2.  Before that, use a real deployment with the browser console open (sign in
     and out with Google, switch basemaps,
-    attach and view media, export a PDF, open a balloon form in
-    Google Earth) and add what the report-only policy logs.
+    attach and view media, export a PDF) and add what the report-only policy logs.
 
 `style-src` stays report-only because it needs `'unsafe-inline'` for now, which
 adds little when enforced; `img-src`, `font-src`, `media-src` and
@@ -196,9 +192,8 @@ header once a deployment confirms it.
     `connect-src` in its own copy of `firebase.json`.
 -   **A new script**: put it in a file next to the page (or in a shared
     `wasmJsMain/resources` directory the build copies) and load it with
-    `<script src>`. On App policy and Balloon form policy pages, inline
-    `<script>` blocks, `on…` attributes, and `eval` don't run (`/balloon-auth.html`
-    and `/debug` / `/debug/**` are the only explicit exceptions).
+    `<script src>`. On App policy pages, inline
+    `<script>` blocks, `on…` attributes, and `eval` don't run.
 -   **Checking a change**: the integration tests
     ([`e2eTests/`](../../../e2eTests/README.md)) serve the apps with the headers
     of `firebase.json`. A test fails when the enforced policy blocked

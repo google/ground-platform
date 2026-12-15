@@ -35,7 +35,6 @@
   <string name="surveyeditor_read_only_archived">ແບບສຳຫຼວດນີ້ຖືກຈັດເກັບແລ້ວ. ເປີດຄືນເພື່ອແກ້ໄຂ.</string>
   <string name="surveyeditor_survey_area_required">ຈຳເປັນຕ້ອງມີພື້ນທີ່ສຳຫຼວດ.</string>
   <!-- Notice after removing the survey's organization. %1$s is the name of the general access option (e.g. Restricted). -->
-  <string name="surveyeditor_access_changed_no_organization">ການເຂົ້າເຖິງທົ່ວໄປຖືກປ່ຽນເປັນ “%1$s” ເນື່ອງຈາກແບບສຳຫຼວດບໍ່ໄດ້ຂຶ້ນກັບອົງກອນໃດອີກແລ້ວ.</string>
 
   <!-- Sharing: errors when inviting a person or accepting an invite. -->
   <string name="surveyeditor_invite_invalid_email">ປ້ອນທີ່ຢູ່ອີເມວທີ່ຖືກຕ້ອງ.</string>
@@ -177,7 +176,7 @@
   <string name="surveyeditor_details_area_edit">ແກ້ໄຂພື້ນທີ່ສຳຫຼວດ</string>
   <string name="surveyeditor_details_area_required">ເລືອກ ຫຼື ແຕ້ມພື້ນທີ່ສຳຫຼວດເພື່ອສືບຕໍ່.</string>
   <string name="surveyeditor_details_area_empty_title">ຍັງບໍ່ໄດ້ກຳນົດພື້ນທີ່ສຳຫຼວດ</string>
-  <string name="surveyeditor_details_area_empty_hint">ຊອກຫາສະຖານທີ່, ແຕ້ມເສັ້ນຂອບເຂດໃນແຜນທີ່, ຫຼື ອັບໂຫຼດໄຟລ໌ GeoJSON ຫຼື KML.</string>
+  <string name="surveyeditor_details_area_empty_hint">ແຕ້ມເສັ້ນຂອບເຂດໃນແຜນທີ່ ຫຼື ອັບໂຫຼດໄຟລ໌ GeoJSON ຫຼື KML.</string>
   <string name="surveyeditor_details_area_set">ກຳນົດພື້ນທີ່ສຳຫຼວດ</string>
 
   <!-- Sharing pane. -->
@@ -195,12 +194,8 @@
   <string name="surveyeditor_sharing_data_access">ການເຂົ້າເຖິງ ແລະ ການເບິ່ງເຫັນຂໍ້ມູນ</string>
   <string name="surveyeditor_sharing_add_by_email">ເພີ່ມບຸກຄົນດ້ວຍອີເມວ</string>
   <string name="surveyeditor_sharing_invite">ເຊີນ</string>
-  <string name="surveyeditor_sharing_org_managers">ຜູ້ຈັດການອົງກອນ</string>
   <!-- %1$s is the organization name. -->
-  <string name="surveyeditor_sharing_org_managers_hint">ສືບທອດມາຈາກ %1$s. ຜູ້ຈັດການສາມາດແກ້ໄຂແບບສຳຫຼວດນີ້, ຈັດການການແບ່ງປັນ ແລະ ສົ່ງອອກຂໍ້ມູນ. ປ່ຽນຜູ້ຈັດການອົງກອນໄດ້ຈາກໜ້າ ສະມາຊິກ ຂອງອົງກອນ.</string>
-  <string name="surveyeditor_sharing_no_managers">ຍັງບໍ່ມີຜູ້ຈັດການ.</string>
   <!-- %1$s is the organization name. -->
-  <string name="surveyeditor_sharing_manager_of">ຜູ້ຈັດການຂອງ %1$s</string>
   <string name="surveyeditor_sharing_share_link_title">ລິ້ງແບ່ງປັນ ແລະ QR code</string>
   <!-- Badge for a survey that is only reachable through its link. -->
   <string name="surveyeditor_sharing_badge_unlisted">ບໍ່ສະແດງໃນລາຍການ</string>
@@ -218,7 +213,6 @@
   <!-- General access sliders: audience stops. -->
   <string name="surveyeditor_access_contributors_and_organizers">ຜູ້ປະກອບສ່ວນ ແລະ ຜູ້ຈັດການ</string>
   <string name="surveyeditor_access_invited_people">ຜູ້ທີ່ໄດ້ຮັບເຊີນ</string>
-  <string name="surveyeditor_access_anyone_in_organization">ທຸກຄົນໃນອົງກອນຂອງທ່ານ</string>
   <string name="surveyeditor_access_anyone">ທຸກຄົນ</string>
   <string name="surveyeditor_access_who_can_view">ໃຜສາມາດເບິ່ງຂໍ້ມູນ</string>
   <string name="surveyeditor_access_who_can_collect">ໃຜສາມາດເກັບຂໍ້ມູນ</string>
@@ -227,13 +221,9 @@
   <string name="surveyeditor_access_view_hint_contributors">ຜູ້ເກັບຂໍ້ມູນເຫັນສະເພາະການສົ່ງຂໍ້ມູນຂອງຕົນເອງ. ຜູ້ຈັດການແບບສຳຫຼວດສາມາດເບິ່ງການສົ່ງຂໍ້ມູນທັງໝົດ ແລະ ຕົວຕົນຂອງຜູ້ປະກອບສ່ວນ.</string>
   <string name="surveyeditor_access_view_hint_invited">ບຸກຄົນທີ່ເພີ່ມໄວ້ຂ້າງເທິງສາມາດເບິ່ງອົງປະກອບແຜນທີ່, ຄຳຕອບ, ຮູບພາບ ແລະ ສື່ອື່ນໆທີ່ອັບໂຫຼດທັງໝົດ. ສະເພາະຜູ້ຈັດການແບບສຳຫຼວດເທົ່ານັ້ນທີ່ສາມາດເບິ່ງຕົວຕົນຂອງຜູ້ປະກອບສ່ວນ.</string>
   <!-- %1$s is the organization name. -->
-  <string name="surveyeditor_access_view_hint_organization">ທຸກຄົນໃນ %1$s ສາມາດເບິ່ງອົງປະກອບແຜນທີ່, ຄຳຕອບ, ຮູບພາບ ແລະ ສື່ອື່ນໆທີ່ອັບໂຫຼດທັງໝົດ. ສະເພາະຜູ້ຈັດການແບບສຳຫຼວດເທົ່ານັ້ນທີ່ສາມາດເບິ່ງຕົວຕົນຂອງຜູ້ປະກອບສ່ວນ.</string>
-  <string name="surveyeditor_access_view_hint_organization_unset">ທຸກຄົນໃນອົງກອນຂອງທ່ານສາມາດເບິ່ງອົງປະກອບແຜນທີ່, ຄຳຕອບ, ຮູບພາບ ແລະ ສື່ອື່ນໆທີ່ອັບໂຫຼດທັງໝົດ. ເລືອກອົງກອນໃນ ລາຍລະອຽດແບບສຳຫຼວດ.</string>
   <string name="surveyeditor_access_view_hint_anyone">ທຸກຄົນສາມາດເບິ່ງອົງປະກອບແຜນທີ່, ຄຳຕອບ, ຮູບພາບ ແລະ ສື່ອື່ນໆທີ່ອັບໂຫຼດທັງໝົດ. ສະເພາະຜູ້ຈັດການແບບສຳຫຼວດເທົ່ານັ້ນທີ່ສາມາດເບິ່ງຕົວຕົນຂອງຜູ້ປະກອບສ່ວນ. ຜູ້ເຂົ້າຮ່ວມຕ້ອງຍອມຮັບແຈ້ງການຍິນຍອມກ່ອນເກັບຂໍ້ມູນ.</string>
   <string name="surveyeditor_access_collect_hint_invited">ສະເພາະບຸກຄົນທີ່ເພີ່ມໄວ້ຂ້າງເທິງເທົ່ານັ້ນທີ່ສາມາດເປີດແບບສຳຫຼວດນີ້ ແລະ ເກັບຂໍ້ມູນໄດ້.</string>
   <!-- %1$s is the organization name (used twice). -->
-  <string name="surveyeditor_access_collect_hint_organization">ສະມາຊິກຂອງ %1$s ສາມາດເປີດແບບສຳຫຼວດນີ້ ແລະ ເກັບຂໍ້ມູນໄດ້. ຜູ້ຈັດການຂອງ %1$s ສາມາດແກ້ໄຂແບບສຳຫຼວດໄດ້ເຊັ່ນກັນ.</string>
-  <string name="surveyeditor_access_collect_hint_organization_unset">ສະມາຊິກໃນອົງກອນຂອງທ່ານສາມາດເປີດແບບສຳຫຼວດນີ້ ແລະ ເກັບຂໍ້ມູນໄດ້. ເລືອກອົງກອນໃນ ລາຍລະອຽດແບບສຳຫຼວດ.</string>
   <string name="surveyeditor_access_collect_hint_anyone">ທຸກຄົນສາມາດເປີດແບບສຳຫຼວດນີ້ ແລະ ສົ່ງຂໍ້ມູນໄດ້.</string>
   <string name="surveyeditor_access_unlisted_option">ບໍ່ສະແດງໃນລາຍການ (ສະເພາະຜູ້ທີ່ມີລິ້ງ ຫຼື QR code)</string>
   <string name="surveyeditor_access_public_option">ສາທາລະນະ (ສະແດງໃນລາຍຊື່ແບບສຳຫຼວດ)</string>

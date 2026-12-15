@@ -73,11 +73,10 @@ import org.openforis.collectone.mobile.ui.common.SignOutConfirmationStep
 import org.openforis.collectone.ui.controls.IconButton
 
 /**
- * Download survey: the surveys shared with the user, in one section per organization and then the
- * public ones ([downloadSurveySections]), filtered by the search query on name, description,
- * location, coordinates, or organization. A query also looks up matching surveys not shared with
- * the user (public surveys, or the survey a pasted share link points to). Offline, it shows its own
- * banner rather than the app's offline notice.
+ * Download survey: the surveys shared with the user, in one section ([downloadSurveySections]),
+ * filtered by the search query on name, description, location, or coordinates. A query also looks
+ * up matching surveys not shared with the user (public surveys, or the survey a pasted share link
+ * points to). Offline, it shows its own banner rather than the app's offline notice.
  *
  * A failed sync ([syncState], retried with [onRetrySync]) shows in the screen rather than in the
  * app's floating banner, which would cover the search field: in place of the list when there are no

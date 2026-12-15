@@ -39,7 +39,6 @@ import org.openforis.collectone.web.resources.surveyeditor_read_only_closed
 import org.openforis.collectone.web.resources.surveyeditor_republish
 import org.openforis.collectone.web.resources.surveyeditor_save_changes
 import org.openforis.collectone.web.resources.surveyeditor_survey_area_required
-import org.openforis.collectone.web.ui.text.EditorText
 
 /**
  * Screen state of the Survey editor page (survey details, sharing, Forms, Map layers, and Data
@@ -264,11 +263,6 @@ data class SurveyEditorSessionState(
    * [SurveyEditorUiState.MIN_SIDE_PANEL_WIDTH_DP]..[SurveyEditorUiState.MAX_SIDE_PANEL_WIDTH_DP].
    */
   val sidePanelWidthDp: Float = SurveyEditorUiState.DEFAULT_SIDE_PANEL_WIDTH_DP,
-  /**
-   * Notice about a side effect of the last organization change (the general access policy was
-   * changed back to "Restricted"), or `null`.
-   */
-  val organizationNotice: EditorText? = null,
   /** Per-dataset undo/redo stacks for Map layer and Data table edits in this session. */
   val datasetUndoRedo: Map<String, SurveyUndoRedoStack> = emptyMap(),
 )

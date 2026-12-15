@@ -60,12 +60,22 @@ internal object ProtoJsonRecordDecoder {
       obj.containsKey("nodeValue") ||
       obj.containsKey("node_value")
 
+  /**
+   * Whether [obj] is the legacy wrapper of a repeated group's value. Repeated groups aren't read:
+   * the field is skipped, and the record's other fields are kept.
+   */
+  private fun isLegacyRepeatValueObject(obj: JsonObject): Boolean =
+    obj.containsKey("repeatValue") || obj.containsKey("repeat_value")
+
   private fun isLegacyFieldsContainer(obj: JsonObject): Boolean {
     if (obj.size != 1 || !obj.containsKey("fields")) return false
     return when (val raw = obj["fields"]) {
       is JsonArray ->
         raw.all { it is JsonObject && it.containsKey("key") && it.containsKey("value") }
-      is JsonObject -> raw.values.all { it is JsonObject && isLegacyFieldValueObject(it) }
+      is JsonObject ->
+        raw.values.all {
+          it is JsonObject && (isLegacyFieldValueObject(it) || isLegacyRepeatValueObject(it))
+        }
       else -> false
     }
   }
@@ -74,34 +84,42 @@ internal object ProtoJsonRecordDecoder {
     obj: JsonObject,
     schemaFields: Map<String, FieldDefinition> = emptyMap(),
   ): RecordNode {
-    val fieldsMap = linkedMapOf<String, FieldValue>()
     if (isLegacyFieldsContainer(obj)) {
-      when (val rawFields = obj["fields"]) {
-        is JsonObject -> {
-          rawFields.forEach { (key, valueEl) ->
-            val fieldDef = schemaFields[key]
-            decodeFieldValueElement(valueEl, fieldDef)?.let { fieldsMap[key] = it }
-          }
-        }
-        is JsonArray -> {
-          rawFields.forEach { entryEl ->
-            val entry = entryEl as? JsonObject ?: return@forEach
-            val key = entry.getProtoString("key")
-            val valueEl = entry["value"] ?: return@forEach
-            val fieldDef = schemaFields[key]
-            decodeFieldValueElement(valueEl, fieldDef)?.let { fieldsMap[key] = it }
-          }
-        }
-        else -> {}
-      }
-      return RecordNode(fields = fieldsMap)
+      return decodeLegacyFieldsContainer(obj["fields"], schemaFields)
     }
 
+    val fieldsMap = linkedMapOf<String, FieldValue>()
     obj.forEach { (key, valueEl) ->
       if (valueEl !is JsonNull) {
         val fieldDef = schemaFields[key]
         decodeFieldValueElement(valueEl, fieldDef)?.let { fieldsMap[key] = it }
       }
+    }
+    return RecordNode(fields = fieldsMap)
+  }
+
+  private fun decodeLegacyFieldsContainer(
+    rawFields: JsonElement?,
+    schemaFields: Map<String, FieldDefinition>,
+  ): RecordNode {
+    val fieldsMap = linkedMapOf<String, FieldValue>()
+    when (rawFields) {
+      is JsonObject -> {
+        rawFields.forEach { (key, valueEl) ->
+          if (valueEl is JsonObject && isLegacyRepeatValueObject(valueEl)) return@forEach
+          decodeFieldValueElement(valueEl, schemaFields[key])?.let { fieldsMap[key] = it }
+        }
+      }
+      is JsonArray -> {
+        rawFields.forEach { entryEl ->
+          val entry = entryEl as? JsonObject ?: return@forEach
+          val key = entry.getProtoString("key")
+          val valueEl = entry["value"] ?: return@forEach
+          if (valueEl is JsonObject && isLegacyRepeatValueObject(valueEl)) return@forEach
+          decodeFieldValueElement(valueEl, schemaFields[key])?.let { fieldsMap[key] = it }
+        }
+      }
+      else -> {}
     }
     return RecordNode(fields = fieldsMap)
   }

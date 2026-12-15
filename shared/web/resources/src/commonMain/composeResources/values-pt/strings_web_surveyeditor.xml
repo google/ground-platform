@@ -35,7 +35,6 @@
   <string name="surveyeditor_read_only_archived">Esta pesquisa está arquivada. Reabra-a para fazer alterações.</string>
   <string name="surveyeditor_survey_area_required">É necessária uma área da pesquisa.</string>
   <!-- Notice after removing the survey's organization. %1$s is the name of the general access option (e.g. Restricted). -->
-  <string name="surveyeditor_access_changed_no_organization">O acesso geral foi alterado para "%1$s" porque a pesquisa não pertence mais a uma organização.</string>
 
   <!-- Sharing: errors when inviting a person or accepting an invite. -->
   <string name="surveyeditor_invite_invalid_email">Insira um endereço de e-mail válido.</string>
@@ -180,7 +179,7 @@
   <string name="surveyeditor_details_area_edit">Editar área da pesquisa</string>
   <string name="surveyeditor_details_area_required">Selecione ou desenhe uma área da pesquisa para continuar.</string>
   <string name="surveyeditor_details_area_empty_title">Nenhuma área da pesquisa definida</string>
-  <string name="surveyeditor_details_area_empty_hint">Pesquise um lugar, desenhe um limite no mapa ou envie um arquivo GeoJSON ou KML.</string>
+  <string name="surveyeditor_details_area_empty_hint">Desenhe um limite no mapa ou envie um arquivo GeoJSON ou KML.</string>
   <string name="surveyeditor_details_area_set">Definir área da pesquisa</string>
 
   <!-- Sharing pane. -->
@@ -198,12 +197,8 @@
   <string name="surveyeditor_sharing_data_access">Acesso e visibilidade dos dados</string>
   <string name="surveyeditor_sharing_add_by_email">Adicionar pessoas por e-mail</string>
   <string name="surveyeditor_sharing_invite">Convidar</string>
-  <string name="surveyeditor_sharing_org_managers">Gerentes da organização</string>
   <!-- %1$s is the organization name. -->
-  <string name="surveyeditor_sharing_org_managers_hint">Herdado de %1$s. Os gerentes podem editar esta pesquisa, gerenciar o compartilhamento e exportar dados. Altere quem gerencia a organização na página Membros dela.</string>
-  <string name="surveyeditor_sharing_no_managers">Nenhum gerente ainda.</string>
   <!-- %1$s is the organization name. -->
-  <string name="surveyeditor_sharing_manager_of">Gerente de %1$s</string>
   <string name="surveyeditor_sharing_share_link_title">Link e código QR de compartilhamento</string>
   <!-- Badge for a survey that is only reachable through its link. -->
   <string name="surveyeditor_sharing_badge_unlisted">Não listada</string>
@@ -221,7 +216,6 @@
   <!-- General access sliders: audience stops. -->
   <string name="surveyeditor_access_contributors_and_organizers">Colaboradores e organizadores</string>
   <string name="surveyeditor_access_invited_people">Pessoas convidadas</string>
-  <string name="surveyeditor_access_anyone_in_organization">Qualquer pessoa da sua organização</string>
   <string name="surveyeditor_access_anyone">Qualquer pessoa</string>
   <string name="surveyeditor_access_who_can_view">Quem pode ver os dados</string>
   <string name="surveyeditor_access_who_can_collect">Quem pode coletar dados</string>
@@ -230,13 +224,9 @@
   <string name="surveyeditor_access_view_hint_contributors">Os coletores de dados veem apenas as próprias submissões. Os organizadores da pesquisa podem ver todas as submissões e a identidade dos colaboradores.</string>
   <string name="surveyeditor_access_view_hint_invited">As pessoas adicionadas acima podem ver todos os elementos do mapa, respostas, fotos e outras mídias enviadas. Somente os organizadores da pesquisa podem ver a identidade dos colaboradores.</string>
   <!-- %1$s is the organization name. -->
-  <string name="surveyeditor_access_view_hint_organization">Qualquer pessoa de %1$s pode ver todos os elementos do mapa, respostas, fotos e outras mídias enviadas. Somente os organizadores da pesquisa podem ver a identidade dos colaboradores.</string>
-  <string name="surveyeditor_access_view_hint_organization_unset">Qualquer pessoa da sua organização pode ver todos os elementos do mapa, respostas, fotos e outras mídias enviadas. Escolha uma organização em Detalhes da pesquisa.</string>
   <string name="surveyeditor_access_view_hint_anyone">Qualquer pessoa pode ver todos os elementos do mapa, respostas, fotos e outras mídias enviadas. Somente os organizadores da pesquisa podem ver a identidade dos colaboradores. Os participantes precisam aceitar um aviso de consentimento antes de coletar dados.</string>
   <string name="surveyeditor_access_collect_hint_invited">Somente as pessoas adicionadas acima podem abrir esta pesquisa e coletar dados.</string>
   <!-- %1$s is the organization name (used twice). -->
-  <string name="surveyeditor_access_collect_hint_organization">Os membros de %1$s podem abrir esta pesquisa e coletar dados. Os gerentes de %1$s também podem editar a pesquisa.</string>
-  <string name="surveyeditor_access_collect_hint_organization_unset">Os membros da sua organização podem abrir esta pesquisa e coletar dados. Escolha uma organização em Detalhes da pesquisa.</string>
   <string name="surveyeditor_access_collect_hint_anyone">Qualquer pessoa pode abrir esta pesquisa e enviar dados.</string>
   <string name="surveyeditor_access_unlisted_option">Não listada (somente pessoas com o link ou o código QR)</string>
   <string name="surveyeditor_access_public_option">Pública (listada no diretório de pesquisas)</string>

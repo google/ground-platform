@@ -20,7 +20,6 @@ import org.openforis.collectone.web.domain.model.editor.ActiveSurveyDraft
 import org.openforis.collectone.web.domain.model.editor.FormEditingState
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEdit
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingSession
-import org.openforis.collectone.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 
 /**
@@ -64,9 +63,9 @@ interface SurveyDraftEditingRepository {
   fun update(transform: (SurveyDraftEditingSession) -> SurveyDraftEditingSession)
 
   /**
-   * Stores [transform] of the draft, section, and notice as one change, freezing the opened
-   * snapshot on the first edit. A changed draft gets its suggested grid spacing applied. A
-   * transform that changes nothing leaves the session as it is.
+   * Stores [transform] of the draft and section as one change, freezing the opened snapshot on the
+   * first edit. A changed draft gets its suggested grid spacing applied. A transform that changes
+   * nothing leaves the session as it is.
    */
   fun edit(transform: (SurveyDraftEdit) -> SurveyDraftEdit)
 
@@ -106,11 +105,6 @@ interface SurveyDraftEditingRepository {
   /** Navigates the editor to [section]. */
   fun selectSection(section: SurveyEditorSection) {
     update { it.copy(section = section) }
-  }
-
-  /** Sets or clears ([notice] = `null`) the editor notice, optionally clearing [isSaving]. */
-  fun setNotice(notice: SurveyDraftNotice?, clearSaving: Boolean = false) {
-    update { s -> s.copy(notice = notice, isSaving = if (clearSaving) false else s.isSaving) }
   }
 
   /** Marks whether the session is currently saving. */

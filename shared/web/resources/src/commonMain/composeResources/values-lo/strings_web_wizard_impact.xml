@@ -64,7 +64,7 @@
   <string name="wizard_step_sharing">ການແບ່ງປັນ</string>
 
   <!-- Wizard step 1: Overview. -->
-  <string name="wizard_overview_subtitle">ຕັ້ງຊື່ແບບສຳຫຼວດ, ເລືອກອົງກອນທີ່ດຳເນີນ ແລະ ເລືອກວິທີທີ່ທ່ານຕ້ອງການເລີ່ມຕົ້ນ.</string>
+  <string name="wizard_overview_subtitle">ຕັ້ງຊື່ແບບສຳຫຼວດຂອງທ່ານ ແລະ ເພີ່ມຄຳອະທິບາຍ.</string>
   <string name="wizard_survey_identity">ຂໍ້ມູນລະບຸແບບສຳຫຼວດ</string>
   <string name="wizard_validation_title_required">ປ້ອນຫົວຂໍ້ແບບສຳຫຼວດເພື່ອດຳເນີນຕໍ່.</string>
   <!-- Label of a required text field (* marks it required). -->
@@ -76,9 +76,9 @@
   <!-- Organization dropdown option for a survey not run by any organization. -->
   <string name="wizard_start_method_title">ທ່ານຕ້ອງການເລີ່ມຕົ້ນແນວໃດ?</string>
   <string name="wizard_start_from_scratch">ສ້າງແບບສຳຫຼວດໃໝ່</string>
-  <string name="wizard_start_from_scratch_description">ຕັ້ງຄ່າຊັ້ນແຜນທີ່ ແລະ ແບບຟອມເທື່ອລະຂັ້ນ ຫຼື ຈາກຊຸດຈຸດປະສົງ.</string>
+  <string name="wizard_start_from_scratch_description">ຕັ້ງຄ່າຊັ້ນແຜນທີ່ ແລະ ແບບຟອມເທື່ອລະຂັ້ນ.</string>
   <string name="wizard_start_copy_existing">ສຳເນົາແບບສຳຫຼວດທີ່ມີຢູ່</string>
-  <string name="wizard_start_copy_existing_description">ສຳເນົາແບບຟອມ, ໂຄງສ້າງຊັ້ນແຜນທີ່, ພື້ນທີ່ສຳຫຼວດ ແລະ ຊຸດຈຸດປະສົງ ໂດຍບໍ່ມີຂໍ້ມູນ.</string>
+  <string name="wizard_start_copy_existing_description">ສຳເນົາແບບຟອມ, ໂຄງສ້າງຊັ້ນແຜນທີ່ ແລະ ພື້ນທີ່ສຳຫຼວດ ໂດຍບໍ່ມີຂໍ້ມູນ.</string>
   <string name="wizard_no_surveys_to_copy">ບໍ່ມີແບບສຳຫຼວດທີ່ມີຢູ່ໃຫ້ສຳເນົາ.</string>
   <string name="wizard_copy_source_label">ແບບສຳຫຼວດຕົ້ນສະບັບທີ່ຈະສຳເນົາ</string>
   <string name="wizard_copy_source_supporting">ສຳເນົາແບບຟອມ, ໂຄງສ້າງຊັ້ນແຜນທີ່, ການອອກແບບແປງຕົວຢ່າງ ແລະ ຈຸດປະສົງ ໂດຍບໍ່ສຳເນົາລາຍການຂໍ້ມູນທີ່ເກັບໄວ້ກ່ອນໜ້າ.</string>
@@ -148,7 +148,7 @@
   <string name="wizard_untitled">ບໍ່ມີຊື່</string>
 
   <!-- Wizard step 6: Sharing. -->
-  <string name="wizard_sharing_subtitle">ກວດເບິ່ງຄວາມພ້ອມດ້ານຜົນກະທົບ ແລະ ການສົ່ງອອກຂອງແບບສຳຫຼວດ, ຕັ້ງຄ່າເລີ່ມຕົ້ນດ້ານອະທິປະໄຕຂໍ້ມູນ ແລະ ເຊີນຜູ້ຮ່ວມງານ.</string>
+  <string name="wizard_sharing_subtitle">ຕັ້ງຄ່າການເຂົ້າເຖິງ, ການຍິນຍອມ ແລະ ເຊີນຜູ້ຮ່ວມງານ.</string>
   <string name="wizard_draft_mode_title">ເລີ່ມຕົ້ນໃນໂໝດສະບັບຮ່າງ</string>
   <!-- Badge of a survey that isn't published yet. -->
   <string name="wizard_draft_badge">ສະບັບຮ່າງ</string>

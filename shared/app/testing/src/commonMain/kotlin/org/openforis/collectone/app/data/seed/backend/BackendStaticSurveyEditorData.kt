@@ -38,8 +38,8 @@ import org.openforis.collectone.map.LatLng
  * [InitialSyncLoader].
  */
 object BackendStaticSurveyEditorData {
-  /** ID of the sample survey shared with everyone in its organization. */
-  const val ORGANIZATION_SHARED_SURVEY_ID: String = "00000035-caf4-571e-b907-f506f92666ab"
+  /** ID of the Mekong Delta sample survey, owned by another user who invited the signed-in one. */
+  const val MEKONG_DELTA_SURVEY_ID: String = "00000035-caf4-571e-b907-f506f92666ab"
 
   /** The seeded draft for the Kenya coffee survey: [derived] plus the extras below. */
   fun kenyaCoffeeDraft(derived: SurveyEditorDraft): SurveyEditorDraft =
@@ -50,14 +50,14 @@ object BackendStaticSurveyEditorData {
     )
 
   /**
-   * The seeded draft for [ORGANIZATION_SHARED_SURVEY_ID]: [derived], owned by a Mekong Mangrove
-   * Alliance member and open to everyone in that organization ([SharingPolicy.ORGANIZATION]).
+   * The seeded draft for [MEKONG_DELTA_SURVEY_ID]: [derived], owned by another user and shared with
+   * the signed-in user ([mekongDeltaSharing]).
    */
-  fun organizationSharedDraft(derived: SurveyEditorDraft): SurveyEditorDraft =
+  fun mekongDeltaDraft(derived: SurveyEditorDraft): SurveyEditorDraft =
     derived.copy(
       details =
         derived.details.copy(surveyArea = derived.details.surveyArea ?: mekongDeltaSurveyArea()),
-      sharing = organizationSharing(),
+      sharing = mekongDeltaSharing(),
     )
 
   /** Survey area of the Arusha land use survey: the city of Arusha, Tanzania. */
@@ -224,9 +224,9 @@ object BackendStaticSurveyEditorData {
         ),
     )
 
-  fun organizationSharing() =
+  fun mekongDeltaSharing() =
     SharingSettings(
-      ownerEmail = BackendStaticSurveysData.ownerEmailForSurvey(ORGANIZATION_SHARED_SURVEY_ID),
+      ownerEmail = BackendStaticSurveysData.ownerEmailForSurvey(MEKONG_DELTA_SURVEY_ID),
       ownerProfile = CachedProfile("Linh Tran", "avatar:6", "2026-02-11"),
       policy = SharingPolicy.RESTRICTED,
       collaborators =

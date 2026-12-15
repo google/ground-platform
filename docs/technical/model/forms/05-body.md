@@ -16,6 +16,9 @@
 
 # Form Controls and View
 
+> **Note:** Some features described in this document are not in the current build; they are held out and tracked in #2768.
+
+
 The `view` (`ViewDef`) message defines how questions and groups are rendered in
 the client UI, specifying widget types, appearance styles, labels, hints, and
 selection choices.

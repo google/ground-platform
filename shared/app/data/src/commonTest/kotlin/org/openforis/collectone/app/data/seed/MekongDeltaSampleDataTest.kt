@@ -25,7 +25,7 @@ import org.openforis.collectone.map.LngLatBounds
 
 /** The Mekong Delta survey's sample data lies inside its survey area in Cần Thơ. */
 class MekongDeltaSampleDataTest {
-  private val surveyId = BackendStaticSurveyEditorData.ORGANIZATION_SHARED_SURVEY_ID
+  private val surveyId = BackendStaticSurveyEditorData.MEKONG_DELTA_SURVEY_ID
   private val area =
     LngLatBounds.of(BackendStaticSurveyEditorData.mekongDeltaSurveyArea().parts.flatten())
 

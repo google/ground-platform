@@ -83,7 +83,7 @@
   <string name="web_personal_surveys">Tafiti binafsi</string>
   <string name="web_surveys">Tafiti</string>
   <!-- Surveys page header summary; %1$s is the survey count phrase (e.g. "3 surveys"), %2$s the organization count phrase (e.g. "2 organizations"). -->
-  <string name="web_search_surveys_placeholder">Tafuta tafiti kwa jina, mahali au shirika</string>
+  <string name="web_search_surveys_placeholder">Tafuta tafiti kwa jina au mahali</string>
   <string name="web_clear_search">Futa utafutaji</string>
   <string name="web_search_surveys">Tafuta tafiti</string>
   <string name="web_no_surveys_match_search">Hakuna tafiti zinazolingana na utafutaji wako.</string>
@@ -108,8 +108,8 @@
   <string name="web_entity_tab_history">Historia</string>
   <string name="web_more_submission_actions">Vitendo zaidi vya wasilisho</string>
   <string name="web_sign_in">Ingia</string>
-  <string name="web_sign_in_tagline">Weka mifumo ikolojia kwenye ramani, buni tafiti za uwandani na uthibitishe uchunguzi wa ardhini pamoja na shirika lako.</string>
-  <string name="web_sign_in_description">Ingia ili kuona tafiti na mashirika yaliyoshirikiwa na akaunti yako.</string>
+  <string name="web_sign_in_tagline">Weka mifumo ikolojia kwenye ramani, buni tafiti za uwandani na uthibitishe uchunguzi wa ardhini pamoja na timu yako.</string>
+  <string name="web_sign_in_description">Ingia ili kuona tafiti zilizoshirikiwa na akaunti yako.</string>
   <string name="web_signing_in">Inaingia…</string>
   <string name="web_sign_in_with_google">Ingia kwa kutumia Google</string>
   <string name="web_sign_in_google_accounts_only">Kwa sasa uthibitishaji unahusu Akaunti za Google pekee.</string>

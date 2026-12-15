@@ -16,6 +16,9 @@
 
 # Maps, Layers, and Geometry Styling
 
+> **Note:** Some features described in this document are not in the current build; they are held out and tracked in #2768.
+
+
 Open Foris Collect One surveys configure map visualization (`MapConfig`), ordered map layer
 stacks (`LayerDef`), and visual geometry styling (`GeometryStyle`) inside
 `SurveyDef.map_config`.

@@ -16,6 +16,9 @@
 
 # Access Control Lists and Quotas
 
+> **Note:** Some features described in this document are not in the current build; they are held out and tracked in #2768.
+
+
 Access control lists (`SurveyAcl`) and resource quotas (`QuotaLimits`) are
 defined as standalone resources in `acl.proto` so permissions and capacity tiers
 can be managed independently of the `SurveyDef` schema.

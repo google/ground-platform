@@ -87,8 +87,8 @@ object UserDataSeedGenerator {
           when (surveyId) {
             BackendStaticSurveysData.DEFAULT_ACTIVE_SURVEY_ID ->
               BackendStaticSurveyEditorData.kenyaCoffeeDraft(baseDerivedDraft)
-            BackendStaticSurveyEditorData.ORGANIZATION_SHARED_SURVEY_ID ->
-              BackendStaticSurveyEditorData.organizationSharedDraft(baseDerivedDraft)
+            BackendStaticSurveyEditorData.MEKONG_DELTA_SURVEY_ID ->
+              BackendStaticSurveyEditorData.mekongDeltaDraft(baseDerivedDraft)
             else -> null
           }
 

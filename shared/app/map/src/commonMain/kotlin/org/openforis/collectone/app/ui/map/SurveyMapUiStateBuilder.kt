@@ -65,7 +65,6 @@ internal class SurveyMapUiStateBuilder(
       activeSurveyId = data.activeSurveyId,
       anchor = data.anchor,
       surveyLocationLabel = data.activeSurvey?.location.orEmpty(),
-      activeSurveyOrganizationName = null,
       mapLayers = data.mapLayers,
       entities = entities,
       visibleMapEntities = entities.filter { it.layerId in visibleLayerIds },

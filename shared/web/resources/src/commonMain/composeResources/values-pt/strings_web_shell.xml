@@ -83,7 +83,7 @@
   <string name="web_personal_surveys">Pesquisas pessoais</string>
   <string name="web_surveys">Pesquisas</string>
   <!-- Surveys page header summary; %1$s is the survey count phrase (e.g. "3 surveys"), %2$s the organization count phrase (e.g. "2 organizations"). -->
-  <string name="web_search_surveys_placeholder">Busque pesquisas por nome, local ou organização</string>
+  <string name="web_search_surveys_placeholder">Busque pesquisas por nome ou local</string>
   <string name="web_clear_search">Limpar busca</string>
   <string name="web_search_surveys">Buscar pesquisas</string>
   <string name="web_no_surveys_match_search">Nenhuma pesquisa corresponde à sua busca.</string>
@@ -108,8 +108,8 @@
   <string name="web_entity_tab_history">Histórico</string>
   <string name="web_more_submission_actions">Mais ações da submissão</string>
   <string name="web_sign_in">Entrar</string>
-  <string name="web_sign_in_tagline">Mapeie ecossistemas, crie pesquisas de campo e verifique observações em campo com sua organização.</string>
-  <string name="web_sign_in_description">Entre para ver as pesquisas e organizações compartilhadas com sua conta.</string>
+  <string name="web_sign_in_tagline">Mapeie ecossistemas, crie pesquisas de campo e verifique observações em campo com sua equipe.</string>
+  <string name="web_sign_in_description">Entre para ver as pesquisas compartilhadas com sua conta.</string>
   <string name="web_signing_in">Entrando…</string>
   <string name="web_sign_in_with_google">Faça login com o Google</string>
   <string name="web_sign_in_google_accounts_only">No momento, a autenticação está limitada a Contas do Google.</string>

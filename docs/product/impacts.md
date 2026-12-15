@@ -16,6 +16,9 @@
 
 # Global Impact & Deployments
 
+> **Note:** Not in the current build; held out and tracked in #2768.
+
+
 ## Ghana Cocoa Campaign
 
 During the Lacuna Fund Climate & Forests project (running from September 2024 to

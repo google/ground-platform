@@ -17,15 +17,9 @@ package org.openforis.collectone.mobile.ui.onboarding
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 
 /**
- * The sections of Download survey's list: one per organization the user can see (by
- * [organizationNames], titled with the organization's name, in case-insensitive order of that
- * name), then [publicSectionTitle] for the surveys of no known organization, left out when there
- * are none. Within each section, closed surveys appear last, preserving relative order among open
- * surveys and among closed surveys.
- *
- * A survey whose organization isn't in [organizationNames] (a public survey, or one of an
- * organization the user isn't a member of) goes to the public section rather than to a section
- * named by an ID. Two organizations with the same name share one section.
+ * The sections of Download survey's list: a single section titled [publicSectionTitle] holding
+ * [surveys], left out when there are none. Closed surveys appear last, preserving relative order
+ * among open surveys and among closed surveys.
  */
 internal fun downloadSurveySections(
   surveys: List<SurveyPreviewItem>,

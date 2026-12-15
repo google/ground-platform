@@ -79,7 +79,6 @@
   <!-- Bytes in a database row. %1$d = size in bytes, %2$s = the first bytes as hexadecimal. -->
   <string name="mobile_debug_bytes_cell">%1$d bytes: %2$s</string>
   <!-- Confirmation after opening the project website. %1$s: website URL. -->
-  <string name="mobile_settings_opened_website">ເປີດ %1$s ແລ້ວ</string>
 
   <!-- Download survey screen -->
   <string name="mobile_download_survey_title">ດາວໂຫຼດແບບສຳຫຼວດ</string>
@@ -178,14 +177,9 @@
 
   <!-- Main survey screen: straight-line navigation (wayfinding) banner -->
   <!-- Navigation target type pill. %1$s: map feature type (e.g. "Plot"). -->
-  <string name="mobile_wayfinding_entity">ນຳທາງໄປ %1$s</string>
   <!-- Navigation target type pill when navigating to a place found by search. -->
-  <string name="mobile_wayfinding_place">ນຳທາງໄປສະຖານທີ່</string>
   <!-- Navigation target type pill when navigating to a form submission. -->
-  <string name="mobile_wayfinding_submission">ນຳທາງໄປການສົ່ງຂໍ້ມູນ</string>
-  <string name="mobile_walk_closer_content_description">ຈຳລອງການຍ່າງເຂົ້າໃກ້ເປົ້າໝາຍ</string>
   <!-- Demo button that simulates walking closer to the navigation target. -->
-  <string name="mobile_walk_closer">ຍ່າງເຂົ້າໃກ້</string>
 
   <!-- Main survey screen: basemap / layers sheet -->
   <string name="mobile_basemap_title">ແຜນທີ່ພື້ນຖານ</string>
@@ -232,9 +226,7 @@
   <!-- Accessibility description of the button that removes the map feature filter from Uploads. -->
   <string name="mobile_uploads_show_all_features">ສະແດງການອັບໂຫຼດຂອງອົງປະກອບແຜນທີ່ທັງໝົດ</string>
   <!-- Button that retries a failed upload. -->
-  <string name="mobile_retry">ລອງໃໝ່</string>
   <!-- Button that uploads a pending change now. -->
-  <string name="mobile_upload">ອັບໂຫຼດ</string>
 
   <!-- Downloaded surveys screen -->
   <string name="mobile_downloaded_surveys_title">ແບບສຳຫຼວດທີ່ດາວໂຫຼດແລ້ວ</string>
@@ -311,9 +303,9 @@
   <!-- Button that resumes saving a paused layer of a saved area. -->
   <string name="mobile_resume">ສືບຕໍ່</string>
   <!-- Notice in the mobile app in a web browser, where saving map areas is only simulated. -->
-  <string name="mobile_offline_area_simulated_notice">ການດາວໂຫຼດຈຳລອງ. ແຜນທີ່ອອບລາຍໃຊ້ໄດ້ສະເພາະໃນແອັບ Android ແລະ iOS.</string>
+  <string name="mobile_offline_area_simulated_notice">ການດາວໂຫຼດຈຳລອງ. ແຜນທີ່ອອບລາຍໃຊ້ໄດ້ສະເພາະໃນແອັບ Android.</string>
   <!-- Banner on Offline maps in the mobile app in a web browser, where saving map areas is only simulated. -->
-  <string name="mobile_offline_maps_simulated_banner">ການດາວໂຫຼດຢູ່ນີ້ເປັນການຈຳລອງ: ບໍ່ມີການບັນທຶກພາບ ແລະ ຊື່ພື້ນທີ່ເປັນພຽງຕົວຢ່າງ. ເພື່ອໃຊ້ແຜນທີ່ໂດຍບໍ່ມີອິນເຕີເນັດ, ໃຫ້ບັນທຶກພື້ນທີ່ໃນແອັບ Android ຫຼື iOS.</string>
+  <string name="mobile_offline_maps_simulated_banner">ການດາວໂຫຼດຢູ່ນີ້ເປັນການຈຳລອງ: ບໍ່ມີການບັນທຶກພາບ ແລະ ຊື່ພື້ນທີ່ເປັນພື້ນທີ່ຕົວຢ່າງ. ເພື່ອໃຊ້ແຜນທີ່ໂດຍບໍ່ມີອິນເຕີເນັດ, ໃຫ້ບັນທຶກພື້ນທີ່ໃນແອັບ Android.</string>
   <!-- Label on a saved area or layer that was only simulated (mobile app in a web browser). -->
   <string name="mobile_offline_maps_simulated_label">ຈຳລອງ</string>
   <!-- Empty state of Offline maps when no area is saved. -->

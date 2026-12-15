@@ -16,6 +16,9 @@
 
 # Entity Datasets and Schemas
 
+> **Note:** Some features described in this document are not in the current build; they are held out and tracked in #2768.
+
+
 Entity Datasets (`EntityDatasetDef` in `entity_dataset_def.proto`) define preloaded and
 field-created XForms Entity Lists (datasets) that data collectors can query,
 create, or update during data collection. Collect One manages Entity Datasets

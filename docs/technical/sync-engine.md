@@ -15,6 +15,9 @@
 -->
 
 # Architectural Specification: Offline-First Reactive App Architecture
+
+> **Note:** Some features described in this document are not in the current build; they are held out and tracked in #2768.
+
 ## Technology Stack: Kotlin Multiplatform (KMP), gRPC, and Google Cloud Spanner
 
 This document outlines the architectural blueprint for a highly reactive, offline-first cross-platform application (Android, iOS, and Web) using a shared Kotlin Multiplatform core. The backend relies on **Google Cloud Spanner** for globally consistent mutations and **gRPC** for efficient binary communication.

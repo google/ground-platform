@@ -175,7 +175,6 @@
   <!-- Action that creates a PDF report and opens it in the device's PDF viewer. -->
   <string name="app_view_pdf">Xem PDF</string>
   <!-- Section heading above the buttons that open data collection forms. -->
-  <string name="app_collect_data">Thu thập dữ liệu</string>
   <!-- Disabled form button. %1$s = the form's action label (e.g. “Visit parcel”). -->
   <string name="app_form_action_completed">%1$s (Đã hoàn thành)</string>
   <!-- Heading/link with the number of submissions. %1$d = count. -->

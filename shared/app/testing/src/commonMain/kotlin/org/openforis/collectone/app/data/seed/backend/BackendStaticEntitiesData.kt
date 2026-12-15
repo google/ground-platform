@@ -53,8 +53,7 @@ object BackendStaticEntitiesData {
         )
       GOOGLE_EARTH_SURVEY_ID -> googleEarthInterpretationPlots()
       AllQuestionTypesShowcaseData.SURVEY_ID -> emptyList()
-      BackendStaticSurveyEditorData.ORGANIZATION_SHARED_SURVEY_ID ->
-        MekongDeltaSampleData.entities()
+      BackendStaticSurveyEditorData.MEKONG_DELTA_SURVEY_ID -> MekongDeltaSampleData.entities()
       else -> defaultGeospatialEntities()
     }
   }
@@ -1372,8 +1371,7 @@ object BackendStaticEntitiesData {
             submissions = emptyList(),
           ),
         )
-      BackendStaticSurveyEditorData.ORGANIZATION_SHARED_SURVEY_ID ->
-        MekongDeltaSampleData.entities()
+      BackendStaticSurveyEditorData.MEKONG_DELTA_SURVEY_ID -> MekongDeltaSampleData.entities()
       else -> defaultGeospatialEntities()
     }
 

@@ -207,8 +207,8 @@ private fun DownloadSurveyLoadError(failure: UserDataSyncState.Failed, onRetry: 
 }
 
 /**
- * The survey list of the Download survey screen: one collapsible section per organization and the
- * public surveys ([filtered]), then the directory results of the search. A section's heading stays
+ * The survey list of the Download survey screen: one collapsible section holding the surveys shared
+ * with the user ([filtered]), then the directory results of the search. A section's heading stays
  * at the top while its surveys scroll under it; it collapses the section only while it is at its
  * own place in the list ([isSectionHeaderPinned]).
  */
@@ -223,7 +223,7 @@ internal fun ColumnScope.DownloadSurveyList(
 ) {
   val publicSectionLabel = stringResource(Res.string.mobile_download_survey_public_section)
   val groupedSurveys =
-    remember(filtered, uiState.organizationNames, publicSectionLabel) {
+    remember(filtered, publicSectionLabel) {
       downloadSurveySections(filtered, publicSectionLabel)
     }
   var collapsedGroups by remember { mutableStateOf(emptySet<String>()) }
@@ -261,7 +261,6 @@ internal fun ColumnScope.DownloadSurveyList(
         itemsIndexed(groupSurveys, key = { _, survey -> survey.id }) { index, survey ->
           SurveyListItemCard(
             survey = survey,
-            organizationName = null,
             onDownloadClick = { actions.downloadSurvey(survey.id) },
             onRemoveClick = { actions.promptRemoveDownloadedSurvey(survey.id) },
             onOpenSurveyClick = { actions.openSurvey(survey.id) },
@@ -281,7 +280,6 @@ internal fun ColumnScope.DownloadSurveyList(
       ) { _, survey ->
         SurveyListItemCard(
           survey = survey,
-          organizationName = null,
           onDownloadClick = { actions.downloadDirectorySurvey(survey.id) },
           onRemoveClick = {},
           onOpenSurveyClick = { actions.downloadDirectorySurvey(survey.id) },

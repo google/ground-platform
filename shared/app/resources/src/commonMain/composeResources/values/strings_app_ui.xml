@@ -21,14 +21,14 @@
   <string name="app_dev_sign_in_sample_users_intro">Firebase sign-in is off in this build, so you'll sign in as a sample user instead of your own account.</string>
   <!-- Simulated app role option. -->
   <string name="app_dev_sign_in_role_administrator">Administrator</string>
-  <string name="app_dev_sign_in_role_administrator_real_description">Sees and can change all sample surveys, organizations, and data.</string>
+  <string name="app_dev_sign_in_role_administrator_real_description">Sees and can change all sample surveys and data.</string>
   <!-- Adam Admin is the name of a sample user. -->
   <string name="app_dev_sign_in_role_administrator_sample_description">Signs in as Adam Admin, who sees and can change all sample data.</string>
   <!-- Simulated app role option. -->
   <string name="app_dev_sign_in_role_regular_user">Regular user</string>
-  <string name="app_dev_sign_in_role_regular_user_real_description">Sees only surveys you own, are invited to, or that your organizations or public links share with you.</string>
+  <string name="app_dev_sign_in_role_regular_user_real_description">Sees only surveys you own, are invited to, or that public links share with you.</string>
   <!-- Ima User is the name of a sample user; Kenya Forest Service is a sample organization. -->
-  <string name="app_dev_sign_in_role_regular_user_sample_description">Signs in as Ima User, a data collector in the Kenya Forest Service sample organization.</string>
+  <string name="app_dev_sign_in_role_regular_user_sample_description">Signs in as Ima User, a sample data collector.</string>
   <string name="app_dev_sign_in_footer">This device remembers your choice; sign out to switch roles. Production builds sign in normally, without this dialog.</string>
   <!-- Generic button label to proceed. -->
   <string name="app_continue">Continue</string>
@@ -187,7 +187,6 @@
   <!-- Action that creates a PDF report and opens it in the device's PDF viewer. -->
   <string name="app_view_pdf">View PDF</string>
   <!-- Section heading above the buttons that open data collection forms. -->
-  <string name="app_collect_data">Collect data</string>
   <!-- Disabled form button. %1$s = the form's action label (e.g. “Visit parcel”). -->
   <string name="app_form_action_completed">%1$s (Completed)</string>
   <!-- Heading/link with the number of submissions. %1$d = count. -->
