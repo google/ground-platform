@@ -34,5 +34,11 @@ local.properties
 google-services.json
 GoogleService-Info.plist
 
+# Credentials and signing keys (must not be committed)
+*.key
+*service-account*.json
+*.keystore
+*.jks
+
 # Editor backup files (these can copy secrets such as local.properties)
 *~

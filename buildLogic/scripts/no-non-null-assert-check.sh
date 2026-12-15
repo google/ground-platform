@@ -233,7 +233,7 @@ def main() -> int:
     files = iter_main_kotlin_files(root)
     violations: list[tuple[str, int, str]] = []
     for rel_path, abs_path in files:
-        with open(abs_path, encoding="utf-8") as handle:
+        with open(abs_path, encoding="utf-8", errors="replace") as handle:
             src = handle.read()
         for line_no, raw_line in find_non_null_assertions(src):
             violations.append((rel_path, line_no, raw_line))
