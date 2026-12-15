@@ -289,6 +289,16 @@ describe('importGeoJson()', () => {
       expected: [pointLoi],
     },
     {
+      desc: 'imports a file declaring its CRS in another case',
+      input: {
+        type: 'FeatureCollection',
+        crs: { type: 'name', properties: { name: 'epsg:4326' } },
+        features: geoJsonWithPoint.features,
+      },
+      expectedStatus: StatusCodes.OK,
+      expected: [pointLoi],
+    },
+    {
       desc: 'imports a file declaring EPSG:4326',
       input: {
         type: 'FeatureCollection',
@@ -386,6 +396,39 @@ describe('importGeoJson()', () => {
     expect((res.end as jasmine.Spy).calls.mostRecent().args[0]).toContain(
       'ogr2ogr'
     );
+  });
+
+  it('skips features without a geometry', async () => {
+    mockFirestore.doc(`surveys/${surveyId}`).set(survey);
+
+    const res = await runImport(
+      {
+        ...geoJsonWithPoint,
+        features: [
+          { type: 'Feature', geometry: null, properties: {} },
+          { type: 'Feature', properties: {} },
+          ...geoJsonWithPoint.features,
+        ],
+      },
+      clientTimeMillis
+    );
+
+    expect(res.status).toHaveBeenCalledOnceWith(StatusCodes.OK);
+    expect(insertLocationsOfInterestSpy).toHaveBeenCalledOnceWith(surveyId, [
+      pointLoi,
+    ]);
+  });
+
+  it('does not take features without a geometry for out of range ones', async () => {
+    mockFirestore.doc(`surveys/${surveyId}`).set(survey);
+
+    const res = await runImport({
+      ...geoJsonWithPoint,
+      features: [{ type: 'Feature', geometry: null, properties: {} }],
+    });
+
+    expect(res.status).toHaveBeenCalledOnceWith(StatusCodes.OK);
+    expect(insertLocationsOfInterestSpy).toHaveBeenCalledOnceWith(surveyId, []);
   });
 
   it('keeps the features in range when others are out of range', async () => {

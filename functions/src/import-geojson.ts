@@ -45,11 +45,12 @@ class BadRequestError extends Error {
 
 /**
  * Names of the coordinate reference systems that GeoJSON files may declare and
- * we accept. All of them are WGS 84 in longitude, latitude order.
+ * we accept, in upper case: names are compared regardless of case. All of them
+ * are WGS 84 in longitude, latitude order.
  */
 const SUPPORTED_CRS_NAMES = [
-  'urn:ogc:def:crs:OGC:1.3:CRS84',
-  'urn:ogc:def:crs:OGC::CRS84',
+  'URN:OGC:DEF:CRS:OGC:1.3:CRS84',
+  'URN:OGC:DEF:CRS:OGC::CRS84',
   'OGC:CRS84',
   'CRS84',
   'EPSG:4326',
@@ -272,7 +273,9 @@ export function importGeoJsonCallback(
     if (!geoJsonCrs) return;
     const name =
       geoJsonCrs.type === 'name' ? geoJsonCrs.properties?.name : undefined;
-    if (name && SUPPORTED_CRS_NAMES.includes(name)) return;
+    if (name && SUPPORTED_CRS_NAMES.includes(name.trim().toUpperCase())) {
+      return;
+    }
     throw new BadRequestError(
       `Unsupported GeoJSON CRS: ${JSON.stringify(geoJsonCrs)}. ${REPROJECT_HINT}`
     );
@@ -288,6 +291,11 @@ export function importGeoJsonCallback(
       console.debug(
         `Skipping Feature with invalid type ${geoJsonFeature.type}`
       );
+      return;
+    }
+    // A feature without a geometry is valid GeoJSON, but of no use here.
+    if (!geoJsonFeature.geometry) {
+      console.debug('Skipping Feature with missing geometry');
       return;
     }
     if (!isGeometryValid(geoJsonFeature.geometry)) {
