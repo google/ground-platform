@@ -210,10 +210,23 @@ function isFresh(ageMs: number | null, maxAgeMs: number): boolean {
 
 /** Returns how long ago the file was created, or null if it doesn't exist. */
 async function getAgeMs(file: ExportFile): Promise<number | null> {
+  return (await getFileInfo(file))?.ageMs ?? null;
+}
+
+/**
+ * Returns how long ago the file was created and which version of it this is,
+ * or null if it doesn't exist.
+ */
+async function getFileInfo(
+  file: ExportFile
+): Promise<{ ageMs: number; generation: string | number } | null> {
   try {
     const [metadata] = await file.getMetadata();
-    // Not `updated`, which also moves when the file's metadata is set.
-    return Date.now() - new Date(metadata.timeCreated).getTime();
+    return {
+      // Not `updated`, which also moves when the file's metadata is set.
+      ageMs: Date.now() - new Date(metadata.timeCreated).getTime(),
+      generation: metadata.generation,
+    };
   } catch (e) {
     if (isNotFound(e)) return null;
     throw e;
@@ -235,9 +248,17 @@ async function tryLock(lock: ExportFile, retry = true): Promise<boolean> {
     if (!isPreconditionFailed(e)) throw e;
   }
   // Held. Take over a lock whose holder must have died.
-  const age = await getAgeMs(lock);
-  if (retry && age !== null && age > EXPORT_LOCK_TTL_MS) {
-    await lock.delete({ ignoreNotFound: true });
+  const info = await getFileInfo(lock);
+  if (retry && info && info.ageMs > EXPORT_LOCK_TTL_MS) {
+    // Delete the expired lock we saw, and only that one: requests that found it
+    // expired together would otherwise each delete the one another had just
+    // taken, and all go on to generate.
+    try {
+      await lock.delete({ ifGenerationMatch: info.generation });
+    } catch (e) {
+      // Already gone, or already replaced by a request that took over first.
+      if (!isNotFound(e) && !isPreconditionFailed(e)) throw e;
+    }
     return tryLock(lock, /* retry= */ false);
   }
   return false;

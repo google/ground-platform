@@ -32,7 +32,10 @@ import {
 interface FakeObject {
   timeCreated: Date;
   token?: string;
+  generation?: number;
 }
+
+let nextGeneration = 1;
 
 /** An in-memory stand-in for the objects of a Cloud Storage bucket. */
 class FakeBucket {
@@ -50,6 +53,7 @@ class FakeBucket {
         return [
           {
             timeCreated: object.timeCreated.toISOString(),
+            generation: object.generation,
             metadata: { firebaseStorageDownloadTokens: object.token },
           },
         ];
@@ -65,9 +69,26 @@ class FakeBucket {
         if (options?.preconditionOpts && objects.has(name)) {
           throw Object.assign(new Error('Precondition'), { code: 412 });
         }
-        objects.set(name, { timeCreated: new Date() });
+        objects.set(name, {
+          timeCreated: new Date(),
+          generation: nextGeneration++,
+        });
       },
-      async delete() {
+      async delete(options?: {
+        ifGenerationMatch?: number;
+        ignoreNotFound?: boolean;
+      }) {
+        const object = objects.get(name);
+        if (!object) {
+          if (options?.ignoreNotFound) return;
+          throw notFound();
+        }
+        if (
+          options?.ifGenerationMatch !== undefined &&
+          options.ifGenerationMatch !== object.generation
+        ) {
+          throw Object.assign(new Error('Precondition'), { code: 412 });
+        }
         objects.delete(name);
       },
       createWriteStream(options?: {
@@ -77,6 +98,7 @@ class FakeBucket {
         stream.on('finish', () =>
           objects.set(name, {
             timeCreated: new Date(),
+            generation: nextGeneration++,
             token: options?.metadata?.metadata?.firebaseStorageDownloadTokens,
           })
         );
@@ -102,6 +124,7 @@ describe('serveExport()', () => {
     bucket.objects.set(name, {
       timeCreated: new Date(Date.now() - ageMs),
       token,
+      generation: nextGeneration++,
     });
   }
 
@@ -229,6 +252,42 @@ describe('serveExport()', () => {
     await serveExport(res, key, 'user1', generate);
 
     expect(generate).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not take a lock that another request took over meanwhile', async () => {
+    put(path, EXPORT_CACHE_TTL_MS + 1000);
+    put(`${path}.lock`, EXPORT_LOCK_TTL_MS + 1000);
+    // Request B reads the lock while it is expired, but its read comes back
+    // only after request A has deleted that lock and taken a new one.
+    const originalFile = bucket.file.bind(bucket);
+    let lockReads = 0;
+    spyOn(bucket, 'file').and.callFake((name: string) => {
+      const file = originalFile(name);
+      if (name !== `${path}.lock`) return file;
+      return {
+        ...file,
+        getMetadata: async () => {
+          const read = ++lockReads;
+          const metadata = await file.getMetadata();
+          if (read === 2) await new Promise(resolve => setTimeout(resolve, 30));
+          return metadata;
+        },
+      };
+    });
+    // Slow enough that B's takeover would overlap A's generation.
+    const slowGenerate = jasmine
+      .createSpy('slowGenerate')
+      .and.callFake(async file => {
+        await new Promise(resolve => setTimeout(resolve, 100));
+        await generate(file);
+      });
+
+    await Promise.all([
+      serveExport(createResponseSpy(), key, 'user1', slowGenerate),
+      serveExport(createResponseSpy(), key, 'user2', slowGenerate),
+    ]);
+
+    expect(slowGenerate).toHaveBeenCalledTimes(1);
   });
 
   it('does not take over the lock of a long generation', async () => {

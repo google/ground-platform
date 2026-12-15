@@ -42,8 +42,14 @@ export async function cleanTempHandler() {
       const created = f.metadata?.timeCreated ?? f.metadata?.updated;
       return created && new Date(created).getTime() < cutoff;
     });
-    await Promise.all(expired.map(f => f.delete()));
-    deleted += expired.length;
+    const results = await Promise.allSettled(expired.map(f => f.delete()));
+    results.forEach((result, i) => {
+      if (result.status === 'fulfilled') {
+        deleted++;
+      } else {
+        console.warn(`Failed to delete ${expired[i].name}`, result.reason);
+      }
+    });
   }
   console.log(`Deleted ${deleted} expired temp file(s).`);
 }
