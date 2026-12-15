@@ -250,10 +250,53 @@ describe('importGeoJson()', () => {
       expected: [],
     },
     {
-      desc: 'imports non CRS84 point',
+      desc: 'rejects a file whose coordinates are not longitude/latitude',
       input: geoJsonWithNonCRS84Point,
-      expectedStatus: StatusCodes.OK,
+      expectedStatus: StatusCodes.BAD_REQUEST,
       expected: [],
+    },
+    {
+      desc: 'rejects a file in another CRS',
+      input: {
+        type: 'FeatureCollection',
+        crs: { type: 'name', properties: { name: 'EPSG:3857' } },
+        features: geoJsonWithPoint.features,
+      },
+      expectedStatus: StatusCodes.BAD_REQUEST,
+      expected: [],
+    },
+    {
+      desc: 'rejects a CRS that is not given by name',
+      input: {
+        type: 'FeatureCollection',
+        crs: { type: 'link', properties: { href: 'http://x/crs.wkt' } },
+        features: geoJsonWithPoint.features,
+      },
+      expectedStatus: StatusCodes.BAD_REQUEST,
+      expected: [],
+    },
+    {
+      desc: 'imports a file declaring CRS84',
+      input: {
+        type: 'FeatureCollection',
+        crs: {
+          type: 'name',
+          properties: { name: 'urn:ogc:def:crs:OGC:1.3:CRS84' },
+        },
+        features: geoJsonWithPoint.features,
+      },
+      expectedStatus: StatusCodes.OK,
+      expected: [pointLoi],
+    },
+    {
+      desc: 'imports a file declaring EPSG:4326',
+      input: {
+        type: 'FeatureCollection',
+        crs: { type: 'name', properties: { name: 'EPSG:4326' } },
+        features: geoJsonWithPoint.features,
+      },
+      expectedStatus: StatusCodes.OK,
+      expected: [pointLoi],
     },
   ];
 
@@ -330,6 +373,40 @@ describe('importGeoJson()', () => {
       }
     })
   );
+
+  it('names the way to convert the file when its CRS is not supported', async () => {
+    mockFirestore.doc(`surveys/${surveyId}`).set(survey);
+
+    const res = await runImport({
+      type: 'FeatureCollection',
+      crs: { type: 'name', properties: { name: 'EPSG:3857' } },
+      features: geoJsonWithPoint.features,
+    });
+
+    expect((res.end as jasmine.Spy).calls.mostRecent().args[0]).toContain(
+      'ogr2ogr'
+    );
+  });
+
+  it('keeps the features in range when others are out of range', async () => {
+    mockFirestore.doc(`surveys/${surveyId}`).set(survey);
+
+    const res = await runImport(
+      {
+        ...geoJsonWithPoint,
+        features: [
+          ...geoJsonWithPoint.features,
+          ...geoJsonWithNonCRS84Point.features,
+        ],
+      },
+      clientTimeMillis
+    );
+
+    expect(res.status).toHaveBeenCalledOnceWith(StatusCodes.OK);
+    expect(insertLocationsOfInterestSpy).toHaveBeenCalledOnceWith(surveyId, [
+      pointLoi,
+    ]);
+  });
 
   it('announces the imported batch with a single message', async () => {
     mockFirestore.doc(`surveys/${surveyId}`).set(survey);
