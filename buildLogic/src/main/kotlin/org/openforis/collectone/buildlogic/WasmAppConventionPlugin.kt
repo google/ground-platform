@@ -16,7 +16,6 @@ package org.openforis.collectone.buildlogic
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import java.io.File
-import java.net.URI
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -108,7 +107,6 @@ class WasmAppConventionPlugin : Plugin<Project> {
       val settings = LocalSettings(this)
       configureBinaryen(settings, repoRoot)
       val userDataServiceConfig = registerUserDataServiceConfig(settings)
-      val backendOrigin = webOrigin(settings.get("USER_DATA_SERVICE_URL") ?: "")
       val firebaseConfig = registerFirebaseConfig(settings)
       tasks.withType<ProcessResources>().configureEach {
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
@@ -206,18 +204,6 @@ class WasmAppConventionPlugin : Plugin<Project> {
         binaryenArguments.set(passArgs)
       }
     }
-  }
-
-  /**
-   * The origin (`scheme://host[:port]`) of the `http(s)` URL [url], or empty when it isn't one. An
-   * app built without a backend URL uses the origin it is served from, which needs no entry.
-   */
-  private fun webOrigin(url: String): String {
-    val uri = runCatching { URI(url.trim()).parseServerAuthority() }.getOrNull()
-    val scheme = uri?.scheme?.lowercase()
-    val host = uri?.host?.lowercase()
-    if (uri == null || host.isNullOrEmpty() || (scheme != "http" && scheme != "https")) return ""
-    return if (uri.port < 0) "$scheme://$host" else "$scheme://$host:${uri.port}"
   }
 
   /** Registers the task that writes `user-data-service-config.js`. */

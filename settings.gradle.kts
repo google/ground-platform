@@ -162,8 +162,6 @@ if (!serverOnly) {
   // The surveys list feature of the web console (the Surveys page and the survey outcome prompt).
   includeIfPresent(":shared:web:surveys")
 
-  // The organization feature of the web console (the Organizations and Organization pages).
-
   // The form editor feature of the web console (the Form editor).
   includeIfPresent(":shared:web:formeditor")
 
