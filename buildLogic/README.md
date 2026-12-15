@@ -46,7 +46,7 @@ and `WasmSourceMaps.kt`.
 
 -   **`detekt.yml`**: Shared `detekt` rule set applied across Kotlin modules.
 -   **`detekt-baseline-counts.txt`**: Shrink-only baseline ceiling per module,
-    enforced in CI by `scripts/detekt-baseline-guard.sh`.
+    enforced in CI by `buildLogic/scripts/detekt-baseline-guard.sh`.
 
 ## Repository Scripts (`scripts/`)
 
@@ -54,9 +54,9 @@ Run these scripts from the repository root:
 
 | Script | Purpose | Common Usage |
 | :--- | :--- | :--- |
-| [`scripts/ktfmt.sh`](scripts/ktfmt.sh) | Format/verify Kotlin (`.kt`) and Gradle (`.kts`) files with pinned `ktfmt` (Google style) | `bash buildLogic/scripts/ktfmt.sh --fix` / `--check` |
-| [`scripts/buf-format.sh`](scripts/buf-format.sh) | Format/verify `.proto` schemas under `shared/protos/` with pinned `buf` | `bash buildLogic/scripts/buf-format.sh --fix` / `--check` |
-| [`scripts/license-check.sh`](scripts/license-check.sh) | Verify Apache 2.0 license headers across source, build, schema, script, and doc files | `bash buildLogic/scripts/license-check.sh --check` |
-| [`scripts/detekt-baseline-guard.sh`](scripts/detekt-baseline-guard.sh) | Fail if any module's `detekt-baseline.xml` grew beyond `detekt-baseline-counts.txt` | `bash buildLogic/scripts/detekt-baseline-guard.sh --check` / `--update` |
-| [`scripts/no-non-null-assert-check.sh`](scripts/no-non-null-assert-check.sh) | Reject `!!` operators in production Kotlin source sets | `bash buildLogic/scripts/no-non-null-assert-check.sh --check` |
-| [`scripts/wasm-opt-wrapper.sh`](scripts/wasm-opt-wrapper.sh) | Wrapper around Binaryen `wasm-opt` invoked by `WasmAppConventionPlugin` (CPU capping, `flock` serialization, and `-PWASM_OPT=none`) | Invoked automatically by Gradle |
+| [`buildLogic/scripts/ktfmt.sh`](scripts/ktfmt.sh) | Format/verify Kotlin (`.kt`) and Gradle (`.kts`) files with pinned `ktfmt` (Google style) | `bash buildLogic/scripts/ktfmt.sh --fix` / `--check` |
+| [`buildLogic/scripts/buf-format.sh`](scripts/buf-format.sh) | Format/verify `.proto` schemas under `shared/protos/` with pinned `buf` | `bash buildLogic/scripts/buf-format.sh --fix` / `--check` |
+| [`buildLogic/scripts/license-check.sh`](scripts/license-check.sh) | Verify Apache 2.0 license headers across source, build, schema, script, and doc files | `bash buildLogic/scripts/license-check.sh --check` |
+| [`buildLogic/scripts/detekt-baseline-guard.sh`](scripts/detekt-baseline-guard.sh) | Fail if any module's `detekt-baseline.xml` grew beyond `detekt-baseline-counts.txt` | `bash buildLogic/scripts/detekt-baseline-guard.sh --check` / `--update` |
+| [`buildLogic/scripts/no-non-null-assert-check.sh`](scripts/no-non-null-assert-check.sh) | Reject `!!` operators in production Kotlin source sets | `bash buildLogic/scripts/no-non-null-assert-check.sh --check` |
+| [`buildLogic/scripts/wasm-opt-wrapper.sh`](scripts/wasm-opt-wrapper.sh) | Wrapper around Binaryen `wasm-opt` invoked by `WasmAppConventionPlugin` (CPU capping, `flock` serialization, and `-PWASM_OPT=none`) | Invoked automatically by Gradle |
