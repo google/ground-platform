@@ -117,11 +117,11 @@ private class ProtoSchemaDescriptorsSource(
       appendLine("  ProtoSchema(")
       appendLine("    messages =")
       appendLine("      listOf(")
-      messages.keys.indices.forEach { appendLine("        message$it(),") }
+      repeat(messages.size) { appendLine("        message$it(),") }
       appendLine("      ),")
       appendLine("    enums =")
       appendLine("      listOf(")
-      enums.keys.indices.forEach { appendLine("        enum$it(),") }
+      repeat(enums.size) { appendLine("        enum$it(),") }
       appendLine("      ),")
       appendLine("  )")
       appendLine("}")
