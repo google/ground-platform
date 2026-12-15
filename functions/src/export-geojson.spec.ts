@@ -186,10 +186,27 @@ describe('export()', () => {
     );
     mockFile = jasmine.createSpyObj('file', [
       'createWriteStream',
+      'getMetadata',
       'setMetadata',
+      'save',
+      'delete',
     ]);
     mockFile.createWriteStream.and.returnValue(writeStream);
+    // Nothing is cached until the file has been written.
+    let written = false;
+    writeStream.on('finish', () => (written = true));
+    mockFile.getMetadata.and.callFake(async () => {
+      if (!written) throw Object.assign(new Error('Not found'), { code: 404 });
+      return [
+        {
+          timeCreated: new Date().toISOString(),
+          metadata: { firebaseStorageDownloadTokens: 'token' },
+        },
+      ];
+    });
     mockFile.setMetadata.and.resolveTo([{}]);
+    mockFile.save.and.resolveTo();
+    mockFile.delete.and.resolveTo();
     Object.defineProperty(mockFile, 'name', {
       value: 'temp/user5000/job.geojson',
     });

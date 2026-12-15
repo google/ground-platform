@@ -17,16 +17,18 @@
 import { Request } from 'firebase-functions/v2/https';
 import type { Response } from 'express';
 import { canExport, hasOrganizerRole } from './common/auth';
+import { getDatastore } from './common/context';
 import {
-  getDatastore,
-  getFirebaseDownloadUrl,
-  getStorageBucket,
-} from './common/context';
-import { getTempFilePath } from './common/temp-storage';
+  createExportWriteStream,
+  serveExport,
+  wantsRefresh,
+} from './common/export-cache';
 import { isAccessibleLoi } from './common/utils';
 import { propertiesPbToObject } from './common/loi-properties';
 import { DecodedIdToken } from 'firebase-admin/auth';
+import { QueryDocumentSnapshot } from 'firebase-admin/firestore';
 import { StatusCodes } from 'http-status-codes';
+import { pipeline } from 'stream/promises';
 import { toMessage } from '@ground/lib';
 import { GroundProtos } from '@ground/proto';
 import { toGeoJsonGeometry } from '@ground/lib';
@@ -86,55 +88,56 @@ export async function exportGeojsonHandler(
   const ownerIdFilter = canViewAll ? null : userId;
 
   const fileName = getFileName(jobName);
-  const bucket = getStorageBucket();
-  const file = bucket.file(getTempFilePath(userId, `${Date.now()}.geojson`));
-  const writeStream = file.createWriteStream({
-    metadata: {
-      contentType: 'application/json',
-      contentDisposition: `attachment; filename=${fileName}`,
+
+  await serveExport(
+    res,
+    { surveyId, jobId, ownerIdFilter, extension: 'geojson' },
+    userId,
+    async file => {
+      // Fetch all locations of interest
+      const rows = await db.fetchLocationsOfInterest(surveyId, jobId);
+
+      // `pipeline` writes the next chunk only once Storage can take it, so the
+      // file doesn't pile up in memory, and fails if the upload fails.
+      await pipeline(
+        toFeatureCollection(rows.docs, ownerIdFilter),
+        createExportWriteStream(file, {
+          contentType: 'application/json',
+          contentDisposition: `attachment; filename=${fileName}`,
+        })
+      );
     },
-  });
+    wantsRefresh(req, isOrganizer)
+  );
+}
 
-  // Write opening of FeatureCollection manually
-  writeStream.write('{\n  "type": "FeatureCollection",\n  "features": [\n');
-
-  // Fetch all locations of interest
-  const rows = await db.fetchLocationsOfInterest(surveyId, jobId);
-
+/**
+ * Yields the GeoJSON FeatureCollection of the accessible LOIs in `docs`, in
+ * chunks, skipping LOIs that can't be read.
+ */
+function* toFeatureCollection(
+  docs: QueryDocumentSnapshot[],
+  ownerIdFilter: string | null
+): Generator<string> {
+  yield '{\n  "type": "FeatureCollection",\n  "features": [\n';
   let first = true;
-  for (const row of rows.docs) {
+  for (const doc of docs) {
+    let feature: ReturnType<typeof buildFeature>;
     try {
-      const loi = toMessage(row.data(), Pb.LocationOfInterest);
+      const loi = toMessage(doc.data(), Pb.LocationOfInterest);
       if (loi instanceof Error) throw loi;
-      if (isAccessibleLoi(loi, ownerIdFilter)) {
-        const feature = buildFeature(loi);
-        if (!feature) continue;
-
-        // Manually write the separator comma before each feature except the first one.
-        if (!first) {
-          writeStream.write(',\n');
-        } else {
-          first = false;
-        }
-
-        // Use JSON.stringify to convert the feature object to a string and write it.
-        writeStream.write(JSON.stringify(feature, null, 2));
-      }
+      if (!isAccessibleLoi(loi, ownerIdFilter)) continue;
+      feature = buildFeature(loi);
     } catch (e) {
       console.debug('Skipping row', e);
+      continue;
     }
+    if (!feature) continue;
+    // Separate features with a comma, except before the first one.
+    yield (first ? '' : ',\n') + JSON.stringify(feature, null, 2);
+    first = false;
   }
-
-  // Close the FeatureCollection after the loop completes.
-  writeStream.write('\n  ]\n}');
-  writeStream.end();
-
-  await new Promise<void>((resolve, reject) => {
-    writeStream.on('finish', resolve);
-    writeStream.on('error', reject);
-  });
-
-  res.redirect(await getFirebaseDownloadUrl(file));
+  yield '\n  ]\n}';
 }
 
 function buildFeature(loi: Pb.LocationOfInterest) {

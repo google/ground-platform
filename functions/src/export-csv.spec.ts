@@ -99,6 +99,7 @@ describe('exportCsv()', () => {
   let mockFirestore: Firestore;
   let storageChunks: string[];
   let mockFile: jasmine.SpyObj<any>;
+  let mockBucket: jasmine.SpyObj<any>;
   const FIREBASE_DOWNLOAD_URL_PREFIX =
     'https://firebasestorage.googleapis.com/v0/b/test-bucket/o/';
   const email = 'somebody@test.it';
@@ -481,7 +482,7 @@ describe('exportCsv()', () => {
         '"system:index","geometry","name","area","data:What is the meaning of life?","data:How much?","data:When?","data:Which ones?","data:Where are you now?","data:Where are you now?:accuracy","data:Where are you now?:altitude","data:Take a photo","data:contributor_name","data:contributor_email","data:created_client_timestamp","data:created_server_timestamp"',
         '"POINT_001","POINT (125.6 10.1)","Dinagat Islands",3.08,"Submission 1",42,,,,,,,,,"1970-01-01T00:00:00.000Z","1970-01-01T00:00:00.000Z"',
         '"POINT_001","POINT (125.6 10.1)","Dinagat Islands",3.08,"Submission 2",,"2012-03-08T12:17:24.000Z",,"POINT (20 10)",,,,"display_name","address@email.com","1970-01-01T00:00:01.000Z","1970-01-01T00:00:01.000Z"',
-        '"POINT_002","POINT (8.3 47.05)","Luzern",,,,,"AAA,BBB,Other: other","POINT (45 -123)",4.5,112.3,"https://ground.example.com/exportMedia?survey=survey001&submission=002a&task=task006",,,"1970-01-01T00:00:00.000Z","1970-01-01T00:00:00.000Z"',
+        '"POINT_002","POINT (8.3 47.05)","Luzern",,,,,"AAA,BBB,Other: other","POINT (45 -123)",4.5,112.3,"https://fake-project.web.app/exportMedia?survey=survey001&submission=002a&task=task006",,,"1970-01-01T00:00:00.000Z","1970-01-01T00:00:00.000Z"',
       ],
     },
     {
@@ -522,7 +523,7 @@ describe('exportCsv()', () => {
       expectedFilename: 'photo-job.csv',
       expectedCsv: [
         '"system:index","geometry","name","data:Take a photo","data:Take another photo","data:contributor_name","data:contributor_email","data:created_client_timestamp","data:created_server_timestamp"',
-        '"POINT_003","POINT (8.3 47.05)","Luzern","https://ground.example.com/exportMedia?survey=survey001&submission=003a&task=task006","https://ground.example.com/exportMedia?survey=survey001&submission=003a&task=task007",,,"1970-01-01T00:00:00.000Z","1970-01-01T00:00:00.000Z"',
+        '"POINT_003","POINT (8.3 47.05)","Luzern","https://fake-project.web.app/exportMedia?survey=survey001&submission=003a&task=task006","https://fake-project.web.app/exportMedia?survey=survey001&submission=003a&task=task007",,,"1970-01-01T00:00:00.000Z","1970-01-01T00:00:00.000Z"',
       ],
     },
   ];
@@ -537,17 +538,34 @@ describe('exportCsv()', () => {
     );
     mockFile = jasmine.createSpyObj('file', [
       'createWriteStream',
+      'getMetadata',
       'setMetadata',
+      'save',
+      'delete',
     ]);
     mockFile.createWriteStream.and.returnValue(writeStream);
+    // Nothing is cached until the file has been written.
+    let written = false;
+    writeStream.on('finish', () => (written = true));
+    mockFile.getMetadata.and.callFake(async () => {
+      if (!written) throw Object.assign(new Error('Not found'), { code: 404 });
+      return [
+        {
+          timeCreated: new Date().toISOString(),
+          metadata: { firebaseStorageDownloadTokens: 'token' },
+        },
+      ];
+    });
     mockFile.setMetadata.and.resolveTo([{}]);
+    mockFile.save.and.resolveTo();
+    mockFile.delete.and.resolveTo();
     Object.defineProperty(mockFile, 'name', {
       value: 'temp/user5000/job.csv',
     });
     Object.defineProperty(mockFile, 'bucket', {
       value: { name: 'test-bucket' },
     });
-    const mockBucket = jasmine.createSpyObj('bucket', ['file']);
+    mockBucket = jasmine.createSpyObj('bucket', ['file']);
     mockBucket.file.and.returnValue(mockFile);
     spyOn(context, 'getStorageBucket').and.returnValue(mockBucket);
     spyOn(getDatastore(), 'fetchPartialLocationsOfInterest').and.callFake(
@@ -985,6 +1003,88 @@ describe('exportCsv()', () => {
         '"SECRET_FOREIGN_001","POINT (13.37 42.42)","Secret Foreign Site",,"secret-val","Secret foreign answer",,,"1970-01-01T00:00:00.000Z","1970-01-01T00:00:00.000Z"',
         '"SECRET_FOREIGN_002","POINT (-0.12 51.5)",,,,,,,,',
       ]);
+    });
+  });
+
+  describe('who gets which export', () => {
+    const organizerEmail = 'organizer@test.it';
+    const collectorEmail = 'collector@test.it';
+    const collectorId = 'collector1';
+    const jobId = 'job123';
+
+    /** Exports the job as the given user, and returns the file it is served. */
+    async function exportAs(
+      user: Partial<DecodedIdToken>,
+      dataVisibility: Pb.Survey.DataVisibility
+    ): Promise<string> {
+      mockFirestore.doc(`surveys/${surveyId}`).set({
+        [sv.name]: 'Test survey',
+        [sv.acl]: {
+          [organizerEmail]: SURVEY_ORGANIZER_ROLE,
+          [collectorEmail]: DATA_COLLECTOR_ROLE,
+        },
+        [sv.dataVisibility]: dataVisibility,
+      });
+      mockFirestore.doc(`surveys/${surveyId}/jobs/${jobId}`).set({});
+      mockBucket.file.calls.reset();
+      const req = await createGetRequestSpy({
+        url: '/exportCsv',
+        headers: { host, 'x-forwarded-proto': 'https' },
+        query: { survey: surveyId, job: jobId },
+      });
+
+      await exportCsvHandler(req, createResponseSpy(), user as DecodedIdToken);
+
+      return mockBucket.file.calls.argsFor(0)[0];
+    }
+
+    it('gives organizers the export of everything', async () => {
+      const file = await exportAs(
+        { email: organizerEmail, uid: 'organizer1' },
+        Pb.Survey.DataVisibility.CONTRIBUTOR_AND_ORGANIZERS
+      );
+
+      expect(file).toBe(`export-cache/${surveyId}/${jobId}/all.csv`);
+    });
+
+    it('gives collectors only their own when data is not shared', async () => {
+      const file = await exportAs(
+        { email: collectorEmail, uid: collectorId },
+        Pb.Survey.DataVisibility.CONTRIBUTOR_AND_ORGANIZERS
+      );
+
+      expect(file).toBe(
+        `export-cache/${surveyId}/${jobId}/user-${collectorId}.csv`
+      );
+    });
+
+    it('gives collectors the export of everything when data is shared', async () => {
+      const file = await exportAs(
+        { email: collectorEmail, uid: collectorId },
+        Pb.Survey.DataVisibility.ALL_SURVEY_PARTICIPANTS
+      );
+
+      expect(file).toBe(`export-cache/${surveyId}/${jobId}/all.csv`);
+    });
+
+    it('does not export for users without access', async () => {
+      const res = createResponseSpy();
+      mockFirestore.doc(`surveys/${surveyId}`).set({
+        [sv.name]: 'Test survey',
+        [sv.acl]: { [organizerEmail]: SURVEY_ORGANIZER_ROLE },
+      });
+      const req = await createGetRequestSpy({
+        url: '/exportCsv',
+        query: { survey: surveyId, job: jobId },
+      });
+
+      await exportCsvHandler(req, res, {
+        email: 'stranger@test.it',
+        uid: 'stranger1',
+      } as DecodedIdToken);
+
+      expect(res.status as jasmine.Spy).toHaveBeenCalledWith(403);
+      expect(mockBucket.file).not.toHaveBeenCalled();
     });
   });
 });

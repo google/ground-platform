@@ -72,13 +72,51 @@ export function getExportMediaUrl(
 }
 
 /**
- * Returns the scheme and authority at which the specified request was received,
- * for use in building absolute URLs back to this deployment. Returns an empty
- * string if the host can't be determined.
+ * Public address of the web app, by Firebase project, for the projects whose
+ * app is served from a custom domain. Any other project is served from its
+ * default hosting domain, `https://{projectId}.web.app`.
+ */
+const PUBLIC_BASE_URL_BY_PROJECT: Record<string, string> = {
+  'of-ground': 'https://ground.openforis.org',
+};
+
+/**
+ * Returns the scheme and authority to build absolute links to this deployment
+ * from, in files that are shared between users, such as cached exports.
  *
- * The `Host` header is client-controlled, but it is only ever used to build
- * links written into the requesting user's own export, so a forged value
- * affects nobody else.
+ * It must not come from the request: the `Host` header is chosen by the
+ * caller, so a link built from it could point anywhere, and in a shared file it
+ * would reach everyone who is later served it. Besides, the same function is
+ * reachable at hosts that don't serve the others (the address of its own Cloud
+ * Run service serves no `exportMedia`), so a link built from whichever host the
+ * file was first requested at may not work for the next reader.
+ *
+ * The address is, in order: the `PUBLIC_BASE_URL` environment variable, the
+ * known address of the project, or the default hosting domain of the project.
+ * Only when running outside of a project (the emulator, tests) is it taken from
+ * the request, which in those cases is trusted.
+ */
+export function getPublicBaseUrl(req: Request): string {
+  const configured = process.env['PUBLIC_BASE_URL']?.replace(/\/+$/, '');
+  if (configured && /^https?:\/\/[^/\s]+$/.test(configured)) {
+    return configured;
+  }
+  if (process.env['FUNCTIONS_EMULATOR'] === 'true') {
+    return getRequestBaseUrl(req);
+  }
+  const project = process.env['GCLOUD_PROJECT'];
+  if (project) {
+    return PUBLIC_BASE_URL_BY_PROJECT[project] ?? `https://${project}.web.app`;
+  }
+  return getRequestBaseUrl(req);
+}
+
+/**
+ * Returns the scheme and authority at which the specified request was received.
+ * Returns an empty string if the host can't be determined.
+ *
+ * The `Host` header is client-controlled, so this is only for links whose
+ * reader is the requester alone. For anything shared, use `getPublicBaseUrl`.
  */
 export function getRequestBaseUrl(req: Request): string {
   const headers = req.headers ?? {};
