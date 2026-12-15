@@ -76,18 +76,12 @@ unified schema:
 | `jr:preloadParams` | `jr` | `FieldBinding.preload_param` |
 | `jr:constraintMsg` | `jr` | `FieldBinding.constraint_message` |
 | `jr:requiredMsg` | `jr` | `FieldBinding.required_message` |
-| `jr:prefix`, `jr:delimiter`, `jr:smsTag` | `jr` | `RecordSchema.sms_prefix`, `RecordSchema.sms_delimiter`, `FieldBinding.sms_tag` |
 | `jr:count` | `jr` | `RepeatDef.count_expression` |
 | `jr:noAddRemove` | `jr` | `RepeatDef.no_add_remove` |
 | `orx:max-pixels` | `orx` | `FieldBinding.max_pixels` |
-| `orx:auto-send` | `orx` | `SubmissionConfig.auto_send` |
-| `orx:auto-delete` | `orx` | `SubmissionConfig.auto_delete` |
-| `odk:client-editable` | `odk` | `SubmissionConfig.client_editable` |
-| `odk:xforms-version` | `odk` | `ModelDef.xforms_version` |
 | `odk:rank` | `odk` | `ControlDef.type = CONTROL_RANK` |
 | `odk:tick-interval` | `odk` | `RangeConfig.tick_interval` |
 | `odk:setgeopoint` | `odk` | `ActionDef` (`type = ACTION_SET_GEOPOINT`) |
-| `entities:entities-version` | `entities` | `ModelDef.entities_version` |
 | `entities:saveto` | `entities` | `FieldBinding.entity_saveto` |
 | `ev:event` | `ev` | `ActionDef.events` |
 

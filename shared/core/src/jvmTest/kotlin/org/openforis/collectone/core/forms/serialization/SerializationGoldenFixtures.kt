@@ -42,7 +42,6 @@ import org.openforis.collectone.proto.forms.RecordMetadata
 import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.RecordSchema
 import org.openforis.collectone.proto.forms.SecondaryInstance
-import org.openforis.collectone.proto.forms.SubmissionConfig
 import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.proto.forms.TypedValueList
 import org.openforis.collectone.proto.forms.ViewComponent
@@ -129,7 +128,6 @@ internal object SerializationGoldenFixtures {
                   ActionDef(literal_value = TypedValue(string_value = "")),
                 ),
               metadata = RecordMetadata(),
-              submission = SubmissionConfig(auto_send = true),
             ),
           view =
             ViewDef(
@@ -378,9 +376,7 @@ internal object SerializationGoldenFixtures {
             value_expression: "v"
             literal_value { int32_value: 3 }
           }
-          submission { action_url: "a" }
         }
-        model { submission { method: "m" } }
         view {
           components [{ control {
             choices { value: "c" properties { key: "a" } }

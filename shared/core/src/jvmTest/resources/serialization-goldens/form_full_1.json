@@ -24,9 +24,7 @@
             "id": "id-value",
             "sortOrder": 7
           }
-        ],
-        "smsPrefix": "sms_prefix-value",
-        "smsDelimiter": "sms_delimiter-value"
+        ]
       },
       "defaultValues": {
         "fields-value": [
@@ -60,7 +58,6 @@
         "requiredExpression": "required_expression-value",
         "constraintMessage": "constraint_message-value",
         "requiredMessage": "required_message-value",
-        "smsTag": "sms_tag-value",
         "entitySaveto": "entity_saveto-value",
         "maxPixels": 7,
         "preload": "PRELOAD_TIMESTAMP",
@@ -129,25 +126,7 @@
         "trackChanges": true,
         "trackChangesReasons": "track_changes_reasons-value"
       }
-    },
-    "submission": {
-      "actionUrl": "action_url-value",
-      "method": "method-value",
-      "base64RsaPublicKey": "base64_rsa_public_key-value",
-      "autoSend": true,
-      "autoDelete": true,
-      "clientEditable": true
-    },
-    "xformsVersion": "xforms_version-value",
-    "entitiesVersion": "entities_version-value",
-    "foreignAttributes": [
-      {
-        "namespaceUri": "namespace_uri-value",
-        "qualifiedName": "qualified_name-value",
-        "value": "value-value",
-        "id": "id-value"
-      }
-    ]
+    }
   },
   "view": {
     "components": [
@@ -233,15 +212,7 @@
             "warningThresholdMeters": 2.25,
             "allowMockAccuracy": true
           },
-          "parentQuestionKey": "parent_question_key-value",
-          "foreignAttributes": [
-            {
-              "namespaceUri": "namespace_uri-value",
-              "qualifiedName": "qualified_name-value",
-              "value": "value-value",
-              "id": "id-value"
-            }
-          ]
+          "parentQuestionKey": "parent_question_key-value"
         },
         "id": "id-value",
         "sortOrder": 7

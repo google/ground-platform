@@ -95,7 +95,6 @@ class FormEditorChoiceExportTest {
     assertEquals("name", itemset.value_ref)
     assertEquals("label", itemset.label_ref)
     // No Collect One-only attributes: color exists only as instance data.
-    assertTrue(control.foreign_attributes.isEmpty())
     assertTrue(formDef.binding("has_shade_trees").foreign_attributes.isEmpty())
     state.preview.startPreview()
     assertNull(state.preview.uiState.value.previewError)

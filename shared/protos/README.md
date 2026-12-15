@@ -71,9 +71,8 @@ package convention with a 1:1 subpackage mapping.
     -   `form_def.proto`: `FormDef`, the root form definition.
     -   `field_binding.proto`: The data schema and its bindings (`RecordSchema`,
         `PrimaryInstance`, `SecondaryInstance`, `FieldBinding`).
-    -   `model_def.proto`: `ModelDef` and its actions, entity declarations, and
-        submission settings (`ActionDef`, `EntityDeclaration`,
-        `SubmissionConfig`).
+    -   `model_def.proto`: `ModelDef` and its actions and entity declarations
+        (`ActionDef`, `EntityDeclaration`).
     -   `view_def.proto`: `ViewDef` and the UI control tree (`ControlDef`,
         `LabelDef`, `ItemsetDef`).
     -   `record_instance.proto`: Reflection-free `RecordInstance` and

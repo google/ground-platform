@@ -127,20 +127,6 @@ internal object FormDefMutations {
         )
     }
     if (del.metadata != null) m = m.copy(metadata = null)
-    if (del.submission != null) m = m.copy(submission = null)
-    return applyModelVersionsAndAttrsDelete(m, del)
-  }
-
-  private fun applyModelVersionsAndAttrsDelete(base: ModelDef, del: ModelDef): ModelDef {
-    var m = base
-    if (del.xforms_version.isNotEmpty()) m = m.copy(xforms_version = "")
-    if (del.entities_version.isNotEmpty()) m = m.copy(entities_version = "")
-    if (del.foreign_attributes.isNotEmpty()) {
-      m =
-        m.copy(
-          foreign_attributes = deleteForeignAttributes(m.foreign_attributes, del.foreign_attributes)
-        )
-    }
     return m
   }
 
@@ -207,7 +193,6 @@ internal object FormDefMutations {
     if (del.required_expression.isNotEmpty()) b = b.copy(required_expression = "")
     if (del.constraint_message.isNotEmpty()) b = b.copy(constraint_message = "")
     if (del.required_message.isNotEmpty()) b = b.copy(required_message = "")
-    if (del.sms_tag.isNotEmpty()) b = b.copy(sms_tag = "")
     if (del.entity_saveto.isNotEmpty()) b = b.copy(entity_saveto = "")
     if (del.max_pixels != 0) b = b.copy(max_pixels = 0)
     if (del.preload != PreloadType.PRELOAD_UNSPECIFIED) {
@@ -237,18 +222,6 @@ internal object FormDefMutations {
         keyOf = MutationKeys::foreignAttrKey,
         isLeaf = { true },
         applyBranchDelete = { ba, _ -> ba },
-      )
-
-  private fun mergeForeignAttributes(
-    base: List<ForeignAttribute>,
-    up: List<ForeignAttribute>,
-  ): List<ForeignAttribute> =
-    if (up.isEmpty()) base
-    else
-      base.mergeKeyedUpsert(
-        upsertItems = up,
-        keyOf = MutationKeys::foreignAttrKey,
-        mergeItem = { _, u -> u },
       )
 
   private fun mergeModel(base: ModelDef, up: ModelDef): ModelDef {
@@ -301,21 +274,7 @@ internal object FormDefMutations {
         )
     }
     if (up.metadata != null) m = m.copy(metadata = up.metadata)
-    if (up.submission != null) m = m.copy(submission = up.submission)
     if (up.custom_extensions.isNotEmpty()) m = m.copy(custom_extensions = up.custom_extensions)
-    return mergeModelVersionsAndAttrs(m, up)
-  }
-
-  private fun mergeModelVersionsAndAttrs(base: ModelDef, up: ModelDef): ModelDef {
-    var m = base
-    if (up.xforms_version.isNotEmpty()) m = m.copy(xforms_version = up.xforms_version)
-    if (up.entities_version.isNotEmpty()) m = m.copy(entities_version = up.entities_version)
-    if (up.foreign_attributes.isNotEmpty()) {
-      m =
-        m.copy(
-          foreign_attributes = mergeForeignAttributes(m.foreign_attributes, up.foreign_attributes)
-        )
-    }
     return m
   }
 
@@ -367,12 +326,6 @@ internal object FormDefMutations {
     }
     if (del.itemset != null) c = c.copy(itemset = null)
     if (del.geo_config != null) c = c.copy(geo_config = null)
-    if (del.foreign_attributes.isNotEmpty()) {
-      c =
-        c.copy(
-          foreign_attributes = deleteForeignAttributes(c.foreign_attributes, del.foreign_attributes)
-        )
-    }
     return c
   }
 
@@ -430,19 +383,8 @@ internal object FormDefMutations {
     if (up.intent != null) c = c.copy(intent = up.intent)
     if (up.actions.isNotEmpty()) c = c.copy(actions = up.actions)
     if (up.geo_config != null) c = c.copy(geo_config = up.geo_config)
-    return mergeControlExtras(c, up)
-  }
-
-  private fun mergeControlExtras(base: ControlDef, up: ControlDef): ControlDef {
-    var c = base
     if (up.parent_question_key.isNotEmpty()) {
       c = c.copy(parent_question_key = up.parent_question_key)
-    }
-    if (up.foreign_attributes.isNotEmpty()) {
-      c =
-        c.copy(
-          foreign_attributes = mergeForeignAttributes(c.foreign_attributes, up.foreign_attributes)
-        )
     }
     return c
   }

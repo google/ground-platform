@@ -44,7 +44,6 @@ import org.openforis.collectone.proto.forms.RecordMetadata
 import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.RecordSchema
 import org.openforis.collectone.proto.forms.SecondaryInstance
-import org.openforis.collectone.proto.forms.SubmissionConfig
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.forms.ViewDef
 
@@ -127,7 +126,6 @@ class FormDefMutationsTest {
           version = "2",
           sort_order = 9,
           custom_extensions = listOf(ext("new")),
-          model = ModelDef(submission = SubmissionConfig(method = "POST")),
           view = ViewDef(components = listOf(ctrl("q1"))),
         ),
       )
@@ -137,7 +135,6 @@ class FormDefMutationsTest {
     assertEquals("2", full.version)
     assertEquals(9, full.sort_order)
     assertEquals(listOf(ext("new")), full.custom_extensions)
-    assertEquals(SubmissionConfig(method = "POST"), full.model?.submission)
     assertEquals(listOf("q1"), full.view?.components?.map { it.control?.field_ref })
   }
 
@@ -265,7 +262,6 @@ class FormDefMutationsTest {
         required_expression = "true()",
         constraint_message = "bad",
         required_message = "needed",
-        sms_tag = "ph",
         entity_saveto = "photo_prop",
         max_pixels = 1024,
         preload = PreloadType.PRELOAD_TIMESTAMP,
@@ -292,7 +288,6 @@ class FormDefMutationsTest {
         required_expression = "_",
         constraint_message = "_",
         required_message = "_",
-        sms_tag = "_",
         entity_saveto = "_",
         max_pixels = 1,
         preload = PreloadType.PRELOAD_DATE,
@@ -321,7 +316,7 @@ class FormDefMutationsTest {
   }
 
   @Test
-  fun applyModelDelete_actionsEntitiesMetadataAndSubmission() {
+  fun applyModelDelete_actionsEntitiesAndMetadata() {
     val aKeep = ActionDef(type = ActionType.ACTION_SET_VALUE, target_field = "/data/keep")
     val eTrees =
       EntityDeclaration(
@@ -348,7 +343,6 @@ class FormDefMutationsTest {
             ),
           entities = listOf(EntityDeclaration(id = "e1", dataset = "plots"), eTrees),
           metadata = RecordMetadata(instance_id = "uuid:1"),
-          submission = SubmissionConfig(action_url = "https://example.org/submit"),
         )
       )
 
@@ -374,7 +368,6 @@ class FormDefMutationsTest {
               ),
             ),
           metadata = RecordMetadata(),
-          submission = SubmissionConfig(),
         ),
       )
 
@@ -384,7 +377,6 @@ class FormDefMutationsTest {
       model.entities.single().property_mappings.map { it.entity_property },
     )
     assertNull(model.metadata)
-    assertNull(model.submission)
   }
 
   @Test
@@ -403,7 +395,6 @@ class FormDefMutationsTest {
           entities =
             listOf(EntityDeclaration(id = "e1", dataset = "trees", create_condition = "true()")),
           metadata = RecordMetadata(device_id = "old"),
-          submission = SubmissionConfig(method = "GET"),
           custom_extensions = listOf(ext("old")),
         )
       )
@@ -422,7 +413,6 @@ class FormDefMutationsTest {
           ),
         entities = listOf(EntityDeclaration(id = "e1", dataset = "trees")),
         metadata = RecordMetadata(device_id = "new"),
-        submission = SubmissionConfig(method = "POST"),
         custom_extensions = listOf(ext("new")),
       )
 
@@ -434,7 +424,6 @@ class FormDefMutationsTest {
     assertEquals("/b2", model.actions.last().target_field)
     assertEquals("", model.entities.single().create_condition)
     assertEquals("new", model.metadata?.device_id)
-    assertEquals("POST", model.submission?.method)
     assertEquals(listOf(ext("new")), model.custom_extensions)
   }
 }

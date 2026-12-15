@@ -101,7 +101,6 @@ Within each `ControlDef`:
 | `custom_extensions` | `repeated google.protobuf.Any` | Typed extension payloads for custom widget configurations (currently dropped by client codecs; see [Experimental Features](13-experimental.md)). |
 | `geo_config` | `GeoConfig` | Auto-acceptance accuracy thresholds, warning threshold, and mock location settings for geospatial questions. |
 | `parent_question_key` | `string` | Optional parent question data name whose selection controls this question's choice options (cascading select). |
-| `foreign_attributes` | `repeated ForeignAttribute` | Unmodeled attributes on this control element (both foreign-namespace and unprefixed unknown attributes such as `rows`), preserved for XForms round-trip fidelity. |
 
 The following snippet illustrates a group containing a ranking widget populated
 from a dynamic itemset:

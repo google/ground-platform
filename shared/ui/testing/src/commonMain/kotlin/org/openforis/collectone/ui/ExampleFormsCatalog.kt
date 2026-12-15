@@ -154,7 +154,6 @@ enum class WorkbenchExampleForm(
           property_mappings { entity_property: "land_use" source_field_path: "land_use" }
           property_mappings { entity_property: "observer_note" source_field_path: "observer_note" }
         }
-        entities_version: "2024.1.0"
       }
       view {
         components {
@@ -509,7 +508,6 @@ enum class WorkbenchExampleForm(
             source_field_path: "dominant_species"
           }
         }
-        entities_version: "2024.1.0"
       }
       view {
         components {
@@ -858,7 +856,6 @@ enum class WorkbenchExampleForm(
             source_field_path: "mapper_remarks"
           }
         }
-        entities_version: "2024.1.0"
       }
       view {
         components {
@@ -1891,7 +1888,6 @@ enum class WorkbenchExampleForm(
           constraint_expression: "string-length(.) <= 60"
           constraint_message: "Enter a name of up to 60 characters."
         }
-        entities_version: "2024.1.0"
       }
       view {
         components {
@@ -2614,7 +2610,6 @@ enum class WorkbenchExampleForm(
             source_field_path: "interpreter_notes"
           }
         }
-        entities_version: "2024.1.0"
       }
       view {
         components {

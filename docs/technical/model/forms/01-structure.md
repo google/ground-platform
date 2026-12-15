@@ -38,15 +38,9 @@ form-level metadata (`form_id`, `title`, `version`, `default_language`,
         upon submission.
     *   **`metadata`**: Standard form metadata header configuration, preloads,
         and audit parameters.
-    *   **`submission`**: Submission endpoint and transmission policies.
     *   **`custom_extensions`**: Typed `google.protobuf.Any` extension payloads
         (currently dropped by client codecs; see
         [Introduction](00-introduction.md#round-trip-compatibility-and-metadata-preservation)).
-    *   **`xforms_version`** and **`entities_version`**: Optional non-default
-        ODK XForms and ODK Entities specification version strings from
-        `<model>`.
-    *   **`foreign_attributes`**: Unmodeled attributes on `<model>`, preserved
-        for XForms round-trip fidelity.
 *   **`view`** (`ViewDef`):
     *   Contains the display hierarchy of `ViewComponent` entries—interactive
         controls (*inputs, selects, ranges, uploads, triggers, rankings*),
@@ -67,7 +61,6 @@ graph TD
     Actions["actions (ActionDef[])"]
     Entities["entities (EntityDeclaration[])"]
     Metadata["metadata (RecordMetadata)"]
-    Submission["submission (SubmissionConfig)"]
 
     PrimaryInstance --> RecordSchema
     PrimaryInstance --> DefaultValues

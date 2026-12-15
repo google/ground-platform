@@ -117,7 +117,6 @@ message FieldBinding {
   string required_expression = 7;
   string constraint_message = 8;
   string required_message = 9;
-  string sms_tag = 10;
   string entity_saveto = 11;
   // ...
 }

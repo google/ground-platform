@@ -153,42 +153,6 @@ message EntityDeclaration {
   string id = 8;
 }
 
-// Destination endpoint and transmission policies for sending finalized form
-// records.
-//
-// Clients and form editors are expected to preserve all submission metadata
-// (including base64_rsa_public_key) for round-trip compatibility with XForms.
-// Collect One does not encrypt submission payloads; it relies on
-// transport-layer security (TLS/HTTPS or gRPC).
-//
-// Inherited from ODK XForms: see Submission and Submission Attributes
-// (https://getodk.github.io/xforms-spec/#submission,
-// https://getodk.github.io/xforms-spec/#submission-attributes).
-message SubmissionConfig {
-  // Optional custom endpoint URL or gRPC service address to send submissions
-  // to.
-  string action_url = 1;
-
-  // Transmission method (e.g., "POST", "GRPC").
-  string method = 2;
-
-  // XForms `base64RsaPublicKey` submission attribute. Preserved for round-trip
-  // fidelity only; Collect One does not encrypt submissions with it.
-  string base64_rsa_public_key = 3;
-
-  // If true, finalized records are queued and transmitted automatically upon
-  // network connectivity.
-  bool auto_send = 4;
-
-  // If true, records and media attachments are immediately removed from client
-  // storage after successful submission.
-  bool auto_delete = 5;
-
-  // If true, clients allow enumerators to reopen and edit finalized records
-  // before dispatch.
-  bool client_editable = 6;
-}
-
 // Core data model containing record schemas, secondary lookup instances,
 // validation bindings, lifecycle actions, entity declarations,
 // and submission parameters.
@@ -219,8 +183,9 @@ message ModelDef {
   // parameters.
   RecordMetadata metadata = 7;
 
-  // Destination endpoints and transmission policies.
-  SubmissionConfig submission = 8;
+  // Submission configuration (held out of the MVP; tracked in #2768).
+  reserved 8;
+  reserved "submission";
 
   // Typed extension payloads for custom, vendor, or experimental model
   // properties.
@@ -229,15 +194,15 @@ message ModelDef {
   // `ProtoFieldCoverageTest` excludes them from field coverage.
   repeated google.protobuf.Any custom_extensions = 9;
 
-  // Non-default XForms specification version declared on
-  // `<model odk:xforms-version="...">`. Empty means the default `"1.0.0"`.
-  string xforms_version = 10;
+  // XForms specification version (held out of the MVP; tracked in #2768).
+  reserved 10;
+  reserved "xforms_version";
 
-  // ODK Entities specification version declared on
-  // `<model entities:entities-version="...">`.
-  string entities_version = 11;
+  // ODK Entities specification version (held out of the MVP; tracked in #2768).
+  reserved 11;
+  reserved "entities_version";
 
-  // Unmodeled attributes on `<model>`, preserved for XForms round-trip
-  // fidelity.
-  repeated ForeignAttribute foreign_attributes = 12;
+  // Unmodeled <model> attributes (held out of the MVP; tracked in #2768).
+  reserved 12;
+  reserved "foreign_attributes";
 }

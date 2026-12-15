@@ -124,7 +124,6 @@ The following fields are supported on `FieldBinding`:
 | `required_expression` | `string` | Boolean expression indicating whether a non-empty value is required. Defaults to `false`. |
 | `constraint_message` | `string` | Custom localized or literal error message when the constraint evaluates to `false`. |
 | `required_message` | `string` | Custom localized or literal error message when the required check fails. |
-| `sms_tag` | `string` | Short alphanumeric tag identifying this field in compact SMS representations (see [Compact Representation](14-compact-representation.md)). |
 | `entity_saveto` | `string` | Target Entity property name when publishing to an Entity Dataset (see [Entities](18-entities.md)). |
 | `max_pixels` | `int32` | Maximum long-edge pixel resolution for image attachments; images are resized proportionally on capture. |
 | `preload` | `PreloadType` | Preloader provider type for automated metadata extraction. See [Preload Attributes](#preload-attributes). |
@@ -139,13 +138,10 @@ The following fields are supported on `FieldBinding`:
 on `<bind>` so another tool's extensions (and Collect One's own
 `collectone:concept`, see
 [Concepts](../library/01-concepts.md#xforms-and-xlsform-serialization)) survive
-XForms → ProtoForms → XForms. The same `repeated ForeignAttribute
-foreign_attributes` mechanism is also modeled on `ModelDef` (field 12),
-`ControlDef` (field 15), `GroupDef` (field 6), and `RepeatDef` (field 8). Each
-`ForeignAttribute` records `namespace_uri` (field 1), `qualified_name` as
-written (field 2, e.g., `collectone:concept`), `value` (field 3), and a stable
-`id` for sparse mutation addressing (field 4, defaulting to `qualified_name`
-when unset).
+XForms → ProtoForms → XForms. Each `ForeignAttribute` records `namespace_uri`
+(field 1), `qualified_name` as written (field 2, e.g., `collectone:concept`),
+`value` (field 3), and a stable `id` for sparse mutation addressing (field 4,
+defaulting to `qualified_name` when unset).
 
 *   **Modeled attributes and namespaces are not foreign**: modeled unprefixed
     attributes consumed by typed fields (such as `nodeset`, `type`, `relevant`,

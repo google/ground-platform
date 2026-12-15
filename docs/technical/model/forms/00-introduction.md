@@ -62,17 +62,12 @@ ProtoForms is designed to maintain lossless round-trip compatibility with XForms
 loading, editing, and saving form definitions and records:
 
 *   **Clients are expected to preserve all metadata even if they do not support
-    all features of the XForms specification.** For example, Collect One does
-    not encrypt submission payloads and does not support SMS submission, but
-    still preserves `SubmissionConfig.base64_rsa_public_key`, SMS
-    prefixes/delimiters/tags, and preload parameters when reading and writing
-    form definitions.
+    all features of the XForms specification.** For example, Collect One
+    preserves preload parameters when reading and writing form definitions.
 *   **XML-level round-trip preservation** is implemented using
-    `ForeignAttribute` (`foreign_attributes` on `ModelDef`, `FieldBinding`,
-    `ControlDef`, `GroupDef`, and `RepeatDef`) for unmodeled attributes and
-    `RawXmlElement` (`ViewComponent.raw_element`) for unmodeled body elements,
-    so downstream tools and XForms-compatible services continue to function
-    without data loss.
+    `ForeignAttribute` (`FieldBinding.foreign_attributes`) for unmodeled
+    attributes, so downstream tools and XForms-compatible services continue to
+    function without data loss.
 *   **`custom_extensions` (`google.protobuf.Any`)**: While `FormDef`,
     `ModelDef`, `FieldBinding`, and `ControlDef` declare `repeated
     google.protobuf.Any custom_extensions` fields in the schema, the current

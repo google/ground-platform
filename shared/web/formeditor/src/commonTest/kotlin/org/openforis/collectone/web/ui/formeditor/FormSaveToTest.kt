@@ -139,7 +139,6 @@ class FormSaveToTest {
   fun compile_withoutTarget_emitsNoEntities() {
     val formDef = EditorXFormsGenerator.compile(visitForm).proto
     assertTrue(formDef.model?.entities.orEmpty().isEmpty())
-    assertEquals("", formDef.model?.entities_version.orEmpty())
     assertTrue(formDef.model?.bindings.orEmpty().all { it.entity_saveto.isEmpty() })
   }
 

@@ -241,9 +241,9 @@ message ControlDef {
   // choice options (cascading select).
   string parent_question_key = 14;
 
-  // Unmodeled attributes on this control element (both foreign-namespace and
-  // unprefixed unknown attributes), preserved for XForms round-trip fidelity.
-  repeated ForeignAttribute foreign_attributes = 15;
+  // Unmodeled control attributes (held out of the MVP; tracked in #2768).
+  reserved 15;
+  reserved "foreign_attributes";
 }
 
 // Polymorphic UI element within the form view hierarchy.

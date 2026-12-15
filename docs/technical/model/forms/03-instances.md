@@ -124,8 +124,6 @@ compact SMS representation settings live on `RecordSchema`
 | ----- | ------- | ----------- |
 | `form_id` | `FormDef` | Unique ID identifying the form definition on the server. [required] |
 | `version` | `FormDef` | Form version string (e.g., `"2024090101"`), used for tracking revisions and submissions. |
-| `sms_prefix` | `RecordSchema` | Optional string prefix included in compact text representations (e.g., SMS). |
-| `sms_delimiter` | `RecordSchema` | Character separating field tags and values in compact text encoding (defaults to `" "`). |
 
 ### Metadata
 
