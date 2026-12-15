@@ -28,7 +28,17 @@ dependencies {
   // Gradle embeds for build logic.
   compileOnly(libs.wire.schema) { isTransitive = false }
   compileOnly(libs.okio) { isTransitive = false }
+
+  // The tests run the schema handler on real schemas. They compile against the same two artifacts
+  // as the handler, and run with everything Wire depends on.
+  testImplementation(libs.wire.schema) { isTransitive = false }
+  testImplementation(libs.okio) { isTransitive = false }
+  testRuntimeOnly(libs.wire.schema)
+  testImplementation(kotlin("test-junit5"))
+  testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
+
+tasks.test { useJUnitPlatform() }
 
 /** The marker artifact of a catalog plugin, which depends on the plugin's implementation. */
 fun plugin(plugin: Provider<PluginDependency>): Provider<String> = plugin.map {
