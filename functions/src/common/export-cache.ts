@@ -184,6 +184,7 @@ export async function serveExport(
         }
       } finally {
         await lock.delete({ ignoreNotFound: true }).catch(e => {
+          if (isNotFound(e)) return;
           logger.warn('Failed to release export lock', { path, error: `${e}` });
         });
       }

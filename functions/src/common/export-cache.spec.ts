@@ -335,6 +335,60 @@ describe('serveExport()', () => {
     expect(res.redirect as jasmine.Spy).not.toHaveBeenCalled();
   });
 
+  /** Records what the logger writes, and returns it as one string. */
+  function captureOutput(): () => string {
+    const written: string[] = [];
+    const record = (chunk: unknown) => {
+      written.push(String(chunk));
+      return true;
+    };
+    spyOn(process.stdout, 'write').and.callFake(record as never);
+    spyOn(process.stderr, 'write').and.callFake(record as never);
+    return () => written.join('');
+  }
+
+  it('does not warn when the lock is already gone on release', async () => {
+    const output = captureOutput();
+    const res = createResponseSpy();
+    const originalFile = bucket.file.bind(bucket);
+    spyOn(bucket, 'file').and.callFake((name: string) => {
+      const file = originalFile(name);
+      if (name !== `${path}.lock`) return file;
+      return {
+        ...file,
+        delete: async () => {
+          throw Object.assign(new Error(name), { code: 404 });
+        },
+      };
+    });
+
+    await serveExport(res, key, 'user1', generate);
+
+    expect(res.redirect as jasmine.Spy).toHaveBeenCalledTimes(1);
+    expect(output()).not.toContain('Failed to release export lock');
+  });
+
+  it('warns when the lock cannot be released', async () => {
+    const output = captureOutput();
+    const res = createResponseSpy();
+    const originalFile = bucket.file.bind(bucket);
+    spyOn(bucket, 'file').and.callFake((name: string) => {
+      const file = originalFile(name);
+      if (name !== `${path}.lock`) return file;
+      return {
+        ...file,
+        delete: async () => {
+          throw Object.assign(new Error(name), { code: 500 });
+        },
+      };
+    });
+
+    await serveExport(res, key, 'user1', generate);
+
+    expect(res.redirect as jasmine.Spy).toHaveBeenCalledTimes(1);
+    expect(output()).toContain('Failed to release export lock');
+  });
+
   it('generates only once when requests arrive together', async () => {
     const responses = [1, 2, 3].map(() => createResponseSpy());
 
