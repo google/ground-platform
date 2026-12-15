@@ -36,3 +36,5 @@ shared/*
 **/local.properties
 **/*.key
 **/*service-account*.json
+**/*.keystore
+**/*.jks
