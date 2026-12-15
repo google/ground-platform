@@ -37,7 +37,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Pentagon
-import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -58,7 +57,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
@@ -73,7 +71,6 @@ import org.openforis.collectone.web.resources.formeditor_add_new_item
 import org.openforis.collectone.web.resources.formeditor_answer
 import org.openforis.collectone.web.resources.formeditor_capture_point_gps
 import org.openforis.collectone.web.resources.formeditor_capture_point_or_draw
-import org.openforis.collectone.web.resources.formeditor_choose_data_table
 import org.openforis.collectone.web.resources.formeditor_choose_map_layer
 import org.openforis.collectone.web.resources.formeditor_more_choices
 import org.openforis.collectone.web.resources.formeditor_read_only_note
@@ -185,7 +182,6 @@ private fun MiniSelectChoices(
   val dataset = datasetId?.let { id -> datasets.firstOrNull { it.id == id } }
   if (question.usesDatasetChoices) {
     MiniDatasetChoiceHeader(
-      effectiveSource = question.effectiveChoiceSource(datasets),
       dataset = dataset,
       datasetId = datasetId,
     )
@@ -222,19 +218,12 @@ private fun MiniSelectChoices(
 
 @Composable
 private fun MiniDatasetChoiceHeader(
-  effectiveSource: ChoiceSource,
   dataset: EditorDataset?,
   datasetId: String?,
 ) {
   val colors = MaterialTheme.colorScheme
-  val fallbackLabel =
-    stringResource(
-      if (effectiveSource == ChoiceSource.DATA_TABLE) Res.string.formeditor_choose_data_table
-      else Res.string.formeditor_choose_map_layer
-    )
-  val defaultIcon =
-    if (effectiveSource == ChoiceSource.DATA_TABLE) Icons.Outlined.TableChart
-    else Icons.Outlined.Layers
+  val fallbackLabel = stringResource(Res.string.formeditor_choose_map_layer)
+  val defaultIcon = Icons.Outlined.Layers
   Row(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(4.dp),

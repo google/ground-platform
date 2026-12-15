@@ -48,7 +48,6 @@ class SurveyEditorTest {
   fun samples_areValid() {
     val state = surveyEditorViewModel()
     assertEquals(2, state.ui.mapLayers.size)
-    assertEquals(2, state.ui.dataTables.size)
     state.ui.datasets.forEach { assertEquals(emptyList(), state.ui.datasetIssues(it), it.id) }
     assertTrue(state.ui.forms.all { state.formEditor(it.key).ui.issues.isEmpty() })
   }
@@ -91,25 +90,23 @@ class SurveyEditorTest {
     val layer = assertNotNull(state.ui.selectedDataset)
     assertEquals(DatasetKind.MAP_LAYER, layer.kind)
     assertEquals(3, state.ui.mapLayers.size)
-    state.addDataset(DatasetKind.DATA_TABLE)
-    assertEquals(3, state.ui.dataTables.size)
 
     state.deleteDataset(state.ui.selectedDataset!!.key)
     // Selection falls back to a sibling of the same kind.
-    assertEquals(DatasetKind.DATA_TABLE, state.ui.selectedDataset?.kind)
+    assertEquals(DatasetKind.MAP_LAYER, state.ui.selectedDataset?.kind)
   }
 
   @Test
   fun deletingLastOfKind_returnsToDetails() {
     val state = surveyEditorViewModel()
-    state.ui.dataTables.map { it.key }.forEach { state.deleteDataset(it) }
+    state.ui.mapLayers.map { it.key }.forEach { state.deleteDataset(it) }
     assertIs<SurveyEditorSection.Details>(state.ui.session.section)
   }
 
   @Test
   fun renamingProperty_carriesValuesAndKey() {
     val state = surveyEditorViewModel()
-    val farmers = state.ui.dataTables.first { it.id == "farmers" }
+    val farmers = state.ui.datasets.first { it.id == "farmers" }
     val index = farmers.properties.indexOfFirst { it.name == "farmer_id" }
     state.updateProperty(farmers.key, index, farmers.properties[index].copy(name = "member_id"))
     val updated = state.ui.datasets.first { it.key == farmers.key }
@@ -279,27 +276,37 @@ class SurveyEditorTest {
     val state = surveyEditorViewModel()
     state.addDataset(DatasetKind.MAP_LAYER)
     val layers = state.ui.mapLayers.map { it.key }
-    val tables = state.ui.dataTables.map { it.key }
+    val tables = state.ui.datasets.filter { it.kind == DatasetKind.DATA_TABLE }.map { it.key }
     val kinds = state.ui.datasets.map { it.kind }
 
     state.moveDataset(layers.last(), 0)
 
     assertEquals(listOf(layers[2], layers[0], layers[1]), state.ui.mapLayers.map { it.key })
-    assertEquals(tables, state.ui.dataTables.map { it.key })
+    assertEquals(
+      tables,
+      state.ui.datasets.filter { it.kind == DatasetKind.DATA_TABLE }.map { it.key },
+    )
     assertEquals(kinds, state.ui.datasets.map { it.kind })
   }
 
   @Test
   fun addForm_createsLinkedDataTableByDefault() {
     val state = surveyEditorViewModel()
-    val initialTablesCount = state.ui.dataTables.size
+    val initialTablesCount = state.ui.datasets.count { it.kind == DatasetKind.DATA_TABLE }
     state.addForm()
 
     // A blank form has no Location question, so it adds table rows.
-    assertEquals(initialTablesCount + 1, state.ui.dataTables.size)
+    assertEquals(
+      initialTablesCount + 1,
+      state.ui.datasets.count { it.kind == DatasetKind.DATA_TABLE },
+    )
     val form = assertNotNull(state.ui.selectedForm)
     val linkedLayer =
-      assertNotNull(state.ui.dataTables.firstOrNull { it.linkedFormKey == form.key })
+      assertNotNull(
+        state.ui.datasets.firstOrNull {
+          it.kind == DatasetKind.DATA_TABLE && it.linkedFormKey == form.key
+        }
+      )
     assertEquals("New form", linkedLayer.displayName)
     assertTrue(linkedLayer.isLinkedToForm)
     assertEquals(form.key, linkedLayer.linkedFormKey)

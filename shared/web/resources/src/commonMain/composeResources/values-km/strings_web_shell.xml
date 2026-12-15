@@ -62,7 +62,6 @@
   <string name="web_expand_table">ពង្រីកតារាង</string>
   <string name="web_no_rows_yet">មិនទាន់មានជួរទេ។</string>
   <string name="web_map_layer">ស្រទាប់ផែនទី</string>
-  <string name="web_data_table">តារាងទិន្នន័យ</string>
   <string name="web_collapse_details">បង្រួមព័ត៌មានលម្អិត</string>
   <!-- Label above the number of map features in a layer. -->
   <string name="web_map_features">ធាតុផែនទី</string>

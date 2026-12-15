@@ -62,7 +62,6 @@
   <string name="web_expand_table">Développer la table</string>
   <string name="web_no_rows_yet">Aucune ligne pour l’instant.</string>
   <string name="web_map_layer">Couche cartographique</string>
-  <string name="web_data_table">Table de données</string>
   <string name="web_collapse_details">Réduire les détails</string>
   <!-- Label above the number of map features in a layer. -->
   <string name="web_map_features">Entités cartographiques</string>

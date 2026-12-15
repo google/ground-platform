@@ -62,7 +62,6 @@
   <string name="web_expand_table">Mở rộng bảng</string>
   <string name="web_no_rows_yet">Chưa có hàng nào.</string>
   <string name="web_map_layer">Lớp bản đồ</string>
-  <string name="web_data_table">Bảng dữ liệu</string>
   <string name="web_collapse_details">Thu gọn chi tiết</string>
   <!-- Label above the number of map features in a layer. -->
   <string name="web_map_features">Đối tượng bản đồ</string>

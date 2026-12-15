@@ -156,8 +156,6 @@ class SurveyListStatusFilterUiTest {
         label = "Farmer F-001 • Wanjiku",
         datasetId = "farmers",
         datasetName = "Farmers",
-        layerId = "",
-        geometry = null,
         properties = mapOf("status" to "Pending", "marker-symbol" to "○"),
       )
     val verifiedFarmer =
@@ -166,8 +164,6 @@ class SurveyListStatusFilterUiTest {
         label = "Farmer F-002 • Muthoni",
         datasetId = "farmers",
         datasetName = "Farmers",
-        layerId = "",
-        geometry = null,
         properties = mapOf("status" to "Verified", "marker-symbol" to "✓"),
       )
     var toggledStatus: String? = null
@@ -184,7 +180,7 @@ class SurveyListStatusFilterUiTest {
                     datasetName = "Farmers",
                     entities = listOf(pendingFarmer, verifiedFarmer),
                     datasetId = "farmers",
-                    isMapLayer = false,
+                    isMapLayer = true,
                   )
                 ),
               statusFilterChips =
@@ -202,7 +198,6 @@ class SurveyListStatusFilterUiTest {
       }
     }
 
-    onNodeWithText("DATA TABLES").assertExists()
     onNodeWithText("Farmers").assertExists()
     // Chips show the status label without its marker symbol.
     onNodeWithText("○ Pending").assertDoesNotExist()

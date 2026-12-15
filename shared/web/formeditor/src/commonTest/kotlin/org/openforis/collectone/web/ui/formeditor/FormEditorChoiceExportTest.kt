@@ -192,27 +192,20 @@ class FormEditorChoiceExportTest {
         datasets = listOf(plotsDataset, speciesDataset),
       )
 
-    // Switch q3 (SELECT_ONE) to Map layer and q6 (SELECT_MULTIPLE) to Data table.
+    // Switch q3 (SELECT_ONE) to Map layer.
     state.choices.setChoiceSource("q3", ChoiceSource.MAP_LAYER)
     assertEquals(ChoiceSource.MAP_LAYER, state.ui.form.find("q3")?.choiceSource)
     assertEquals("sample_plots", state.ui.form.find("q3")?.choiceDatasetId)
     assertEquals(listOf(plotsDataset), state.ui.choiceDatasetsFor(ChoiceSource.MAP_LAYER))
 
-    state.choices.setChoiceSource("q6", ChoiceSource.DATA_TABLE)
-    assertEquals(ChoiceSource.DATA_TABLE, state.ui.form.find("q6")?.choiceSource)
-    assertEquals("tree_species", state.ui.form.find("q6")?.choiceDatasetId)
-    assertEquals(listOf(speciesDataset), state.ui.choiceDatasetsFor(ChoiceSource.DATA_TABLE))
-
     // The published form has external secondary instances and itemset controls.
     val formDef = state.ui.compiledForm()
-    for (datasetId in listOf("sample_plots", "tree_species")) {
-      val instance = assertNotNull(formDef.secondaryInstance(datasetId), datasetId)
-      assertEquals("jr://file-csv/$datasetId.csv", instance.uri)
-      assertTrue(instance.rows.isEmpty(), datasetId)
-      val itemset =
-        formDef.controls().mapNotNull { it.itemset }.single { it.instance_id == datasetId }
-      assertEquals("/root/item", itemset.nodeset_path)
-    }
+    val instance = assertNotNull(formDef.secondaryInstance("sample_plots"))
+    assertEquals("jr://file-csv/sample_plots.csv", instance.uri)
+    assertTrue(instance.rows.isEmpty())
+    val itemset =
+      formDef.controls().mapNotNull { it.itemset }.single { it.instance_id == "sample_plots" }
+    assertEquals("/root/item", itemset.nodeset_path)
 
     // The preview's form embeds dataset rows so the form engine can evaluate itemset options.
     state.preview.startPreview()
@@ -220,8 +213,8 @@ class FormEditorChoiceExportTest {
     assertNotNull(state.preview.previewController.value)
 
     // Renaming a dataset updates choiceDatasetId on questions referencing it.
-    state.saveTo.renameTargetDataset("tree_species", "shade_species")
-    assertEquals("shade_species", state.ui.form.find("q6")?.choiceDatasetId)
+    state.saveTo.renameTargetDataset("sample_plots", "shade_plots")
+    assertEquals("shade_plots", state.ui.form.find("q3")?.choiceDatasetId)
 
     // Switching back to manual clears choiceDatasetId.
     state.choices.setChoiceSource("q3", ChoiceSource.MANUAL)

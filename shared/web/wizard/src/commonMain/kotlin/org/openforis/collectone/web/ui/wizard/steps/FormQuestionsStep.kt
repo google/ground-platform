@@ -121,16 +121,14 @@ internal fun FormQuestionsStepContent(
     if (hasDatasetLinkedChoices) showOutline = true
   }
   var showAddMapLayer by remember { mutableStateOf(false) }
-  var showAddDataTable by remember { mutableStateOf(false) }
   val choiceDatasetCreation = rememberChoiceDatasetCreationState()
   ChoiceDatasetCreationDialogs(choiceDatasetCreation, editorUiState, editorActions)
-  FormQuestionsAddDialogs(
-    editorActions = editorActions,
-    showAddMapLayer = showAddMapLayer,
-    onDismissAddMapLayer = { showAddMapLayer = false },
-    showAddDataTable = showAddDataTable,
-    onDismissAddDataTable = { showAddDataTable = false },
-  )
+  if (showAddMapLayer) {
+    org.openforis.collectone.web.ui.surveyeditor.dataset.AddMapLayerDialog(
+      datasetActions = editorActions,
+      onDismiss = { showAddMapLayer = false },
+    )
+  }
 
   Row(modifier = Modifier.fillMaxSize()) {
     if (showOutline) {
@@ -141,7 +139,6 @@ internal fun FormQuestionsStepContent(
         onSelect = editorActions::select,
         onAddForm = editorActions::addForm,
         onAddMapLayer = { showAddMapLayer = true },
-        onAddDataTable = { showAddDataTable = true },
         onCollapse = { showOutline = false },
         modifier = Modifier.width(264.dp).fillMaxHeight(),
       )
@@ -169,28 +166,6 @@ internal fun FormQuestionsStepContent(
         },
       )
     }
-  }
-}
-
-@Composable
-private fun FormQuestionsAddDialogs(
-  editorActions: SurveyEditorActions,
-  showAddMapLayer: Boolean,
-  onDismissAddMapLayer: () -> Unit,
-  showAddDataTable: Boolean,
-  onDismissAddDataTable: () -> Unit,
-) {
-  if (showAddMapLayer) {
-    org.openforis.collectone.web.ui.surveyeditor.dataset.AddMapLayerDialog(
-      datasetActions = editorActions,
-      onDismiss = onDismissAddMapLayer,
-    )
-  }
-  if (showAddDataTable) {
-    org.openforis.collectone.web.ui.surveyeditor.dataset.AddDataTableDialog(
-      actions = editorActions,
-      onDismiss = onDismissAddDataTable,
-    )
   }
 }
 
@@ -261,8 +236,6 @@ private fun WizardSurveyOutlineRail(
   val expandLabel = stringResource(Res.string.wizard_show_forms_and_layers)
   val isMapLayerSelected =
     selectedDatasetKey != null && editorUiState.mapLayers.any { it.key == selectedDatasetKey }
-  val isDataTableSelected =
-    selectedDatasetKey != null && editorUiState.dataTables.any { it.key == selectedDatasetKey }
   Surface(modifier = modifier, color = MaterialTheme.colorScheme.surface) {
     Column(
       modifier = Modifier.fillMaxSize().padding(vertical = 8.dp),
@@ -297,14 +270,6 @@ private fun WizardSurveyOutlineRail(
         count = editorUiState.mapLayers.size,
         selected = isMapLayerSelected,
         hasIssues = editorUiState.mapLayers.any { editorUiState.datasetIssueCount(it) > 0 },
-        onClick = onExpand,
-      )
-      OutlineRailItem(
-        label = stringResource(DatasetKind.DATA_TABLE.pluralRes),
-        icon = Icons.AutoMirrored.Outlined.List,
-        count = editorUiState.dataTables.size,
-        selected = isDataTableSelected,
-        hasIssues = editorUiState.dataTables.any { editorUiState.datasetIssueCount(it) > 0 },
         onClick = onExpand,
       )
     }
@@ -381,7 +346,6 @@ private fun WizardSurveyOutline(
   onSelect: (SurveyEditorSection) -> Unit,
   onAddForm: () -> Unit,
   onAddMapLayer: () -> Unit,
-  onAddDataTable: () -> Unit,
   onCollapse: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -429,15 +393,6 @@ private fun WizardSurveyOutline(
         selectedDatasetKey = selectedDatasetKey,
         onSelect = onSelect,
         onAdd = onAddMapLayer,
-      )
-      OutlineDatasetGroup(
-        title = stringResource(DatasetKind.DATA_TABLE.pluralRes),
-        datasets = editorUiState.dataTables,
-        icon = Icons.AutoMirrored.Outlined.List,
-        editorUiState = editorUiState,
-        selectedDatasetKey = selectedDatasetKey,
-        onSelect = onSelect,
-        onAdd = onAddDataTable,
       )
     }
   }

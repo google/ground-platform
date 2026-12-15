@@ -60,9 +60,6 @@ data class SurveyDetailsUiState(
   val mapLayers: List<EntityDataset>
     get() = datasets.filter { it.kind == DatasetKind.MAP_LAYER }
 
-  val dataTables: List<EntityDataset>
-    get() = datasets.filter { it.kind == DatasetKind.DATA_TABLE }
-
   val detailsIssues: List<org.jetbrains.compose.resources.StringResource>
     get() = emptyList()
 }

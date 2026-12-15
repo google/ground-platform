@@ -24,9 +24,6 @@ import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
 import org.openforis.collectone.map.LatLng
-import org.openforis.collectone.web.domain.model.editor.DataTableImportPlan
-import org.openforis.collectone.web.domain.model.editor.DataTableImportPreview
-import org.openforis.collectone.web.domain.model.editor.DateOrder
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPlan
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPreview
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
@@ -206,19 +203,6 @@ interface DatasetActions : MapFeatureEditor {
 
   /** Creates a Map layer from [plan] and optionally opens it. Returns its key. */
   fun importMapLayer(plan: MapLayerImportPlan, selectAfterImport: Boolean = true): String
-
-  /** Creates a Data table from [plan] and opens it. Returns its key. */
-  fun importDataTable(plan: DataTableImportPlan): String
-
-  /**
-   * Reads file [fileName] with contents [text] as a Data table, with ambiguous numeric dates in
-   * [dateOrder], for the import preview. Nothing changes until [importDataTable].
-   */
-  fun previewDataTableImport(
-    fileName: String,
-    text: String,
-    dateOrder: DateOrder = DateOrder.DAY_FIRST,
-  ): DataTableImportPreview
 
   /**
    * Reads GeoJSON or KML file [fileName] with contents [text] as a Map layer, for the import

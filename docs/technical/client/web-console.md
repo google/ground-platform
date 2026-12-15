@@ -165,8 +165,7 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     (which opens the **Survey editor**) lives inside the top-right **`⋮`**
     overflow menu alongside **About**.
 -   **Left panel**: The searchable list of map features. Each map
-    feature is a single line: a geometry icon (point, line, polygon, or none
-    for data table records), its label, and its marker circle (filled
+    feature is a single line: a geometry icon (point, line, or polygon), its label, and its marker circle (filled
     with the `marker-color`, holding the `marker-symbol`). Hover a row to see its status text. A small
     chevron tab centered on the panel's right edge collapses it; when collapsed,
     the same tab at the map's left edge expands it. Drag the panel's right
@@ -174,8 +173,7 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     300 dp by default).
 -   **Map**: The live survey map fills the main area. Selecting a map feature
     (in the list, on the map, or in a table) fits the whole feature into the
-    uncovered part of the map (points stop at about 16z); records
-    without geometry don't move the map. Click empty map to clear the
+    uncovered part of the map (points stop at about 16z). Click empty map to clear the
     selection. A `BasemapPreviewCard` sits in the upper-left corner and opens
     the `LayersControlDialog` modal (basemap type and map layer visibility); the scale bar stays in the lower-left.
 -   **Details card**: The selected feature's details float in the upper-right
@@ -222,9 +220,9 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     shown as unsupported and skipped. Only the JVM (tests,
     previews) and a page without the bridge script fall back to the shared
     `SimulatedMediaCaptureHandler`; the apps never attach simulated media.
--   **Data tables**: A collapsible panel docks to the bottom of the map with
+-   **Attribute table**: A collapsible panel docks to the bottom of the map with
     the same gutter on either side, clear of the left panel's collapse tab, with
-    one tab per entity dataset (map layers and data tables) and the selected
+    one tab per map layer and the selected
     record highlighted. The first column is a compact status chip. It never
     opens on its own: expand it with its arrow button, a tab, or the card's
     **Show in table** button; expanding it docks the right-hand panel into a
@@ -306,7 +304,7 @@ lists:
         **Copy link** and **New link** actions; until accepted, the person is
         listed by email with an **Invited** badge. The sample data draws
         placeholder portraits (`avatar:<n>`) instead of loading real photo URLs.
--   **Forms**, **Map layers**, **Data tables**: Headings list the survey's
+-   **Forms**, **Map layers**: Headings list the survey's
     items. Use **+** to add a new one, and drag items to reorder them within
     their heading (screen readers get **Move up** / **Move down** actions).
     -   **+** next to **Forms** adds a new blank Form and opens it.
@@ -336,11 +334,10 @@ lists:
             feature by clicking on the map; double-click (or click the first
             polygon vertex) to finish.
         -   An editable feature table, including geometry as `lat, lng; …`.
-        -   Style controls for color, stroke, fill, and default visibility.
-    -   Each **Data table** opens a spreadsheet-style entity editor.
-    -   Both share the dataset settings (ID, key and label properties, adding
-        in the field) and property schema editing. They mirror
-        `EntityDatasetDef` / `EntityRecord`.
+        -   Style controls for color, stroke, fill, and default visibility,
+            alongside dataset settings (ID, key and label properties, adding
+            in the field) and property schema editing, mirroring
+            `EntityDatasetDef` / `EntityRecord`.
 
 **Survey lifecycle (`DRAFT`, `PUBLISHED`, `CLOSED`, `ARCHIVED`) and delete**
 (`SurveyLifecycleUseCase`, `details/SurveyLifecycleMenu.kt`, mirroring
@@ -378,8 +375,7 @@ The editor's models are pure Kotlin in `shared/app/domain`'s
 `domain/model/editor/` (`SurveyEditorDraft.kt`, `SurveyEditorModels.kt`,
 `derivation/SurveyEditorDerivation.kt`, `SurveyEditorProjection.kt`,
 `SurveyAccess.kt`, `FormDatasetLinks.kt`) and `shared/web/domain`'s
-`domain/model/editor/` (`MapLayerImporter.kt`,
-`DataTableImporter.kt`), so repositories and the local data store depend only on
+`domain/model/editor/` (`MapLayerImporter.kt`), so repositories and the local data store depend only on
 the domain. The page is driven by the decomposed `SurveyEditorViewModels` bundle
 (`ui/surveyeditor/`: `SurveyEditorViewModel`, `SurveyDetailsViewModel`,
 `SurveySharingViewModel`, `SurveyDatasetsViewModel`, and `SurveyFormsViewModel`),
@@ -438,7 +434,7 @@ per Form (`FormEditorViewModel`, `FormQuestionsViewModel`,
 `FormPreviewViewModel`) that `SurveyEditorViewModel.formEditor(key)` creates
 over the survey draft (and caches until the survey changes). Edits to a Form's
 questions are written back into the draft, and the ViewModels keep the Form's
-linked Map layer or Data table in step with its questions (`FormDatasetLinks`).
+linked Map layer in step with its questions (`FormDatasetLinks`).
 `FormEditorUiState` holds only plain immutable values—selection,
 undo/redo stacks, and Advanced-section
 toggles (enforced by `StateOwnershipArchitectureTest.uiStatesHoldNoViewModels`);
@@ -458,7 +454,7 @@ Form for tests:
 -   **Undo/redo**: Authors can rewind or replay edits with **Undo** / **Redo**
     (`undoStack`, `redoStack`).
 -   **Dataset choices, cascading selects, and CSV import**: Select questions
-    support `ChoiceSource` (manual choices, a Map layer, or a Data table),
+    support `ChoiceSource` (manual choices or a Map layer),
     cascading choice filters driven by earlier answers, and bulk CSV choice
     import (`ImportChoicesDialog`).
 -   **Properties panel**: Edits the selected question's type, label, hint,
@@ -497,9 +493,9 @@ Form for tests:
     collapsed (or open when customized or invalid). Expanding or collapsing one
     does the same to all of them for the rest of the session.
 -   **Save-to logic**: By default each submission adds a new map feature (if
-    the Form has a Point, Line, or Polygon question) or table row to the Form's linked Map
-    layer or Data table. Choose **Update existing map feature / table row** to
-    pick another Map layer or Data table, how the feature is found (the feature
+    the Form has a Point, Line, or Polygon question) to the Form's linked Map
+    layer. Choose **Update existing map feature** to
+    pick another Map layer, how the feature is found (the feature
     the Form was opened from, via `/data/target_entity`, or a question's answer
     matched against a property), and which questions update which properties.
     Switching to updates deletes the Form's linked dataset if it has no

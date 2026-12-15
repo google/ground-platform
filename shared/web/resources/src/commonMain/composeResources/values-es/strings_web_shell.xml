@@ -62,7 +62,6 @@
   <string name="web_expand_table">Expandir tabla</string>
   <string name="web_no_rows_yet">Aún no hay filas.</string>
   <string name="web_map_layer">Capa de mapa</string>
-  <string name="web_data_table">Tabla de datos</string>
   <string name="web_collapse_details">Contraer detalles</string>
   <!-- Label above the number of map features in a layer. -->
   <string name="web_map_features">Elementos del mapa</string>

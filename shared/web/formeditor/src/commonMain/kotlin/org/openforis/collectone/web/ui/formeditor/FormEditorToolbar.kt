@@ -49,7 +49,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.ui.controls.Button
 import org.openforis.collectone.ui.controls.DropdownMenuItem
 import org.openforis.collectone.ui.controls.FilledTonalButton
@@ -59,7 +58,6 @@ import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_cancel
-import org.openforis.collectone.web.resources.formeditor_create_data_table
 import org.openforis.collectone.web.resources.formeditor_create_map_layer
 import org.openforis.collectone.web.resources.formeditor_delete_form
 import org.openforis.collectone.web.resources.formeditor_delete_form_message
@@ -113,7 +111,6 @@ internal fun FormEditorToolbar(
         Spacer(Modifier.weight(1f))
         // The linked map layer or data table is shown in Form settings, not here.
         FormEditorToolbarActionButtons(
-          uiState = uiState,
           isCompact = isCompact,
           selectionActions = selectionActions,
           previewActions = previewActions,
@@ -121,7 +118,6 @@ internal fun FormEditorToolbar(
         )
         if (isCompact || onDelete != null) {
           FormEditorOverflowMenu(
-            hasGeometry = uiState.form.hasGeometry,
             isCompact = isCompact,
             expanded = overflowExpanded,
             onExpandedChange = { overflowExpanded = it },
@@ -137,7 +133,6 @@ internal fun FormEditorToolbar(
 
 @Composable
 private fun FormEditorToolbarActionButtons(
-  uiState: FormEditorUiState,
   isCompact: Boolean,
   selectionActions: FormSelectionActions,
   previewActions: PreviewActions,
@@ -147,13 +142,7 @@ private fun FormEditorToolbarActionButtons(
     OutlinedButton(onClick = onCreateDataset) {
       Icon(Icons.Outlined.Layers, contentDescription = null, modifier = Modifier.size(18.dp))
       Spacer(Modifier.width(6.dp))
-      Text(
-        stringResource(
-          if (uiState.form.hasGeometry) Res.string.formeditor_create_map_layer
-          else Res.string.formeditor_create_data_table
-        ),
-        softWrap = false,
-      )
+      Text(stringResource(Res.string.formeditor_create_map_layer), softWrap = false)
     }
   }
   // Every form action sits in this strip, in one button family: the platform toggle, then
@@ -243,7 +232,6 @@ private fun FormEditorUndoRedoButtons(
 
 @Composable
 private fun FormEditorOverflowMenu(
-  hasGeometry: Boolean,
   isCompact: Boolean,
   expanded: Boolean,
   onExpandedChange: (Boolean) -> Unit,
@@ -261,7 +249,6 @@ private fun FormEditorOverflowMenu(
     DropdownMenu(expanded = expanded, onDismissRequest = { onExpandedChange(false) }) {
       if (isCompact) {
         CompactOverflowItems(
-          hasGeometry = hasGeometry,
           onSelectSettings = {
             onExpandedChange(false)
             selectionActions.selectFormSettings()
@@ -303,7 +290,6 @@ private fun FormEditorOverflowMenu(
 
 @Composable
 private fun CompactOverflowItems(
-  hasGeometry: Boolean,
   onSelectSettings: () -> Unit,
   onCreateDataset: (() -> Unit)?,
 ) {
@@ -316,14 +302,7 @@ private fun CompactOverflowItems(
   )
   if (onCreateDataset != null) {
     DropdownMenuItem(
-      text = {
-        Text(
-          stringResource(
-            if (hasGeometry) Res.string.formeditor_create_map_layer
-            else Res.string.formeditor_create_data_table
-          )
-        )
-      },
+      text = { Text(stringResource(Res.string.formeditor_create_map_layer)) },
       leadingIcon = {
         Icon(Icons.Outlined.Layers, contentDescription = null, modifier = Modifier.size(18.dp))
       },

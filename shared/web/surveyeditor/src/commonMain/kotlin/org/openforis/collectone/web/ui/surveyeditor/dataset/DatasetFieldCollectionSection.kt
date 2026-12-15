@@ -36,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.ui.controls.AssistChip
 import org.openforis.collectone.ui.controls.Button
@@ -44,14 +43,11 @@ import org.openforis.collectone.ui.controls.OutlinedButton
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.surveyeditor_dataset_create_form_data_table
 import org.openforis.collectone.web.resources.surveyeditor_dataset_create_form_map_layer
 import org.openforis.collectone.web.resources.surveyeditor_dataset_edit_form
 import org.openforis.collectone.web.resources.surveyeditor_dataset_field_collection
-import org.openforis.collectone.web.resources.surveyeditor_dataset_linked_form_data_table
 import org.openforis.collectone.web.resources.surveyeditor_dataset_linked_form_map_layer
 import org.openforis.collectone.web.resources.surveyeditor_dataset_linked_to
-import org.openforis.collectone.web.resources.surveyeditor_dataset_no_form_data_table
 import org.openforis.collectone.web.resources.surveyeditor_dataset_no_form_map_layer
 import org.openforis.collectone.web.resources.surveyeditor_dataset_unlink_form
 import org.openforis.collectone.web.resources.surveyeditor_dataset_updated_by
@@ -72,7 +68,6 @@ internal fun FieldCollectionSettingsSection(
     val linkedForm = uiState.forms.firstOrNull { it.key == dataset.linkedFormKey }
     if (linkedForm != null) {
       LinkedFormCard(
-        dataset = dataset,
         formTitle = linkedForm.form.title,
         isReadOnly = uiState.isReadOnly,
         onEditForm = { navigationActions.select(SurveyEditorSection.Form(linkedForm.key)) },
@@ -80,7 +75,6 @@ internal fun FieldCollectionSettingsSection(
       )
     } else {
       UnlinkedFormCard(
-        datasetKind = dataset.kind,
         isReadOnly = uiState.isReadOnly,
         onCreateForm = { formDatasetLinkActions.createFormForDataset(dataset.key) },
       )
@@ -107,13 +101,11 @@ internal fun FieldCollectionSettingsSection(
 
 @Composable
 private fun LinkedFormCard(
-  dataset: EntityDataset,
   formTitle: String,
   isReadOnly: Boolean,
   onEditForm: () -> Unit,
   onUnlink: () -> Unit,
 ) {
-  val isMap = dataset.kind == DatasetKind.MAP_LAYER
   // The same neutral surface as the card shown when no form is linked: a linked form is ordinary
   // layer configuration, not a status to call out.
   Surface(
@@ -138,10 +130,7 @@ private fun LinkedFormCard(
         )
       }
       Text(
-        stringResource(
-          if (isMap) Res.string.surveyeditor_dataset_linked_form_map_layer
-          else Res.string.surveyeditor_dataset_linked_form_data_table
-        ),
+        stringResource(Res.string.surveyeditor_dataset_linked_form_map_layer),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
@@ -165,7 +154,6 @@ private fun LinkedFormCard(
 
 @Composable
 private fun UnlinkedFormCard(
-  datasetKind: DatasetKind,
   isReadOnly: Boolean,
   onCreateForm: () -> Unit,
 ) {
@@ -177,12 +165,7 @@ private fun UnlinkedFormCard(
   ) {
     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Text(
-        stringResource(
-          when (datasetKind) {
-            DatasetKind.MAP_LAYER -> Res.string.surveyeditor_dataset_no_form_map_layer
-            DatasetKind.DATA_TABLE -> Res.string.surveyeditor_dataset_no_form_data_table
-          }
-        ),
+        stringResource(Res.string.surveyeditor_dataset_no_form_map_layer),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
@@ -190,14 +173,7 @@ private fun UnlinkedFormCard(
         Button(onClick = onCreateForm) {
           Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
           Spacer(Modifier.width(4.dp))
-          Text(
-            stringResource(
-              when (datasetKind) {
-                DatasetKind.MAP_LAYER -> Res.string.surveyeditor_dataset_create_form_map_layer
-                DatasetKind.DATA_TABLE -> Res.string.surveyeditor_dataset_create_form_data_table
-              }
-            )
-          )
+          Text(stringResource(Res.string.surveyeditor_dataset_create_form_map_layer))
         }
       }
     }

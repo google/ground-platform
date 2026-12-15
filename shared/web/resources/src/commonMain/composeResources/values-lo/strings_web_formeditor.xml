@@ -77,7 +77,6 @@
   <!-- Button that creates a map layer from this form's submissions. -->
   <string name="formeditor_create_map_layer">ສ້າງຊັ້ນແຜນທີ່</string>
   <!-- Button that creates a data table from this form's submissions. -->
-  <string name="formeditor_create_data_table">ສ້າງຕາຕະລາງຂໍ້ມູນ</string>
   <!-- Toolbar button (verb) that opens the form preview. -->
   <string name="formeditor_preview">ສະແດງຕົວຢ່າງ</string>
   <!-- Icon description of the overflow menu button. -->
@@ -131,7 +130,6 @@
   <!-- Placeholder of a text field in the mini screen preview. -->
   <string name="formeditor_answer">ຄຳຕອບ</string>
   <!-- Placeholder when a choice question's data table isn't chosen yet. -->
-  <string name="formeditor_choose_data_table">ເລືອກຕາຕະລາງຂໍ້ມູນ</string>
   <!-- Placeholder when a choice question's map layer isn't chosen yet. -->
   <string name="formeditor_choose_map_layer">ເລືອກຊັ້ນແຜນທີ່</string>
   <!-- Number of additional choices not shown in the mini preview. %1$d: count. -->
@@ -288,11 +286,9 @@
   <string name="formeditor_remove_choice">ລຶບຕົວເລືອກອອກ</string>
   <string name="formeditor_add_choice">ເພີ່ມຕົວເລືອກ</string>
   <string name="formeditor_no_map_layers_available">ຍັງບໍ່ມີຊັ້ນແຜນທີ່ໃນແບບສຳຫຼວດນີ້.</string>
-  <string name="formeditor_no_data_tables_available">ຍັງບໍ່ມີຕາຕະລາງຂໍ້ມູນໃນແບບສຳຫຼວດນີ້.</string>
   <!-- Button that creates a new map layer for the question's choices. -->
   <string name="formeditor_new_map_layer">ຊັ້ນແຜນທີ່ໃໝ່</string>
   <!-- Button that creates a new data table for the question's choices. -->
-  <string name="formeditor_new_data_table">ຕາຕະລາງຂໍ້ມູນໃໝ່</string>
   <!-- %1$d: number of features/rows; %2$s: feature noun matching the count (e.g. "plot"/"plots"); %3$s: map layer or data table name. -->
   <plurals name="formeditor_collectors_choose_from">
     <item quantity="other">ຜູ້ເກັບຂໍ້ມູນເລືອກຈາກ %1$d %2$s ໃນ %3$s.</item>
@@ -376,13 +372,9 @@
   <!-- %1$s: name of the map layer or data table the form's submissions are added to. -->
   <string name="formeditor_linked_to_dataset">ເຊື່ອມໂຍງກັບ %1$s</string>
   <string name="formeditor_linked_map_layer_description">ການສົ່ງຂໍ້ມູນແຕ່ລະຄັ້ງຈະເພີ່ມອົງປະກອບແຜນທີ່ໃໝ່ໃສ່ຊັ້ນແຜນທີ່ນີ້. ຄຸນສົມບັດຂອງໂຄງສ້າງຂໍ້ມູນຈະຊິງກັບຄຳຖາມຂອງແບບຟອມ.</string>
-  <string name="formeditor_linked_data_table_description">ການສົ່ງຂໍ້ມູນແຕ່ລະຄັ້ງຈະເພີ່ມແຖວໃໝ່ໃສ່ຕາຕະລາງຂໍ້ມູນນີ້. ຄຸນສົມບັດຂອງໂຄງສ້າງຂໍ້ມູນຈະຊິງກັບຄຳຖາມຂອງແບບຟອມ.</string>
   <string name="formeditor_edit_map_layer">ແກ້ໄຂຊັ້ນແຜນທີ່</string>
-  <string name="formeditor_edit_data_table">ແກ້ໄຂຕາຕະລາງຂໍ້ມູນ</string>
   <string name="formeditor_unlink_map_layer">ຍົກເລີກການເຊື່ອມໂຍງຊັ້ນແຜນທີ່</string>
-  <string name="formeditor_unlink_data_table">ຍົກເລີກການເຊື່ອມໂຍງຕາຕະລາງຂໍ້ມູນ</string>
   <string name="formeditor_create_map_layer_for_form">ສ້າງຊັ້ນແຜນທີ່ສຳລັບແບບຟອມ</string>
-  <string name="formeditor_create_data_table_for_form">ສ້າງຕາຕະລາງຂໍ້ມູນສຳລັບແບບຟອມ</string>
   <!-- Icon description: opens a map layer or data table. %1$s: its name. -->
   <string name="formeditor_open_dataset">ເປີດ %1$s</string>
   <!-- Accessibility action label for collapsing a collapsible section. -->
@@ -390,7 +382,6 @@
   <!-- %1$s: name of the map layer or data table submissions are added to. -->
   <string name="formeditor_save_to_create_linked_description">ການສົ່ງຂໍ້ມູນແຕ່ລະຄັ້ງຈະຖືກເພີ່ມໃສ່ %1$s.</string>
   <string name="formeditor_save_to_create_map_layer_description">ຊັ້ນແຜນທີ່ຈະຖືກສ້າງຂຶ້ນສຳລັບແບບຟອມນີ້.</string>
-  <string name="formeditor_save_to_create_data_table_description">ຕາຕະລາງຂໍ້ມູນຈະຖືກສ້າງຂຶ້ນສຳລັບແບບຟອມນີ້.</string>
   <string name="formeditor_save_to_update_unavailable">ເພີ່ມຊັ້ນແຜນທີ່ ຫຼື ຕາຕະລາງຂໍ້ມູນອື່ນໃສ່ແບບສຳຫຼວດເພື່ອໃຊ້ຕົວເລືອກນີ້.</string>
   <string name="formeditor_save_to_update_description">ການສົ່ງຂໍ້ມູນແຕ່ລະຄັ້ງຈະປ່ຽນຄຸນສົມບັດຂອງອົງປະກອບທີ່ມີຢູ່ແລ້ວ.</string>
   <string name="formeditor_submissions_always_kept">ການສົ່ງຂໍ້ມູນຈະຖືກເກັບໄວ້ສະເໝີ ດັ່ງນັ້ນທຸກການປ່ຽນແປງຈະມີບັນທຶກວ່າໃຜເປັນຜູ້ປ່ຽນ ແລະ ປ່ຽນເມື່ອໃດ.</string>
@@ -399,20 +390,15 @@
   <string name="formeditor_use_as_map_feature_label_description">ສະແດງເປັນຊື່ຂອງແຕ່ລະລາຍການເທິງແຜນທີ່ທີ່ສ້າງ ຫຼື ອັບເດດໂດຍແບບຟອມນີ້.</string>
   <string name="formeditor_update_target_label">ຊັ້ນແຜນທີ່ ຫຼື ຕາຕະລາງຂໍ້ມູນທີ່ຈະອັບເດດ</string>
   <!-- Kind of dataset, shown after its name in a dropdown. -->
-  <string name="formeditor_dataset_kind_map_layer">ຊັ້ນແຜນທີ່</string>
   <!-- Kind of dataset, shown after its name in a dropdown. -->
-  <string name="formeditor_dataset_kind_data_table">ຕາຕະລາງຂໍ້ມູນ</string>
   <!-- Section heading, followed by the ways to identify which map feature a submission updates. -->
   <string name="formeditor_find_map_feature_by">ຊອກຫາອົງປະກອບແຜນທີ່ໂດຍ</string>
   <!-- Section heading, followed by the ways to identify which table row a submission updates. -->
-  <string name="formeditor_find_table_row_by">ຊອກຫາແຖວຕາຕະລາງໂດຍ</string>
   <string name="formeditor_selected_on_map">ເລືອກເທິງແຜນທີ່</string>
-  <string name="formeditor_picked_from_list">ເລືອກຈາກລາຍການ</string>
   <!-- The answer a collector gives to a question (used as an option for identifying features and in status rules). -->
   <string name="formeditor_question_answer">ຄຳຕອບຂອງຄຳຖາມ</string>
   <string name="formeditor_find_by_selected_map_feature_help">ຜູ້ເກັບຂໍ້ມູນເປີດແບບຟອມຈາກອົງປະກອບໃນແຜນທີ່. ແບບຟອມຈະເລີ່ມດ້ວຍໜ້າຈໍ "ອົງປະກອບແຜນທີ່ທີ່ຈະອັບເດດ" ທີ່ຖືກຕື່ມອັດຕະໂນມັດ ດັ່ງນັ້ນຈຶ່ງສາມາດເລືອກອົງປະກອບຈາກລາຍການໄດ້ເຊັ່ນກັນ.</string>
   <!-- %1$s: name of the data table. -->
-  <string name="formeditor_find_by_selected_table_row_help">ແບບຟອມຈະເລີ່ມດ້ວຍໜ້າຈໍ "ແຖວທີ່ຈະອັບເດດ" ທີ່ສະແດງລາຍການແຖວຂອງ %1$s.</string>
   <!-- Field label: the dataset property the question's answer is matched against. -->
   <string name="formeditor_matches_property">ກົງກັບຄຸນສົມບັດ</string>
   <string name="formeditor_fields_to_update">ຊ່ອງຂໍ້ມູນທີ່ຈະອັບເດດ</string>
@@ -480,12 +466,10 @@
   <!-- Followed by the name of the map layer. -->
   <string name="formeditor_submission_updates_map_feature_in">ການສົ່ງຂໍ້ມູນແຕ່ລະຄັ້ງຈະອັບເດດອົງປະກອບແຜນທີ່ທີ່ມີຢູ່ແລ້ວໃນ:</string>
   <!-- Followed by the name of the data table. -->
-  <string name="formeditor_submission_updates_table_row_in">ການສົ່ງຂໍ້ມູນແຕ່ລະຄັ້ງຈະອັບເດດແຖວຕາຕະລາງທີ່ມີຢູ່ແລ້ວໃນ:</string>
   <string name="formeditor_submission_saved_without_dataset">ການສົ່ງຂໍ້ມູນຈະຖືກບັນທຶກໂດຍບໍ່ເພີ່ມອົງປະກອບແຜນທີ່ ຫຼື ແຖວຕາຕະລາງ.</string>
   <!-- Followed by the name of the map layer. -->
   <string name="formeditor_submission_adds_map_feature_to">ການສົ່ງຂໍ້ມູນແຕ່ລະຄັ້ງຈະເພີ່ມອົງປະກອບແຜນທີ່ໃໝ່ໃສ່:</string>
   <!-- Followed by the name of the data table. -->
-  <string name="formeditor_submission_adds_table_row_to">ການສົ່ງຂໍ້ມູນແຕ່ລະຄັ້ງຈະເພີ່ມແຖວໃໝ່ໃສ່:</string>
   <!-- Summary of the save-to setting. %1$s: update option label (e.g. "Update existing map features"); %2$s: map layer or data table name. -->
   <string name="formeditor_save_to_summary_update_in">%1$s ໃນ %2$s</string>
   <!-- Summary of the save-to setting plus status markers. %1$s: save-to summary; %2$s: status badges separated by " / " (e.g. "✓ Surveyed / ○ Pending"). -->

@@ -15,29 +15,17 @@ package org.openforis.collectone.web.ui.surveyeditor
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
-import org.openforis.collectone.web.domain.model.editor.DataTableImportPlan
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPlan
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 
-/** Importing Data tables and Map layers into the Survey editor's draft. */
+/** Importing Map layers into the Survey editor's draft. */
 class SurveyEditorDatasetImportTest {
-
-  private val speciesTable =
-    DataTableImportPlan(
-      name = "Species",
-      properties = listOf(EntityProperty("code", "Code"), EntityProperty("name", "Name")),
-      keyProperty = "code",
-      labelProperty = "name",
-      rows =
-        listOf(mapOf("code" to "QR", "name" to "Oak"), mapOf("code" to "PS", "name" to "Pine")),
-    )
 
   private val wellsLayer =
     MapLayerImportPlan(
@@ -53,43 +41,6 @@ class SurveyEditorDatasetImportTest {
         ),
       skippedFeatures = 0,
     )
-
-  @Test
-  fun importDataTable_keepsThePlansColumnsAndKeys() {
-    val viewModel = surveyEditorViewModel()
-
-    val key = viewModel.importDataTable(speciesTable)
-
-    val table = viewModel.ui.datasets.single { it.key == key }
-    assertEquals(DatasetKind.DATA_TABLE, table.kind)
-    assertEquals(speciesTable.properties, table.properties)
-    assertEquals("code", table.keyProperty)
-    assertEquals("name", table.labelProperty)
-    assertEquals(listOf("QR", "PS"), table.rows.map { it.values["code"] })
-  }
-
-  @Test
-  fun importDataTable_givesEveryRowItsOwnKey() {
-    val viewModel = surveyEditorViewModel()
-
-    val key = viewModel.importDataTable(speciesTable)
-
-    val rowKeys = viewModel.ui.datasets.single { it.key == key }.rows.map { it.key }
-    assertEquals(rowKeys.distinct(), rowKeys)
-  }
-
-  @Test
-  fun importingTheSameTableTwice_makesTitlesAndIdsUnique() {
-    val viewModel = surveyEditorViewModel()
-
-    val first = viewModel.importDataTable(speciesTable)
-    val second = viewModel.importDataTable(speciesTable)
-
-    val firstTable = viewModel.ui.datasets.single { it.key == first }
-    val secondTable = viewModel.ui.datasets.single { it.key == second }
-    assertNotEquals(firstTable.displayName, secondTable.displayName)
-    assertNotEquals(firstTable.id, secondTable.id)
-  }
 
   @Test
   fun importMapLayer_keepsGeometryAndOpensTheLayer() {

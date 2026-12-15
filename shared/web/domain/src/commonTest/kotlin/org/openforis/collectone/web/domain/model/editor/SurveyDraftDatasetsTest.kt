@@ -15,7 +15,6 @@ package org.openforis.collectone.web.domain.model.editor
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -181,18 +180,6 @@ class SurveyDraftDatasetsTest {
           skippedFeatures = 0,
         ),
       )
-    val (withTable, tableKey) =
-      SurveyDraftDatasets.importDataTable(
-        withLayer,
-        DataTableImportPlan(
-          name = "Parcels",
-          properties = properties,
-          keyProperty = "id",
-          labelProperty = "id",
-          rows = listOf(mapOf("id" to "1")),
-        ),
-      )
-
     val layer = assertNotNull(withLayer.dataset(layerKey))
     assertEquals("d100", layerKey)
     assertEquals(listOf("r101", "r102"), layer.rows.map { it.key })
@@ -201,12 +188,5 @@ class SurveyDraftDatasetsTest {
     assertEquals(GeometryType.POLYGON, layer.geometryType)
     assertEquals(triangle, layer.rows.first().geometry)
     assertEquals("parcels", layer.id)
-    val table = assertNotNull(withTable.dataset(tableKey))
-    assertEquals("d103", tableKey)
-    assertEquals(DatasetKind.DATA_TABLE, table.kind)
-    assertEquals("Parcels 2", table.displayName)
-    assertNotEquals(table.id, layer.id)
-    assertEquals(listOf("r104"), table.rows.map { it.key })
-    assertTrue(table.rows.single().geometry.isEmpty())
   }
 }

@@ -38,7 +38,7 @@ names across modules:
 
 | Module | Directory | Packages (`org.openforis.collectone.web.…`) & Contents |
 | :--- | :--- | :--- |
-| `:shared:web:domain` | [`domain/`](domain/) | `domain.*`: web-only editor models (including `DataTableImporter.kt` and `MapLayerImporter.kt` in `domain.model.editor`), use cases, and `SurveyDraftEditingRepository` / `OpenOrganizationRepository` contracts. Pure Kotlin (no Compose). |
+| `:shared:web:domain` | [`domain/`](domain/) | `domain.*`: web-only editor models (including `MapLayerImporter.kt` in `domain.model.editor`), use cases, and `SurveyDraftEditingRepository` / `OpenOrganizationRepository` contracts. Pure Kotlin (no Compose). |
 | `:shared:web:resources` | [`resources/`](resources/) | Web console strings in all 9 locales and their generated `Res` accessors (`resources`); no Kotlin code. |
 | `:shared:web:ui-common` | [`ui-common/`](ui-common/) | `ui.common` (shared composables and browser bridges), `ui.text` (web domain text mappers). |
 | `:shared:web:formeditor` | [`formeditor/`](formeditor/) | `ui.formeditor`: `FormEditorViewModels` (`FormEditorViewModel`, `FormQuestionsViewModel`, `FormChoicesViewModel`, `FormConceptLinkViewModel`, `FormSaveToViewModel`, `FormPreviewViewModel`), `FormEditorUiState`, and Form editor views (instantiated by Survey editor and Organization Templates tab; no Koin module). |

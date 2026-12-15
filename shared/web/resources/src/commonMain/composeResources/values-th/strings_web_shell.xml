@@ -62,7 +62,6 @@
   <string name="web_expand_table">ขยายตาราง</string>
   <string name="web_no_rows_yet">ยังไม่มีแถว</string>
   <string name="web_map_layer">ชั้นข้อมูลแผนที่</string>
-  <string name="web_data_table">ตารางข้อมูล</string>
   <string name="web_collapse_details">ยุบรายละเอียด</string>
   <!-- Label above the number of map features in a layer. -->
   <string name="web_map_features">ฟีเจอร์แผนที่</string>

@@ -191,14 +191,14 @@ class SurveyEditorPublishingAndLinkingTest {
     val state = surveyEditorViewModel()
     val currentFormKey = state.ui.forms.first().key
     state.select(SurveyEditorSection.Form(currentFormKey))
-    val unlinkedTable = state.ui.dataTables.first { it.linkedFormKey == null }
+    val unlinkedLayer = state.ui.mapLayers.first { it.linkedFormKey == null }
 
-    state.createFormForDataset(unlinkedTable.key, open = false)
+    state.createFormForDataset(unlinkedLayer.key, open = false)
 
     assertEquals(SurveyEditorSection.Form(currentFormKey), state.ui.session.section)
-    val updatedTable = state.ui.datasets.first { it.key == unlinkedTable.key }
-    assertNotNull(updatedTable.linkedFormKey)
-    val catalogEntry = state.ui.datasetCatalog(currentFormKey).first { it.key == unlinkedTable.key }
+    val updatedLayer = state.ui.datasets.first { it.key == unlinkedLayer.key }
+    assertNotNull(updatedLayer.linkedFormKey)
+    val catalogEntry = state.ui.datasetCatalog(currentFormKey).first { it.key == unlinkedLayer.key }
     assertTrue(catalogEntry.hasCreationForm)
     assertNotNull(catalogEntry.linkedFormTitle)
   }

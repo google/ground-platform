@@ -27,7 +27,7 @@ class SurveyDatasetPropertiesTest {
 
   @Test
   fun addProperty_addsAUniquelyNamedPropertyWithTheDefaultLabel() {
-    val key = editor.ui.dataTables.first().key
+    val key = editor.ui.mapLayers.first().key
     val before = dataset(key).properties.map { it.name }
 
     editor.addProperty(key)
@@ -41,7 +41,7 @@ class SurveyDatasetPropertiesTest {
 
   @Test
   fun removeProperty_movesTheKeyAndLabelToTheFirstRemainingProperty() {
-    val key = editor.ui.dataTables.first().key
+    val key = editor.ui.mapLayers.first().key
     val first = dataset(key).properties.first().name
     editor.updateDataset(key) { it.copy(keyProperty = first, labelProperty = first) }
 
@@ -57,7 +57,7 @@ class SurveyDatasetPropertiesTest {
 
   @Test
   fun removeProperty_outOfRange_changesNothing() {
-    val key = editor.ui.dataTables.first().key
+    val key = editor.ui.mapLayers.first().key
     val before = dataset(key)
 
     editor.removeProperty(key, before.properties.size)
@@ -67,16 +67,20 @@ class SurveyDatasetPropertiesTest {
 
   @Test
   fun moveDataset_reordersOnlyItsOwnKind() {
-    val tables = editor.ui.dataTables.map { it.key }
     val layers = editor.ui.mapLayers.map { it.key }
+    val tables =
+      editor.ui.survey.draft.datasets.filter { it.kind == DatasetKind.DATA_TABLE }.map { it.key }
 
-    editor.moveDataset(tables.last(), 0)
+    editor.moveDataset(layers.last(), 0)
 
-    assertEquals(listOf(tables.last()) + tables.dropLast(1), editor.ui.dataTables.map { it.key })
-    assertEquals(layers, editor.ui.mapLayers.map { it.key })
+    assertEquals(listOf(layers.last()) + layers.dropLast(1), editor.ui.mapLayers.map { it.key })
     assertEquals(
-      DatasetKind.DATA_TABLE,
-      editor.ui.survey.draft.datasets.first { it.key == tables.last() }.kind,
+      tables,
+      editor.ui.survey.draft.datasets.filter { it.kind == DatasetKind.DATA_TABLE }.map { it.key },
+    )
+    assertEquals(
+      DatasetKind.MAP_LAYER,
+      editor.ui.survey.draft.datasets.first { it.key == layers.last() }.kind,
     )
   }
 }

@@ -18,6 +18,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
+import org.openforis.collectone.map.Geometry
+import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.web.ui.dashboard.datatable.buildDashboardDataTables
 import org.openforis.collectone.web.ui.dashboard.datatable.buildDashboardTableCsv
 
@@ -31,7 +33,7 @@ class DashboardDataTablesWhispTest {
       layerId = "plots",
       label = "Plot $id",
       geoId = "GEO-$id",
-      geometry = null,
+      geometry = Geometry.Point(LatLng(0.0, 0.0)),
       areaHectares = 1.0,
       perimeterMeters = 400,
       colorHex = 0xFF2E7D32,

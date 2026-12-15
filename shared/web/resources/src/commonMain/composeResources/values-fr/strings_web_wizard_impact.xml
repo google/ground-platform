@@ -77,7 +77,7 @@
   <string name="wizard_start_from_scratch">Créer une nouvelle enquête</string>
   <string name="wizard_start_from_scratch_description">Configurez les couches cartographiques et les formulaires étape par étape.</string>
   <string name="wizard_start_copy_existing">Copier une enquête existante</string>
-  <string name="wizard_start_copy_existing_description">Dupliquez les formulaires, les schémas de couches cartographiques et la zone d’enquête, sans les données.</string>
+  <string name="wizard_start_copy_existing_description">Dupliquez les formulaires et les schémas de couches cartographiques, sans les données.</string>
   <string name="wizard_no_surveys_to_copy">Aucune enquête existante à copier.</string>
   <string name="wizard_copy_source_label">Enquête source à copier</string>
   <string name="wizard_copy_source_supporting">Copie les formulaires, les schémas de couches cartographiques, les plans de placettes d’échantillonnage et les finalités, sans copier les enregistrements déjà collectés.</string>

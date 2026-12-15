@@ -160,32 +160,6 @@ object SurveyDraftDatasets {
     return draft.copy(datasets = draft.datasets + dataset, nextKeyId = nextKeyId) to key
   }
 
-  /**
-   * [draft] with the Data table of [plan] added, named after the plan (made unique in the survey),
-   * and the table's key.
-   */
-  fun importDataTable(
-    draft: SurveyEditorDraft,
-    plan: DataTableImportPlan,
-  ): Pair<SurveyEditorDraft, String> {
-    val title = FormDatasetLinks.uniqueTitle(plan.name, draft.datasets.map { it.displayName })
-    var nextKeyId = draft.nextKeyId
-    val key = "d${nextKeyId++}"
-    val dataset =
-      EntityDataset(
-        key = key,
-        kind = DatasetKind.DATA_TABLE,
-        id = DatasetIds.forName(title, draft.datasets.map { it.id }),
-        displayName = title,
-        geometryType = GeometryType.POINT,
-        keyProperty = plan.keyProperty,
-        labelProperty = plan.labelProperty,
-        properties = plan.properties,
-        rows = plan.rows.map { values -> EntityRow("r${nextKeyId++}", values, emptyList()) },
-      )
-    return draft.copy(datasets = draft.datasets + dataset, nextKeyId = nextKeyId) to key
-  }
-
   /** An empty dataset [key] of [kind] named [name], made unique among [existing]. */
   private fun blankDataset(
     key: String,

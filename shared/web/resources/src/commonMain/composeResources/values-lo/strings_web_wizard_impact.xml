@@ -77,7 +77,7 @@
   <string name="wizard_start_from_scratch">ສ້າງແບບສຳຫຼວດໃໝ່</string>
   <string name="wizard_start_from_scratch_description">ຕັ້ງຄ່າຊັ້ນແຜນທີ່ ແລະ ແບບຟອມເທື່ອລະຂັ້ນ.</string>
   <string name="wizard_start_copy_existing">ສຳເນົາແບບສຳຫຼວດທີ່ມີຢູ່</string>
-  <string name="wizard_start_copy_existing_description">ສຳເນົາແບບຟອມ, ໂຄງສ້າງຊັ້ນແຜນທີ່ ແລະ ພື້ນທີ່ສຳຫຼວດ ໂດຍບໍ່ມີຂໍ້ມູນ.</string>
+  <string name="wizard_start_copy_existing_description">ສຳເນົາແບບຟອມ ແລະ ໂຄງສ້າງຊັ້ນແຜນທີ່ ໂດຍບໍ່ມີຂໍ້ມູນ.</string>
   <string name="wizard_no_surveys_to_copy">ບໍ່ມີແບບສຳຫຼວດທີ່ມີຢູ່ໃຫ້ສຳເນົາ.</string>
   <string name="wizard_copy_source_label">ແບບສຳຫຼວດຕົ້ນສະບັບທີ່ຈະສຳເນົາ</string>
   <string name="wizard_copy_source_supporting">ສຳເນົາແບບຟອມ, ໂຄງສ້າງຊັ້ນແຜນທີ່, ການອອກແບບແປງຕົວຢ່າງ ແລະ ຈຸດປະສົງ ໂດຍບໍ່ສຳເນົາລາຍການຂໍ້ມູນທີ່ເກັບໄວ້ກ່ອນໜ້າ.</string>

@@ -40,18 +40,9 @@
   <string name="surveyeditor_invite_is_owner">Đó là chủ sở hữu khảo sát.</string>
 
   <!-- Data table import: how numeric dates like 03/04/2025 are read. -->
-  <string name="surveyeditor_date_order_day_first">Ngày trước</string>
-  <string name="surveyeditor_date_order_month_first">Tháng trước</string>
   <!-- Data table import notes shown before importing a CSV file. -->
-  <string name="surveyeditor_import_file_empty">Tệp trống.</string>
-  <string name="surveyeditor_import_no_data_rows">Tệp có hàng tiêu đề nhưng không có hàng dữ liệu nào.</string>
-  <plurals name="surveyeditor_import_ragged_rows">
-    <item quantity="other">%1$d hàng có số cột khác với hàng tiêu đề. Các ô còn thiếu sẽ để trống và các ô thừa sẽ bị bỏ.</item>
-  </plurals>
   <!-- "id" is the literal CSV column name; "Row ID" is the name of the column that is added. -->
-  <string name="surveyeditor_import_id_column_not_unique">Cột id có giá trị trống hoặc trùng lặp, nên một cột Row ID mới sẽ được thêm.</string>
   <!-- %1$s is a comma-separated list of quoted column names; %2$s is a date pattern such as DD/MM/YYYY. -->
-  <string name="surveyeditor_import_ambiguous_dates">Ngày trong %1$s có thể là ngày trước hoặc tháng trước. Chúng sẽ được đọc theo dạng %2$s.</string>
 
   <!-- Sample plots: why plots can't be generated. -->
   <!-- %1$s is the name of a map layer. -->
@@ -135,9 +126,7 @@
   <!-- Fallback name for a form without a title. -->
   <string name="surveyeditor_untitled_form">Biểu mẫu chưa đặt tên</string>
   <string name="surveyeditor_nav_add_map_layer">Thêm lớp bản đồ</string>
-  <string name="surveyeditor_nav_add_data_table">Thêm bảng dữ liệu</string>
   <string name="surveyeditor_nav_no_map_layers">Chưa có lớp bản đồ nào</string>
-  <string name="surveyeditor_nav_no_data_tables">Chưa có bảng dữ liệu nào</string>
   <!-- Fallback name for a map layer or data table without a name. -->
   <string name="surveyeditor_untitled">Chưa đặt tên</string>
   <!-- Screen reader action that moves a navigation item up. -->
@@ -152,7 +141,6 @@
   <string name="surveyeditor_details_survey_title">Tiêu đề khảo sát</string>
   <string name="surveyeditor_details_contents">Nội dung</string>
   <string name="surveyeditor_details_map_layers">Lớp bản đồ</string>
-  <string name="surveyeditor_details_data_tables">Bảng dữ liệu</string>
   <string name="surveyeditor_details_people">Mọi người</string>
   <string name="surveyeditor_details_survey_status">Trạng thái khảo sát</string>
   <!-- Section title and dropdown label for the survey's organization. -->
@@ -244,19 +232,13 @@
   <!-- Content description of a dataset's overflow menu button. %1$s is the dataset name. -->
   <string name="surveyeditor_dataset_more_options">Thêm tùy chọn cho %1$s</string>
   <string name="surveyeditor_dataset_delete_map_layer_menu">Xóa lớp bản đồ…</string>
-  <string name="surveyeditor_dataset_delete_data_table_menu">Xóa bảng dữ liệu…</string>
   <string name="surveyeditor_dataset_delete_map_layer_title">Xóa lớp bản đồ này?</string>
-  <string name="surveyeditor_dataset_delete_data_table_title">Xóa bảng dữ liệu này?</string>
   <!-- %1$s is the map layer name, %2$d the number of features. -->
   <plurals name="surveyeditor_dataset_delete_map_layer_body">
     <item quantity="other">“%1$s” và %2$d đối tượng của lớp này sẽ bị xóa khỏi khảo sát.</item>
   </plurals>
   <!-- %1$s is the data table name, %2$d the number of rows. -->
-  <plurals name="surveyeditor_dataset_delete_data_table_body">
-    <item quantity="other">“%1$s” và %2$d hàng của bảng này sẽ bị xóa khỏi khảo sát.</item>
-  </plurals>
   <string name="surveyeditor_dataset_delete_map_layer">Xóa lớp bản đồ</string>
-  <string name="surveyeditor_dataset_delete_data_table">Xóa bảng dữ liệu</string>
   <!-- Title of the table listing a map layer's features. -->
   <string name="surveyeditor_dataset_features">Đối tượng</string>
   <!-- Title of the table listing a data table's rows. -->
@@ -289,13 +271,10 @@
   <!-- %1$s is the title of the form linked to the dataset. -->
   <string name="surveyeditor_dataset_linked_to">Đã liên kết với %1$s</string>
   <string name="surveyeditor_dataset_linked_form_map_layer">Người thu thập dữ liệu có thể thêm đối tượng bản đồ mới bằng biểu mẫu này. Các thuộc tính lược đồ luôn đồng bộ với câu hỏi trong biểu mẫu.</string>
-  <string name="surveyeditor_dataset_linked_form_data_table">Người thu thập dữ liệu có thể thêm hàng mới bằng biểu mẫu này. Các thuộc tính lược đồ luôn đồng bộ với câu hỏi trong biểu mẫu.</string>
   <string name="surveyeditor_dataset_edit_form">Chỉnh sửa biểu mẫu</string>
   <string name="surveyeditor_dataset_unlink_form">Hủy liên kết biểu mẫu</string>
   <string name="surveyeditor_dataset_no_form_map_layer">Chưa có biểu mẫu nào được liên kết với lớp bản đồ này. Người thu thập dữ liệu chỉ có thể xem các mục hiện có.</string>
-  <string name="surveyeditor_dataset_no_form_data_table">Chưa có biểu mẫu nào được liên kết với bảng dữ liệu này. Người thu thập dữ liệu chỉ có thể xem các mục hiện có.</string>
   <string name="surveyeditor_dataset_create_form_map_layer">Tạo biểu mẫu cho lớp bản đồ</string>
-  <string name="surveyeditor_dataset_create_form_data_table">Tạo biểu mẫu cho bảng dữ liệu</string>
   <!-- Label above the list of forms that update this dataset. -->
   <string name="surveyeditor_dataset_updated_by">Được cập nhật bởi</string>
   <string name="surveyeditor_dataset_map_style">Kiểu bản đồ</string>
@@ -331,20 +310,9 @@
   <string name="surveyeditor_dataset_remove_property">Gỡ bỏ thuộc tính</string>
 
   <!-- Add data table dialog. -->
-  <string name="surveyeditor_add_table_title">Thêm bảng dữ liệu</string>
-  <string name="surveyeditor_add_table_empty">Bảng dữ liệu trống</string>
-  <string name="surveyeditor_add_table_empty_body">Thêm cột và nhập hàng vào bảng.</string>
-  <string name="surveyeditor_add_table_import_csv">Nhập từ CSV</string>
-  <string name="surveyeditor_add_table_import_csv_body">Tạo bảng dữ liệu từ các cột và hàng trong tệp CSV.</string>
-  <string name="surveyeditor_add_table_no_rows">Không đọc được hàng nào từ tệp này.</string>
   <!-- Number of columns found in an imported CSV file. -->
-  <plurals name="surveyeditor_add_table_columns_count">
-    <item quantity="other">%1$d cột</item>
-  </plurals>
   <!-- An imported column: %1$s is its name, %2$s its detected type. -->
-  <string name="surveyeditor_add_table_column_with_type">%1$s (%2$s)</string>
   <!-- Date order option: %1$s is the order (e.g. "Day first"), %2$s an example date. -->
-  <string name="surveyeditor_add_table_date_order_option">%1$s (%2$s)</string>
 
   <!-- Add map layer dialog. -->
   <string name="surveyeditor_add_layer_title">Thêm lớp bản đồ</string>

@@ -77,7 +77,6 @@
   <!-- Button that creates a map layer from this form's submissions. -->
   <string name="formeditor_create_map_layer">Criar camada do mapa</string>
   <!-- Button that creates a data table from this form's submissions. -->
-  <string name="formeditor_create_data_table">Criar tabela de dados</string>
   <!-- Toolbar button (verb) that opens the form preview. -->
   <string name="formeditor_preview">Visualizar</string>
   <!-- Icon description of the overflow menu button. -->
@@ -135,7 +134,6 @@
   <!-- Placeholder of a text field in the mini screen preview. -->
   <string name="formeditor_answer">Resposta</string>
   <!-- Placeholder when a choice question's data table isn't chosen yet. -->
-  <string name="formeditor_choose_data_table">Escolher tabela de dados</string>
   <!-- Placeholder when a choice question's map layer isn't chosen yet. -->
   <string name="formeditor_choose_map_layer">Escolher camada do mapa</string>
   <!-- Number of additional choices not shown in the mini preview. %1$d: count. -->
@@ -294,11 +292,9 @@
   <string name="formeditor_remove_choice">Remover opção</string>
   <string name="formeditor_add_choice">Adicionar opção</string>
   <string name="formeditor_no_map_layers_available">Ainda não há camadas do mapa disponíveis nesta pesquisa.</string>
-  <string name="formeditor_no_data_tables_available">Ainda não há tabelas de dados disponíveis nesta pesquisa.</string>
   <!-- Button that creates a new map layer for the question's choices. -->
   <string name="formeditor_new_map_layer">Nova camada do mapa</string>
   <!-- Button that creates a new data table for the question's choices. -->
-  <string name="formeditor_new_data_table">Nova tabela de dados</string>
   <!-- %1$d: number of features/rows; %2$s: feature noun matching the count (e.g. "plot"/"plots"); %3$s: map layer or data table name. -->
   <plurals name="formeditor_collectors_choose_from">
     <item quantity="one">Os coletores de dados escolhem entre %1$d %2$s em %3$s.</item>
@@ -385,13 +381,9 @@
   <!-- %1$s: name of the map layer or data table the form's submissions are added to. -->
   <string name="formeditor_linked_to_dataset">Vinculado a %1$s</string>
   <string name="formeditor_linked_map_layer_description">Cada submissão adiciona um novo elemento do mapa a esta camada do mapa. As propriedades do esquema ficam sincronizadas com as perguntas do formulário.</string>
-  <string name="formeditor_linked_data_table_description">Cada submissão adiciona uma nova linha a esta tabela de dados. As propriedades do esquema ficam sincronizadas com as perguntas do formulário.</string>
   <string name="formeditor_edit_map_layer">Editar camada do mapa</string>
-  <string name="formeditor_edit_data_table">Editar tabela de dados</string>
   <string name="formeditor_unlink_map_layer">Desvincular camada do mapa</string>
-  <string name="formeditor_unlink_data_table">Desvincular tabela de dados</string>
   <string name="formeditor_create_map_layer_for_form">Criar camada do mapa para o formulário</string>
-  <string name="formeditor_create_data_table_for_form">Criar tabela de dados para o formulário</string>
   <!-- Icon description: opens a map layer or data table. %1$s: its name. -->
   <string name="formeditor_open_dataset">Abrir %1$s</string>
   <!-- Accessibility action label for collapsing a collapsible section. -->
@@ -399,7 +391,6 @@
   <!-- %1$s: name of the map layer or data table submissions are added to. -->
   <string name="formeditor_save_to_create_linked_description">Cada submissão é adicionada a %1$s.</string>
   <string name="formeditor_save_to_create_map_layer_description">Uma camada do mapa é criada para este formulário.</string>
-  <string name="formeditor_save_to_create_data_table_description">Uma tabela de dados é criada para este formulário.</string>
   <string name="formeditor_save_to_update_unavailable">Adicione outra camada do mapa ou tabela de dados à pesquisa para usar esta opção.</string>
   <string name="formeditor_save_to_update_description">Cada submissão altera as propriedades de um elemento que já existe.</string>
   <string name="formeditor_submissions_always_kept">As submissões são sempre mantidas, então cada alteração tem um registro de quem a fez e quando.</string>
@@ -408,20 +399,15 @@
   <string name="formeditor_use_as_map_feature_label_description">Mostrado como o nome de cada recurso do mapa criado ou atualizado por este formulário.</string>
   <string name="formeditor_update_target_label">Camada do mapa ou tabela de dados a atualizar</string>
   <!-- Kind of dataset, shown after its name in a dropdown. -->
-  <string name="formeditor_dataset_kind_map_layer">Camada do mapa</string>
   <!-- Kind of dataset, shown after its name in a dropdown. -->
-  <string name="formeditor_dataset_kind_data_table">Tabela de dados</string>
   <!-- Section heading, followed by the ways to identify which map feature a submission updates. -->
   <string name="formeditor_find_map_feature_by">Encontrar o elemento do mapa por</string>
   <!-- Section heading, followed by the ways to identify which table row a submission updates. -->
-  <string name="formeditor_find_table_row_by">Encontrar a linha da tabela por</string>
   <string name="formeditor_selected_on_map">Seleção no mapa</string>
-  <string name="formeditor_picked_from_list">Escolha em uma lista</string>
   <!-- The answer a collector gives to a question (used as an option for identifying features and in status rules). -->
   <string name="formeditor_question_answer">Resposta à pergunta</string>
   <string name="formeditor_find_by_selected_map_feature_help">Os coletores abrem o formulário a partir de um elemento no mapa. O formulário começa com uma tela "Elemento do mapa a atualizar", preenchida automaticamente, para que um elemento também possa ser escolhido em uma lista.</string>
   <!-- %1$s: name of the data table. -->
-  <string name="formeditor_find_by_selected_table_row_help">O formulário começa com uma tela "Linha a atualizar" que lista as linhas de %1$s.</string>
   <!-- Field label: the dataset property the question's answer is matched against. -->
   <string name="formeditor_matches_property">Corresponde à propriedade</string>
   <string name="formeditor_fields_to_update">Campos a atualizar</string>
@@ -492,12 +478,10 @@
   <!-- Followed by the name of the map layer. -->
   <string name="formeditor_submission_updates_map_feature_in">Cada submissão atualiza um elemento do mapa existente em:</string>
   <!-- Followed by the name of the data table. -->
-  <string name="formeditor_submission_updates_table_row_in">Cada submissão atualiza uma linha existente em:</string>
   <string name="formeditor_submission_saved_without_dataset">As submissões são salvas sem adicionar um elemento do mapa ou uma linha de tabela.</string>
   <!-- Followed by the name of the map layer. -->
   <string name="formeditor_submission_adds_map_feature_to">Cada submissão adiciona um novo elemento do mapa a:</string>
   <!-- Followed by the name of the data table. -->
-  <string name="formeditor_submission_adds_table_row_to">Cada submissão adiciona uma nova linha a:</string>
   <!-- Summary of the save-to setting. %1$s: update option label (e.g. "Update existing map features"); %2$s: map layer or data table name. -->
   <string name="formeditor_save_to_summary_update_in">%1$s em %2$s</string>
   <!-- Summary of the save-to setting plus status markers. %1$s: save-to summary; %2$s: status badges separated by " / " (e.g. "✓ Surveyed / ○ Pending"). -->

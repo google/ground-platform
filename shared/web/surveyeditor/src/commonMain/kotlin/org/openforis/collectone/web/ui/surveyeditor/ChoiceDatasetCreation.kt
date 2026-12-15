@@ -34,7 +34,6 @@ import org.openforis.collectone.ui.controls.Button
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_done
-import org.openforis.collectone.web.ui.surveyeditor.dataset.AddDataTableDialog
 import org.openforis.collectone.web.ui.surveyeditor.dataset.AddMapLayerDialog
 import org.openforis.collectone.web.ui.surveyeditor.dataset.EntityDatasetEditor
 
@@ -113,11 +112,7 @@ fun ChoiceDatasetCreationDialogs(
       if (created != null) state.editing = pending to created.key
       state.clearPending()
     }
-    when (pending.kind) {
-      DatasetKind.MAP_LAYER ->
-        AddMapLayerDialog(datasetActions = datasetActions, onDismiss = onDismiss)
-      DatasetKind.DATA_TABLE -> AddDataTableDialog(datasetActions, onDismiss = onDismiss)
-    }
+    AddMapLayerDialog(datasetActions = datasetActions, onDismiss = onDismiss)
   }
 
   val editing = state.editing ?: return
@@ -129,9 +124,7 @@ fun ChoiceDatasetCreationDialogs(
   }
   val finish = {
     val formEditor = navigationActions.formEditor(request.formKey)
-    val source =
-      if (request.kind == DatasetKind.MAP_LAYER) ChoiceSource.MAP_LAYER else ChoiceSource.DATA_TABLE
-    formEditor.choices.setChoiceSource(request.questionKey, source)
+    formEditor.choices.setChoiceSource(request.questionKey, ChoiceSource.MAP_LAYER)
     formEditor.choices.setChoiceDataset(request.questionKey, dataset.id)
     navigationActions.select(SurveyEditorSection.Form(request.formKey))
     state.editing = null

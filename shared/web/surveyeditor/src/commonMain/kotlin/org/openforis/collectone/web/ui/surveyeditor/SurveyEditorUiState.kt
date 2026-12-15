@@ -125,9 +125,6 @@ data class SurveyEditorUiState(
   val mapLayers: List<EntityDataset>
     get() = datasets.filter { it.kind == DatasetKind.MAP_LAYER }
 
-  val dataTables: List<EntityDataset>
-    get() = datasets.filter { it.kind == DatasetKind.DATA_TABLE }
-
   val selectedForm: SurveyEditorForm?
     get() = (session.section as? SurveyEditorSection.Form)?.let { s -> form(s.key) }
 

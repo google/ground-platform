@@ -48,7 +48,10 @@ class WebLocalStoreTest {
     )
     assertEquals(
       SampleSurveyEditorData.farmers().id to SampleSurveyEditorData.treeSpecies().id,
-      editor.ui.dataTables.map { it.id }.let { it[0] to it[1] },
+      editor.ui.datasets
+        .filter { it.kind == DatasetKind.DATA_TABLE }
+        .map { it.id }
+        .let { it[0] to it[1] },
     )
     assertEquals(SampleSurveyEditorData.kenyaSharing(), editor.ui.sharing)
 
@@ -65,7 +68,7 @@ class WebLocalStoreTest {
       other.viewModels.dashboard.uiState.value.survey.mapLayers.size,
       derived.ui.mapLayers.size,
     )
-    assertTrue(derived.ui.dataTables.isEmpty())
+    assertTrue(derived.ui.datasets.none { it.kind == DatasetKind.DATA_TABLE })
   }
 
   @Test

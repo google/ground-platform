@@ -212,7 +212,7 @@ private fun DatasetHeaderOverflowMenu(dataset: EntityDataset, onRequestDelete: (
     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
       DropdownMenuItem(
         text = {
-          Text(deleteDatasetMenuLabel(dataset.kind), color = MaterialTheme.colorScheme.error)
+          Text(deleteDatasetMenuLabel(), color = MaterialTheme.colorScheme.error)
         },
         leadingIcon = {
           Icon(

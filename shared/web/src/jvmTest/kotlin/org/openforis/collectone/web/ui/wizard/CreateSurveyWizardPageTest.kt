@@ -270,7 +270,6 @@ class CreateSurveyWizardPageTest {
 
       val formCount = state.surveyEditor.uiState.value.forms.size
       val mapLayerCount = state.surveyEditor.uiState.value.mapLayers.size
-      val dataTableCount = state.surveyEditor.uiState.value.dataTables.size
 
       setContent {
         MaterialTheme {
@@ -291,7 +290,6 @@ class CreateSurveyWizardPageTest {
       onNodeWithContentDescription("Show all forms & layers").assertIsDisplayed()
       onNodeWithContentDescription("Forms ($formCount)").assertIsDisplayed()
       onNodeWithContentDescription("Map layers ($mapLayerCount)").assertIsDisplayed()
-      onNodeWithContentDescription("Data tables ($dataTableCount)").assertIsDisplayed()
 
       // Expanding via the rail expand icon reveals the full outline panel.
       onNodeWithContentDescription("Show all forms & layers").performClick()

@@ -62,7 +62,6 @@
   <string name="web_expand_table">Panua jedwali</string>
   <string name="web_no_rows_yet">Bado hakuna safu.</string>
   <string name="web_map_layer">Tabaka la ramani</string>
-  <string name="web_data_table">Jedwali la data</string>
   <string name="web_collapse_details">Kunja maelezo</string>
   <!-- Label above the number of map features in a layer. -->
   <string name="web_map_features">Vipengele vya ramani</string>

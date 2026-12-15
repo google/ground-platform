@@ -92,7 +92,7 @@ class SurveyEditorClickTest {
 
   @Test
   fun clickWithSlightMouseMovementSelectsDataset() = withNavigation { state ->
-    val dataset = (state.ui.mapLayers + state.ui.dataTables).first()
+    val dataset = state.ui.mapLayers.first()
     onAllNodesWithText(dataset.displayName, useUnmergedTree = true).onFirst().performMouseInput {
       moveTo(center)
       press()

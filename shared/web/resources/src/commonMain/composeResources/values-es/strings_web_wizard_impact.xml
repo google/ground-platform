@@ -77,7 +77,7 @@
   <string name="wizard_start_from_scratch">Crear una encuesta nueva</string>
   <string name="wizard_start_from_scratch_description">Configure las capas de mapa y los formularios paso a paso.</string>
   <string name="wizard_start_copy_existing">Copiar una encuesta existente</string>
-  <string name="wizard_start_copy_existing_description">Clone los formularios, los esquemas de las capas de mapa y el área de la encuesta, sin los datos.</string>
+  <string name="wizard_start_copy_existing_description">Clone los formularios y los esquemas de las capas de mapa, sin los datos.</string>
   <string name="wizard_no_surveys_to_copy">No hay encuestas existentes disponibles para copiar.</string>
   <string name="wizard_copy_source_label">Encuesta de origen que se copiará</string>
   <string name="wizard_copy_source_supporting">Copia los formularios, los esquemas de las capas de mapa, los diseños de parcelas de muestreo y los propósitos, sin copiar los registros recolectados anteriormente.</string>

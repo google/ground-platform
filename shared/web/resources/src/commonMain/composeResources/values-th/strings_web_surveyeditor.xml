@@ -40,18 +40,9 @@
   <string name="surveyeditor_invite_is_owner">บุคคลนี้เป็นเจ้าของแบบสำรวจ</string>
 
   <!-- Data table import: how numeric dates like 03/04/2025 are read. -->
-  <string name="surveyeditor_date_order_day_first">วันขึ้นก่อน</string>
-  <string name="surveyeditor_date_order_month_first">เดือนขึ้นก่อน</string>
   <!-- Data table import notes shown before importing a CSV file. -->
-  <string name="surveyeditor_import_file_empty">ไฟล์ว่างเปล่า</string>
-  <string name="surveyeditor_import_no_data_rows">ไฟล์มีแถวส่วนหัวแต่ไม่มีแถวข้อมูล</string>
-  <plurals name="surveyeditor_import_ragged_rows">
-    <item quantity="other">%1$d แถวมีจำนวนคอลัมน์ไม่ตรงกับส่วนหัว เซลล์ที่ขาดจะเว้นว่างไว้ และเซลล์ที่เกินจะถูกตัดออก</item>
-  </plurals>
   <!-- "id" is the literal CSV column name; "Row ID" is the name of the column that is added. -->
-  <string name="surveyeditor_import_id_column_not_unique">คอลัมน์ id มีค่าว่างหรือค่าซ้ำ จึงมีการเพิ่มคอลัมน์ Row ID ใหม่</string>
   <!-- %1$s is a comma-separated list of quoted column names; %2$s is a date pattern such as DD/MM/YYYY. -->
-  <string name="surveyeditor_import_ambiguous_dates">วันที่ใน %1$s อาจเป็นแบบวันขึ้นก่อนหรือเดือนขึ้นก่อน ระบบจะอ่านเป็น %2$s</string>
 
   <!-- Sample plots: why plots can't be generated. -->
   <!-- %1$s is the name of a map layer. -->
@@ -135,9 +126,7 @@
   <!-- Fallback name for a form without a title. -->
   <string name="surveyeditor_untitled_form">แบบฟอร์มที่ไม่มีชื่อ</string>
   <string name="surveyeditor_nav_add_map_layer">เพิ่มชั้นข้อมูลแผนที่</string>
-  <string name="surveyeditor_nav_add_data_table">เพิ่มตารางข้อมูล</string>
   <string name="surveyeditor_nav_no_map_layers">ยังไม่มีชั้นข้อมูลแผนที่</string>
-  <string name="surveyeditor_nav_no_data_tables">ยังไม่มีตารางข้อมูล</string>
   <!-- Fallback name for a map layer or data table without a name. -->
   <string name="surveyeditor_untitled">ไม่มีชื่อ</string>
   <!-- Screen reader action that moves a navigation item up. -->
@@ -152,7 +141,6 @@
   <string name="surveyeditor_details_survey_title">ชื่อแบบสำรวจ</string>
   <string name="surveyeditor_details_contents">เนื้อหา</string>
   <string name="surveyeditor_details_map_layers">ชั้นข้อมูลแผนที่</string>
-  <string name="surveyeditor_details_data_tables">ตารางข้อมูล</string>
   <string name="surveyeditor_details_people">บุคคล</string>
   <string name="surveyeditor_details_survey_status">สถานะแบบสำรวจ</string>
   <!-- Section title and dropdown label for the survey's organization. -->
@@ -244,19 +232,13 @@
   <!-- Content description of a dataset's overflow menu button. %1$s is the dataset name. -->
   <string name="surveyeditor_dataset_more_options">ตัวเลือกเพิ่มเติมสำหรับ %1$s</string>
   <string name="surveyeditor_dataset_delete_map_layer_menu">ลบชั้นข้อมูลแผนที่…</string>
-  <string name="surveyeditor_dataset_delete_data_table_menu">ลบตารางข้อมูล…</string>
   <string name="surveyeditor_dataset_delete_map_layer_title">ลบชั้นข้อมูลแผนที่นี้หรือไม่?</string>
-  <string name="surveyeditor_dataset_delete_data_table_title">ลบตารางข้อมูลนี้หรือไม่?</string>
   <!-- %1$s is the map layer name, %2$d the number of features. -->
   <plurals name="surveyeditor_dataset_delete_map_layer_body">
     <item quantity="other">“%1$s” และฟีเจอร์ %2$d รายการจะถูกนำออกจากแบบสำรวจนี้</item>
   </plurals>
   <!-- %1$s is the data table name, %2$d the number of rows. -->
-  <plurals name="surveyeditor_dataset_delete_data_table_body">
-    <item quantity="other">“%1$s” และ %2$d แถวจะถูกนำออกจากแบบสำรวจนี้</item>
-  </plurals>
   <string name="surveyeditor_dataset_delete_map_layer">ลบชั้นข้อมูลแผนที่</string>
-  <string name="surveyeditor_dataset_delete_data_table">ลบตารางข้อมูล</string>
   <!-- Title of the table listing a map layer's features. -->
   <string name="surveyeditor_dataset_features">ฟีเจอร์</string>
   <!-- Title of the table listing a data table's rows. -->
@@ -289,13 +271,10 @@
   <!-- %1$s is the title of the form linked to the dataset. -->
   <string name="surveyeditor_dataset_linked_to">ลิงก์กับ %1$s</string>
   <string name="surveyeditor_dataset_linked_form_map_layer">ผู้เก็บข้อมูลเพิ่มฟีเจอร์แผนที่ใหม่ได้โดยใช้แบบฟอร์มนี้ คุณสมบัติของสคีมาจะซิงค์กับคำถามในแบบฟอร์มเสมอ</string>
-  <string name="surveyeditor_dataset_linked_form_data_table">ผู้เก็บข้อมูลเพิ่มแถวใหม่ได้โดยใช้แบบฟอร์มนี้ คุณสมบัติของสคีมาจะซิงค์กับคำถามในแบบฟอร์มเสมอ</string>
   <string name="surveyeditor_dataset_edit_form">แก้ไขแบบฟอร์ม</string>
   <string name="surveyeditor_dataset_unlink_form">ยกเลิกการลิงก์แบบฟอร์ม</string>
   <string name="surveyeditor_dataset_no_form_map_layer">ไม่มีแบบฟอร์มที่ลิงก์กับชั้นข้อมูลแผนที่นี้ ผู้เก็บข้อมูลดูได้เฉพาะรายการที่มีอยู่</string>
-  <string name="surveyeditor_dataset_no_form_data_table">ไม่มีแบบฟอร์มที่ลิงก์กับตารางข้อมูลนี้ ผู้เก็บข้อมูลดูได้เฉพาะรายการที่มีอยู่</string>
   <string name="surveyeditor_dataset_create_form_map_layer">สร้างแบบฟอร์มสำหรับชั้นข้อมูลแผนที่</string>
-  <string name="surveyeditor_dataset_create_form_data_table">สร้างแบบฟอร์มสำหรับตารางข้อมูล</string>
   <!-- Label above the list of forms that update this dataset. -->
   <string name="surveyeditor_dataset_updated_by">อัปเดตโดย</string>
   <string name="surveyeditor_dataset_map_style">รูปแบบแผนที่</string>
@@ -331,20 +310,9 @@
   <string name="surveyeditor_dataset_remove_property">นำคุณสมบัติออก</string>
 
   <!-- Add data table dialog. -->
-  <string name="surveyeditor_add_table_title">เพิ่มตารางข้อมูล</string>
-  <string name="surveyeditor_add_table_empty">ตารางข้อมูลเปล่า</string>
-  <string name="surveyeditor_add_table_empty_body">เพิ่มคอลัมน์และกรอกแถวในตาราง</string>
-  <string name="surveyeditor_add_table_import_csv">นำเข้าจาก CSV</string>
-  <string name="surveyeditor_add_table_import_csv_body">สร้างตารางข้อมูลจากคอลัมน์และแถวในไฟล์ CSV</string>
-  <string name="surveyeditor_add_table_no_rows">ไม่สามารถอ่านแถวใดจากไฟล์นี้ได้</string>
   <!-- Number of columns found in an imported CSV file. -->
-  <plurals name="surveyeditor_add_table_columns_count">
-    <item quantity="other">%1$d คอลัมน์</item>
-  </plurals>
   <!-- An imported column: %1$s is its name, %2$s its detected type. -->
-  <string name="surveyeditor_add_table_column_with_type">%1$s (%2$s)</string>
   <!-- Date order option: %1$s is the order (e.g. "Day first"), %2$s an example date. -->
-  <string name="surveyeditor_add_table_date_order_option">%1$s (%2$s)</string>
 
   <!-- Add map layer dialog. -->
   <string name="surveyeditor_add_layer_title">เพิ่มชั้นข้อมูลแผนที่</string>

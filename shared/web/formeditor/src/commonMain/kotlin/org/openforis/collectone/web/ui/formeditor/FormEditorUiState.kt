@@ -113,22 +113,23 @@ data class FormEditorUiState(
   val saveTarget: EditorDataset?
     get() = SaveToRules.saveTarget(form, datasets)
 
-  /** Datasets this Form can update: all but the one it adds features to. */
+  /** Map layers this Form can update: all map layers but the one it adds features to. */
   val updateTargets: List<EditorDataset>
-    get() = datasets.filterNot { it.isLinkedToThisForm }
+    get() = datasets.filter { it.isMapLayer && !it.isLinkedToThisForm }
 
   /**
-   * Datasets a select question can pull choices from: all but the one this Form adds features to.
+   * Map layers a select question can pull choices from: all map layers but the one this Form adds
+   * features to.
    */
   val choiceDatasets: List<EditorDataset>
-    get() = datasets.filterNot { it.isLinkedToThisForm }
+    get() = datasets.filter { it.isMapLayer && !it.isLinkedToThisForm }
 
-  /** Datasets matching [source] (Map layers or Data tables) that a select question can use. */
+  /** Datasets matching [source] (Map layers) that a select question can use. */
   fun choiceDatasetsFor(source: ChoiceSource): List<EditorDataset> =
     when (source) {
-      ChoiceSource.MANUAL -> emptyList()
-      ChoiceSource.MAP_LAYER -> choiceDatasets.filter { it.isMapLayer }
-      ChoiceSource.DATA_TABLE -> choiceDatasets.filterNot { it.isMapLayer }
+      ChoiceSource.MANUAL,
+      ChoiceSource.DATA_TABLE -> emptyList()
+      ChoiceSource.MAP_LAYER -> choiceDatasets
     }
 
   /** Effective [ChoiceSource] for [question] resolved against [datasets]. */

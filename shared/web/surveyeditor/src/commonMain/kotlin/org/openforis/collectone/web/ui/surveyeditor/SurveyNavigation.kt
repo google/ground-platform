@@ -53,7 +53,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
@@ -64,7 +63,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
-import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.ui.common.DragAxis
 import org.openforis.collectone.app.ui.text.displayLabel
 import org.openforis.collectone.app.ui.text.pluralRes
@@ -72,13 +70,11 @@ import org.openforis.collectone.ui.controls.IconButton
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.surveyeditor_nav_add_data_table
 import org.openforis.collectone.web.resources.surveyeditor_nav_add_form
 import org.openforis.collectone.web.resources.surveyeditor_nav_add_map_layer
 import org.openforis.collectone.web.resources.surveyeditor_nav_forms
 import org.openforis.collectone.web.resources.surveyeditor_nav_move_down
 import org.openforis.collectone.web.resources.surveyeditor_nav_move_up
-import org.openforis.collectone.web.resources.surveyeditor_nav_no_data_tables
 import org.openforis.collectone.web.resources.surveyeditor_nav_no_forms
 import org.openforis.collectone.web.resources.surveyeditor_nav_no_map_layers
 import org.openforis.collectone.web.resources.surveyeditor_nav_sharing
@@ -88,7 +84,6 @@ import org.openforis.collectone.web.resources.surveyeditor_untitled_form
 import org.openforis.collectone.web.ui.common.NavItem
 import org.openforis.collectone.web.ui.formeditor.canvas.DragReorderState
 import org.openforis.collectone.web.ui.formeditor.canvas.dragToReorder
-import org.openforis.collectone.web.ui.surveyeditor.dataset.AddDataTableDialog
 import org.openforis.collectone.web.ui.surveyeditor.dataset.AddMapLayerDialog
 
 @Composable
@@ -130,21 +125,10 @@ internal fun SurveyNavigation(
         )
       }
 
-      DatasetNavGroup(
+      MapLayersNavGroup(
         uiState = uiState,
         navigationActions = navigationActions,
         datasetActions = datasetActions,
-        kind = DatasetKind.MAP_LAYER,
-        datasets = uiState.mapLayers,
-        icon = Icons.Outlined.Layers,
-      )
-      DatasetNavGroup(
-        uiState = uiState,
-        navigationActions = navigationActions,
-        datasetActions = datasetActions,
-        kind = DatasetKind.DATA_TABLE,
-        datasets = uiState.dataTables,
-        icon = Icons.AutoMirrored.Outlined.List,
       )
     }
   }
@@ -173,60 +157,35 @@ private fun SurveySettingsNavItems(
 }
 
 @Composable
-private fun DatasetNavGroup(
+private fun MapLayersNavGroup(
   uiState: SurveyEditorUiState,
   navigationActions: SurveyNavigationActions,
   datasetActions: DatasetActions,
-  kind: DatasetKind,
-  datasets: List<EntityDataset>,
-  icon: ImageVector,
 ) {
   var showAddMapLayer by remember { mutableStateOf(false) }
-  var showAddDataTable by remember { mutableStateOf(false) }
   if (showAddMapLayer) {
     AddMapLayerDialog(
       datasetActions = datasetActions,
       onDismiss = { showAddMapLayer = false },
     )
   }
-  if (showAddDataTable) {
-    AddDataTableDialog(datasetActions, onDismiss = { showAddDataTable = false })
-  }
   NavHeading(
-    stringResource(kind.pluralRes),
-    addDescription =
-      when (kind) {
-        DatasetKind.MAP_LAYER -> stringResource(Res.string.surveyeditor_nav_add_map_layer)
-        DatasetKind.DATA_TABLE -> stringResource(Res.string.surveyeditor_nav_add_data_table)
-      },
-    onAdd =
-      if (uiState.isReadOnly) null
-      else {
-        {
-          when (kind) {
-            DatasetKind.MAP_LAYER -> showAddMapLayer = true
-            DatasetKind.DATA_TABLE -> showAddDataTable = true
-          }
-        }
-      },
+    stringResource(DatasetKind.MAP_LAYER.pluralRes),
+    addDescription = stringResource(Res.string.surveyeditor_nav_add_map_layer),
+    onAdd = if (uiState.isReadOnly) null else ({ showAddMapLayer = true }),
   )
-  if (datasets.isEmpty()) {
-    NavEmpty(
-      when (kind) {
-        DatasetKind.MAP_LAYER -> stringResource(Res.string.surveyeditor_nav_no_map_layers)
-        DatasetKind.DATA_TABLE -> stringResource(Res.string.surveyeditor_nav_no_data_tables)
-      }
-    )
+  if (uiState.mapLayers.isEmpty()) {
+    NavEmpty(stringResource(Res.string.surveyeditor_nav_no_map_layers))
   }
   ReorderableNavList(
-    items = datasets,
+    items = uiState.mapLayers,
     keyOf = { it.key },
     onMove = datasetActions::moveDataset,
     readOnly = uiState.isReadOnly,
   ) { dataset, showHandle ->
     NavItem(
       label = dataset.displayLabel(Res.string.surveyeditor_untitled),
-      icon = if (showHandle) Icons.Outlined.DragIndicator else icon,
+      icon = if (showHandle) Icons.Outlined.DragIndicator else Icons.Outlined.Layers,
       selected = uiState.session.section == SurveyEditorSection.Dataset(dataset.key),
       onClick = { navigationActions.select(SurveyEditorSection.Dataset(dataset.key)) },
       trailing = "${dataset.rows.size}",

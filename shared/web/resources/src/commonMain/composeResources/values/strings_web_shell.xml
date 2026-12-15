@@ -68,7 +68,6 @@
   <string name="web_collapse_column_group">Collapse %1$d %2$s columns</string>
   <string name="web_no_rows_yet">No rows yet.</string>
   <string name="web_map_layer">Map layer</string>
-  <string name="web_data_table">Data table</string>
   <string name="web_collapse_details">Collapse details</string>
   <!-- Label above the number of map features in a layer. -->
   <string name="web_map_features">Map features</string>

@@ -62,7 +62,6 @@
   <string name="web_expand_table">ຂະຫຍາຍຕາຕະລາງ</string>
   <string name="web_no_rows_yet">ຍັງບໍ່ມີແຖວ.</string>
   <string name="web_map_layer">ຊັ້ນແຜນທີ່</string>
-  <string name="web_data_table">ຕາຕະລາງຂໍ້ມູນ</string>
   <string name="web_collapse_details">ຫຍໍ້ລາຍລະອຽດ</string>
   <!-- Label above the number of map features in a layer. -->
   <string name="web_map_features">ອົງປະກອບແຜນທີ່</string>

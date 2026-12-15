@@ -40,19 +40,9 @@
   <string name="surveyeditor_invite_is_owner">Esa persona es la propietaria de la encuesta.</string>
 
   <!-- Data table import: how numeric dates like 03/04/2025 are read. -->
-  <string name="surveyeditor_date_order_day_first">Día primero</string>
-  <string name="surveyeditor_date_order_month_first">Mes primero</string>
   <!-- Data table import notes shown before importing a CSV file. -->
-  <string name="surveyeditor_import_file_empty">El archivo está vacío.</string>
-  <string name="surveyeditor_import_no_data_rows">El archivo tiene una fila de encabezado, pero no tiene filas de datos.</string>
-  <plurals name="surveyeditor_import_ragged_rows">
-    <item quantity="one">%1$d fila tiene un número de columnas distinto al del encabezado. Las celdas faltantes quedan vacías y las celdas sobrantes se descartan.</item>
-    <item quantity="other">%1$d filas tienen un número de columnas distinto al del encabezado. Las celdas faltantes quedan vacías y las celdas sobrantes se descartan.</item>
-  </plurals>
   <!-- "id" is the literal CSV column name; "Row ID" is the name of the column that is added. -->
-  <string name="surveyeditor_import_id_column_not_unique">La columna id tiene valores vacíos o repetidos, por lo que se añade una nueva columna ID de fila.</string>
   <!-- %1$s is a comma-separated list of quoted column names; %2$s is a date pattern such as DD/MM/YYYY. -->
-  <string name="surveyeditor_import_ambiguous_dates">Las fechas de %1$s podrían tener el día o el mes primero. Se leen como %2$s.</string>
 
   <!-- Sample plots: why plots can't be generated. -->
   <!-- %1$s is the name of a map layer. -->
@@ -138,9 +128,7 @@
   <!-- Fallback name for a form without a title. -->
   <string name="surveyeditor_untitled_form">Formulario sin título</string>
   <string name="surveyeditor_nav_add_map_layer">Añadir capa de mapa</string>
-  <string name="surveyeditor_nav_add_data_table">Añadir tabla de datos</string>
   <string name="surveyeditor_nav_no_map_layers">Todavía no hay capas de mapa</string>
-  <string name="surveyeditor_nav_no_data_tables">Todavía no hay tablas de datos</string>
   <!-- Fallback name for a map layer or data table without a name. -->
   <string name="surveyeditor_untitled">Sin título</string>
   <!-- Screen reader action that moves a navigation item up. -->
@@ -155,7 +143,6 @@
   <string name="surveyeditor_details_survey_title">Título de la encuesta</string>
   <string name="surveyeditor_details_contents">Contenido</string>
   <string name="surveyeditor_details_map_layers">Capas de mapa</string>
-  <string name="surveyeditor_details_data_tables">Tablas de datos</string>
   <string name="surveyeditor_details_people">Personas</string>
   <string name="surveyeditor_details_survey_status">Estado de la encuesta</string>
   <!-- Section title and dropdown label for the survey's organization. -->
@@ -251,21 +238,14 @@
   <!-- Content description of a dataset's overflow menu button. %1$s is the dataset name. -->
   <string name="surveyeditor_dataset_more_options">Más opciones para %1$s</string>
   <string name="surveyeditor_dataset_delete_map_layer_menu">Eliminar capa de mapa…</string>
-  <string name="surveyeditor_dataset_delete_data_table_menu">Eliminar tabla de datos…</string>
   <string name="surveyeditor_dataset_delete_map_layer_title">¿Eliminar esta capa de mapa?</string>
-  <string name="surveyeditor_dataset_delete_data_table_title">¿Eliminar esta tabla de datos?</string>
   <!-- %1$s is the map layer name, %2$d the number of features. -->
   <plurals name="surveyeditor_dataset_delete_map_layer_body">
     <item quantity="one">“%1$s” y su %2$d elemento se quitarán de esta encuesta.</item>
     <item quantity="other">“%1$s” y sus %2$d elementos se quitarán de esta encuesta.</item>
   </plurals>
   <!-- %1$s is the data table name, %2$d the number of rows. -->
-  <plurals name="surveyeditor_dataset_delete_data_table_body">
-    <item quantity="one">“%1$s” y su %2$d fila se quitarán de esta encuesta.</item>
-    <item quantity="other">“%1$s” y sus %2$d filas se quitarán de esta encuesta.</item>
-  </plurals>
   <string name="surveyeditor_dataset_delete_map_layer">Eliminar capa de mapa</string>
-  <string name="surveyeditor_dataset_delete_data_table">Eliminar tabla de datos</string>
   <!-- Title of the table listing a map layer's features. -->
   <string name="surveyeditor_dataset_features">Elementos</string>
   <!-- Title of the table listing a data table's rows. -->
@@ -299,13 +279,10 @@
   <!-- %1$s is the title of the form linked to the dataset. -->
   <string name="surveyeditor_dataset_linked_to">Vinculado a %1$s</string>
   <string name="surveyeditor_dataset_linked_form_map_layer">Los recolectores de datos pueden añadir nuevos elementos del mapa con este formulario. Las propiedades del esquema se mantienen sincronizadas con las preguntas del formulario.</string>
-  <string name="surveyeditor_dataset_linked_form_data_table">Los recolectores de datos pueden añadir nuevas filas con este formulario. Las propiedades del esquema se mantienen sincronizadas con las preguntas del formulario.</string>
   <string name="surveyeditor_dataset_edit_form">Editar formulario</string>
   <string name="surveyeditor_dataset_unlink_form">Desvincular formulario</string>
   <string name="surveyeditor_dataset_no_form_map_layer">No hay ningún formulario vinculado a esta capa de mapa. Los recolectores de datos solo pueden ver los elementos existentes.</string>
-  <string name="surveyeditor_dataset_no_form_data_table">No hay ningún formulario vinculado a esta tabla de datos. Los recolectores de datos solo pueden ver los elementos existentes.</string>
   <string name="surveyeditor_dataset_create_form_map_layer">Crear formulario para la capa de mapa</string>
-  <string name="surveyeditor_dataset_create_form_data_table">Crear formulario para la tabla de datos</string>
   <!-- Label above the list of forms that update this dataset. -->
   <string name="surveyeditor_dataset_updated_by">Actualizado por</string>
   <string name="surveyeditor_dataset_map_style">Estilo del mapa</string>
@@ -341,21 +318,9 @@
   <string name="surveyeditor_dataset_remove_property">Quitar propiedad</string>
 
   <!-- Add data table dialog. -->
-  <string name="surveyeditor_add_table_title">Añadir tabla de datos</string>
-  <string name="surveyeditor_add_table_empty">Tabla de datos vacía</string>
-  <string name="surveyeditor_add_table_empty_body">Añada columnas e introduzca filas en la tabla.</string>
-  <string name="surveyeditor_add_table_import_csv">Importar desde CSV</string>
-  <string name="surveyeditor_add_table_import_csv_body">Cree una tabla de datos a partir de las columnas y filas de un archivo CSV.</string>
-  <string name="surveyeditor_add_table_no_rows">No se pudo leer ninguna fila de este archivo.</string>
   <!-- Number of columns found in an imported CSV file. -->
-  <plurals name="surveyeditor_add_table_columns_count">
-    <item quantity="one">%1$d columna</item>
-    <item quantity="other">%1$d columnas</item>
-  </plurals>
   <!-- An imported column: %1$s is its name, %2$s its detected type. -->
-  <string name="surveyeditor_add_table_column_with_type">%1$s (%2$s)</string>
   <!-- Date order option: %1$s is the order (e.g. "Day first"), %2$s an example date. -->
-  <string name="surveyeditor_add_table_date_order_option">%1$s (%2$s)</string>
 
   <!-- Add map layer dialog. -->
   <string name="surveyeditor_add_layer_title">Añadir capa de mapa</string>

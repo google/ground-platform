@@ -28,7 +28,6 @@ import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.dashboard.datatable.DASHBOARD_LABEL_COLUMN
 import org.openforis.collectone.web.ui.dashboard.datatable.DASHBOARD_STATUS_COLUMN
 import org.openforis.collectone.web.ui.dashboard.datatable.DashboardDataTable
-import org.openforis.collectone.web.ui.dashboard.datatable.DashboardDataTableKind
 import org.openforis.collectone.web.ui.dashboard.datatable.DashboardDataTableRow
 import org.openforis.collectone.web.ui.dashboard.datatable.buildDashboardDataTables
 import org.openforis.collectone.web.ui.dashboard.datatable.buildDashboardTableCsv
@@ -62,7 +61,6 @@ class WebDashboardPageTest {
   fun mapLayerTable_listsDatasetFeaturesAndHighlightsSelection() {
     val layerTable = layerTable()
 
-    assertEquals(DashboardDataTableKind.MAP_LAYER, layerTable.kind)
     assertEquals(entity.datasetName, layerTable.title)
     assertEquals(datasetEntities.map { it.id }, layerTable.rows.map { it.id })
     assertEquals(datasetEntities.indexOf(entity), layerTable.selectedRowIndex)
@@ -87,7 +85,6 @@ class WebDashboardPageTest {
       state.viewModels.dataCollection.uiState.value.survey.entities.map { it.datasetId }.distinct(),
       tables.map { it.datasetId },
     )
-    assertTrue(tables.all { it.kind == DashboardDataTableKind.MAP_LAYER })
     assertEquals(
       state.viewModels.dataCollection.uiState.value.survey.entities.size,
       tables.sumOf { it.rows.size },
@@ -102,12 +99,12 @@ class WebDashboardPageTest {
   }
 
   @Test
-  fun dataTables_recordsWithoutGeometryAreDataTables() {
+  fun dataTables_recordsWithoutGeometryAreFilteredOut() {
     val record = entity.copy(id = "record-1", datasetId = "farmers", geometry = null)
 
-    val table = buildDashboardDataTables(listOf(record), selectedEntityId = null).single()
+    val tables = buildDashboardDataTables(listOf(record), selectedEntityId = null)
 
-    assertEquals(DashboardDataTableKind.DATA_TABLE, table.kind)
+    assertTrue(tables.isEmpty())
   }
 
   @Test
@@ -383,7 +380,6 @@ class WebDashboardPageTest {
         id = "dataset:test",
         datasetId = "test",
         title = "Test",
-        kind = DashboardDataTableKind.DATA_TABLE,
         columns = listOf("Label", "Notes"),
         rows =
           listOf(
@@ -409,7 +405,6 @@ class WebDashboardPageTest {
         id = "dataset:test",
         datasetId = "test",
         title = "Test",
-        kind = DashboardDataTableKind.DATA_TABLE,
         columns = listOf("Label", "Value"),
         rows =
           listOf(
@@ -578,7 +573,6 @@ class WebDashboardPageTest {
         id = "dataset:ds-1",
         datasetId = "ds-1",
         title = "Coffee / Cocoa: Plots?",
-        kind = DashboardDataTableKind.MAP_LAYER,
         columns = listOf("ID", "Notes, \"Quotes\"", "Missing"),
         rows =
           listOf(

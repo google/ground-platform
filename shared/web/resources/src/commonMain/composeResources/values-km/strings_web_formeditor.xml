@@ -77,7 +77,6 @@
   <!-- Button that creates a map layer from this form's submissions. -->
   <string name="formeditor_create_map_layer">បង្កើតស្រទាប់ផែនទី</string>
   <!-- Button that creates a data table from this form's submissions. -->
-  <string name="formeditor_create_data_table">បង្កើតតារាងទិន្នន័យ</string>
   <!-- Toolbar button (verb) that opens the form preview. -->
   <string name="formeditor_preview">មើលជាមុន</string>
   <!-- Icon description of the overflow menu button. -->
@@ -131,7 +130,6 @@
   <!-- Placeholder of a text field in the mini screen preview. -->
   <string name="formeditor_answer">ចម្លើយ</string>
   <!-- Placeholder when a choice question's data table isn't chosen yet. -->
-  <string name="formeditor_choose_data_table">ជ្រើសរើសតារាងទិន្នន័យ</string>
   <!-- Placeholder when a choice question's map layer isn't chosen yet. -->
   <string name="formeditor_choose_map_layer">ជ្រើសរើសស្រទាប់ផែនទី</string>
   <!-- Number of additional choices not shown in the mini preview. %1$d: count. -->
@@ -288,11 +286,9 @@
   <string name="formeditor_remove_choice">លុបជម្រើសចេញ</string>
   <string name="formeditor_add_choice">បន្ថែមជម្រើស</string>
   <string name="formeditor_no_map_layers_available">មិនទាន់មានស្រទាប់ផែនទីក្នុងការស្ទង់មតិនេះនៅឡើយទេ។</string>
-  <string name="formeditor_no_data_tables_available">មិនទាន់មានតារាងទិន្នន័យក្នុងការស្ទង់មតិនេះនៅឡើយទេ។</string>
   <!-- Button that creates a new map layer for the question's choices. -->
   <string name="formeditor_new_map_layer">ស្រទាប់ផែនទីថ្មី</string>
   <!-- Button that creates a new data table for the question's choices. -->
-  <string name="formeditor_new_data_table">តារាងទិន្នន័យថ្មី</string>
   <!-- %1$d: number of features/rows; %2$s: feature noun matching the count (e.g. "plot"/"plots"); %3$s: map layer or data table name. -->
   <plurals name="formeditor_collectors_choose_from">
     <item quantity="other">អ្នកប្រមូលទិន្នន័យជ្រើសរើសពី %2$s ចំនួន %1$d ក្នុង %3$s។</item>
@@ -376,13 +372,9 @@
   <!-- %1$s: name of the map layer or data table the form's submissions are added to. -->
   <string name="formeditor_linked_to_dataset">បានភ្ជាប់ទៅ %1$s</string>
   <string name="formeditor_linked_map_layer_description">ការដាក់ស្នើនីមួយៗបន្ថែមធាតុផែនទីថ្មីមួយទៅស្រទាប់ផែនទីនេះ។ លក្ខណៈសម្បត្តិគ្រោងទិន្នន័យនៅតែស្របគ្នាជាមួយសំណួរសំណុំបែបបទ។</string>
-  <string name="formeditor_linked_data_table_description">ការដាក់ស្នើនីមួយៗបន្ថែមជួរដេកថ្មីមួយទៅតារាងទិន្នន័យនេះ។ លក្ខណៈសម្បត្តិគ្រោងទិន្នន័យនៅតែស្របគ្នាជាមួយសំណួរសំណុំបែបបទ។</string>
   <string name="formeditor_edit_map_layer">កែសម្រួលស្រទាប់ផែនទី</string>
-  <string name="formeditor_edit_data_table">កែសម្រួលតារាងទិន្នន័យ</string>
   <string name="formeditor_unlink_map_layer">ផ្តាច់ស្រទាប់ផែនទី</string>
-  <string name="formeditor_unlink_data_table">ផ្តាច់តារាងទិន្នន័យ</string>
   <string name="formeditor_create_map_layer_for_form">បង្កើតស្រទាប់ផែនទីសម្រាប់សំណុំបែបបទ</string>
-  <string name="formeditor_create_data_table_for_form">បង្កើតតារាងទិន្នន័យសម្រាប់សំណុំបែបបទ</string>
   <!-- Icon description: opens a map layer or data table. %1$s: its name. -->
   <string name="formeditor_open_dataset">បើក %1$s</string>
   <!-- Accessibility action label for collapsing a collapsible section. -->
@@ -390,7 +382,6 @@
   <!-- %1$s: name of the map layer or data table submissions are added to. -->
   <string name="formeditor_save_to_create_linked_description">ការដាក់ស្នើនីមួយៗត្រូវបានបន្ថែមទៅ %1$s។</string>
   <string name="formeditor_save_to_create_map_layer_description">ស្រទាប់ផែនទីមួយត្រូវបានបង្កើតសម្រាប់សំណុំបែបបទនេះ។</string>
-  <string name="formeditor_save_to_create_data_table_description">តារាងទិន្នន័យមួយត្រូវបានបង្កើតសម្រាប់សំណុំបែបបទនេះ។</string>
   <string name="formeditor_save_to_update_unavailable">សូមបន្ថែមស្រទាប់ផែនទី ឬតារាងទិន្នន័យមួយទៀតទៅការស្ទង់មតិ ដើម្បីប្រើជម្រើសនេះ។</string>
   <string name="formeditor_save_to_update_description">ការដាក់ស្នើនីមួយៗផ្លាស់ប្តូរលក្ខណៈសម្បត្តិរបស់ធាតុដែលមានស្រាប់។</string>
   <string name="formeditor_submissions_always_kept">ការដាក់ស្នើត្រូវបានរក្សាទុកជានិច្ច ដូច្នេះរាល់ការផ្លាស់ប្តូរមានកំណត់ត្រាថាអ្នកណាបានធ្វើ និងនៅពេលណា។</string>
@@ -399,20 +390,15 @@
   <string name="formeditor_use_as_map_feature_label_description">បង្ហាញជាឈ្មោះនៃធាតុលើផែនទីនីមួយៗដែលបានបង្កើត ឬធ្វើបច្ចុប្បន្នភាពដោយទម្រង់នេះ។</string>
   <string name="formeditor_update_target_label">ស្រទាប់ផែនទី ឬតារាងទិន្នន័យដែលត្រូវធ្វើបច្ចុប្បន្នភាព</string>
   <!-- Kind of dataset, shown after its name in a dropdown. -->
-  <string name="formeditor_dataset_kind_map_layer">ស្រទាប់ផែនទី</string>
   <!-- Kind of dataset, shown after its name in a dropdown. -->
-  <string name="formeditor_dataset_kind_data_table">តារាងទិន្នន័យ</string>
   <!-- Section heading, followed by the ways to identify which map feature a submission updates. -->
   <string name="formeditor_find_map_feature_by">ស្វែងរកធាតុផែនទីតាម</string>
   <!-- Section heading, followed by the ways to identify which table row a submission updates. -->
-  <string name="formeditor_find_table_row_by">ស្វែងរកជួរដេកតារាងតាម</string>
   <string name="formeditor_selected_on_map">បានជ្រើសរើសលើផែនទី</string>
-  <string name="formeditor_picked_from_list">បានជ្រើសរើសពីបញ្ជី</string>
   <!-- The answer a collector gives to a question (used as an option for identifying features and in status rules). -->
   <string name="formeditor_question_answer">ចម្លើយសំណួរ</string>
   <string name="formeditor_find_by_selected_map_feature_help">អ្នកប្រមូលទិន្នន័យបើកសំណុំបែបបទពីធាតុមួយលើផែនទី។ សំណុំបែបបទចាប់ផ្តើមដោយអេក្រង់ "ធាតុផែនទីដែលត្រូវធ្វើបច្ចុប្បន្នភាព" ដែលបំពេញដោយស្វ័យប្រវត្តិ ដូច្នេះក៏អាចជ្រើសរើសធាតុពីបញ្ជីបានដែរ។</string>
   <!-- %1$s: name of the data table. -->
-  <string name="formeditor_find_by_selected_table_row_help">សំណុំបែបបទចាប់ផ្តើមដោយអេក្រង់ "ជួរដេកដែលត្រូវធ្វើបច្ចុប្បន្នភាព" ដែលរាយជួរដេករបស់ %1$s។</string>
   <!-- Field label: the dataset property the question's answer is matched against. -->
   <string name="formeditor_matches_property">ផ្គូផ្គងលក្ខណៈសម្បត្តិ</string>
   <string name="formeditor_fields_to_update">វាលដែលត្រូវធ្វើបច្ចុប្បន្នភាព</string>
@@ -480,12 +466,10 @@
   <!-- Followed by the name of the map layer. -->
   <string name="formeditor_submission_updates_map_feature_in">ការដាក់ស្នើនីមួយៗធ្វើបច្ចុប្បន្នភាពធាតុផែនទីដែលមានស្រាប់ក្នុង៖</string>
   <!-- Followed by the name of the data table. -->
-  <string name="formeditor_submission_updates_table_row_in">ការដាក់ស្នើនីមួយៗធ្វើបច្ចុប្បន្នភាពជួរដេកតារាងដែលមានស្រាប់ក្នុង៖</string>
   <string name="formeditor_submission_saved_without_dataset">ការដាក់ស្នើត្រូវបានរក្សាទុកដោយមិនបន្ថែមធាតុផែនទី ឬជួរដេកតារាង។</string>
   <!-- Followed by the name of the map layer. -->
   <string name="formeditor_submission_adds_map_feature_to">ការដាក់ស្នើនីមួយៗបន្ថែមធាតុផែនទីថ្មីមួយទៅ៖</string>
   <!-- Followed by the name of the data table. -->
-  <string name="formeditor_submission_adds_table_row_to">ការដាក់ស្នើនីមួយៗបន្ថែមជួរដេកតារាងថ្មីមួយទៅ៖</string>
   <!-- Summary of the save-to setting. %1$s: update option label (e.g. "Update existing map features"); %2$s: map layer or data table name. -->
   <string name="formeditor_save_to_summary_update_in">%1$s ក្នុង %2$s</string>
   <!-- Summary of the save-to setting plus status markers. %1$s: save-to summary; %2$s: status badges separated by " / " (e.g. "✓ Surveyed / ○ Pending"). -->

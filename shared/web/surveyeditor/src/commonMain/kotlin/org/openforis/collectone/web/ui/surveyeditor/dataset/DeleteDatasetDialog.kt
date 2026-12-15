@@ -23,17 +23,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.ui.text.displayLabel
 import org.openforis.collectone.ui.controls.Button
 import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_cancel
-import org.openforis.collectone.web.resources.surveyeditor_dataset_delete_data_table
-import org.openforis.collectone.web.resources.surveyeditor_dataset_delete_data_table_body
-import org.openforis.collectone.web.resources.surveyeditor_dataset_delete_data_table_menu
-import org.openforis.collectone.web.resources.surveyeditor_dataset_delete_data_table_title
 import org.openforis.collectone.web.resources.surveyeditor_dataset_delete_map_layer
 import org.openforis.collectone.web.resources.surveyeditor_dataset_delete_map_layer_body
 import org.openforis.collectone.web.resources.surveyeditor_dataset_delete_map_layer_menu
@@ -46,24 +41,15 @@ internal fun ConfirmDeleteDatasetDialog(
   onConfirm: () -> Unit,
   onDismiss: () -> Unit,
 ) {
-  val isMap = dataset.kind == DatasetKind.MAP_LAYER
   val name = dataset.displayLabel(Res.string.surveyeditor_dataset_untitled)
   val count = dataset.rows.size
   AlertDialog(
     onDismissRequest = onDismiss,
-    title = {
-      Text(
-        stringResource(
-          if (isMap) Res.string.surveyeditor_dataset_delete_map_layer_title
-          else Res.string.surveyeditor_dataset_delete_data_table_title
-        )
-      )
-    },
+    title = { Text(stringResource(Res.string.surveyeditor_dataset_delete_map_layer_title)) },
     text = {
       Text(
         pluralStringResource(
-          if (isMap) Res.plurals.surveyeditor_dataset_delete_map_layer_body
-          else Res.plurals.surveyeditor_dataset_delete_data_table_body,
+          Res.plurals.surveyeditor_dataset_delete_map_layer_body,
           count,
           name,
           count,
@@ -79,12 +65,7 @@ internal fun ConfirmDeleteDatasetDialog(
             contentColor = MaterialTheme.colorScheme.onError,
           ),
       ) {
-        Text(
-          stringResource(
-            if (isMap) Res.string.surveyeditor_dataset_delete_map_layer
-            else Res.string.surveyeditor_dataset_delete_data_table
-          )
-        )
+        Text(stringResource(Res.string.surveyeditor_dataset_delete_map_layer))
       }
     },
     dismissButton = {
@@ -97,12 +78,7 @@ internal fun ConfirmDeleteDatasetDialog(
 // Rows / features table
 // ---------------------------------------------------------------------------------------------
 
-/** "Delete map layer…" or "Delete data table…". */
+/** "Delete map layer…". */
 @Composable
-internal fun deleteDatasetMenuLabel(kind: DatasetKind): String =
-  stringResource(
-    when (kind) {
-      DatasetKind.MAP_LAYER -> Res.string.surveyeditor_dataset_delete_map_layer_menu
-      DatasetKind.DATA_TABLE -> Res.string.surveyeditor_dataset_delete_data_table_menu
-    }
-  )
+internal fun deleteDatasetMenuLabel(): String =
+  stringResource(Res.string.surveyeditor_dataset_delete_map_layer_menu)

@@ -133,9 +133,7 @@ private fun DashboardDatasetTabBar(
           actions.updateDashboardTableExpanded(true)
         },
         text = {
-          val tabTitle =
-            if (tab.kind == DashboardDataTableKind.MAP_LAYER) mapLayerDisplayName(tab.title)
-            else tab.title
+          val tabTitle = mapLayerDisplayName(tab.title)
           Text(
             text = stringResource(Res.string.web_table_tab_title, tabTitle, tab.entities.size),
             maxLines = 1,

@@ -77,7 +77,7 @@
   <string name="wizard_start_from_scratch">สร้างแบบสำรวจใหม่</string>
   <string name="wizard_start_from_scratch_description">กำหนดค่าชั้นข้อมูลแผนที่และแบบฟอร์มทีละขั้นตอน</string>
   <string name="wizard_start_copy_existing">คัดลอกแบบสำรวจที่มีอยู่</string>
-  <string name="wizard_start_copy_existing_description">โคลนแบบฟอร์ม สคีมาชั้นข้อมูลแผนที่ และพื้นที่สำรวจโดยไม่รวมข้อมูล</string>
+  <string name="wizard_start_copy_existing_description">โคลนแบบฟอร์มและสคีมาชั้นข้อมูลแผนที่โดยไม่รวมข้อมูล</string>
   <string name="wizard_no_surveys_to_copy">ไม่มีแบบสำรวจที่คัดลอกได้</string>
   <string name="wizard_copy_source_label">แบบสำรวจต้นทางที่จะคัดลอก</string>
   <string name="wizard_copy_source_supporting">คัดลอกแบบฟอร์ม สคีมาชั้นข้อมูลแผนที่ การออกแบบแปลงตัวอย่าง และวัตถุประสงค์ โดยไม่คัดลอกระเบียนที่เก็บไว้ก่อนหน้า</string>

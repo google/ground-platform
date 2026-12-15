@@ -38,23 +38,18 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
-import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.ui.text.displayLabel
 import org.openforis.collectone.ui.controls.AssistChip
 import org.openforis.collectone.ui.controls.Button
 import org.openforis.collectone.ui.controls.OutlinedButton
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.formeditor_create_data_table_for_form
 import org.openforis.collectone.web.resources.formeditor_create_map_layer_for_form
-import org.openforis.collectone.web.resources.formeditor_edit_data_table
 import org.openforis.collectone.web.resources.formeditor_edit_map_layer
-import org.openforis.collectone.web.resources.formeditor_linked_data_table_description
 import org.openforis.collectone.web.resources.formeditor_linked_map_layer_description
 import org.openforis.collectone.web.resources.formeditor_linked_to_dataset
 import org.openforis.collectone.web.resources.formeditor_open_dataset
 import org.openforis.collectone.web.resources.formeditor_submissions
-import org.openforis.collectone.web.resources.formeditor_unlink_data_table
 import org.openforis.collectone.web.resources.formeditor_unlink_map_layer
 import org.openforis.collectone.web.ui.common.SectionLabel
 import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
@@ -86,7 +81,6 @@ internal fun SurveySubmissionsSection(
       LinkedDatasetCard(uiState.isReadOnly, linkedDataset, onOpenDataset, onUnlinkDataset)
     !uiState.isReadOnly && form.saveTo.mode == SaveToMode.CREATE && onCreateDataset != null ->
       CreateLinkedDatasetCard(
-        form.hasGeometry,
         submissionDescription(form, target),
         onCreateDataset,
       )
@@ -133,10 +127,7 @@ private fun LinkedDatasetCard(
         )
       }
       Text(
-        stringResource(
-          if (isMapLayer) Res.string.formeditor_linked_map_layer_description
-          else Res.string.formeditor_linked_data_table_description
-        ),
+        stringResource(Res.string.formeditor_linked_map_layer_description),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
@@ -163,24 +154,14 @@ private fun LinkedDatasetActionsRow(
       Button(onClick = { onOpenDataset(linkedDataset.id) }) {
         Icon(datasetIcon(linkedDataset), contentDescription = null, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(4.dp))
-        Text(
-          stringResource(
-            if (isMapLayer) Res.string.formeditor_edit_map_layer
-            else Res.string.formeditor_edit_data_table
-          )
-        )
+        Text(stringResource(Res.string.formeditor_edit_map_layer))
       }
     }
     if (onUnlinkDataset != null) {
       OutlinedButton(onClick = { onUnlinkDataset(linkedDataset.key) }) {
         Icon(Icons.Outlined.Close, contentDescription = null, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(4.dp))
-        Text(
-          stringResource(
-            if (isMapLayer) Res.string.formeditor_unlink_map_layer
-            else Res.string.formeditor_unlink_data_table
-          )
-        )
+        Text(stringResource(Res.string.formeditor_unlink_map_layer))
       }
     }
   }
@@ -188,7 +169,6 @@ private fun LinkedDatasetActionsRow(
 
 @Composable
 private fun CreateLinkedDatasetCard(
-  hasGeometry: Boolean,
   description: String,
   onCreateDataset: () -> Unit,
 ) {
@@ -207,12 +187,7 @@ private fun CreateLinkedDatasetCard(
       Button(onClick = onCreateDataset) {
         Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(4.dp))
-        Text(
-          stringResource(
-            if (hasGeometry) Res.string.formeditor_create_map_layer_for_form
-            else Res.string.formeditor_create_data_table_for_form
-          )
-        )
+        Text(stringResource(Res.string.formeditor_create_map_layer_for_form))
       }
     }
   }

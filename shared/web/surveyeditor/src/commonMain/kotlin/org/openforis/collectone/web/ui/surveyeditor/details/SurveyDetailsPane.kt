@@ -54,7 +54,6 @@ import org.openforis.collectone.web.resources.surveyeditor_delete_survey_message
 import org.openforis.collectone.web.resources.surveyeditor_delete_survey_title
 import org.openforis.collectone.web.resources.surveyeditor_description
 import org.openforis.collectone.web.resources.surveyeditor_details_contents
-import org.openforis.collectone.web.resources.surveyeditor_details_data_tables
 import org.openforis.collectone.web.resources.surveyeditor_details_map_layers
 import org.openforis.collectone.web.resources.surveyeditor_details_people
 import org.openforis.collectone.web.resources.surveyeditor_details_subtitle
@@ -143,14 +142,6 @@ private fun SurveyContentsSummarySection(
       uiState.mapLayers.size,
     ) {
       uiState.mapLayers.firstOrNull()?.let {
-        navigationActions.select(SurveyEditorSection.Dataset(it.key))
-      }
-    }
-    SummaryCard(
-      stringResource(Res.string.surveyeditor_details_data_tables),
-      uiState.dataTables.size,
-    ) {
-      uiState.dataTables.firstOrNull()?.let {
         navigationActions.select(SurveyEditorSection.Dataset(it.key))
       }
     }

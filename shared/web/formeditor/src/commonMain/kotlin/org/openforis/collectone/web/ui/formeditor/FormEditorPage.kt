@@ -168,7 +168,10 @@ fun FormEditorPage(
   val linkedDataset = uiState.datasets.firstOrNull { it.isLinkedToThisForm }
   val createDatasetAction =
     hostCallbacks.onCreateDataset.takeIf {
-      !uiState.isReadOnly && uiState.form.saveTo.mode == SaveToMode.CREATE && linkedDataset == null
+      !uiState.isReadOnly &&
+        uiState.form.hasGeometry &&
+        uiState.form.saveTo.mode == SaveToMode.CREATE &&
+        linkedDataset == null
     }
   Box(
     modifier =

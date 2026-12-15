@@ -104,18 +104,17 @@ internal fun ChoicesEditor(
     DropdownSelector(
       label = stringResource(Res.string.formeditor_choices),
       selectedText = stringResource(effectiveSource.labelRes),
-      options = ChoiceSource.entries,
+      options = listOf(ChoiceSource.MANUAL, ChoiceSource.MAP_LAYER),
       optionText = { stringResource(it.labelRes) },
       optionIcon = ::choiceSourceIcon,
       selectedIcon = choiceSourceIcon(effectiveSource),
       enabled = !uiState.isReadOnly,
       onSelect = { source ->
         choiceActions.setChoiceSource(key, source)
-        // With no map layers or data tables of that kind yet, go straight to creating one (the
-        // same "start empty or import" dialog as the survey editor).
+        // With no map layers yet, go straight to creating one (the same "start empty or import"
+        // dialog as the survey editor).
         if (source.isDataset && uiState.choiceDatasetsFor(source).isEmpty()) {
-          val kind =
-            if (source == ChoiceSource.MAP_LAYER) DatasetKind.MAP_LAYER else DatasetKind.DATA_TABLE
+          val kind = DatasetKind.MAP_LAYER
           if (onCreateChoiceDataset != null) {
             onCreateChoiceDataset(kind, key)
           } else if (questionIndex >= 0) {

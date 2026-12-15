@@ -40,18 +40,9 @@
   <string name="surveyeditor_invite_is_owner">ນີ້ແມ່ນເຈົ້າຂອງແບບສຳຫຼວດ.</string>
 
   <!-- Data table import: how numeric dates like 03/04/2025 are read. -->
-  <string name="surveyeditor_date_order_day_first">ວັນກ່ອນ</string>
-  <string name="surveyeditor_date_order_month_first">ເດືອນກ່ອນ</string>
   <!-- Data table import notes shown before importing a CSV file. -->
-  <string name="surveyeditor_import_file_empty">ໄຟລ໌ນີ້ຫວ່າງເປົ່າ.</string>
-  <string name="surveyeditor_import_no_data_rows">ໄຟລ໌ມີແຖວຫົວຂໍ້ ແຕ່ບໍ່ມີແຖວຂໍ້ມູນ.</string>
-  <plurals name="surveyeditor_import_ragged_rows">
-    <item quantity="other">%1$d ແຖວມີຈຳນວນຖັນບໍ່ກົງກັບແຖວຫົວຂໍ້. ຕາລາງທີ່ຂາດຈະຖືກປະຫວ່າງໄວ້ ແລະ ຕາລາງທີ່ເກີນຈະຖືກຕັດອອກ.</item>
-  </plurals>
   <!-- "id" is the literal CSV column name; "Row ID" is the name of the column that is added. -->
-  <string name="surveyeditor_import_id_column_not_unique">ຖັນ id ມີຄ່າຫວ່າງ ຫຼື ຊ້ຳກັນ, ສະນັ້ນຈະເພີ່ມຖັນ ID ແຖວ ໃໝ່.</string>
   <!-- %1$s is a comma-separated list of quoted column names; %2$s is a date pattern such as DD/MM/YYYY. -->
-  <string name="surveyeditor_import_ambiguous_dates">ວັນທີໃນ %1$s ອາດເປັນວັນກ່ອນ ຫຼື ເດືອນກ່ອນ. ລະບົບຈະອ່ານເປັນ %2$s.</string>
 
   <!-- Sample plots: why plots can't be generated. -->
   <!-- %1$s is the name of a map layer. -->
@@ -135,9 +126,7 @@
   <!-- Fallback name for a form without a title. -->
   <string name="surveyeditor_untitled_form">ແບບຟອມທີ່ບໍ່ມີຊື່</string>
   <string name="surveyeditor_nav_add_map_layer">ເພີ່ມຊັ້ນແຜນທີ່</string>
-  <string name="surveyeditor_nav_add_data_table">ເພີ່ມຕາຕະລາງຂໍ້ມູນ</string>
   <string name="surveyeditor_nav_no_map_layers">ຍັງບໍ່ມີຊັ້ນແຜນທີ່</string>
-  <string name="surveyeditor_nav_no_data_tables">ຍັງບໍ່ມີຕາຕະລາງຂໍ້ມູນ</string>
   <!-- Fallback name for a map layer or data table without a name. -->
   <string name="surveyeditor_untitled">ບໍ່ມີຊື່</string>
   <!-- Screen reader action that moves a navigation item up. -->
@@ -152,7 +141,6 @@
   <string name="surveyeditor_details_survey_title">ຊື່ແບບສຳຫຼວດ</string>
   <string name="surveyeditor_details_contents">ເນື້ອໃນ</string>
   <string name="surveyeditor_details_map_layers">ຊັ້ນແຜນທີ່</string>
-  <string name="surveyeditor_details_data_tables">ຕາຕະລາງຂໍ້ມູນ</string>
   <string name="surveyeditor_details_people">ບຸກຄົນ</string>
   <string name="surveyeditor_details_survey_status">ສະຖານະແບບສຳຫຼວດ</string>
   <!-- Section title and dropdown label for the survey's organization. -->
@@ -244,19 +232,13 @@
   <!-- Content description of a dataset's overflow menu button. %1$s is the dataset name. -->
   <string name="surveyeditor_dataset_more_options">ຕົວເລືອກເພີ່ມເຕີມສຳລັບ %1$s</string>
   <string name="surveyeditor_dataset_delete_map_layer_menu">ລຶບຊັ້ນແຜນທີ່…</string>
-  <string name="surveyeditor_dataset_delete_data_table_menu">ລຶບຕາຕະລາງຂໍ້ມູນ…</string>
   <string name="surveyeditor_dataset_delete_map_layer_title">ລຶບຊັ້ນແຜນທີ່ນີ້ບໍ?</string>
-  <string name="surveyeditor_dataset_delete_data_table_title">ລຶບຕາຕະລາງຂໍ້ມູນນີ້ບໍ?</string>
   <!-- %1$s is the map layer name, %2$d the number of features. -->
   <plurals name="surveyeditor_dataset_delete_map_layer_body">
     <item quantity="other">“%1$s” ແລະ %2$d ອົງປະກອບຂອງມັນຈະຖືກລຶບອອກຈາກແບບສຳຫຼວດນີ້.</item>
   </plurals>
   <!-- %1$s is the data table name, %2$d the number of rows. -->
-  <plurals name="surveyeditor_dataset_delete_data_table_body">
-    <item quantity="other">“%1$s” ແລະ %2$d ແຖວຂອງມັນຈະຖືກລຶບອອກຈາກແບບສຳຫຼວດນີ້.</item>
-  </plurals>
   <string name="surveyeditor_dataset_delete_map_layer">ລຶບຊັ້ນແຜນທີ່</string>
-  <string name="surveyeditor_dataset_delete_data_table">ລຶບຕາຕະລາງຂໍ້ມູນ</string>
   <!-- Title of the table listing a map layer's features. -->
   <string name="surveyeditor_dataset_features">ອົງປະກອບ</string>
   <!-- Title of the table listing a data table's rows. -->
@@ -289,13 +271,10 @@
   <!-- %1$s is the title of the form linked to the dataset. -->
   <string name="surveyeditor_dataset_linked_to">ເຊື່ອມໂຍງກັບ %1$s</string>
   <string name="surveyeditor_dataset_linked_form_map_layer">ຜູ້ເກັບຂໍ້ມູນສາມາດເພີ່ມອົງປະກອບແຜນທີ່ໃໝ່ໂດຍໃຊ້ແບບຟອມນີ້. ຄຸນສົມບັດຂອງໂຄງສ້າງຂໍ້ມູນຈະຊິງກັບຄຳຖາມໃນແບບຟອມສະເໝີ.</string>
-  <string name="surveyeditor_dataset_linked_form_data_table">ຜູ້ເກັບຂໍ້ມູນສາມາດເພີ່ມແຖວໃໝ່ໂດຍໃຊ້ແບບຟອມນີ້. ຄຸນສົມບັດຂອງໂຄງສ້າງຂໍ້ມູນຈະຊິງກັບຄຳຖາມໃນແບບຟອມສະເໝີ.</string>
   <string name="surveyeditor_dataset_edit_form">ແກ້ໄຂແບບຟອມ</string>
   <string name="surveyeditor_dataset_unlink_form">ຍົກເລີກການເຊື່ອມໂຍງແບບຟອມ</string>
   <string name="surveyeditor_dataset_no_form_map_layer">ບໍ່ມີແບບຟອມເຊື່ອມໂຍງກັບຊັ້ນແຜນທີ່ນີ້. ຜູ້ເກັບຂໍ້ມູນສາມາດເບິ່ງໄດ້ສະເພາະລາຍການທີ່ມີຢູ່ແລ້ວ.</string>
-  <string name="surveyeditor_dataset_no_form_data_table">ບໍ່ມີແບບຟອມເຊື່ອມໂຍງກັບຕາຕະລາງຂໍ້ມູນນີ້. ຜູ້ເກັບຂໍ້ມູນສາມາດເບິ່ງໄດ້ສະເພາະລາຍການທີ່ມີຢູ່ແລ້ວ.</string>
   <string name="surveyeditor_dataset_create_form_map_layer">ສ້າງແບບຟອມສຳລັບຊັ້ນແຜນທີ່</string>
-  <string name="surveyeditor_dataset_create_form_data_table">ສ້າງແບບຟອມສຳລັບຕາຕະລາງຂໍ້ມູນ</string>
   <!-- Label above the list of forms that update this dataset. -->
   <string name="surveyeditor_dataset_updated_by">ອັບເດດໂດຍ</string>
   <string name="surveyeditor_dataset_map_style">ຮູບແບບແຜນທີ່</string>
@@ -331,20 +310,9 @@
   <string name="surveyeditor_dataset_remove_property">ລຶບຄຸນສົມບັດອອກ</string>
 
   <!-- Add data table dialog. -->
-  <string name="surveyeditor_add_table_title">ເພີ່ມຕາຕະລາງຂໍ້ມູນ</string>
-  <string name="surveyeditor_add_table_empty">ຕາຕະລາງຂໍ້ມູນເປົ່າ</string>
-  <string name="surveyeditor_add_table_empty_body">ເພີ່ມຖັນ ແລະ ປ້ອນແຖວໃນຕາຕະລາງ.</string>
-  <string name="surveyeditor_add_table_import_csv">ນຳເຂົ້າຈາກ CSV</string>
-  <string name="surveyeditor_add_table_import_csv_body">ສ້າງຕາຕະລາງຂໍ້ມູນຈາກຖັນ ແລະ ແຖວໃນໄຟລ໌ CSV.</string>
-  <string name="surveyeditor_add_table_no_rows">ບໍ່ສາມາດອ່ານແຖວໃດໆຈາກໄຟລ໌ນີ້ໄດ້.</string>
   <!-- Number of columns found in an imported CSV file. -->
-  <plurals name="surveyeditor_add_table_columns_count">
-    <item quantity="other">%1$d ຖັນ</item>
-  </plurals>
   <!-- An imported column: %1$s is its name, %2$s its detected type. -->
-  <string name="surveyeditor_add_table_column_with_type">%1$s (%2$s)</string>
   <!-- Date order option: %1$s is the order (e.g. "Day first"), %2$s an example date. -->
-  <string name="surveyeditor_add_table_date_order_option">%1$s (%2$s)</string>
 
   <!-- Add map layer dialog. -->
   <string name="surveyeditor_add_layer_title">ເພີ່ມຊັ້ນແຜນທີ່</string>

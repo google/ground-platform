@@ -26,7 +26,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.TableRows
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,7 +47,6 @@ import org.openforis.collectone.app.resources.app_current_survey
 import org.openforis.collectone.app.resources.app_no_map_features_yet
 import org.openforis.collectone.app.resources.app_no_map_layers_yet
 import org.openforis.collectone.app.resources.app_no_matching_dataset
-import org.openforis.collectone.app.resources.domain_dataset_kind_data_table_plural
 import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
 import org.openforis.collectone.app.ui.map.MapFeatureNoun
@@ -104,7 +102,7 @@ fun BottomSheetSearchableListContent(
 }
 
 /**
- * Scrollable list of the status filter chips, the map layers, and **Data tables**, shared by
+ * Scrollable list of the status filter chips and the map layers, shared by
  * [BottomSheetSearchableListContent] and the mobile full-screen search overlay.
  */
 @Composable
@@ -114,9 +112,7 @@ fun SearchableListResultsBody(
   modifier: Modifier = Modifier,
   isSidePanel: Boolean = false,
 ) {
-  val groupedEntities = uiState.entityGroups
-  val mapLayerGroups = groupedEntities.filter { it.isMapLayer }
-  val dataTableGroups = groupedEntities.filterNot { it.isMapLayer }
+  val mapLayerGroups = uiState.entityGroups.filter { it.isMapLayer }
 
   // The web side panel uses a denser layout (mouse pointer) than the touch-first mobile sheet.
   Column(
@@ -147,24 +143,7 @@ fun SearchableListResultsBody(
       )
     }
 
-    if (dataTableGroups.isNotEmpty()) {
-      if (mapLayerGroups.isNotEmpty()) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-      }
-      ListSectionHeading(
-        text = stringResource(Res.string.domain_dataset_kind_data_table_plural).uppercase(),
-        icon = Icons.Outlined.TableRows,
-        isMajor = true,
-      )
-      DatasetGroupsSection(
-        groups = dataTableGroups,
-        uiState = uiState,
-        actions = actions,
-        isSidePanel = isSidePanel,
-      )
-    }
-
-    if (groupedEntities.all { it.entities.isEmpty() }) {
+    if (mapLayerGroups.all { it.entities.isEmpty() }) {
       EmptySearchableListMessage(
         query = uiState.query.ifBlank { uiState.selectedStatusFilter.orEmpty() },
         entitiesCountNoun = uiState.entitiesCountNoun,

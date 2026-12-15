@@ -51,7 +51,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
-import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.ui.datacollection.entity.EntityStatusChip
 import org.openforis.collectone.app.ui.map.LayerIcons
 import org.openforis.collectone.app.ui.map.contentColorOnArgb
@@ -64,12 +63,10 @@ import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_by_status
 import org.openforis.collectone.web.resources.web_close_details
 import org.openforis.collectone.web.resources.web_collapse_details
-import org.openforis.collectone.web.resources.web_data_table
 import org.openforis.collectone.web.resources.web_expand_details
 import org.openforis.collectone.web.resources.web_map_features
 import org.openforis.collectone.web.resources.web_map_layer
 import org.openforis.collectone.web.resources.web_show_in_table
-import org.openforis.collectone.web.ui.dashboard.datatable.DashboardDataTableKind
 
 /** Number of map features in a layer sharing one status; [example] provides the chip styling. */
 internal data class DashboardLayerStatusCount(val example: GeospatialEntityItem, val count: Int) {
@@ -78,28 +75,23 @@ internal data class DashboardLayerStatusCount(val example: GeospatialEntityItem,
     get() = example.mapStatusSummaryBadge
 }
 
-/** Summary of one entity dataset shown in the web dashboard's layer details card. */
+/** Summary of one map layer dataset shown in the web dashboard's layer details card. */
 internal data class DashboardLayerSummary(
   val datasetId: String,
   val title: String,
-  val kind: DashboardDataTableKind,
   val featureCount: Int,
   val statusCounts: List<DashboardLayerStatusCount>,
 ) {
-  /** User-facing kind label: `Map layer` or `Data table`. */
+  /** User-facing kind label: `Map layer`. */
   val kindLabel: StringResource
-    get() =
-      when (kind) {
-        DashboardDataTableKind.MAP_LAYER -> Res.string.web_map_layer
-        DashboardDataTableKind.DATA_TABLE -> Res.string.web_data_table
-      }
+    get() = Res.string.web_map_layer
 }
 
 /**
- * Summarizes the entity dataset [datasetId] in [entities]: its title, kind, total record count, and
- * the number of records per status (most common first; ties keep order of first appearance).
- * Records without a workflow status aren't counted under any status. Returns `null` when the
- * dataset has no records.
+ * Summarizes the entity dataset [datasetId] in [entities]: its title, total record count, and the
+ * number of records per status (most common first; ties keep order of first appearance). Records
+ * without a workflow status aren't counted under any status. Returns `null` when the dataset has no
+ * records.
  */
 internal fun buildDashboardLayerSummary(
   entities: List<GeospatialEntityItem>,
@@ -110,12 +102,6 @@ internal fun buildDashboardLayerSummary(
   return DashboardLayerSummary(
     datasetId = datasetId,
     title = datasetEntities.first().datasetName,
-    kind =
-      if (datasetEntities.any { it.hasGeometry }) {
-        DashboardDataTableKind.MAP_LAYER
-      } else {
-        DashboardDataTableKind.DATA_TABLE
-      },
     featureCount = datasetEntities.size,
     statusCounts =
       datasetEntities
@@ -250,9 +236,7 @@ private fun WebLayerDetailsHeader(
     Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
       val rawTitle = layer?.label?.ifBlank { null } ?: summary.title
       Text(
-        text =
-          if (summary.kind == DashboardDataTableKind.MAP_LAYER) mapLayerDisplayName(rawTitle)
-          else rawTitle,
+        text = mapLayerDisplayName(rawTitle),
         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
         color = MaterialTheme.colorScheme.onSurface,
         maxLines = 2,

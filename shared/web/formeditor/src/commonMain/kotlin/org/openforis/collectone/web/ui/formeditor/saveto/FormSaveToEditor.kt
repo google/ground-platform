@@ -56,22 +56,16 @@ import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.controls.selectable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_choose
-import org.openforis.collectone.web.resources.formeditor_dataset_kind_data_table
-import org.openforis.collectone.web.resources.formeditor_dataset_kind_map_layer
 import org.openforis.collectone.web.resources.formeditor_dont_update
 import org.openforis.collectone.web.resources.formeditor_fields_to_update
 import org.openforis.collectone.web.resources.formeditor_fields_to_update_empty
 import org.openforis.collectone.web.resources.formeditor_find_by_selected_map_feature_help
-import org.openforis.collectone.web.resources.formeditor_find_by_selected_table_row_help
 import org.openforis.collectone.web.resources.formeditor_find_map_feature_by
-import org.openforis.collectone.web.resources.formeditor_find_table_row_by
 import org.openforis.collectone.web.resources.formeditor_geometry_location
 import org.openforis.collectone.web.resources.formeditor_matches_property
-import org.openforis.collectone.web.resources.formeditor_picked_from_list
 import org.openforis.collectone.web.resources.formeditor_property_already_updated
 import org.openforis.collectone.web.resources.formeditor_question
 import org.openforis.collectone.web.resources.formeditor_question_answer
-import org.openforis.collectone.web.resources.formeditor_save_to_create_data_table_description
 import org.openforis.collectone.web.resources.formeditor_save_to_create_linked_description
 import org.openforis.collectone.web.resources.formeditor_save_to_create_map_layer_description
 import org.openforis.collectone.web.resources.formeditor_save_to_summary_update_in
@@ -80,10 +74,8 @@ import org.openforis.collectone.web.resources.formeditor_save_to_update_descript
 import org.openforis.collectone.web.resources.formeditor_save_to_update_unavailable
 import org.openforis.collectone.web.resources.formeditor_selected_on_map
 import org.openforis.collectone.web.resources.formeditor_submission_adds_map_feature_to
-import org.openforis.collectone.web.resources.formeditor_submission_adds_table_row_to
 import org.openforis.collectone.web.resources.formeditor_submission_saved_without_dataset
 import org.openforis.collectone.web.resources.formeditor_submission_updates_map_feature_in
-import org.openforis.collectone.web.resources.formeditor_submission_updates_table_row_in
 import org.openforis.collectone.web.resources.formeditor_submission_updates_unchosen
 import org.openforis.collectone.web.resources.formeditor_submissions_always_kept
 import org.openforis.collectone.web.resources.formeditor_update_target_label
@@ -116,20 +108,18 @@ internal fun SaveToEditor(
 
   SectionLabel(stringResource(Res.string.formeditor_when_form_submitted))
   Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-    SaveToOption(
-      selected = saveTo.mode == SaveToMode.CREATE,
-      title = SaveToRules.createLabel(form.hasGeometry),
-      description =
-        linked?.let {
-          stringResource(Res.string.formeditor_save_to_create_linked_description, it.displayName)
-        }
-          ?: stringResource(
-            if (form.hasGeometry) Res.string.formeditor_save_to_create_map_layer_description
-            else Res.string.formeditor_save_to_create_data_table_description
-          ),
-      enabled = !uiState.isReadOnly,
-      onClick = { onSaveToModeChange(SaveToMode.CREATE) },
-    )
+    if (form.hasGeometry || linked != null) {
+      SaveToOption(
+        selected = saveTo.mode == SaveToMode.CREATE,
+        title = SaveToRules.createLabel(true),
+        description =
+          linked?.let {
+            stringResource(Res.string.formeditor_save_to_create_linked_description, it.displayName)
+          } ?: stringResource(Res.string.formeditor_save_to_create_map_layer_description),
+        enabled = !uiState.isReadOnly,
+        onClick = { onSaveToModeChange(SaveToMode.CREATE) },
+      )
+    }
     SaveToOption(
       selected = saveTo.mode == SaveToMode.UPDATE,
       title = SaveToRules.updateLabel(updateTarget),
@@ -202,13 +192,11 @@ private fun UpdateSettings(
   val saveTo = form.saveTo
   val target = uiState.saveTarget
   val choose = stringResource(Res.string.formeditor_choose)
-  val mapLayerKind = stringResource(Res.string.formeditor_dataset_kind_map_layer)
-  val dataTableKind = stringResource(Res.string.formeditor_dataset_kind_data_table)
   DropdownSelector(
     label = stringResource(Res.string.formeditor_update_target_label),
     selectedText = target?.displayName ?: choose,
     options = targets,
-    optionText = { "${it.displayName} (${if (it.isMapLayer) mapLayerKind else dataTableKind})" },
+    optionText = { it.displayName },
     optionIcon = { datasetIcon(it) },
     onSelect = { actions.setTargetDataset(it.id) },
     enabled = !uiState.isReadOnly,
@@ -237,26 +225,14 @@ private fun EntityIdSourceSection(
 ) {
   val form = uiState.form
   val saveTo = form.saveTo
-  SectionLabel(
-    stringResource(
-      if (target.isMapLayer) Res.string.formeditor_find_map_feature_by
-      else Res.string.formeditor_find_table_row_by
-    )
-  )
+  SectionLabel(stringResource(Res.string.formeditor_find_map_feature_by))
   SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
     SegmentedButton(
       selected = saveTo.idSource == EntityIdSource.SELECTED_FEATURE,
       onClick = { actions.setIdSource(EntityIdSource.SELECTED_FEATURE) },
       enabled = !uiState.isReadOnly,
       shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-      label = {
-        Text(
-          stringResource(
-            if (target.isMapLayer) Res.string.formeditor_selected_on_map
-            else Res.string.formeditor_picked_from_list
-          )
-        )
-      },
+      label = { Text(stringResource(Res.string.formeditor_selected_on_map)) },
     )
     SegmentedButton(
       selected = saveTo.idSource == EntityIdSource.QUESTION,
@@ -268,13 +244,7 @@ private fun EntityIdSourceSection(
   }
   when (saveTo.idSource) {
     EntityIdSource.SELECTED_FEATURE ->
-      HelperText(
-        if (target.isMapLayer) {
-          stringResource(Res.string.formeditor_find_by_selected_map_feature_help)
-        } else {
-          stringResource(Res.string.formeditor_find_by_selected_table_row_help, target.displayName)
-        }
-      )
+      HelperText(stringResource(Res.string.formeditor_find_by_selected_map_feature_help))
     EntityIdSource.QUESTION -> {
       val question = form.find(saveTo.idQuestionKey)
       DropdownSelector(
@@ -406,14 +376,10 @@ internal fun submissionDescription(form: EditorForm, target: EditorDataset?): St
   stringResource(
     when {
       form.saveTo.mode == SaveToMode.UPDATE ->
-        when {
-          target == null -> Res.string.formeditor_submission_updates_unchosen
-          target.isMapLayer -> Res.string.formeditor_submission_updates_map_feature_in
-          else -> Res.string.formeditor_submission_updates_table_row_in
-        }
+        if (target == null) Res.string.formeditor_submission_updates_unchosen
+        else Res.string.formeditor_submission_updates_map_feature_in
       target == null -> Res.string.formeditor_submission_saved_without_dataset
-      target.isMapLayer -> Res.string.formeditor_submission_adds_map_feature_to
-      else -> Res.string.formeditor_submission_adds_table_row_to
+      else -> Res.string.formeditor_submission_adds_map_feature_to
     }
   )
 
@@ -421,7 +387,9 @@ internal fun submissionDescription(form: EditorForm, target: EditorDataset?): St
 internal fun saveToSummary(form: EditorForm, target: EditorDataset?): String {
   val base =
     when (form.saveTo.mode) {
-      SaveToMode.CREATE -> SaveToRules.createLabel(form.hasGeometry)
+      SaveToMode.CREATE ->
+        if (form.hasGeometry || target != null) SaveToRules.createLabel(true)
+        else stringResource(Res.string.formeditor_submission_saved_without_dataset)
       SaveToMode.UPDATE ->
         target?.let {
           stringResource(

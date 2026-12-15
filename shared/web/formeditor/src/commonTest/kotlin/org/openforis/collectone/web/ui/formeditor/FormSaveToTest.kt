@@ -327,11 +327,13 @@ class FormSaveToTest {
 
   @Test
   fun updateTargets_excludeLinkedDataset() {
-    val state = stateWith(datasets = listOf(plots.copy(isLinkedToThisForm = true), farmers))
-    assertEquals(listOf("farmers"), state.ui.updateTargets.map { it.id })
+    val otherLayer =
+      plots.copy(id = "shade_plots", displayName = "Shade plots", isLinkedToThisForm = false)
+    val state = stateWith(datasets = listOf(plots.copy(isLinkedToThisForm = true), otherLayer))
+    assertEquals(listOf("shade_plots"), state.ui.updateTargets.map { it.id })
     assertEquals("plots", state.ui.saveTarget?.id)
     state.saveTo.setSaveToMode(SaveToMode.UPDATE)
-    assertEquals("farmers", state.ui.saveTarget?.id)
+    assertEquals("shade_plots", state.ui.saveTarget?.id)
   }
 
   @Test

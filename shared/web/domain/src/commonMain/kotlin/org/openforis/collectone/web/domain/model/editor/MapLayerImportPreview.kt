@@ -13,31 +13,8 @@
  */
 package org.openforis.collectone.web.domain.model.editor
 
-import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.core.geo.io.GeoFileReader
 import org.openforis.collectone.core.geo.io.GeoReadResult
-
-/** A file read for import as a Data table, with its plan (`null` if nothing can be imported). */
-data class DataTableImportPreview(
-  val fileName: String,
-  val text: String,
-  val plan: DataTableImportPlan?,
-  val notes: List<DomainMessage>,
-) {
-  /** Re-reads the file with ambiguous numeric dates in [order]. */
-  fun withDateOrder(order: DateOrder): DataTableImportPreview = of(fileName, text, order)
-
-  companion object {
-    fun of(
-      fileName: String,
-      text: String,
-      dateOrder: DateOrder = DateOrder.DAY_FIRST,
-    ): DataTableImportPreview {
-      val result = DataTableImporter.plan(fileName, text, dateOrder)
-      return DataTableImportPreview(fileName, text, result.plan, result.notes)
-    }
-  }
-}
 
 /** A file read for import as a Map layer, with its plan (`null` if nothing can be imported). */
 data class MapLayerImportPreview(

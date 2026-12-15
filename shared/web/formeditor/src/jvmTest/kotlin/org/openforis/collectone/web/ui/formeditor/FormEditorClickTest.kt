@@ -347,7 +347,7 @@ class FormEditorClickTest {
   }
 
   @Test
-  fun choiceSourceSegmentedButtonsSwitchBetweenManualMapLayerAndDataTable() =
+  fun choiceSourceSegmentedButtonsSwitchBetweenManualAndMapLayer() =
     withEditor(
       datasets =
         listOf(
@@ -359,16 +359,7 @@ class FormEditorClickTest {
             labelProperty = "plot_name",
             properties = emptyList(),
             rows = listOf(EditorDatasetRow("P-1", "Plot 1")),
-          ),
-          EditorDataset(
-            id = "tree_species",
-            displayName = "Tree species",
-            isMapLayer = false,
-            keyProperty = "code",
-            labelProperty = "common_name",
-            properties = emptyList(),
-            rows = listOf(EditorDatasetRow("grevillea", "Silky oak")),
-          ),
+          )
         )
     ) { state ->
       runOnIdle { state.editor.select("q3") }
@@ -384,13 +375,6 @@ class FormEditorClickTest {
 
       onAllNodesWithText("Map layer").onFirst().performScrollTo().performClick()
       waitForIdle()
-      onNodeWithText("Data table").performClick()
-      waitForIdle()
-      assertEquals(ChoiceSource.DATA_TABLE, state.ui.form.find("q3")?.choiceSource)
-      assertEquals("tree_species", state.ui.form.find("q3")?.choiceDatasetId)
-
-      onAllNodesWithText("Data table").onFirst().performScrollTo().performClick()
-      waitForIdle()
       onNodeWithText("Manual list").performClick()
       waitForIdle()
       assertEquals(ChoiceSource.MANUAL, state.ui.form.find("q3")?.choiceSource)
@@ -398,7 +382,7 @@ class FormEditorClickTest {
     }
 
   @Test
-  fun choosingDataTableWithNoneAvailableOpensCreateFlowAndKeepsDataTableSelected() =
+  fun choosingMapLayerWithNoneAvailableOpensCreateFlowAndKeepsMapLayerSelected() =
     runDesktopComposeUiTest(width = 1600, height = 1000) {
       var createRequest: Pair<DatasetKind, String>? = null
       val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit(), datasets = emptyList())
@@ -417,14 +401,14 @@ class FormEditorClickTest {
 
       onNodeWithText("Manual list").performScrollTo().performClick()
       waitForIdle()
-      onNodeWithText("Data table").performClick()
+      onNodeWithText("Map layer").performClick()
       waitForIdle()
 
       // Opens the create flow instead of reverting to "Manual list".
-      assertEquals(DatasetKind.DATA_TABLE to "q3", createRequest)
-      assertEquals(ChoiceSource.DATA_TABLE, state.ui.choiceSourceFor(state.ui.form.find("q3")!!))
-      onNodeWithText("No data tables are available in this survey yet.").assertExists()
-      onAllNodesWithText("New data table").assertCountEquals(1)
+      assertEquals(DatasetKind.MAP_LAYER to "q3", createRequest)
+      assertEquals(ChoiceSource.MAP_LAYER, state.ui.choiceSourceFor(state.ui.form.find("q3")!!))
+      onNodeWithText("No map layers are available in this survey yet.").assertExists()
+      onAllNodesWithText("New map layer").assertCountEquals(1)
     }
 
   @Test
@@ -437,7 +421,7 @@ class FormEditorClickTest {
             EditorDataset(
               id = "tree_species",
               displayName = "Tree species",
-              isMapLayer = false,
+              isMapLayer = true,
               keyProperty = "code",
               labelProperty = "common_name",
               properties = emptyList(),
@@ -476,7 +460,7 @@ class FormEditorClickTest {
 
       onNodeWithText("Manual list").performScrollTo().performClick()
       waitForIdle()
-      onNodeWithText("Data table").performClick()
+      onNodeWithText("Map layer").performClick()
       waitForIdle()
       assertEquals(false, state.ui.form.find("q3")?.allowAddEntity)
 

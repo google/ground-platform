@@ -48,9 +48,7 @@ import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_choices_from_external_list
 import org.openforis.collectone.web.resources.formeditor_choose
 import org.openforis.collectone.web.resources.formeditor_collectors_choose_from
-import org.openforis.collectone.web.resources.formeditor_new_data_table
 import org.openforis.collectone.web.resources.formeditor_new_map_layer
-import org.openforis.collectone.web.resources.formeditor_no_data_tables_available
 import org.openforis.collectone.web.resources.formeditor_no_map_layers_available
 import org.openforis.collectone.web.ui.common.DropdownSelector
 import org.openforis.collectone.web.ui.formeditor.ChoiceActions
@@ -80,19 +78,10 @@ internal fun DatasetChoices(
   val key = question.key
   val colors = MaterialTheme.colorScheme
   val availableDatasets = uiState.choiceDatasetsFor(effectiveSource)
-  val selectedDataset =
-    uiState.choiceDatasetFor(question)?.takeIf {
-      it.isMapLayer == (effectiveSource == ChoiceSource.MAP_LAYER)
-    }
-  val isMapLayerSource = effectiveSource == ChoiceSource.MAP_LAYER
-  val noDatasetsText =
-    if (isMapLayerSource) stringResource(Res.string.formeditor_no_map_layers_available)
-    else stringResource(Res.string.formeditor_no_data_tables_available)
-  val newDatasetText =
-    if (isMapLayerSource) stringResource(Res.string.formeditor_new_map_layer)
-    else stringResource(Res.string.formeditor_new_data_table)
-  val targetKind =
-    if (effectiveSource == ChoiceSource.MAP_LAYER) DatasetKind.MAP_LAYER else DatasetKind.DATA_TABLE
+  val selectedDataset = uiState.choiceDatasetFor(question)?.takeIf { it.isMapLayer }
+  val noDatasetsText = stringResource(Res.string.formeditor_no_map_layers_available)
+  val newDatasetText = stringResource(Res.string.formeditor_new_map_layer)
+  val targetKind = DatasetKind.MAP_LAYER
 
   if (availableDatasets.isEmpty() && question.choiceDatasetId.isNullOrBlank()) {
     Text(

@@ -35,10 +35,7 @@ import org.openforis.collectone.app.domain.validation.EntityDatasetValidator
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.map.LatLng
-import org.openforis.collectone.web.domain.model.editor.DataTableImportPlan
-import org.openforis.collectone.web.domain.model.editor.DataTableImportPreview
 import org.openforis.collectone.web.domain.model.editor.DatasetPropertyRename
-import org.openforis.collectone.web.domain.model.editor.DateOrder
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPlan
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPreview
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftDatasets
@@ -215,23 +212,6 @@ class SurveyDatasetsViewModel(
     }
     return datasetKey
   }
-
-  override fun importDataTable(plan: DataTableImportPlan): String {
-    var datasetKey = ""
-    draftEditing.editWith(defaultNames.value) {
-      val (updated, key) = SurveyDraftDatasets.importDataTable(toDraft(), plan)
-      setDraft(updated)
-      datasetKey = key
-      section = SurveyEditorSection.Dataset(key)
-    }
-    return datasetKey
-  }
-
-  override fun previewDataTableImport(
-    fileName: String,
-    text: String,
-    dateOrder: DateOrder,
-  ): DataTableImportPreview = DataTableImportPreview.of(fileName, text, dateOrder)
 
   override fun previewMapLayerImport(fileName: String, text: String): MapLayerImportPreview =
     MapLayerImportPreview.of(fileName, text)

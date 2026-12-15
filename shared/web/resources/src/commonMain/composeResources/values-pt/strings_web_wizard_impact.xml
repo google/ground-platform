@@ -77,7 +77,7 @@
   <string name="wizard_start_from_scratch">Criar uma nova pesquisa</string>
   <string name="wizard_start_from_scratch_description">Configure camadas do mapa e formulários passo a passo.</string>
   <string name="wizard_start_copy_existing">Copiar uma pesquisa existente</string>
-  <string name="wizard_start_copy_existing_description">Duplique formulários, esquemas de camadas do mapa e área da pesquisa, sem os dados.</string>
+  <string name="wizard_start_copy_existing_description">Duplique formulários e esquemas de camadas do mapa, sem os dados.</string>
   <string name="wizard_no_surveys_to_copy">Não há pesquisas existentes disponíveis para copiar.</string>
   <string name="wizard_copy_source_label">Pesquisa de origem a copiar</string>
   <string name="wizard_copy_source_supporting">Copia formulários, esquemas de camadas do mapa, desenhos de parcelas amostrais e finalidades, sem copiar os registros coletados anteriormente.</string>

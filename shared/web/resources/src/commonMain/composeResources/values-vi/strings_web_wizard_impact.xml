@@ -77,7 +77,7 @@
   <string name="wizard_start_from_scratch">Xây dựng khảo sát mới</string>
   <string name="wizard_start_from_scratch_description">Cấu hình lớp bản đồ và biểu mẫu theo từng bước.</string>
   <string name="wizard_start_copy_existing">Sao chép khảo sát hiện có</string>
-  <string name="wizard_start_copy_existing_description">Sao chép biểu mẫu, lược đồ lớp bản đồ và khu vực khảo sát mà không kèm dữ liệu.</string>
+  <string name="wizard_start_copy_existing_description">Sao chép biểu mẫu và lược đồ lớp bản đồ mà không kèm dữ liệu.</string>
   <string name="wizard_no_surveys_to_copy">Không có khảo sát hiện có nào để sao chép.</string>
   <string name="wizard_copy_source_label">Khảo sát nguồn để sao chép</string>
   <string name="wizard_copy_source_supporting">Sao chép Biểu mẫu, lược đồ Lớp bản đồ, thiết kế lô mẫu và Mục đích mà không sao chép các bản ghi đã thu thập trước đó.</string>

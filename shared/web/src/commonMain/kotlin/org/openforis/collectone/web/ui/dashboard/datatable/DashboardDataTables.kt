@@ -21,15 +21,6 @@ import org.openforis.collectone.app.domain.model.whisp.WhispRiskLevel
 import org.openforis.collectone.app.domain.model.whisp.isWhispPropertyKey
 import org.openforis.collectone.app.domain.model.whisp.whispAnalysis
 
-/** Kind of tabular view shown in the web dashboard's data table panel. */
-enum class DashboardDataTableKind {
-  /** Records of a map layer (`EntityDatasetDef` with geometry / `EntityRecord`). */
-  MAP_LAYER,
-
-  /** Records of a data table (`EntityDatasetDef` without geometry). */
-  DATA_TABLE,
-}
-
 /** One row of a [DashboardDataTable]; [id] is the entity record ID. */
 data class DashboardDataTableRow(
   val id: String,
@@ -63,7 +54,6 @@ data class DashboardDataTable(
   val id: String,
   val datasetId: String,
   val title: String,
-  val kind: DashboardDataTableKind,
   val columns: List<String>,
   val rows: List<DashboardDataTableRow>,
   val whispColumnCount: Int = 0,
@@ -90,17 +80,20 @@ internal data class DashboardDatasetTab(
   val id: String,
   val datasetId: String,
   val title: String,
-  val kind: DashboardDataTableKind,
   val entities: List<GeospatialEntityItem>,
   val localPropertyKeys: List<String>,
 )
 
-/** Groups [entities] into lightweight [DashboardDatasetTab]s without copying all cell strings. */
+/**
+ * Groups geospatial [entities] into lightweight [DashboardDatasetTab]s without copying all cell
+ * strings.
+ */
 internal fun buildDashboardDatasetTabs(
   entities: List<GeospatialEntityItem>
 ): List<DashboardDatasetTab> =
   entities
     .groupBy { it.datasetId }
+    .filter { (_, datasetEntities) -> datasetEntities.any { it.hasGeometry } }
     .map { (datasetId, datasetEntities) ->
       val localKeys = LinkedHashSet<String>()
       for (entity in datasetEntities) {
@@ -112,12 +105,6 @@ internal fun buildDashboardDatasetTabs(
         id = "dataset:$datasetId",
         datasetId = datasetId,
         title = datasetEntities.first().datasetName,
-        kind =
-          if (datasetEntities.any { it.hasGeometry }) {
-            DashboardDataTableKind.MAP_LAYER
-          } else {
-            DashboardDataTableKind.DATA_TABLE
-          },
         entities = datasetEntities,
         localPropertyKeys = localKeys.toList(),
       )
@@ -143,6 +130,7 @@ fun buildDashboardDataTables(
 ): List<DashboardDataTable> =
   entities
     .groupBy { it.datasetId }
+    .filter { (_, datasetEntities) -> datasetEntities.any { it.hasGeometry } }
     .map { (datasetId, datasetEntities) ->
       buildDatasetDashboardTable(
         datasetId = datasetId,
@@ -191,12 +179,6 @@ private fun buildDatasetDashboardTable(
     id = "dataset:$datasetId",
     datasetId = datasetId,
     title = datasetEntities.first().datasetName,
-    kind =
-      if (datasetEntities.any { it.hasGeometry }) {
-        DashboardDataTableKind.MAP_LAYER
-      } else {
-        DashboardDataTableKind.DATA_TABLE
-      },
     columns = displayColumns,
     rows =
       datasetEntities.mapIndexed { idx, entity ->
