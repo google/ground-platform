@@ -23,7 +23,6 @@ import org.openforis.collectone.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.proto.data.DataMutation
-import org.openforis.collectone.proto.data.ReviewStatus
 import org.openforis.collectone.proto.data.SubmissionMutation
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -105,9 +104,7 @@ class RecordFoldsTest {
         submissionBase,
         "sub",
         listOf(
-          submissionEdit(
-            upsert = SubmissionRecord(review_status = ReviewStatus.REVIEW_STATUS_APPROVED)
-          ),
+          submissionEdit(upsert = SubmissionRecord(form_title = "Updated")),
           submissionEdit(
             upsert = SubmissionRecord(entity_id = "rejected"),
             state = OutboxState.REJECTED,
@@ -115,10 +112,7 @@ class RecordFoldsTest {
         ),
       )
 
-    assertEquals(
-      submissionBase.copy(review_status = ReviewStatus.REVIEW_STATUS_APPROVED),
-      folded.value,
-    )
+    assertEquals(submissionBase.copy(form_title = "Updated"), folded.value)
   }
 
   @Test

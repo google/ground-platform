@@ -221,7 +221,7 @@ class RecordMutationsTest {
 
   @Test
   fun submissionPatch_isIdempotent() {
-    val upsert = SubmissionRecord(entity_id = "e1", is_quarantined = true)
+    val upsert = SubmissionRecord(entity_id = "e1", form_title = "Plot Visit")
     val once =
       DataMutations.applySubmission(SubmissionRecord(submission_id = "sub1"), upsert = upsert)
 
@@ -230,13 +230,13 @@ class RecordMutationsTest {
 
   @Test
   fun submissionUpsert_setsScalarFields() {
-    val upsert = SubmissionRecord(entity_id = "e1", is_quarantined = true)
+    val upsert = SubmissionRecord(entity_id = "e1", form_title = "Plot Visit")
 
     val once =
       DataMutations.applySubmission(SubmissionRecord(submission_id = "sub1"), upsert = upsert)
 
     assertEquals("e1", once.entity_id)
-    assertEquals(true, once.is_quarantined)
+    assertEquals("Plot Visit", once.form_title)
   }
 
   @Test

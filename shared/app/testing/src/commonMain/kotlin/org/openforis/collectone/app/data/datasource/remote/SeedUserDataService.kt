@@ -32,12 +32,8 @@ import org.openforis.collectone.proto.data.GetMediaDownloadUrlRequest
 import org.openforis.collectone.proto.data.GetMediaDownloadUrlResponse
 import org.openforis.collectone.proto.data.GetSubmissionRequest
 import org.openforis.collectone.proto.data.GetSubmissionResponse
-import org.openforis.collectone.proto.data.ListAuditRecordsRequest
-import org.openforis.collectone.proto.data.ListAuditRecordsResponse
 import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListEntitiesResponse
-import org.openforis.collectone.proto.data.ListEntityClustersRequest
-import org.openforis.collectone.proto.data.ListEntityClustersResponse
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.ListMutationLogsResponse
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
@@ -332,10 +328,6 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
     )
   }
 
-  override suspend fun ListEntityClusters(
-    request: ListEntityClustersRequest
-  ): ListEntityClustersResponse = unsupported()
-
   override suspend fun GetSubmission(request: GetSubmissionRequest) =
     GetSubmissionResponse(
       submission =
@@ -377,10 +369,6 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
   override suspend fun GetMediaDownloadUrl(
     request: GetMediaDownloadUrlRequest
   ): GetMediaDownloadUrlResponse = unsupported()
-
-  override suspend fun ListAuditRecords(
-    request: ListAuditRecordsRequest
-  ): ListAuditRecordsResponse = unsupported()
 
   override suspend fun ListMutationLogs(
     request: ListMutationLogsRequest

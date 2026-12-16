@@ -22,7 +22,6 @@ import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
-import org.openforis.collectone.proto.data.ReviewStatus
 import org.openforis.collectone.proto.data.SubmissionFieldEntryDef
 import org.openforis.collectone.proto.data.SubmissionGeometryPolygonDef
 import org.openforis.collectone.proto.data.SubmissionMutation
@@ -75,26 +74,23 @@ class OutboxCoalescerFieldKeysTest {
 
   @Test
   fun submissionPatches_dropOnlyTheSupersededFields() {
-    val linkAndReview =
-      submission(
-        SubmissionRecord(entity_id = "e1", review_status = ReviewStatus.REVIEW_STATUS_FLAGGED)
-      )
-    val review = submission(SubmissionRecord(review_status = ReviewStatus.REVIEW_STATUS_APPROVED))
+    val linkAndTitle = submission(SubmissionRecord(entity_id = "e1", form_title = "Draft"))
+    val retitle = submission(SubmissionRecord(form_title = "Final"))
 
-    val outbox = enqueue(linkAndReview, review)
+    val outbox = enqueue(linkAndTitle, retitle)
 
     assertEquals(2, outbox.size)
     val remaining = (outbox.first().payload as MutationPayload.Data).mutation.submission_mutation
     assertEquals(SubmissionRecord(entity_id = "e1"), remaining?.upsert)
-    assertEquals(review, outbox.last())
+    assertEquals(retitle, outbox.last())
   }
 
   @Test
   fun submissionPatchFullySuperseded_isDropped() {
-    val quarantine = submission(SubmissionRecord(is_quarantined = true, form_version = "2"))
-    val again = submission(SubmissionRecord(is_quarantined = true, form_version = "3"))
+    val first = submission(SubmissionRecord(form_title = "V2", form_version = "2"))
+    val again = submission(SubmissionRecord(form_title = "V3", form_version = "3"))
 
-    assertEquals(listOf(again), enqueue(quarantine, again))
+    assertEquals(listOf(again), enqueue(first, again))
   }
 
   @Test

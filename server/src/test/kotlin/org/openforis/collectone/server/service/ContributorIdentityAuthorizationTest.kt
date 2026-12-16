@@ -33,8 +33,6 @@ import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.SubmissionGeometryPolygonDef
 import org.openforis.collectone.proto.data.SubmissionMutation
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.forms.AuditEvent
-import org.openforis.collectone.proto.forms.AuditLog
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordMetadata
 import org.openforis.collectone.proto.survey.AclEntry
@@ -262,7 +260,6 @@ open class ContributorIdentityAuthorizationTest {
       assertEquals("", metadata.phone_number, id)
       assertEquals("", metadata.audit_file_uri, id)
     }
-    assertNull(submission.record?.audit_log, id)
     assertNull(submission.raw_payload, id)
     assertNoEmailInAuditInfo(submission)
   }
@@ -492,7 +489,6 @@ open class ContributorIdentityAuthorizationTest {
   fun dataCollector_patchingASubmissionOfNoKnownCreator_keepsWhatItDoesNotSee() = runTest {
     submitByNoKnownCreator("by-unknown", raw = false)
     val edited = RecordMetadata(instance_id = "edited", device_id = "another device")
-    val otherSession = AuditLog(events = listOf(AuditEvent(event = "form save")))
 
     val result =
       change(
@@ -503,7 +499,7 @@ open class ContributorIdentityAuthorizationTest {
           collector_name = "Someone else",
           collector_email = "else@example.org",
           metadata = edited,
-          record = RecordInstance(metadata = edited, audit_log = otherSession),
+          record = RecordInstance(metadata = edited),
           geometry_polygons =
             listOf(
               SubmissionGeometryPolygonDef(id = "polygon-by-unknown", collector_name = "Else")
@@ -729,23 +725,8 @@ open class ContributorIdentityAuthorizationTest {
         audit_file_uri = "audit of ${caller.userId}.csv",
       )
 
-    /** The record [caller] submits: its device's metadata and the audit log of its session. */
-    fun recordOf(caller: Caller) =
-      RecordInstance(
-        metadata = deviceOf(caller),
-        audit_log =
-          AuditLog(
-            events =
-              listOf(
-                AuditEvent(
-                  event = "question",
-                  field_path = "household.age",
-                  old_value = "old answer of ${caller.userId}",
-                  new_value = "new answer of ${caller.userId}",
-                )
-              )
-          ),
-      )
+    /** The record [caller] submits: its device's metadata. */
+    fun recordOf(caller: Caller) = RecordInstance(metadata = deviceOf(caller))
 
     /** The raw payload [caller] submits, which names its device. */
     fun rawPayloadOf(caller: Caller) =

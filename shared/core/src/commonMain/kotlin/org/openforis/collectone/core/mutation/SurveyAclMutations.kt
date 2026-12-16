@@ -41,7 +41,6 @@ public object SurveyAclMutations {
     if (delete.owner_profile != null) a = a.copy(owner_profile = null)
     if (delete.collector_consent_required) a = a.copy(collector_consent_required = false)
     if (delete.collector_consent_text.isNotEmpty()) a = a.copy(collector_consent_text = "")
-    if (delete.quarantined_user_ids.isNotEmpty()) a = a.copy(quarantined_user_ids = emptyList())
     if (delete.default_role != Role.ROLE_UNSPECIFIED) {
       a = a.copy(default_role = Role.ROLE_UNSPECIFIED)
     }
@@ -92,9 +91,6 @@ public object SurveyAclMutations {
     if (upsert.collector_consent_required) a = a.copy(collector_consent_required = true)
     if (upsert.collector_consent_text.isNotEmpty()) {
       a = a.copy(collector_consent_text = upsert.collector_consent_text)
-    }
-    if (upsert.quarantined_user_ids.isNotEmpty()) {
-      a = a.copy(quarantined_user_ids = upsert.quarantined_user_ids)
     }
     if (upsert.default_role in SurveyMutations.SHARING_ROLES) {
       a = a.copy(default_role = upsert.default_role)

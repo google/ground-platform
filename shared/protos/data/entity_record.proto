@@ -25,27 +25,6 @@ import "shared/protos/forms/types.proto";
 
 option java_package = "org.openforis.collectone.proto.data";
 
-// Multi-interpreter consensus and QA/QC rollup summary for an entity/plot.
-message QualityRollup {
-  int32 completed_reviews = 1;
-  int32 required_reviews = 2;
-  double agreement_score = 3;
-  bool has_disagreement = 4;
-}
-
-// Non-destructive offline property conflict recorded when a client mutates an
-// entity property against a stale `base_revision`.
-message EntityConflict {
-  string conflict_id = 1;
-  string field_key = 2;
-  int64 base_revision = 3;
-  int64 conflicting_revision = 4;
-  openforis.collectone.v1.forms.TypedValue incoming_value = 5;
-  string incoming_user_id = 6;
-  string source_submission_id = 7;
-  google.protobuf.Timestamp incoming_timestamp = 8;
-}
-
 // A persistent, versioned entity record within an Entity Dataset.
 message EntityRecord {
   // Unique entity UUID (RFC 4122 v4).
@@ -98,15 +77,10 @@ message EntityRecord {
   // (`docs/technical/sync-engine.md`, "Sync Tokens").
   google.protobuf.Timestamp commit_timestamp = 14;
 
-  // Active plot lease for desk interpretation (held out of the MVP).
-  reserved 15;
-  reserved "active_lock";
-
-  // Multi-interpreter consensus and QA/QC rollup summary.
-  QualityRollup quality_rollup = 16;
-
-  // Unresolved property-level offline edit conflicts awaiting organizer review.
-  repeated EntityConflict unresolved_conflicts = 17;
+  // Active plot lease, QA/QC rollup, and unresolved conflicts (held out of the
+  // MVP).
+  reserved 15, 16, 17;
+  reserved "active_lock", "quality_rollup", "unresolved_conflicts";
 
   // Human-readable dataset display name (e.g., "Smallholder Coffee Parcels").
   string dataset_name = 18;

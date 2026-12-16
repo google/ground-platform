@@ -86,7 +86,7 @@ class ProtoFieldCoverageTest {
 
   @Test
   fun entityUpsert_setsEveryField() =
-    assertRoundTrips(EntityRecord::class.java, SERVER_STAMPED + SERVER_DERIVED + SUPERSEDED) {
+    assertRoundTrips(EntityRecord::class.java, SERVER_STAMPED + SUPERSEDED) {
       DataMutations.mergeEntity(EntityRecord(), it)
     }
 
@@ -221,9 +221,6 @@ class ProtoFieldCoverageTest {
      */
     val SUPERSEDED = setOf("EntityRecord.point", "EntityRecord.shape", "EntityRecord.trace")
 
-    /** Computed on the server from reviews and conflicting edits, never sent in mutations. */
-    val SERVER_DERIVED = setOf("EntityRecord.quality_rollup", "EntityRecord.unresolved_conflicts")
-
     /** Keys that name the record a mutation applies to; a delete mask can't clear them. */
     val IDENTITY_KEYS =
       setOf(
@@ -269,7 +266,6 @@ class ProtoFieldCoverageTest {
         "SurveyDef.saved_revision_number",
       )
 
-    val NOT_CLEARED_BY_DELETE =
-      SERVER_STAMPED + SERVER_DERIVED + IDENTITY_KEYS + NESTED_DELETE_MASKS + UPSERT_ONLY
+    val NOT_CLEARED_BY_DELETE = SERVER_STAMPED + IDENTITY_KEYS + NESTED_DELETE_MASKS + UPSERT_ONLY
   }
 }

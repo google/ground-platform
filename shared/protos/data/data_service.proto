@@ -18,7 +18,6 @@ syntax = "proto3";
 
 package openforis.collectone.v1.data;
 
-import "shared/protos/data/audit_queries.proto";
 import "shared/protos/data/data_mutation.proto";
 import "shared/protos/data/entity_queries.proto";
 import "shared/protos/data/media_transfer.proto";
@@ -28,13 +27,13 @@ import "shared/protos/data/submission_queries.proto";
 option java_package = "org.openforis.collectone.proto.data";
 
 // Core gRPC service for reading, syncing, and atomically mutating
-// `EntityRecord`, `SubmissionRecord`, media attachments, and audit logs.
+// `EntityRecord`, `SubmissionRecord`, and media attachments.
 //
 // Follows `docs/technical/sync-engine.md`:
 //   - Outbox drain via `MutateData`, which assigns authoritative monotonic
 //     server `commit_timestamp` values.
 //   - One unary `List*` RPC per synced resource (`ListEntities`,
-//     `ListSubmissions`, `ListAuditRecords`) with two
+//     `ListSubmissions`, `ListMutationLogs`) with two
 //     modes selected by `sync_token` ("List RPCs: Query and Delta Modes"):
 //       - Query mode (`sync_token` unset): scope fields plus optional
 //         query-only fields (filters, sort order), paged with `page_size` /
@@ -58,8 +57,6 @@ option java_package = "org.openforis.collectone.proto.data";
 //         `sync_token` (for example after a data reset). The client discards
 //         the token and runs a full sync (a query with no filter) for the
 //         scope.
-//   - Query RPCs (`ListEntityClusters`) for aggregation that clients can't do
-//     from a local copy.
 service DataService {
   // Retrieves a single entity record by ID.
   rpc GetEntity(GetEntityRequest) returns (GetEntityResponse);
@@ -68,15 +65,10 @@ service DataService {
   // comment). Scope field: `survey_id`; delta sync always covers the whole
   // survey. Query-only fields, rejected with `INVALID_ARGUMENT` in delta mode:
   // `dataset_id`, `s2_cell_tokens`, `include_deleted`, `bbox`, `filter`,
-  // `queue_filter_mode`, `order_by`, `offset`, `entity_ids`,
-  // `include_property_keys`.
+  // `order_by`, `offset`, `entity_ids`, `include_property_keys`.
   // `field_mask` only trims the returned records, so it is allowed in both
   // modes.
   rpc ListEntities(ListEntitiesRequest) returns (ListEntitiesResponse);
-
-  // Returns S2 cell spatial clusters for fast Web Console map rendering at
-  // overview zoom levels.
-  rpc ListEntityClusters(ListEntityClustersRequest) returns (ListEntityClustersResponse);
 
   // Retrieves a single submission record by ID.
   rpc GetSubmission(GetSubmissionRequest) returns (GetSubmissionResponse);
@@ -99,11 +91,6 @@ service DataService {
   // Resolves a signed download URL for a media attachment, for a caller who
   // may read the submission it belongs to.
   rpc GetMediaDownloadUrl(GetMediaDownloadUrlRequest) returns (GetMediaDownloadUrlResponse);
-
-  // Lists `AuditRecord` entries in query or delta mode (see the service
-  // comment). Scope fields: `survey_id`, `target_id`. There are no query-only
-  // fields.
-  rpc ListAuditRecords(ListAuditRecordsRequest) returns (ListAuditRecordsResponse);
 
   // Lists mutation log items tracked for the unified Uploads queue, in query
   // or delta mode (see the service comment). Scope field: `survey_id`. There

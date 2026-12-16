@@ -130,14 +130,7 @@ internal object SurveyMutationDiffs {
       emit(SurveyDef(map_config = MapConfig()), null)
       return
     }
-    // Clients no longer read or write `offline_tile_packages` (deprecated), so a survey's
-    // packages never cause a change here.
-    val withoutSparseFields = { m: MapConfig? ->
-      m?.copy(
-        layers = emptyList(),
-        offline_tile_packages = emptyList(),
-      )
-    }
+    val withoutSparseFields = { m: MapConfig? -> m?.copy(layers = emptyList()) }
     if (withoutSparseFields(oldMap) != withoutSparseFields(newMap)) {
       emit(null, SurveyDef(map_config = newMap))
       return

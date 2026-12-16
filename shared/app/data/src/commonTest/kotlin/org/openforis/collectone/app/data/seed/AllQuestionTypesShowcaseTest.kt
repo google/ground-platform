@@ -94,10 +94,6 @@ class AllQuestionTypesShowcaseTest {
       controls.none { (it.geo_config?.accuracy_threshold_meters ?: 0.0) > 0.0 },
       "No control in All Question Types should enforce GPS accuracy threshold",
     )
-    assertTrue(
-      controls.none { (it.geo_config?.warning_threshold_meters ?: 0.0) > 0.0 },
-      "No control in All Question Types should enforce GPS warning accuracy threshold",
-    )
 
     val dataTypes = bindings.map { it.type }.toSet()
     val expectedTypes =

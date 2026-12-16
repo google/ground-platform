@@ -18,9 +18,6 @@ import com.google.type.TimeOfDay
 import com.squareup.wire.ofEpochSecond
 import okio.ByteString.Companion.toByteString
 import org.openforis.collectone.proto.forms.ActionDef
-import org.openforis.collectone.proto.forms.AuditConfig
-import org.openforis.collectone.proto.forms.AuditEvent
-import org.openforis.collectone.proto.forms.AuditLog
 import org.openforis.collectone.proto.forms.ChoiceItem
 import org.openforis.collectone.proto.forms.ControlDef
 import org.openforis.collectone.proto.forms.DataType
@@ -85,7 +82,6 @@ internal object SerializationGoldenFixtures {
                     ),
                   // Written only when it has fields, so its id is dropped.
                   default_values = RecordNode(id = "no-fields"),
-                  message_type_name = "m",
                 ),
               secondary_instances =
                 listOf(
@@ -158,16 +154,9 @@ internal object SerializationGoldenFixtures {
   val records: Map<String, RecordInstance> =
     linkedMapOf(
       "record_empty" to RecordInstance(),
-      // Empty metadata, data and audit log are left out.
+      // Empty metadata and data are left out.
       "record_empty_children" to
-        RecordInstance(
-          form_id = "f",
-          metadata = RecordMetadata(),
-          data_ = RecordNode(),
-          audit_log = AuditLog(),
-        ),
-      "record_nested_empty_metadata" to
-        RecordInstance(metadata = RecordMetadata(audit_config = AuditConfig())),
+        RecordInstance(form_id = "f", metadata = RecordMetadata(), data_ = RecordNode()),
       "record_edge" to
         RecordInstance(
           form_id = "f",
@@ -177,7 +166,6 @@ internal object SerializationGoldenFixtures {
               start_time = ofEpochSecond(0L, 0L),
               end_time = ofEpochSecond(-1L, 500L),
               today = Date(year = 2026, month = 2, day = 3),
-              audit_config = AuditConfig(enabled = true, location_priority = "high"),
             ),
           data_ =
             RecordNode(
@@ -252,18 +240,6 @@ internal object SerializationGoldenFixtures {
                 ),
               id = "root",
               sort_order = 4,
-            ),
-          audit_log =
-            AuditLog(
-              events =
-                listOf(
-                  AuditEvent(
-                    event = "e",
-                    start_time = ofEpochSecond(10L, 0L),
-                    location = GeoPoint(0.0, 0.0),
-                  ),
-                  AuditEvent(),
-                )
             ),
         ),
     )
@@ -401,7 +377,6 @@ internal object SerializationGoldenFixtures {
           id: "r"
           sort_order: 2
         }
-        audit_log { events { location { latitude: 0 longitude: 0 } } }
         """,
       "text_typed_value_conflict" to
         """data { fields { key: "a" value { scalar_value { int32_value: 1 string_value: "x" } } } }""",

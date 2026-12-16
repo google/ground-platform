@@ -17,7 +17,6 @@ package org.openforis.collectone.app.data.sync
 
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.proto.data.EntityRecord
-import org.openforis.collectone.proto.data.ReviewStatus
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.forms.FieldValue
 import org.openforis.collectone.proto.forms.RecordInstance
@@ -97,8 +96,6 @@ internal object DataPatchCoalescer {
   private fun submissionScalarKeys(record: SubmissionRecord, out: MutableSet<String>) {
     if (record.entity_id.isNotEmpty()) out += "entity_id"
     if (record.form_version.isNotEmpty()) out += "form_version"
-    if (record.is_quarantined) out += "is_quarantined"
-    if (record.review_status != ReviewStatus.REVIEW_STATUS_UNSPECIFIED) out += "review_status"
     if (record.entity_label.isNotEmpty()) out += "entity_label"
     if (record.form_title.isNotEmpty()) out += "form_title"
     if (record.collector_name.isNotEmpty()) out += "collector_name"
@@ -148,10 +145,6 @@ internal object DataPatchCoalescer {
     record.copy(
       entity_id = clearString(record.entity_id, "entity_id", superseded),
       form_version = clearString(record.form_version, "form_version", superseded),
-      is_quarantined = record.is_quarantined && !superseded("is_quarantined"),
-      review_status =
-        if (superseded("review_status")) ReviewStatus.REVIEW_STATUS_UNSPECIFIED
-        else record.review_status,
       entity_label = clearString(record.entity_label, "entity_label", superseded),
       form_title = clearString(record.form_title, "form_title", superseded),
       collector_name = clearString(record.collector_name, "collector_name", superseded),
@@ -207,7 +200,6 @@ internal object DataPatchCoalescer {
     if (rec.form_id.isNotEmpty()) out += "record/form_id"
     if (rec.form_version.isNotEmpty()) out += "record/form_version"
     if (rec.metadata != null) out += "record/metadata"
-    if (rec.audit_log != null) out += "record/audit_log"
     rec.data_?.let { recordNodeKeys(it, "record/data", out) }
   }
 
@@ -243,7 +235,6 @@ internal object DataPatchCoalescer {
       r = r.copy(form_version = "")
     }
     if (r.metadata != null && superseded("record/metadata")) r = r.copy(metadata = null)
-    if (r.audit_log != null && superseded("record/audit_log")) r = r.copy(audit_log = null)
     val data = r.data_
     if (data != null) r = r.copy(data_ = stripRecordNode(data, "record/data", superseded))
     // Never turn a branch delete/upsert into an empty `RecordInstance()` whole-record mask.

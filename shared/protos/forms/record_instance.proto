@@ -20,7 +20,6 @@ package openforis.collectone.v1.forms;
 
 import "google/protobuf/timestamp.proto";
 import "google/type/date.proto";
-import "shared/protos/forms/audit_log.proto";
 import "shared/protos/forms/types.proto";
 
 option java_package = "org.openforis.collectone.proto.forms";
@@ -64,9 +63,9 @@ message RecordMetadata {
   // "audit.csv").
   string audit_file_uri = 9;
 
-  // Audit logging telemetry configuration governing background sensor
-  // recording.
-  AuditConfig audit_config = 10;
+  // Audit logging telemetry configuration (held out of the MVP).
+  reserved 10;
+  reserved "audit_config";
 }
 
 // A list of scalar/composite typed values, used for multi-select questions
@@ -137,6 +136,7 @@ message RecordInstance {
   // Root hierarchical data tree containing all captured form answers.
   RecordNode data = 4;
 
-  // Optional client interaction audit log recorded during this session.
-  AuditLog audit_log = 5;
+  // Client interaction audit log (held out of the MVP).
+  reserved 5;
+  reserved "audit_log";
 }

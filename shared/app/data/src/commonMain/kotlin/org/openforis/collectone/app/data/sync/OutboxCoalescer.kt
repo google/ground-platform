@@ -202,14 +202,7 @@ object OutboxCoalescer {
 
   private fun surveyMapConfigKeys(mc: MapConfig, keys: MutableSet<String>) {
     for (l in mc.layers) keys += "map_config/layers/${l.id}"
-    for (p in mc.offline_tile_packages) keys += "map_config/offline_tile_packages/${p.id}"
-    if (
-      mc == MapConfig() ||
-        mc.copy(
-          layers = emptyList(),
-          offline_tile_packages = emptyList(),
-        ) != MapConfig()
-    ) {
+    if (mc == MapConfig() || mc.copy(layers = emptyList()) != MapConfig()) {
       keys += "map_config"
     }
   }

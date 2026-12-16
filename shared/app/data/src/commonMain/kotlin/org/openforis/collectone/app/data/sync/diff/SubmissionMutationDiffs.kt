@@ -15,12 +15,10 @@
  */
 package org.openforis.collectone.app.data.sync.diff
 
-import org.openforis.collectone.proto.data.ReviewStatus
 import org.openforis.collectone.proto.data.SubmissionFieldEntryDef
 import org.openforis.collectone.proto.data.SubmissionGeometryPolygonDef
 import org.openforis.collectone.proto.data.SubmissionMediaDef
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.forms.AuditLog
 import org.openforis.collectone.proto.forms.FieldValue
 import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.proto.forms.RecordInstance
@@ -114,17 +112,6 @@ internal object SubmissionMutationDiffs {
   private fun diffScalars(old: SubmissionRecord, new: SubmissionRecord, builder: Builder) {
     builder.diffString(old.entity_id, new.entity_id) { copy(entity_id = it) }
     builder.diffString(old.form_version, new.form_version) { copy(form_version = it) }
-    if (old.is_quarantined != new.is_quarantined) {
-      if (new.is_quarantined) builder.upsert { it.copy(is_quarantined = true) }
-      else builder.delete { it.copy(is_quarantined = true) }
-    }
-    if (old.review_status != new.review_status) {
-      if (new.review_status == ReviewStatus.REVIEW_STATUS_UNSPECIFIED) {
-        builder.delete { it.copy(review_status = old.review_status) }
-      } else {
-        builder.upsert { it.copy(review_status = new.review_status) }
-      }
-    }
     builder.diffString(old.entity_label, new.entity_label) { copy(entity_label = it) }
     builder.diffString(old.form_title, new.form_title) { copy(form_title = it) }
     builder.diffString(old.collector_name, new.collector_name) { copy(collector_name = it) }
@@ -230,15 +217,6 @@ internal object SubmissionMutationDiffs {
         hasDel = true
       } else {
         up = up.copy(metadata = new.metadata)
-        hasUp = true
-      }
-    }
-    if (old.audit_log != new.audit_log) {
-      if (new.audit_log == null) {
-        del = del.copy(audit_log = AuditLog())
-        hasDel = true
-      } else {
-        up = up.copy(audit_log = new.audit_log)
         hasUp = true
       }
     }

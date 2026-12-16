@@ -37,10 +37,7 @@ import org.openforis.collectone.proto.data.GetAppliedMutationsResponse
 import org.openforis.collectone.proto.data.GetEntityRequest
 import org.openforis.collectone.proto.data.GetMediaDownloadUrlRequest
 import org.openforis.collectone.proto.data.GetSubmissionRequest
-import org.openforis.collectone.proto.data.ListAuditRecordsRequest
-import org.openforis.collectone.proto.data.ListAuditRecordsResponse
 import org.openforis.collectone.proto.data.ListEntitiesRequest
-import org.openforis.collectone.proto.data.ListEntityClustersRequest
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
@@ -442,10 +439,6 @@ private fun dataScopedProbes(): Map<String, ScopedRpcProbe> =
       ScopedRpcProbe({
         ListEntitiesRequest.ADAPTER.encode(ListEntitiesRequest(survey_id = KENYA))
       }),
-    "openforis.collectone.v1.data.DataService/ListEntityClusters" to
-      ScopedRpcProbe({
-        ListEntityClustersRequest.ADAPTER.encode(ListEntityClustersRequest(survey_id = KENYA))
-      }),
     "openforis.collectone.v1.data.DataService/GetSubmission" to
       ScopedRpcProbe({
         GetSubmissionRequest.ADAPTER.encode(
@@ -550,16 +543,6 @@ private fun catalogAuthenticatedUserProbes(): Map<String, AuthenticatedUserRpcPr
 
 private fun reportingAndClientAuthenticatedUserProbes(): Map<String, AuthenticatedUserRpcProbe> =
   mapOf(
-    "openforis.collectone.v1.data.DataService/ListAuditRecords" to
-      AuthenticatedUserRpcProbe(
-        encoder = {
-          ListAuditRecordsRequest.ADAPTER.encode(ListAuditRecordsRequest(survey_id = KENYA))
-        },
-        verifyOutsiderResponse = { method, result ->
-          val decoded = ListAuditRecordsResponse.ADAPTER.decode(result.messages.single())
-          assertTrue(decoded.audit_records.isEmpty(), "$method leaked audit records to outsider")
-        },
-      ),
     "openforis.collectone.v1.data.DataService/GetAppliedMutations" to
       AuthenticatedUserRpcProbe(
         encoder = {

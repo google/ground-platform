@@ -33,8 +33,7 @@ internal val FormCodecRules =
       setOf("ActionDef.value_expression", "GeoPoint.accuracy_meters", "GeoPoint.altitude_meters"),
     // Coordinates are always spelled out in textproto, even at 0.
     alwaysWritten = setOf("GeoPoint.latitude", "GeoPoint.longitude"),
-    omittedWhenEmpty =
-      setOf("RecordInstance.audit_log", "RecordInstance.data", "RecordInstance.metadata"),
+    omittedWhenEmpty = setOf("RecordInstance.data", "RecordInstance.metadata"),
     omittedWithout = mapOf("PrimaryInstance.default_values" to "fields"),
     zeroEnumsDropped = setOf("ActionDef.events"),
     // An action with both reads as a literal action.

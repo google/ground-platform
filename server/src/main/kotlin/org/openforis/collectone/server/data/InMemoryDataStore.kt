@@ -16,7 +16,6 @@ package org.openforis.collectone.server.data
 import com.squareup.wire.Instant
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
 import org.openforis.collectone.proto.data.AppliedMutationWatermark
-import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
@@ -46,7 +45,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
   private val acls = linkedMapOf<String, SurveyAcl>()
   private val entities = linkedMapOf<String, LinkedHashMap<String, EntityRecord>>()
   private val submissions = linkedMapOf<String, LinkedHashMap<String, SubmissionRecord>>()
-  private val auditRecords = linkedMapOf<String, AuditRecord>()
   private val mutationLogs = mutableListOf<MutationLogRecord>()
   private val users = linkedMapOf<String, UserAccount>()
   private val watermarks = linkedMapOf<Pair<String, String>, AppliedMutationWatermark>()
@@ -104,7 +102,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
     acls.clear()
     entities.clear()
     submissions.clear()
-    auditRecords.clear()
     mutationLogs.clear()
     watermarks.clear()
     users.clear()
@@ -139,8 +136,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
     // Search candidates are every record passing the non-text filters; callers match the text.
     override fun searchPublicSurveys(query: String) =
       surveys.values.filter { acls[it.survey_id]?.sharing_policy == SharingPolicy.PUBLIC }
-
-    override fun auditRecords() = auditRecords.values.toList()
 
     override fun mutationLogs() = mutationLogs.toList()
 
@@ -251,7 +246,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
         acls.remove(id)
         entities.remove(id)
         submissions.remove(id)
-        auditRecords.values.removeAll { it.survey_id == id }
       }
     }
 

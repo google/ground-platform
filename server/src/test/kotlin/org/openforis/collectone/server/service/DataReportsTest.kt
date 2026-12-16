@@ -27,7 +27,6 @@ import kotlinx.coroutines.withContext
 import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.GetMediaDownloadUrlRequest
-import org.openforis.collectone.proto.data.ListEntityClustersRequest
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.MutationLogRecord
@@ -184,18 +183,6 @@ class DataReportsTest {
       asCaller(VIEWER) {
         backend.GetMediaDownloadUrl(GetMediaDownloadUrlRequest(survey_id = SURVEY))
       }
-    }
-  }
-
-  @Test
-  fun entityClusters_needAViewer_andAreNotImplementedYet() = runTest {
-    assertDenied {
-      asCaller(VIEWER) {
-        backend.ListEntityClusters(ListEntityClustersRequest(survey_id = OTHER_SURVEY))
-      }
-    }
-    assertNotImplemented {
-      asCaller(VIEWER) { backend.ListEntityClusters(ListEntityClustersRequest(survey_id = SURVEY)) }
     }
   }
 

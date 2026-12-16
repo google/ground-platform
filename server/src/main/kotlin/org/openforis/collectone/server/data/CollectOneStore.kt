@@ -16,7 +16,6 @@ package org.openforis.collectone.server.data
 import com.squareup.wire.Instant
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
 import org.openforis.collectone.proto.data.AppliedMutationWatermark
-import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
@@ -169,8 +168,6 @@ interface CollectOneStoreReader {
     after: SyncPosition,
     limit: Int,
   ): List<SubmissionRecord>
-
-  fun auditRecords(): List<AuditRecord>
 
   fun mutationLogs(): List<MutationLogRecord>
 

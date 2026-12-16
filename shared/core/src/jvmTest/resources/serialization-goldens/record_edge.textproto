@@ -13,10 +13,6 @@ metadata {
     month: 2
     day: 3
   }
-  audit_config {
-    enabled: true
-    location_priority: "high"
-  }
 }
 data {
   fields {
@@ -352,18 +348,4 @@ data {
   }
   id: "root"
   sort_order: 4
-}
-audit_log {
-  events {
-    event: "e"
-    start_time {
-      seconds: 10
-    }
-    location {
-      latitude: 0.0
-      longitude: 0.0
-    }
-  }
-  events {
-  }
 }

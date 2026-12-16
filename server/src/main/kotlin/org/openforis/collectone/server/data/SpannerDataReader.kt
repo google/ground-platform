@@ -20,7 +20,6 @@ import com.google.cloud.spanner.ResultSet
 import com.google.cloud.spanner.Statement
 import com.squareup.wire.Instant
 import org.openforis.collectone.proto.data.AppliedMutationWatermark
-import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
@@ -169,11 +168,6 @@ internal open class SpannerDataReader(
       limit,
       ::submissionOf,
     )
-
-  override fun auditRecords() =
-    all("SELECT Record, CommitTs FROM AuditRecords") {
-      decode(AuditRecord.ADAPTER, it).copy(commit_timestamp = it.commitTs())
-    }
 
   override fun mutationLogs(): List<MutationLogRecord> = seed.mutation_logs
 

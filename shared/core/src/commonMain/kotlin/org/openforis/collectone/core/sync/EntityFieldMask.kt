@@ -67,8 +67,6 @@ public object EntityFieldMask {
       "is_deleted",
       "s2_cell_token",
       "commit_timestamp",
-      "quality_rollup",
-      "unresolved_conflicts",
       "dataset_name",
       "layer_id",
       "geo_id",
@@ -184,9 +182,6 @@ public object EntityFieldMask {
       s2_cell_token = mask.keepOr("s2_cell_token", record.s2_cell_token, ""),
       survey_id = record.survey_id,
       commit_timestamp = record.commit_timestamp,
-      quality_rollup = mask.keepOr("quality_rollup", record.quality_rollup, null),
-      unresolved_conflicts =
-        mask.keepOr("unresolved_conflicts", record.unresolved_conflicts, emptyList()),
       dataset_name = mask.keepOr("dataset_name", record.dataset_name, ""),
       layer_id = mask.keepOr("layer_id", record.layer_id, ""),
       geo_id = mask.keepOr("geo_id", record.geo_id, ""),

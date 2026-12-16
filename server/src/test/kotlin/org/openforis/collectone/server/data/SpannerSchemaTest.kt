@@ -25,7 +25,7 @@ class SpannerSchemaTest {
   @Test
   fun protoBundle_includesAllTransitivelyReferencedTypesAndQuotesKeywords() {
     val bundled = SpannerSchema.protoBundleTypes.toSet()
-    assertTrue("openforis.collectone.v1.data.AuditRecord.AuditAction" in bundled)
+    assertTrue("openforis.collectone.v1.survey.AclEntry.InvitationStatus" in bundled)
     assertTrue("openforis.collectone.v1.forms.GeoPoint" in bundled)
     assertTrue("google.type.Date" in bundled)
     assertTrue("google.protobuf.Timestamp" in bundled)

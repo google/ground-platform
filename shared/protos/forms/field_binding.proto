@@ -70,9 +70,9 @@ message FieldDefinition {
   // Child field definitions when type is TYPE_MESSAGE.
   repeated FieldDefinition fields = 4;
 
-  // Optional fully qualified protobuf message type name for custom compiled
-  // schemas.
-  string type_name = 5;
+  // Custom compiled message type name (held out of the MVP).
+  reserved 5;
+  reserved "type_name";
 
   // Stable identifier for sparse mutation addressing (defaults to `name` when
   // unset).
@@ -111,9 +111,9 @@ message PrimaryInstance {
   // is created, structured using the code-generated RecordNode message.
   RecordNode default_values = 2;
 
-  // Fully qualified protobuf message name if using pre-compiled, code-generated
-  // message classes instead of dynamic schemas.
-  string message_type_name = 3;
+  // Pre-compiled protobuf message type name (held out of the MVP).
+  reserved 3;
+  reserved "message_type_name";
 }
 
 // Secondary lookup dataset instance providing external or inline read-only

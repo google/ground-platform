@@ -14,9 +14,6 @@
 package org.openforis.collectone.server.service
 
 import org.openforis.collectone.core.access.SurveyRole
-import org.openforis.collectone.proto.data.AuditRecord
-import org.openforis.collectone.proto.data.ListAuditRecordsRequest
-import org.openforis.collectone.proto.data.ListAuditRecordsResponse
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.ListMutationLogsResponse
 import org.openforis.collectone.proto.data.MutationLogRecord
@@ -27,58 +24,10 @@ import org.openforis.collectone.server.data.SyncListSpec
 import org.openforis.collectone.server.data.SyncLists
 
 /**
- * The reporting RPCs of `DataService`: audit records and mutation logs. Reports about a survey are
- * visible to administrators and its organizers ([ReportAccess]); unlike entities and submissions,
- * they are listed from the full record set and filtered in memory. Mutation logs are visible to a
- * survey's viewers, with actor names as [ContributorIdentities] allows.
+ * The reporting RPCs of `DataService`: mutation logs. Mutation logs are visible to a survey's
+ * viewers, with actor names as [ContributorIdentities] allows.
  */
 internal class DataReports(private val store: CollectOneStore, private val syncLists: SyncLists) {
-  /**
-   * Whether the caller may see reports (audit records) about survey `surveyId`: as an administrator
-   * or a survey organizer. Memoized per ID for one request.
-   */
-  private class ReportAccess(private val access: Access) {
-    private val surveys = HashMap<String, Boolean>()
-
-    fun allows(surveyId: String): Boolean =
-      access.isAdmin ||
-        (surveyId.isNotBlank() &&
-          surveys.getOrPut(surveyId) {
-            access.surveyRole(surveyId).atLeast(SurveyRole.SURVEY_ORGANIZER)
-          })
-  }
-
-  suspend fun listAuditRecords(request: ListAuditRecordsRequest): ListAuditRecordsResponse {
-    val caller = currentCaller()
-    val page = store.read { snapshot ->
-      val reports = ReportAccess(Access(snapshot, caller))
-      syncLists.list(
-        params = ListParams(request.page_size, request.page_token, request.sync_token),
-        spec =
-          SyncListSpec(
-            scopeKey =
-              "audit_records|survey_id=${request.survey_id}|target_id=${request.target_id}",
-            commitTimestamp = AuditRecord::commit_timestamp,
-            id = AuditRecord::audit_id,
-            query = commitOrderQuery(AuditRecord::commit_timestamp),
-            watermark = snapshot.snapshotTimestamp,
-            accessEpoch = snapshot.accessEpochOf(caller),
-            visible = { reports.allows(it.survey_id) },
-          ),
-        records =
-          snapshot.auditRecords().filter { a ->
-            (request.survey_id.isBlank() || a.survey_id == request.survey_id) &&
-              (request.target_id.isBlank() || a.target_id == request.target_id)
-          },
-      )
-    }
-    return ListAuditRecordsResponse(
-      audit_records = page.items,
-      next_page_token = page.nextPageToken,
-      next_sync_token = page.nextSyncToken,
-    )
-  }
-
   suspend fun listMutationLogs(request: ListMutationLogsRequest): ListMutationLogsResponse {
     val caller = currentCaller()
     val page = store.read { snapshot ->

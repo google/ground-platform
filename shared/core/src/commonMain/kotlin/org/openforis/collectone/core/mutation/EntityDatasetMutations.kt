@@ -39,7 +39,6 @@ internal object EntityDatasetMutations {
     if (del.geometry_type != DataType.DATA_TYPE_UNSPECIFIED) {
       d = d.copy(geometry_type = DataType.DATA_TYPE_UNSPECIFIED)
     }
-    if (del.imported != null) d = d.copy(imported = null)
     if (del.default_style != null) d = d.copy(default_style = null)
     if (del.visible_by_default) d = d.copy(visible_by_default = false)
     return applyKeyedListDeletes(d, del)
@@ -103,7 +102,6 @@ internal object EntityDatasetMutations {
     if (up.geometry_type != DataType.DATA_TYPE_UNSPECIFIED) {
       d = d.copy(geometry_type = up.geometry_type)
     }
-    if (up.imported != null) d = d.copy(imported = up.imported)
     if (up.editor_key.isNotEmpty()) d = d.copy(editor_key = up.editor_key)
     if (up.linked_form_key.isNotEmpty()) d = d.copy(linked_form_key = up.linked_form_key)
     if (up.default_style != null) d = d.copy(default_style = up.default_style)

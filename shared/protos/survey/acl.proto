@@ -163,13 +163,10 @@ message SurveyAcl {
   // Custom informed consent notice displayed before collecting data.
   string collector_consent_text = 8;
 
-  // CARE Principles for Indigenous Data Governance (held out of the MVP).
-  reserved 9;
-  reserved "care_sovereignty_applied";
-
-  // Contributor user IDs whose submissions are automatically quarantined
-  // from consensus and export dataset aggregations for QA/QC inspection.
-  repeated string quarantined_user_ids = 10;
+  // CARE Principles for Indigenous Data Governance and contributor quarantine
+  // (held out of the MVP).
+  reserved 9, 10;
+  reserved "care_sovereignty_applied", "quarantined_user_ids";
 
   // Authoritative server commit timestamp for stateless delta synchronization.
   // For display only; compare `record_version` to tell which copy is newer.

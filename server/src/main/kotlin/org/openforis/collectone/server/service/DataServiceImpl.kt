@@ -25,18 +25,14 @@ import org.openforis.collectone.proto.data.GetEntityResponse
 import org.openforis.collectone.proto.data.GetMediaDownloadUrlRequest
 import org.openforis.collectone.proto.data.GetSubmissionRequest
 import org.openforis.collectone.proto.data.GetSubmissionResponse
-import org.openforis.collectone.proto.data.ListAuditRecordsRequest
 import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListEntitiesResponse
-import org.openforis.collectone.proto.data.ListEntityClustersRequest
-import org.openforis.collectone.proto.data.ListEntityClustersResponse
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsResponse
 import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.MutateDataResponse
 import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
-import org.openforis.collectone.proto.data.QueueFilterMode
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.currentCaller
@@ -190,9 +186,6 @@ internal class DataServiceImpl(
     if (request.include_deleted) add("include_deleted")
     if (request.bbox != null) add("bbox")
     if (request.filter.isNotEmpty()) add("filter")
-    if (request.queue_filter_mode != QueueFilterMode.QUEUE_FILTER_MODE_UNSPECIFIED) {
-      add("queue_filter_mode")
-    }
     if (request.order_by.isNotBlank()) add("order_by")
     if (request.offset != 0) add("offset")
     if (request.entity_ids.isNotEmpty()) add("entity_ids")
@@ -237,17 +230,6 @@ internal class DataServiceImpl(
       keys.addAll(entity.properties.keys)
     }
     return keys.toList()
-  }
-
-  // TODO(#2722): Implement S2-cell entity clustering (`s2_level` and `bbox` filters).
-  // The caller's access is still checked first, so a caller who can't view the survey gets the
-  // same answer as from the other entity queries.
-  override suspend fun ListEntityClusters(
-    request: ListEntityClustersRequest
-  ): ListEntityClustersResponse {
-    val caller = currentCaller()
-    store.read { r -> Access(r, caller).dataVisibility(request.survey_id) }
-    throw UnsupportedOperationException("Map feature clusters aren't available yet")
   }
 
   override suspend fun GetSubmission(request: GetSubmissionRequest): GetSubmissionResponse {
@@ -413,9 +395,6 @@ internal class DataServiceImpl(
 
   override suspend fun GetMediaDownloadUrl(request: GetMediaDownloadUrlRequest) =
     media.downloadUrl(request)
-
-  override suspend fun ListAuditRecords(request: ListAuditRecordsRequest) =
-    reports.listAuditRecords(request)
 
   override suspend fun ListMutationLogs(request: ListMutationLogsRequest) =
     reports.listMutationLogs(request)

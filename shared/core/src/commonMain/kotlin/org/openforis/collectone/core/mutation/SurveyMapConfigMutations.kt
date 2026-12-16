@@ -17,14 +17,11 @@ package org.openforis.collectone.core.mutation
 
 import org.openforis.collectone.proto.survey.LayerDef
 import org.openforis.collectone.proto.survey.MapConfig
-import org.openforis.collectone.proto.survey.OfflineTilePackageDef
 
 /** Applies the deletes and merges of a survey's map configuration. */
 internal object SurveyMapConfigMutations {
   internal fun applyMapConfigDelete(base: MapConfig, del: MapConfig): MapConfig {
     var mc = base
-    if (del.initial_center != null) mc = mc.copy(initial_center = null)
-    if (del.initial_zoom != 0.0) mc = mc.copy(initial_zoom = 0.0)
     if (del.layers.isNotEmpty()) {
       mc =
         mc.copy(
@@ -45,43 +42,17 @@ internal object SurveyMapConfigMutations {
             )
         )
     }
-    if (del.offline_tile_packages.isNotEmpty()) {
-      mc =
-        mc.copy(
-          offline_tile_packages =
-            mc.offline_tile_packages.applyKeyedDelete(
-              deleteItems = del.offline_tile_packages,
-              keyOf = { it.id },
-              isLeaf = { it == OfflineTilePackageDef(id = it.id) },
-              applyBranchDelete = { b, _ -> b },
-            )
-        )
-    }
     return mc
   }
 
   internal fun mergeMapConfig(base: MapConfig, up: MapConfig): MapConfig {
     var mc = base
-    if (up.initial_center != null) mc = mc.copy(initial_center = up.initial_center)
-    if (up.initial_zoom != 0.0) mc = mc.copy(initial_zoom = up.initial_zoom)
     if (up.layers.isNotEmpty()) {
       mc =
         mc.copy(
           layers =
             mc.layers.mergeKeyedUpsert(
               upsertItems = up.layers,
-              keyOf = { it.id },
-              mergeItem = { _, u -> u },
-              orderOf = { it.sort_order },
-            )
-        )
-    }
-    if (up.offline_tile_packages.isNotEmpty()) {
-      mc =
-        mc.copy(
-          offline_tile_packages =
-            mc.offline_tile_packages.mergeKeyedUpsert(
-              upsertItems = up.offline_tile_packages,
               keyOf = { it.id },
               mergeItem = { _, u -> u },
               orderOf = { it.sort_order },

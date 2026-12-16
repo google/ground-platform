@@ -64,7 +64,7 @@ internal class ContributorIdentities(private val seesAll: Boolean, private val c
           metadata = submission.metadata?.withoutContributorFields(),
           record =
             submission.record?.let {
-              it.copy(metadata = it.metadata?.withoutContributorFields(), audit_log = null)
+              it.copy(metadata = it.metadata?.withoutContributorFields())
             },
           raw_payload = null,
         )
@@ -167,12 +167,9 @@ private fun RecordMetadata?.withContributorFieldsOf(stored: RecordMetadata?): Re
  */
 private fun RecordInstance?.keepingHidden(stored: RecordInstance?): RecordInstance? {
   val base = this ?: RecordInstance()
-  return base
-    .copy(
-      metadata = base.metadata.withContributorFieldsOf(stored?.metadata),
-      audit_log = stored?.audit_log,
-    )
-    .takeUnless { this == null && it == RecordInstance() }
+  return base.copy(metadata = base.metadata.withContributorFieldsOf(stored?.metadata)).takeUnless {
+    this == null && it == RecordInstance()
+  }
 }
 
 /** What a caller with [role] on a survey sees of its contributor identities. */

@@ -15,12 +15,10 @@
               {
                 "name": "name-value",
                 "type": "TYPE_STRING",
-                "typeName": "type_name-value",
                 "id": "id-value",
                 "sortOrder": 7
               }
             ],
-            "typeName": "type_name-value",
             "id": "id-value",
             "sortOrder": 7
           }
@@ -30,8 +28,7 @@
         "fields-value": [
           true
         ]
-      },
-      "messageTypeName": "message_type_name-value"
+      }
     },
     "secondaryInstances": [
       {
@@ -117,15 +114,7 @@
       "subscriberId": "subscriber_id-value",
       "simSerial": "sim_serial-value",
       "phoneNumber": "phone_number-value",
-      "auditFileUri": "audit_file_uri-value",
-      "auditConfig": {
-        "enabled": true,
-        "locationMinIntervalSeconds": 7,
-        "locationMaxAgeSeconds": 7,
-        "locationPriority": "location_priority-value",
-        "trackChanges": true,
-        "trackChangesReasons": "track_changes_reasons-value"
-      }
+      "auditFileUri": "audit_file_uri-value"
     }
   },
   "view": {
@@ -208,9 +197,7 @@
             }
           ],
           "geoConfig": {
-            "accuracyThresholdMeters": 2.25,
-            "warningThresholdMeters": 2.25,
-            "allowMockAccuracy": true
+            "accuracyThresholdMeters": 2.25
           },
           "parentQuestionKey": "parent_question_key-value"
         },

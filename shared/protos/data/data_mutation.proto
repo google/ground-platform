@@ -70,7 +70,7 @@ message SubmissionMutation {
   // Structural deletion mask for `SubmissionRecord`.
   SubmissionRecord delete = 4;
 
-  // Sparse `SubmissionRecord` fields (`entity_id`, `record`, `review_status`,
+  // Sparse `SubmissionRecord` fields (`entity_id`, `record`,
   // `collector_name`, `collector_email`, `is_deleted`, etc.) to create or
   // update.
   SubmissionRecord upsert = 5;
@@ -113,15 +113,19 @@ enum ConflictResolutionStatus {
   // Field patches written against an older `base_revision` were applied
   // last-writer-wins over the newer stored revision.
   CONFLICT_RESOLUTION_STATUS_AUTO_MERGED = 2;
-  CONFLICT_RESOLUTION_STATUS_CONFLICT_RECORDED = 3;
+  reserved 3;
+  reserved "CONFLICT_RESOLUTION_STATUS_CONFLICT_RECORDED";
 }
 
 message DataMutationResult {
   oneof result {
     EntityRecord entity = 1;
     SubmissionRecord submission = 2;
-    string deleted_id = 3;
   }
+
+  // Hard-deleted record ID (held out of the MVP).
+  reserved 3;
+  reserved "deleted_id";
 
   ConflictResolutionStatus conflict_status = 4;
   google.protobuf.Timestamp commit_timestamp = 5;

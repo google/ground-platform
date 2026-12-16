@@ -72,7 +72,6 @@ internal class SpannerDataWriter(
         "SurveyAclEntries",
         "Entities",
         "Submissions",
-        "AuditRecords",
       )) {
       tx.buffer(Mutation.delete(child, prefix))
     }

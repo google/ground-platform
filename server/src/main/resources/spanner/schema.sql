@@ -22,9 +22,7 @@
 
 CREATE PROTO BUNDLE (
   openforis.collectone.v1.common.AuditInfo,
-  openforis.collectone.v1.data.AuditRecord,
   openforis.collectone.v1.data.EntityRecord,
-  openforis.collectone.v1.data.ReviewStatus,
   openforis.collectone.v1.data.SubmissionRecord,
   openforis.collectone.v1.survey.AclEntry,
   openforis.collectone.v1.survey.CachedProfile,
@@ -139,22 +137,12 @@ CREATE TABLE Submissions (
   FormId STRING(128) AS (Record.form_id) STORED,
   IsDeleted BOOL AS (Record.is_deleted) STORED,
   CreatedBy STRING(128) AS (Record.audit_info.created_by) STORED,
-  ReviewStatus openforis.collectone.v1.data.ReviewStatus AS (Record.review_status) STORED,
   CommitTs TIMESTAMP NOT NULL OPTIONS (allow_commit_timestamp = true),
   DeletedAt TIMESTAMP OPTIONS (allow_commit_timestamp = true),
 ) PRIMARY KEY (SurveyId, SubmissionId),
   INTERLEAVE IN PARENT Surveys ON DELETE CASCADE;
 
 CREATE INDEX SubmissionsDelta ON Submissions(SurveyId, CommitTs, SubmissionId), INTERLEAVE IN Surveys;
-
-CREATE TABLE AuditRecords (
-  SurveyId UUID NOT NULL,
-  CommitTs TIMESTAMP NOT NULL OPTIONS (allow_commit_timestamp = true),
-  AuditId UUID NOT NULL,
-  Record openforis.collectone.v1.data.AuditRecord NOT NULL,
-  TargetId STRING(64) AS (Record.target_id) STORED,
-) PRIMARY KEY (SurveyId, CommitTs, AuditId),
-  INTERLEAVE IN PARENT Surveys ON DELETE CASCADE;
 
 -- Replay detection: the highest applied client_seq per client and scope.
 CREATE TABLE ClientMutationWatermarks (

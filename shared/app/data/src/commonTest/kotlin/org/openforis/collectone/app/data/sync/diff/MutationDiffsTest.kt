@@ -23,7 +23,6 @@ import org.openforis.collectone.core.mutation.DataMutations
 import org.openforis.collectone.core.mutation.SurveyMutations
 import org.openforis.collectone.proto.common.Geometry
 import org.openforis.collectone.proto.data.EntityRecord
-import org.openforis.collectone.proto.data.ReviewStatus
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.forms.ControlDef
 import org.openforis.collectone.proto.forms.ControlType
@@ -197,26 +196,14 @@ class MutationDiffsTest {
     )
 
   @Test
-  fun submission_linkQuarantineAndReview_roundTrip() {
-    val edited =
-      submission.copy(
-        entity_id = "e2",
-        is_quarantined = true,
-        review_status = ReviewStatus.REVIEW_STATUS_APPROVED,
-      )
+  fun submission_linkAndTitle_roundTrip() {
+    val edited = submission.copy(entity_id = "e2", form_title = "Plot Visit")
 
     val diff = MutationDiffs.submission(submission, edited)
 
     assertFalse(diff.requiresUpsert)
     assertNull(diff.diff.delete)
-    assertEquals(
-      SubmissionRecord(
-        entity_id = "e2",
-        is_quarantined = true,
-        review_status = ReviewStatus.REVIEW_STATUS_APPROVED,
-      ),
-      diff.diff.upsert,
-    )
+    assertEquals(SubmissionRecord(entity_id = "e2", form_title = "Plot Visit"), diff.diff.upsert)
     assertEquals(
       edited,
       DataMutations.applySubmission(submission, diff.diff.delete, diff.diff.upsert),
@@ -225,31 +212,19 @@ class MutationDiffsTest {
 
   @Test
   fun submission_unlinkAndClearedFields_becomeDeletes() {
-    val reviewed =
-      submission.copy(is_quarantined = true, review_status = ReviewStatus.REVIEW_STATUS_FLAGGED)
-    val cleared =
-      reviewed.copy(
-        entity_id = "",
-        form_version = "",
-        is_quarantined = false,
-        review_status = ReviewStatus.REVIEW_STATUS_UNSPECIFIED,
-      )
+    val populated = submission.copy(form_title = "Plot Visit")
+    val cleared = populated.copy(entity_id = "", form_version = "", form_title = "")
 
-    val diff = MutationDiffs.submission(reviewed, cleared)
+    val diff = MutationDiffs.submission(populated, cleared)
 
     assertNull(diff.diff.upsert)
     assertEquals(
-      SubmissionRecord(
-        entity_id = "e1",
-        form_version = "3",
-        is_quarantined = true,
-        review_status = ReviewStatus.REVIEW_STATUS_FLAGGED,
-      ),
+      SubmissionRecord(entity_id = "e1", form_version = "3", form_title = "Plot Visit"),
       diff.diff.delete,
     )
     assertEquals(
       cleared,
-      DataMutations.applySubmission(reviewed, diff.diff.delete, diff.diff.upsert),
+      DataMutations.applySubmission(populated, diff.diff.delete, diff.diff.upsert),
     )
   }
 
@@ -287,11 +262,7 @@ class MutationDiffsTest {
       state = SurveyState.PUBLISHED,
       closed_at = ofEpochSecond(100L, 0L),
       forms = listOf(FormDef(form_id = "f1"), FormDef(form_id = "f2")),
-      map_config =
-        MapConfig(
-          initial_zoom = 5.0,
-          layers = listOf(LayerDef(id = "l1"), LayerDef(id = "l2")),
-        ),
+      map_config = MapConfig(layers = listOf(LayerDef(id = "l1"), LayerDef(id = "l2"))),
     )
 
   private fun SurveyDef.applying(mutations: List<SurveyMutation>) =
@@ -334,16 +305,6 @@ class MutationDiffsTest {
       mutations,
     )
     assertEquals(edited, survey.applying(mutations))
-  }
-
-  @Test
-  fun survey_otherMapConfigEdit_upsertsTheWholeMapConfig() {
-    val edited = survey.copy(map_config = survey.map_config!!.copy(initial_zoom = 9.0))
-
-    assertEquals(
-      listOf(SurveyMutation(upsert = SurveyDef(map_config = edited.map_config))),
-      SurveyMutationDiffs.survey(survey, edited),
-    )
   }
 
   @Test

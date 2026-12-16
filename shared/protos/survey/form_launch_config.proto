@@ -36,9 +36,9 @@ message FormLaunchConfig {
   // `FormDef.title` if unset.
   openforis.collectone.v1.forms.LabelDef cta_label = 2;
 
-  // Optional Material Symbols or vector icon identifier displayed on the CTA
-  // button (e.g., "add_location_alt", "forest").
-  string cta_icon = 3;
+  // Call-to-action button icon (held out of the MVP).
+  reserved 3;
+  reserved "cta_icon";
 
   // Optional Entity Dataset identifier (`EntityDatasetDef.id`). When set,
   // surfaces this CTA on the detail card / bottom sheet of entities in the
@@ -73,8 +73,9 @@ message FormLaunchConfig {
   // Whether collecting this form requires selecting or creating an entity.
   bool requires_entity = 11;
 
-  // Stable editor key (e.g., "f1") when authored in the Survey Editor.
-  string editor_key = 12;
+  // Editor key (held out of the MVP).
+  reserved 12;
+  reserved "editor_key";
 
   // Display order of this launch action within the survey or entity detail
   // card (0-based).

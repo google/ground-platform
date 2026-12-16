@@ -17,7 +17,6 @@ package org.openforis.collectone.core.mutation
 
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.proto.data.EntityRecord
-import org.openforis.collectone.proto.data.ReviewStatus
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordNode
@@ -128,10 +127,6 @@ public object DataMutations {
     if (delete.entity_id.isNotEmpty()) r = r.copy(entity_id = "")
     if (delete.form_version.isNotEmpty()) r = r.copy(form_version = "")
     if (delete.is_deleted) r = r.copy(is_deleted = false)
-    if (delete.is_quarantined) r = r.copy(is_quarantined = false)
-    if (delete.review_status != ReviewStatus.REVIEW_STATUS_UNSPECIFIED) {
-      r = r.copy(review_status = ReviewStatus.REVIEW_STATUS_UNSPECIFIED)
-    }
     if (delete.entity_label.isNotEmpty()) r = r.copy(entity_label = "")
     if (delete.form_title.isNotEmpty()) r = r.copy(form_title = "")
     if (delete.collector_name.isNotEmpty()) r = r.copy(collector_name = "")
@@ -179,7 +174,6 @@ public object DataMutations {
     if (del.form_id.isNotEmpty()) ri = ri.copy(form_id = "")
     if (del.form_version.isNotEmpty()) ri = ri.copy(form_version = "")
     if (del.metadata != null) ri = ri.copy(metadata = null)
-    if (del.audit_log != null) ri = ri.copy(audit_log = null)
     if (del.data_ != null) {
       ri =
         if (del.data_.fields.isEmpty()) ri.copy(data_ = null)
@@ -216,10 +210,6 @@ public object DataMutations {
     if (upsert.form_version.isNotEmpty()) r = r.copy(form_version = upsert.form_version)
     if (upsert.audit_info != null) r = r.copy(audit_info = upsert.audit_info)
     if (upsert.is_deleted) r = r.copy(is_deleted = true)
-    if (upsert.is_quarantined) r = r.copy(is_quarantined = true)
-    if (upsert.review_status != ReviewStatus.REVIEW_STATUS_UNSPECIFIED) {
-      r = r.copy(review_status = upsert.review_status)
-    }
     if (upsert.entity_label.isNotEmpty()) r = r.copy(entity_label = upsert.entity_label)
     if (upsert.form_title.isNotEmpty()) r = r.copy(form_title = upsert.form_title)
     if (upsert.collector_name.isNotEmpty()) r = r.copy(collector_name = upsert.collector_name)
@@ -273,7 +263,6 @@ public object DataMutations {
     if (up.form_id.isNotEmpty()) ri = ri.copy(form_id = up.form_id)
     if (up.form_version.isNotEmpty()) ri = ri.copy(form_version = up.form_version)
     if (up.metadata != null) ri = ri.copy(metadata = up.metadata)
-    if (up.audit_log != null) ri = ri.copy(audit_log = up.audit_log)
     if (up.data_ != null) {
       ri = ri.copy(data_ = ri.data_?.let { mergeRecordNode(it, up.data_) } ?: up.data_)
     }

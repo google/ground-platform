@@ -23,12 +23,8 @@ import org.openforis.collectone.proto.data.GetMediaDownloadUrlRequest
 import org.openforis.collectone.proto.data.GetMediaDownloadUrlResponse
 import org.openforis.collectone.proto.data.GetSubmissionRequest
 import org.openforis.collectone.proto.data.GetSubmissionResponse
-import org.openforis.collectone.proto.data.ListAuditRecordsRequest
-import org.openforis.collectone.proto.data.ListAuditRecordsResponse
 import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListEntitiesResponse
-import org.openforis.collectone.proto.data.ListEntityClustersRequest
-import org.openforis.collectone.proto.data.ListEntityClustersResponse
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.ListMutationLogsResponse
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
@@ -57,16 +53,6 @@ class RemoteDataService(private val transport: GrpcWebTransport) : DataServiceSe
       request,
       ListEntitiesRequest.ADAPTER,
       ListEntitiesResponse.ADAPTER,
-    )
-
-  override suspend fun ListEntityClusters(
-    request: ListEntityClustersRequest
-  ): ListEntityClustersResponse =
-    transport.unary(
-      "/openforis.collectone.v1.data.DataService/ListEntityClusters",
-      request,
-      ListEntityClustersRequest.ADAPTER,
-      ListEntityClustersResponse.ADAPTER,
     )
 
   override suspend fun GetSubmission(request: GetSubmissionRequest): GetSubmissionResponse =
@@ -111,16 +97,6 @@ class RemoteDataService(private val transport: GrpcWebTransport) : DataServiceSe
       request,
       GetMediaDownloadUrlRequest.ADAPTER,
       GetMediaDownloadUrlResponse.ADAPTER,
-    )
-
-  override suspend fun ListAuditRecords(
-    request: ListAuditRecordsRequest
-  ): ListAuditRecordsResponse =
-    transport.unary(
-      "/openforis.collectone.v1.data.DataService/ListAuditRecords",
-      request,
-      ListAuditRecordsRequest.ADAPTER,
-      ListAuditRecordsResponse.ADAPTER,
     )
 
   override suspend fun ListMutationLogs(

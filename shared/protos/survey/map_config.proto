@@ -26,33 +26,16 @@ option java_package = "org.openforis.collectone.proto.survey";
 // Map visualization, default viewport, and layer stack configuration for the
 // survey.
 message MapConfig {
-  // Formerly the initial center as `forms.GeoPoint`; replaced by
-  // `initial_center` (6).
-  reserved 1;
-
-  // Default initial map zoom level. An explicit value overrides the default
-  // framing.
-  double initial_zoom = 2;
+  // Formerly the initial center as `forms.GeoPoint` (1); initial viewport
+  // overrides (`initial_zoom`, `initial_center`), survey area (`survey_area`),
+  // offline tile packages (`offline_tile_packages`), and custom imagery sources
+  // (`imagery_source_ids`) are held out of the MVP.
+  reserved 1, 2, 4, 5, 6, 7;
+  reserved "initial_zoom", "survey_area", "offline_tile_packages", "initial_center", "imagery_source_ids";
 
   // Ordered stack of visual layers rendered on the survey map (bottom-to-top
   // z-order).
   repeated LayerDef layers = 3;
-
-  // Geographic extent of the survey (`survey_area`) (held out of the MVP).
-  reserved 4;
-  reserved "survey_area";
-
-  // Available offline basemap tile packages for field use. Deprecated:
-  // clients ignore it, since collectors save map areas on their devices.
-  repeated OfflineTilePackageDef offline_tile_packages = 5;
-
-  // Default initial map center in WGS 84. An explicit value overrides the
-  // default framing.
-  openforis.collectone.v1.common.Position initial_center = 6;
-
-  // Custom imagery sources offered for the survey (`imagery_source_ids`) (held out of the MVP).
-  reserved 7;
-  reserved "imagery_source_ids";
 }
 
 // Definition of a visual map layer in the survey map view.
@@ -122,55 +105,4 @@ message FormGeometrySource {
   // Field path of the geometry question within the form (e.g.,
   // "plot/boundary").
   string field_path = 2;
-}
-
-// Pre-cached vector/raster offline basemap tile package definition.
-//
-// Deprecated: clients no longer read it. Collectors now save the map areas
-// they need on their own devices; a separate server-side cleanup removes this
-// message.
-message OfflineTilePackageDef {
-  string id = 1;
-
-  // Human-readable region name chosen for the package.
-  string region_name = 2;
-
-  // Formerly the English name of the package's tile source (e.g., "Satellite
-  // Raster Tiles"); replaced by `tile_type` (8), which clients name in the
-  // user's language. Clients read rows that still carry it.
-  reserved 3;
-  reserved "tile_type_label";
-
-  // Display text for the package's zoom levels (e.g., "Zoom 10–18"), authored
-  // with the package.
-  string zoom_range_label = 4;
-
-  // Display text for the package's estimated download size (e.g., "84 MB").
-  string size_label = 5;
-
-  // Whether a new install starts with the package marked as downloaded.
-  // Mobile clients keep each device's downloaded packages in local storage and
-  // never write them back to the server.
-  bool is_downloaded = 6;
-
-  // Display order of this tile package (0-based).
-  int32 sort_order = 7;
-
-  // Kind of tiles in the package.
-  OfflineTileType tile_type = 8;
-}
-
-// Kind of tiles in an offline basemap package.
-enum OfflineTileType {
-  // Unknown kind of tiles.
-  OFFLINE_TILE_TYPE_UNSPECIFIED = 0;
-
-  // Vector tiles (e.g., contours and roads).
-  OFFLINE_TILE_TYPE_VECTOR = 1;
-
-  // Satellite raster tiles.
-  OFFLINE_TILE_TYPE_SATELLITE = 2;
-
-  // Vector tiles over satellite raster tiles.
-  OFFLINE_TILE_TYPE_HYBRID = 3;
 }

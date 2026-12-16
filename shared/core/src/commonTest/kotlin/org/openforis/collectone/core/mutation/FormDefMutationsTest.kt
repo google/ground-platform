@@ -384,7 +384,7 @@ class FormDefMutationsTest {
     val base =
       modelForm(
         ModelDef(
-          primary_instance = PrimaryInstance(message_type_name = "old.Msg"),
+          primary_instance = PrimaryInstance(record_schema = RecordSchema(name = "old_rec")),
           secondary_instances =
             listOf(
               SecondaryInstance(id = "b", uri = "old-b", sort_order = 20),
@@ -400,7 +400,7 @@ class FormDefMutationsTest {
       )
     val up =
       ModelDef(
-        primary_instance = PrimaryInstance(message_type_name = "new.Msg"),
+        primary_instance = PrimaryInstance(record_schema = RecordSchema(name = "new_rec")),
         secondary_instances =
           listOf(
             SecondaryInstance(id = "b", uri = "new-b", sort_order = 5),
@@ -417,7 +417,7 @@ class FormDefMutationsTest {
       )
 
     val model = requireNotNull(FormDefMutations.mergeForm(base, FormDef(model = up)).model)
-    assertEquals("new.Msg", model.primary_instance?.message_type_name)
+    assertEquals("new_rec", model.primary_instance?.record_schema?.name)
     assertEquals(listOf("b", "a", "c"), model.secondary_instances.map { it.id })
     assertEquals("new-b", model.secondary_instances.first().uri)
     assertEquals(listOf("act3", "act1", "act2"), model.actions.map { it.id })
@@ -532,7 +532,7 @@ class FormDefViewMutationsTest {
             media_type = "audio/*",
             intent = intent,
             actions = listOf(action),
-            geo_config = GeoConfig(warning_threshold_meters = 15.0),
+            geo_config = GeoConfig(accuracy_threshold_meters = 15.0),
             parent_question_key = "region",
           ),
       )
@@ -552,7 +552,7 @@ class FormDefViewMutationsTest {
     assertEquals("audio/*", c.media_type)
     assertEquals(intent, c.intent)
     assertEquals(listOf(action), c.actions)
-    assertEquals(15.0, c.geo_config?.warning_threshold_meters)
+    assertEquals(15.0, c.geo_config?.accuracy_threshold_meters)
     assertEquals("region", c.parent_question_key)
   }
 

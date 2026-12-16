@@ -16,7 +16,6 @@ package org.openforis.collectone.server.data
 import com.squareup.wire.Instant
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
 import org.openforis.collectone.proto.data.AppliedMutationWatermark
-import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
@@ -137,8 +136,6 @@ private constructor(
     override fun searchPublicSurveys(query: String): List<SurveyDef> =
       p.searchPublicSurveys(query).mapNotNull(::patchUneditedSeedSurvey) +
         o.searchPublicSurveys(query)
-
-    override fun auditRecords(): List<AuditRecord> = p.auditRecords() + o.auditRecords()
 
     override fun mutationLogs(): List<MutationLogRecord> = p.mutationLogs()
 

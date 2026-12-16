@@ -139,7 +139,6 @@ public object FormEngine {
         form_version = existingRecord?.form_version?.takeIf { it.isNotEmpty() } ?: formDef.version,
         metadata = metadata,
         data_ = rawNode,
-        audit_log = existingRecord?.audit_log,
       )
 
     return FormEvaluationPipeline.evaluateInternal(

@@ -4,11 +4,7 @@
     "instanceId": "uuid:1",
     "startTime": "1970-01-01T00:00:00Z",
     "endTime": "1969-12-31T23:59:59.000000500Z",
-    "today": "2026-02-03",
-    "auditConfig": {
-      "enabled": true,
-      "locationPriority": "high"
-    }
+    "today": "2026-02-03"
   },
   "data": {
     "s": "say \"hi\" \\ back\nslash\ttab ünïcødé 🌳",
@@ -127,18 +123,5 @@
     "group": {
       "x": true
     }
-  },
-  "auditLog": {
-    "events": [
-      {
-        "event": "e",
-        "startTime": "1970-01-01T00:00:10Z",
-        "location": [
-          0.0,
-          0.0
-        ]
-      },
-      {}
-    ]
   }
 }
