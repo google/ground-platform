@@ -41,9 +41,11 @@ describe('cleanOrphanMedia()', () => {
         return Promise.resolve();
       },
     }));
-    spyOn(context, 'getStorageBucket').and.returnValue({
-      getFiles: () => Promise.resolve([files]),
-    } as any);
+    const getFiles = jasmine
+      .createSpy('getFiles')
+      .and.returnValue(Promise.resolve([files]));
+    spyOn(context, 'getStorageBucket').and.returnValue({ getFiles } as any);
+    return getFiles;
   }
 
   async function createSurveys(...surveyIds: string[]) {
@@ -51,6 +53,16 @@ describe('cleanOrphanMedia()', () => {
       await mockFirestore.doc(`surveys/${id}`).set({});
     }
   }
+
+  it('lists only the media of surveys', async () => {
+    const getFiles = installFiles([]);
+
+    await cleanOrphanMediaHandler();
+
+    expect(getFiles).toHaveBeenCalledOnceWith({
+      prefix: 'user-media/surveys/',
+    });
+  });
 
   it('deletes media of deleted surveys and keeps media of live surveys', async () => {
     await createSurveys('live');
