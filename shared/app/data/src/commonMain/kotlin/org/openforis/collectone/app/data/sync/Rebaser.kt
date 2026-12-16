@@ -22,9 +22,11 @@ import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.app.data.mapper.OutboxStateMapper
 import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
+import org.openforis.collectone.app.data.mapper.ProtoRecordMapper
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.data.SyncStatus as ProtoSyncStatus
 import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 import org.openforis.collectone.proto.survey.SurveyOverview
@@ -107,7 +109,7 @@ class Rebaser(private val tx: LocalStoreTransaction) {
         val pending = pending(target, entityKey(id))
         val folded = RecordFolds.entity(tx.entityBase(surveyId, id), id, pending)
         noOps += folded.noOpMutationIds
-        folded.value?.copy(sync_status_key = syncStatusOf(pending, folded.noOpMutationIds))
+        folded.value?.copy(sync_status = syncStatusOf(pending, folded.noOpMutationIds))
           ?: EntityRecord(entity_id = id, survey_id = surveyId, is_deleted = true)
       }
     val submissionDeltas =
@@ -115,7 +117,7 @@ class Rebaser(private val tx: LocalStoreTransaction) {
         val pending = pending(target, submissionKey(id))
         val folded = RecordFolds.submission(tx.submissionBase(surveyId, id), id, pending)
         noOps += folded.noOpMutationIds
-        folded.value?.copy(sync_status_key = syncStatusOf(pending, folded.noOpMutationIds))
+        folded.value?.copy(sync_status = syncStatusOf(pending, folded.noOpMutationIds))
           ?: SubmissionRecord(submission_id = id, survey_id = surveyId, is_deleted = true)
       }
     tx.projectEntityAndSubmissionDeltas(surveyId, entityDeltas, submissionDeltas)
@@ -319,8 +321,8 @@ class Rebaser(private val tx: LocalStoreTransaction) {
    * Sync status shown for a record: failed when a mutation was rejected, uploading while any other
    * mutation is pending, and synced otherwise.
    */
-  private fun syncStatusOf(pending: List<PendingMutation>, dropped: Set<String>): String =
-    OutboxStateMapper.deriveSyncStatus(pending, dropped).name
+  private fun syncStatusOf(pending: List<PendingMutation>, dropped: Set<String>): ProtoSyncStatus =
+    ProtoRecordMapper.syncStatusToProto(OutboxStateMapper.deriveSyncStatus(pending, dropped))
 
   private fun pending(target: MutationTarget, recordKey: String): List<PendingMutation> =
     tx.outbox().filter { it.target == target && it.recordKey == recordKey }

@@ -13664,7 +13664,7 @@
             "blue": 0.19607843
           },
           "singularTypeLabel": "Land Use Observation",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "point": {
               "longitude": 36.677645967880494,
@@ -13698,7 +13698,7 @@
             "blue": 0.19607843
           },
           "singularTypeLabel": "Land Use Observation",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "point": {
               "longitude": 36.68095163000575,
@@ -13732,7 +13732,7 @@
             "blue": 0.19607843
           },
           "singularTypeLabel": "Land Use Observation",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "point": {
               "longitude": 36.682354032119505,
@@ -13766,7 +13766,7 @@
           "collectorName": "Maya Lin",
           "collectorEmail": "maya.lin@demo.collect-one.example.org",
           "targetTypeLabel": "Land Use Observation",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-09-24T08:15:00Z",
           "serverUpdatedAt": "2026-09-24T08:17:00Z",
           "location": {
@@ -13857,7 +13857,7 @@
           "collectorName": "David Kamau",
           "collectorEmail": "d.kamau@coop.example.org",
           "targetTypeLabel": "Land Use Observation",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-09-24T09:05:00Z",
           "serverUpdatedAt": "2026-09-24T09:07:00Z",
           "location": {
@@ -13948,7 +13948,7 @@
           "collectorName": "Grace Wanjiku",
           "collectorEmail": "g.wanjiku@coop.example.org",
           "targetTypeLabel": "Land Use Observation",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-09-24T09:42:00Z",
           "serverUpdatedAt": "2026-09-24T09:44:00Z",
           "location": {
@@ -15417,7 +15417,7 @@
             "blue": 0.1254902
           },
           "singularTypeLabel": "Permanent Forest Sample Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "polygon": {
               "rings": [
@@ -15496,7 +15496,7 @@
             "blue": 0.1254902
           },
           "singularTypeLabel": "Permanent Forest Sample Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "polygon": {
               "rings": [
@@ -15575,7 +15575,7 @@
             "blue": 0.1254902
           },
           "singularTypeLabel": "Permanent Forest Sample Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "polygon": {
               "rings": [
@@ -15654,7 +15654,7 @@
             "blue": 0.1254902
           },
           "singularTypeLabel": "Permanent Forest Sample Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "polygon": {
               "rings": [
@@ -15733,7 +15733,7 @@
             "blue": 0.1254902
           },
           "singularTypeLabel": "Permanent Forest Sample Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "polygon": {
               "rings": [
@@ -15812,7 +15812,7 @@
           "collectorName": "Maya Lin",
           "collectorEmail": "maya.lin@demo.collect-one.example.org",
           "targetTypeLabel": "Sample Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-09-23T09:20:00Z",
           "serverUpdatedAt": "2026-09-23T09:22:00Z",
           "location": {
@@ -15928,7 +15928,7 @@
           "collectorName": "Samuel Kariuki",
           "collectorEmail": "s.kariuki@coop.example.org",
           "targetTypeLabel": "Sample Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-09-23T11:05:00Z",
           "serverUpdatedAt": "2026-09-23T11:07:00Z",
           "location": {
@@ -16034,7 +16034,7 @@
           "collectorName": "Maya Lin",
           "collectorEmail": "maya.lin@demo.collect-one.example.org",
           "targetTypeLabel": "Sample Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-09-24T07:50:00Z",
           "serverUpdatedAt": "2026-09-24T07:52:00Z",
           "location": {
@@ -17250,7 +17250,7 @@
             "blue": 0.08235294
           },
           "singularTypeLabel": "Commodity Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "polygon": {
               "rings": [
@@ -17329,7 +17329,7 @@
             "blue": 0.08235294
           },
           "singularTypeLabel": "Commodity Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "polygon": {
               "rings": [
@@ -17405,7 +17405,7 @@
             "blue": 0.08235294
           },
           "singularTypeLabel": "Commodity Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "polygon": {
               "rings": [
@@ -17478,7 +17478,7 @@
           "collectorName": "Maya Lin",
           "collectorEmail": "maya.lin@demo.collect-one.example.org",
           "targetTypeLabel": "Commodity Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-09-24T08:30:00Z",
           "serverUpdatedAt": "2026-09-24T08:32:00Z",
           "location": {
@@ -17584,7 +17584,7 @@
           "collectorName": "Samuel Kariuki",
           "collectorEmail": "s.kariuki@coop.example.org",
           "targetTypeLabel": "Commodity Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-09-24T09:25:00Z",
           "serverUpdatedAt": "2026-09-24T09:27:00Z",
           "location": {
@@ -17685,7 +17685,7 @@
           "collectorName": "David Kamau",
           "collectorEmail": "d.kamau@coop.example.org",
           "targetTypeLabel": "Commodity Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-09-24T10:12:00Z",
           "serverUpdatedAt": "2026-09-24T10:14:00Z",
           "location": {
@@ -19323,7 +19323,7 @@
             "blue": 0.6039216
           },
           "singularTypeLabel": "Preloaded Past Household Individual",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "point": {
               "longitude": 34.748150027613725,
@@ -19379,7 +19379,7 @@
             "blue": 0.6039216
           },
           "singularTypeLabel": "Preloaded Past Household Individual",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "point": {
               "longitude": 34.74875001865792,
@@ -19435,7 +19435,7 @@
             "blue": 0.6039216
           },
           "singularTypeLabel": "Preloaded Past Household Individual",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "point": {
               "longitude": 34.75124998134208,
@@ -19491,7 +19491,7 @@
             "blue": 0.6039216
           },
           "singularTypeLabel": "Preloaded Past Household Individual",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "point": {
               "longitude": 34.747450038062155,
@@ -19547,7 +19547,7 @@
             "blue": 0.6039216
           },
           "singularTypeLabel": "Preloaded Past Household Individual",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "point": {
               "longitude": 34.752549961937845,
@@ -19603,7 +19603,7 @@
             "blue": 0.6039216
           },
           "singularTypeLabel": "Preloaded Past Household Individual",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "point": {
               "longitude": 34.75184997238628,
@@ -19661,7 +19661,7 @@
           "collectorName": "Grace Wanjiku",
           "collectorEmail": "g.wanjiku@coop.example.org",
           "targetTypeLabel": "Past Individual",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-09-23T14:10:00Z",
           "serverUpdatedAt": "2026-09-23T14:12:00Z",
           "location": {
@@ -19763,7 +19763,7 @@
           "collectorName": "Grace Wanjiku",
           "collectorEmail": "g.wanjiku@coop.example.org",
           "targetTypeLabel": "Past Individual",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-09-23T14:28:00Z",
           "serverUpdatedAt": "2026-09-23T14:30:00Z",
           "location": {
@@ -19804,7 +19804,7 @@
           "collectorName": "Maya Lin",
           "collectorEmail": "maya.lin@demo.collect-one.example.org",
           "targetTypeLabel": "Past Individual",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-09-23T15:40:00Z",
           "serverUpdatedAt": "2026-09-23T15:42:00Z",
           "location": {
@@ -19896,7 +19896,7 @@
           "collectorName": "Maya Lin",
           "collectorEmail": "maya.lin@demo.collect-one.example.org",
           "targetTypeLabel": "Past Individual",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-09-24T08:10:00Z",
           "serverUpdatedAt": "2026-09-24T08:12:00Z",
           "location": {
@@ -27594,7 +27594,7 @@
             "blue": 0.19607843
           },
           "singularTypeLabel": "Coffee Parcel",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "polygon": {
               "rings": [
@@ -27688,7 +27688,7 @@
             "blue": 0.7529412
           },
           "singularTypeLabel": "Shade Tree Monitoring Plot",
-          "syncStatusKey": "UPLOADING",
+          "syncStatus": "SYNC_STATUS_UPLOADING",
           "geometry": {
             "lineString": {
               "positions": [
@@ -27754,7 +27754,7 @@
             "blue": 0.19607843
           },
           "singularTypeLabel": "Coffee Parcel",
-          "syncStatusKey": "UPLOADING",
+          "syncStatus": "SYNC_STATUS_UPLOADING",
           "geometry": {
             "polygon": {
               "rings": [
@@ -27848,7 +27848,7 @@
             "blue": 0.19607843
           },
           "singularTypeLabel": "Coffee Parcel",
-          "syncStatusKey": "FAILED",
+          "syncStatus": "SYNC_STATUS_FAILED",
           "geometry": {
             "polygon": {
               "rings": [
@@ -27941,7 +27941,7 @@
             "green": 0.42352942
           },
           "singularTypeLabel": "Cooperative Washing Station",
-          "syncStatusKey": "FAILED",
+          "syncStatus": "SYNC_STATUS_FAILED",
           "geometry": {
             "point": {
               "longitude": 36.9518,
@@ -27993,7 +27993,7 @@
           "collectorName": "Maya Lin",
           "collectorEmail": "maya.lin@collect-one.example.org",
           "targetTypeLabel": "Coffee Parcel",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-09-18T10:14:00Z",
           "serverUpdatedAt": "2026-09-18T10:16:00Z",
           "fieldEntries": [
@@ -28096,7 +28096,7 @@
           "collectorName": "Maya Lin",
           "collectorEmail": "maya.lin@collect-one.example.org",
           "targetTypeLabel": "Shade Tree Monitoring Plot",
-          "syncStatusKey": "UPLOADING",
+          "syncStatus": "SYNC_STATUS_UPLOADING",
           "clientUpdatedAt": "2026-09-19T08:45:00Z",
           "serverUpdatedAt": "2026-09-19T08:47:00Z",
           "fieldEntries": [
@@ -28194,7 +28194,7 @@
           "collectorName": "Samuel Kariuki",
           "collectorEmail": "s.kariuki@forestry.example.org",
           "targetTypeLabel": "Shade Tree Monitoring Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-06-14T14:20:00Z",
           "serverUpdatedAt": "2026-06-14T14:22:00Z",
           "fieldEntries": [
@@ -28231,7 +28231,7 @@
           "collectorName": "Grace Wanjiku",
           "collectorEmail": "g.wanjiku@forestry.example.org",
           "targetTypeLabel": "Shade Tree Monitoring Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-03-08T11:05:00Z",
           "serverUpdatedAt": "2026-03-08T11:07:00Z",
           "fieldEntries": [
@@ -28263,7 +28263,7 @@
           "collectorName": "Samuel Kariuki",
           "collectorEmail": "s.kariuki@forestry.example.org",
           "targetTypeLabel": "Coffee Parcel",
-          "syncStatusKey": "UPLOADING",
+          "syncStatus": "SYNC_STATUS_UPLOADING",
           "clientUpdatedAt": "2026-09-17T16:02:00Z",
           "serverUpdatedAt": "2026-09-17T16:04:00Z",
           "fieldEntries": [
@@ -28356,7 +28356,7 @@
           "collectorName": "Maya Lin",
           "collectorEmail": "maya.lin@collect-one.example.org",
           "targetTypeLabel": "Cooperative Washing Station",
-          "syncStatusKey": "FAILED",
+          "syncStatus": "SYNC_STATUS_FAILED",
           "clientUpdatedAt": "2026-09-18T17:30:00Z",
           "serverUpdatedAt": "2026-09-18T17:32:00Z",
           "fieldEntries": [
@@ -28444,7 +28444,7 @@
           "collectorName": "Grace Wanjiku",
           "collectorEmail": "g.wanjiku@forestry.example.org",
           "targetTypeLabel": "Cooperative Washing Station",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-08-22T09:50:00Z",
           "serverUpdatedAt": "2026-08-22T09:52:00Z",
           "fieldEntries": [
@@ -28473,7 +28473,7 @@
           "formTitle": "Opportunistic Berry Borer & Rust Sighting",
           "collectorName": "Maya Lin",
           "collectorEmail": "maya.lin@collect-one.example.org",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-09-19T11:20:00Z",
           "serverUpdatedAt": "2026-09-19T11:22:00Z",
           "location": {
@@ -28571,7 +28571,7 @@
           "formTitle": "Opportunistic Berry Borer & Rust Sighting",
           "collectorName": "Samuel Kariuki",
           "collectorEmail": "s.kariuki@forestry.example.org",
-          "syncStatusKey": "UPLOADING",
+          "syncStatus": "SYNC_STATUS_UPLOADING",
           "clientUpdatedAt": "2026-09-18T15:05:00Z",
           "serverUpdatedAt": "2026-09-18T15:07:00Z",
           "location": {
@@ -32999,7 +32999,7 @@
             "blue": 0.48235294
           },
           "singularTypeLabel": "Satellite Interpretation Sample Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "polygon": {
               "rings": [
@@ -33092,7 +33092,7 @@
             "blue": 0.48235294
           },
           "singularTypeLabel": "Satellite Interpretation Sample Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "polygon": {
               "rings": [
@@ -33185,7 +33185,7 @@
             "blue": 0.48235294
           },
           "singularTypeLabel": "Satellite Interpretation Sample Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "polygon": {
               "rings": [
@@ -33278,7 +33278,7 @@
             "blue": 0.48235294
           },
           "singularTypeLabel": "Satellite Interpretation Sample Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "polygon": {
               "rings": [
@@ -33350,7 +33350,7 @@
             "blue": 0.48235294
           },
           "singularTypeLabel": "Satellite Interpretation Sample Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "polygon": {
               "rings": [
@@ -33423,7 +33423,7 @@
           "collectorName": "Maya Lin",
           "collectorEmail": "maya.lin@collect-one.example.org",
           "targetTypeLabel": "Satellite Interpretation Sample Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-09-24T07:20:00Z",
           "serverUpdatedAt": "2026-09-24T07:21:00Z",
           "location": {
@@ -33484,7 +33484,7 @@
           "collectorName": "Maya Lin",
           "collectorEmail": "maya.lin@collect-one.example.org",
           "targetTypeLabel": "Satellite Interpretation Sample Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-09-24T07:45:00Z",
           "serverUpdatedAt": "2026-09-24T07:46:00Z",
           "location": {
@@ -33545,7 +33545,7 @@
           "collectorName": "Maya Lin",
           "collectorEmail": "maya.lin@collect-one.example.org",
           "targetTypeLabel": "Satellite Interpretation Sample Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-09-24T08:10:00Z",
           "serverUpdatedAt": "2026-09-24T08:11:00Z",
           "location": {
@@ -40376,7 +40376,7 @@
             "blue": 0.19607843
           },
           "singularTypeLabel": "Coffee Parcel",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "geometry": {
             "polygon": {
               "rings": [
@@ -40470,7 +40470,7 @@
             "blue": 0.7529412
           },
           "singularTypeLabel": "Shade Tree Monitoring Plot",
-          "syncStatusKey": "UPLOADING",
+          "syncStatus": "SYNC_STATUS_UPLOADING",
           "geometry": {
             "lineString": {
               "positions": [
@@ -40536,7 +40536,7 @@
             "blue": 0.19607843
           },
           "singularTypeLabel": "Coffee Parcel",
-          "syncStatusKey": "UPLOADING",
+          "syncStatus": "SYNC_STATUS_UPLOADING",
           "geometry": {
             "polygon": {
               "rings": [
@@ -40630,7 +40630,7 @@
             "blue": 0.19607843
           },
           "singularTypeLabel": "Coffee Parcel",
-          "syncStatusKey": "FAILED",
+          "syncStatus": "SYNC_STATUS_FAILED",
           "geometry": {
             "polygon": {
               "rings": [
@@ -40723,7 +40723,7 @@
             "green": 0.42352942
           },
           "singularTypeLabel": "Cooperative Washing Station",
-          "syncStatusKey": "FAILED",
+          "syncStatus": "SYNC_STATUS_FAILED",
           "geometry": {
             "point": {
               "longitude": 106.33871792027695,
@@ -40775,7 +40775,7 @@
           "collectorName": "Maya Lin",
           "collectorEmail": "maya.lin@collect-one.example.org",
           "targetTypeLabel": "Coffee Parcel",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-09-18T10:14:00Z",
           "serverUpdatedAt": "2026-09-18T10:16:00Z",
           "fieldEntries": [
@@ -40878,7 +40878,7 @@
           "collectorName": "Maya Lin",
           "collectorEmail": "maya.lin@collect-one.example.org",
           "targetTypeLabel": "Shade Tree Monitoring Plot",
-          "syncStatusKey": "UPLOADING",
+          "syncStatus": "SYNC_STATUS_UPLOADING",
           "clientUpdatedAt": "2026-09-19T08:45:00Z",
           "serverUpdatedAt": "2026-09-19T08:47:00Z",
           "fieldEntries": [
@@ -40976,7 +40976,7 @@
           "collectorName": "Samuel Kariuki",
           "collectorEmail": "s.kariuki@forestry.example.org",
           "targetTypeLabel": "Shade Tree Monitoring Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-06-14T14:20:00Z",
           "serverUpdatedAt": "2026-06-14T14:22:00Z",
           "fieldEntries": [
@@ -41013,7 +41013,7 @@
           "collectorName": "Grace Wanjiku",
           "collectorEmail": "g.wanjiku@forestry.example.org",
           "targetTypeLabel": "Shade Tree Monitoring Plot",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-03-08T11:05:00Z",
           "serverUpdatedAt": "2026-03-08T11:07:00Z",
           "fieldEntries": [
@@ -41045,7 +41045,7 @@
           "collectorName": "Samuel Kariuki",
           "collectorEmail": "s.kariuki@forestry.example.org",
           "targetTypeLabel": "Coffee Parcel",
-          "syncStatusKey": "UPLOADING",
+          "syncStatus": "SYNC_STATUS_UPLOADING",
           "clientUpdatedAt": "2026-09-17T16:02:00Z",
           "serverUpdatedAt": "2026-09-17T16:04:00Z",
           "fieldEntries": [
@@ -41138,7 +41138,7 @@
           "collectorName": "Maya Lin",
           "collectorEmail": "maya.lin@collect-one.example.org",
           "targetTypeLabel": "Cooperative Washing Station",
-          "syncStatusKey": "FAILED",
+          "syncStatus": "SYNC_STATUS_FAILED",
           "clientUpdatedAt": "2026-09-18T17:30:00Z",
           "serverUpdatedAt": "2026-09-18T17:32:00Z",
           "fieldEntries": [
@@ -41226,7 +41226,7 @@
           "collectorName": "Grace Wanjiku",
           "collectorEmail": "g.wanjiku@forestry.example.org",
           "targetTypeLabel": "Cooperative Washing Station",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-08-22T09:50:00Z",
           "serverUpdatedAt": "2026-08-22T09:52:00Z",
           "fieldEntries": [
@@ -41255,7 +41255,7 @@
           "formTitle": "Opportunistic Berry Borer & Rust Sighting",
           "collectorName": "Maya Lin",
           "collectorEmail": "maya.lin@collect-one.example.org",
-          "syncStatusKey": "SYNCED",
+          "syncStatus": "SYNC_STATUS_SYNCED",
           "clientUpdatedAt": "2026-09-19T11:20:00Z",
           "serverUpdatedAt": "2026-09-19T11:22:00Z",
           "location": {
@@ -41353,7 +41353,7 @@
           "formTitle": "Opportunistic Berry Borer & Rust Sighting",
           "collectorName": "Samuel Kariuki",
           "collectorEmail": "s.kariuki@forestry.example.org",
-          "syncStatusKey": "UPLOADING",
+          "syncStatus": "SYNC_STATUS_UPLOADING",
           "clientUpdatedAt": "2026-09-18T15:05:00Z",
           "serverUpdatedAt": "2026-09-18T15:07:00Z",
           "location": {

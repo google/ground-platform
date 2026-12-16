@@ -33,6 +33,7 @@ import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
 import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.SyncStatus as ProtoSyncStatus
 import org.openforis.collectone.proto.forms.GeoPoint
 
 class ProtoRecordMapperRoundTripTest {
@@ -263,6 +264,30 @@ class ProtoRecordMapperRoundTripTest {
     assertEquals(
       460,
       ProtoRecordMapper.entityFromProto(proto, emptyList(), isGenerated = false).perimeterMeters,
+    )
+  }
+
+  @Test
+  fun syncStatus_roundTrips() {
+    for (status in SyncStatus.entries) {
+      val proto = ProtoRecordMapper.syncStatusToProto(status)
+
+      assertEquals(status, ProtoRecordMapper.syncStatusFromProto(proto))
+    }
+  }
+
+  @Test
+  fun syncStatus_unspecified_readsAsSynced() {
+    val proto = EntityRecord(entity_id = "plot-7")
+
+    assertEquals(ProtoSyncStatus.SYNC_STATUS_UNSPECIFIED, proto.sync_status)
+    assertEquals(
+      SyncStatus.SYNCED,
+      ProtoRecordMapper.entityFromProto(proto, emptyList(), isGenerated = false).syncStatus,
+    )
+    assertEquals(
+      SyncStatus.SYNCED,
+      ProtoRecordMapper.syncStatusFromProto(ProtoSyncStatus.SYNC_STATUS_UNSPECIFIED),
     )
   }
 

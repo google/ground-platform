@@ -44,6 +44,7 @@ import org.openforis.collectone.core.forms.media.MediaAttachment
 import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.SyncStatus as ProtoSyncStatus
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.userdata.ClientSyncState
 
@@ -265,7 +266,7 @@ class SyncStatePersistenceTest {
             survey_id = "s1",
             label = "Server",
             revision = 1,
-            sync_status_key = "UPLOADING",
+            sync_status = ProtoSyncStatus.SYNC_STATUS_UPLOADING,
           ),
         )
         OutboxRecorder()
@@ -292,7 +293,7 @@ class SyncStatePersistenceTest {
     runBlocking {
       after.transaction {
         assertTrue(outbox().isEmpty())
-        assertEquals("SYNCED", entityBase("s1", "e1")?.sync_status_key)
+        assertEquals(ProtoSyncStatus.SYNC_STATUS_SYNCED, entityBase("s1", "e1")?.sync_status)
         assertEquals(SyncStatus.SYNCED, entity("s1", "e1")?.syncStatus)
       }
     }

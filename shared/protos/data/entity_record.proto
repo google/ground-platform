@@ -26,6 +26,21 @@ import "shared/protos/forms/types.proto";
 
 option java_package = "org.openforis.collectone.proto.data";
 
+// Whether a record's latest local change has reached the server.
+enum SyncStatus {
+  // No status was recorded; read as synced.
+  SYNC_STATUS_UNSPECIFIED = 0;
+
+  // The server holds the record's latest change.
+  SYNC_STATUS_SYNCED = 1;
+
+  // A local change is waiting to be uploaded or is being uploaded.
+  SYNC_STATUS_UPLOADING = 2;
+
+  // The server rejected the record's latest change.
+  SYNC_STATUS_FAILED = 3;
+}
+
 // Active 5-minute plot lease acquired by a desk interpreter in the Web Console.
 message PlotLock {
   string entity_id = 1;
@@ -158,8 +173,8 @@ message EntityRecord {
   // English fallback "Location", which clients read as empty.
   string singular_type_label = 28;
 
-  // Synchronization status key (`"SYNCED"`, `"UPLOADING"`, `"FAILED"`).
-  string sync_status_key = 29;
+  // Synchronization status of the record.
+  SyncStatus sync_status = 29;
 
   // Spatial geometry of this geospatial entity (if type is GEOSPATIAL), in the
   // canonical GeoJSON form (`docs/technical/model/data/05-geometry.md`). Unset

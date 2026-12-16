@@ -112,7 +112,8 @@ package convention with a 1:1 subpackage mapping.
         tile URLs.
 -   **[`data/`](data/)** (`openforis.collectone.v1.data`):
     -   `entity_record.proto`: Persistent, versioned geospatial/tabular entity
-        records (`EntityRecord`).
+        records (`EntityRecord`), and the `SyncStatus` of entity and submission
+        records.
     -   `submission_record.proto`: Finalized survey submission transactions
         (`SubmissionRecord`).
     -   `audit_record.proto`: Append-only resource mutation audit logs

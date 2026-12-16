@@ -178,7 +178,7 @@ Each record's canonical proto is stored in a typed column (for example,
   in `OrganizationMembers` and `SurveyAclEntries`. Legacy presentation-only
   fields (`coordinates_label`, `normalized_x`, `normalized_y`) were removed
   (`reserved`) from `EntityRecord` altogether. Other fields (`color`,
-  `singular_type_label`, `target_type_label`, `sync_status_key`,
+  `singular_type_label`, `target_type_label`, `sync_status`,
   `area_hectares`) are currently stored as written rather than stripped.
 
 ### Interleaving Roots

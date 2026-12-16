@@ -37,7 +37,7 @@ package org.openforis.collectone.core.mutation
  *    - Keyed repeated entity lists upsert by ID (recursively merging existing items and appending
  *      new ones) and sort by `sort_order` when `sort_order` is used.
  *
- * Server bookkeeping (`revision`, `version`, `record_version`, `commit_timestamp`, `sync_status_key`)
+ * Server bookkeeping (`revision`, `version`, `record_version`, `commit_timestamp`, `sync_status`)
  * is left to the caller.
  */
 
