@@ -158,10 +158,10 @@ class ProtoFormsBoundaryTest {
       )
 
     /**
-     * `google.protobuf.Any` extension payloads; require a type registry and are not emitted to
-     * XForms XML (matches `ProtoFieldCoverageTest.FORM_CODEC_GAPS`).
+     * `google.protobuf.Struct` extension data: ProtoJSON and textproto read and write it, but it
+     * has no XForms XML form and is not emitted there.
      */
-    val ANY_EXTENSIONS =
+    val STRUCT_EXTENSIONS =
       setOf(
         "ControlDef.custom_extensions",
         "FieldBinding.custom_extensions",
@@ -189,6 +189,7 @@ class ProtoFormsBoundaryTest {
         "AuditEvent.old_value",
         "AuditEvent.start_time",
         "AuditLog.events",
+        "ModelDef.audit_config",
         "RecordInstance.audit_log",
         "RecordMetadata.audit_config",
       )
@@ -209,7 +210,7 @@ class ProtoFormsBoundaryTest {
 
     val EXCLUDED_FIELDS =
       SPARSE_MUTATION_ORDERING +
-        ANY_EXTENSIONS +
+        STRUCT_EXTENSIONS +
         AUDIT_LOG_TELEMETRY +
         COMPILED_SCHEMA_METADATA +
         CASCADE_AND_CHOICE_METADATA +

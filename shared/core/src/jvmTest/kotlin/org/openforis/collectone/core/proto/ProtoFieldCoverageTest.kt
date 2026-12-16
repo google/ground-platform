@@ -81,10 +81,7 @@ class ProtoFieldCoverageTest {
 
   @Test
   fun libraryBundle_survivesLibraryTextProto() =
-    assertRoundTrips(
-      LibraryBundle::class.java,
-      FORM_CODEC_GAPS + LIBRARY_CODEC_GAPS,
-    ) {
+    assertRoundTrips(LibraryBundle::class.java, LIBRARY_CODEC_GAPS) {
       LibraryTextProtoSerializer.deserializeBundle(LibraryTextProtoSerializer.serializeBundle(it))
     }
 
