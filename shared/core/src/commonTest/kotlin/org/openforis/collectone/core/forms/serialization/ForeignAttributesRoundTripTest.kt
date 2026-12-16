@@ -296,7 +296,7 @@ class ForeignAttributesRoundTripTest {
               listOf(
                 FieldBinding(
                   field_path = "commodity",
-                  type = DataType.TYPE_STRING,
+                  type = DataType.DATA_TYPE_STRING,
                   foreign_attributes =
                     listOf(
                       // No prefix: one is generated.
@@ -331,7 +331,7 @@ class ForeignAttributesRoundTripTest {
   private val conceptBinding =
     FieldBinding(
       field_path = "commodity",
-      type = DataType.TYPE_SELECT_ONE,
+      type = DataType.DATA_TYPE_SELECT_ONE,
       required_expression = "true()",
       foreign_attributes =
         listOf(

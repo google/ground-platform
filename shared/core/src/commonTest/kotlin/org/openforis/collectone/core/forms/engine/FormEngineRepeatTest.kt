@@ -122,16 +122,16 @@ class FormEngineRepeatTest {
                   name = "data",
                   fields =
                     listOf(
-                      FieldDefinition(name = "base_age", type = DataType.TYPE_INT32),
-                      FieldDefinition(name = "hh_size", type = DataType.TYPE_INT32),
+                      FieldDefinition(name = "base_age", type = DataType.DATA_TYPE_INT32),
+                      FieldDefinition(name = "hh_size", type = DataType.DATA_TYPE_INT32),
                       FieldDefinition(
                         name = "person",
-                        type = DataType.TYPE_MESSAGE,
+                        type = DataType.DATA_TYPE_MESSAGE,
                         is_repeated = true,
                         fields =
                           listOf(
-                            FieldDefinition(name = "age", type = DataType.TYPE_INT32),
-                            FieldDefinition(name = "label_idx", type = DataType.TYPE_INT32),
+                            FieldDefinition(name = "age", type = DataType.DATA_TYPE_INT32),
+                            FieldDefinition(name = "label_idx", type = DataType.DATA_TYPE_INT32),
                           ),
                       ),
                     ),
@@ -144,11 +144,11 @@ class FormEngineRepeatTest {
             ),
           bindings =
             listOf(
-              FieldBinding(field_path = "base_age", type = DataType.TYPE_INT32),
-              FieldBinding(field_path = "hh_size", type = DataType.TYPE_INT32),
+              FieldBinding(field_path = "base_age", type = DataType.DATA_TYPE_INT32),
+              FieldBinding(field_path = "hh_size", type = DataType.DATA_TYPE_INT32),
               FieldBinding(
                 field_path = "person/label_idx",
-                type = DataType.TYPE_INT32,
+                type = DataType.DATA_TYPE_INT32,
                 calculate_expression = "position(..)",
               ),
             ),
@@ -264,15 +264,17 @@ class FormEngineRepeatTest {
                   name = "data",
                   fields =
                     listOf(
-                      FieldDefinition(name = "count", type = DataType.TYPE_INT32),
-                      FieldDefinition(name = "prev_item", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "bg_gps", type = DataType.TYPE_GEOPOINT),
+                      FieldDefinition(name = "count", type = DataType.DATA_TYPE_INT32),
+                      FieldDefinition(name = "prev_item", type = DataType.DATA_TYPE_STRING),
+                      FieldDefinition(name = "bg_gps", type = DataType.DATA_TYPE_GEOPOINT),
                       FieldDefinition(
                         name = "rep",
-                        type = DataType.TYPE_MESSAGE,
+                        type = DataType.DATA_TYPE_MESSAGE,
                         is_repeated = true,
                         fields =
-                          listOf(FieldDefinition(name = "seq_num", type = DataType.TYPE_INT32)),
+                          listOf(
+                            FieldDefinition(name = "seq_num", type = DataType.DATA_TYPE_INT32)
+                          ),
                       ),
                     ),
                 ),
@@ -294,14 +296,14 @@ class FormEngineRepeatTest {
             ),
           bindings =
             listOf(
-              FieldBinding(field_path = "count", type = DataType.TYPE_INT32),
+              FieldBinding(field_path = "count", type = DataType.DATA_TYPE_INT32),
               FieldBinding(
                 field_path = "prev_item",
-                type = DataType.TYPE_STRING,
+                type = DataType.DATA_TYPE_STRING,
                 calculate_expression = "instance('last-saved')/data/item",
               ),
-              FieldBinding(field_path = "bg_gps", type = DataType.TYPE_GEOPOINT),
-              FieldBinding(field_path = "rep/seq_num", type = DataType.TYPE_INT32),
+              FieldBinding(field_path = "bg_gps", type = DataType.DATA_TYPE_GEOPOINT),
+              FieldBinding(field_path = "rep/seq_num", type = DataType.DATA_TYPE_INT32),
             ),
           actions =
             listOf(

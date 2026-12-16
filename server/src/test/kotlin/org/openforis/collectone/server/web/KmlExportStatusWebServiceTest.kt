@@ -167,7 +167,7 @@ class KmlExportStatusWebServiceTest {
                         type = EntityType.GEOSPATIAL,
                         key_property = "plot_id",
                         label_property = "plot_id",
-                        geometry_type = DataType.TYPE_GEOPOINT,
+                        geometry_type = DataType.DATA_TYPE_GEOPOINT,
                       )
                     ),
                 ),

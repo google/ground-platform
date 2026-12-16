@@ -39,26 +39,27 @@ internal object XFormsLiteralParser {
   @Suppress("CyclomaticComplexMethod")
   internal fun parseTypedLiteral(text: String, dataType: DataType): TypedValue =
     when (dataType) {
-      DataType.TYPE_INT32 -> TypedValue(int32_value = text.toIntOrNull() ?: 0)
-      DataType.TYPE_INT64 -> TypedValue(int64_value = text.toLongOrNull() ?: 0L)
-      DataType.TYPE_DOUBLE -> TypedValue(double_value = text.toDoubleOrNull() ?: 0.0)
-      DataType.TYPE_BOOLEAN -> TypedValue(bool_value = text.lowercase() == "true" || text == "1")
-      DataType.TYPE_DATE ->
+      DataType.DATA_TYPE_INT32 -> TypedValue(int32_value = text.toIntOrNull() ?: 0)
+      DataType.DATA_TYPE_INT64 -> TypedValue(int64_value = text.toLongOrNull() ?: 0L)
+      DataType.DATA_TYPE_DOUBLE -> TypedValue(double_value = text.toDoubleOrNull() ?: 0.0)
+      DataType.DATA_TYPE_BOOLEAN ->
+        TypedValue(bool_value = text.lowercase() == "true" || text == "1")
+      DataType.DATA_TYPE_DATE ->
         parseDateLiteral(text)?.let { TypedValue(date_value = it) }
           ?: TypedValue(string_value = text)
-      DataType.TYPE_TIME ->
+      DataType.DATA_TYPE_TIME ->
         parseTimeLiteral(text)?.let { TypedValue(time_value = it) }
           ?: TypedValue(string_value = text)
-      DataType.TYPE_DATETIME ->
+      DataType.DATA_TYPE_DATETIME ->
         parseTimestampLiteral(text)?.let { TypedValue(timestamp_value = it) }
           ?: TypedValue(string_value = text)
-      DataType.TYPE_GEOPOINT ->
+      DataType.DATA_TYPE_GEOPOINT ->
         parseGeoPointString(text)?.let { TypedValue(geopoint_value = it) }
           ?: TypedValue(string_value = text)
-      DataType.TYPE_GEOTRACE ->
+      DataType.DATA_TYPE_GEOTRACE ->
         parseGeoTraceString(text)?.let { TypedValue(geotrace_value = it) }
           ?: TypedValue(string_value = text)
-      DataType.TYPE_GEOSHAPE ->
+      DataType.DATA_TYPE_GEOSHAPE ->
         parseGeoShapeString(text)?.let { TypedValue(geoshape_value = it) }
           ?: TypedValue(string_value = text)
       else -> TypedValue(string_value = text)

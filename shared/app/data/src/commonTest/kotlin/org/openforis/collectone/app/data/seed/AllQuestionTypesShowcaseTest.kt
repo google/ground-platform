@@ -111,19 +111,19 @@ class AllQuestionTypesShowcaseTest {
     val dataTypes = bindings.map { it.type }.toSet()
     val expectedTypes =
       setOf(
-        DataType.TYPE_STRING,
-        DataType.TYPE_INT32,
-        DataType.TYPE_DOUBLE,
-        DataType.TYPE_BOOLEAN,
-        DataType.TYPE_DATE,
-        DataType.TYPE_TIME,
-        DataType.TYPE_DATETIME,
-        DataType.TYPE_SELECT_ONE,
-        DataType.TYPE_SELECT_MULTIPLE,
-        DataType.TYPE_GEOPOINT,
-        DataType.TYPE_GEOTRACE,
-        DataType.TYPE_GEOSHAPE,
-        DataType.TYPE_BINARY,
+        DataType.DATA_TYPE_STRING,
+        DataType.DATA_TYPE_INT32,
+        DataType.DATA_TYPE_DOUBLE,
+        DataType.DATA_TYPE_BOOLEAN,
+        DataType.DATA_TYPE_DATE,
+        DataType.DATA_TYPE_TIME,
+        DataType.DATA_TYPE_DATETIME,
+        DataType.DATA_TYPE_SELECT_ONE,
+        DataType.DATA_TYPE_SELECT_MULTIPLE,
+        DataType.DATA_TYPE_GEOPOINT,
+        DataType.DATA_TYPE_GEOTRACE,
+        DataType.DATA_TYPE_GEOSHAPE,
+        DataType.DATA_TYPE_BINARY,
       )
     assertTrue(
       dataTypes.containsAll(expectedTypes),

@@ -79,8 +79,8 @@ import org.openforis.collectone.ui.resources.forms_stop_walking
 import org.openforis.collectone.ui.resources.forms_vertex_count
 
 /**
- * Interactive map-based drawing widget for `TYPE_GEOTRACE` (linestring / transect) and
- * `TYPE_GEOSHAPE` (polygon / boundary) questions.
+ * Interactive map-based drawing widget for `DATA_TYPE_GEOTRACE` (linestring / transect) and
+ * `DATA_TYPE_GEOSHAPE` (polygon / boundary) questions.
  *
  * Supports both:
  * - **Pannable mode** (`appearance="placement-map"`, `"map"`, `"maps"`, or `"walk-or-draw"`):

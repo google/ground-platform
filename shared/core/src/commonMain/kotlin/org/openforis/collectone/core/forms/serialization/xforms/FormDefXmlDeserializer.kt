@@ -190,7 +190,8 @@ internal object FormDefXmlDeserializer {
     return ParsedBody(viewDef, repeatPaths, selectOnePaths, selectMultiplePaths, uploadMaxPixels)
   }
 
-  // Upgrade binding types (e.g. select1 -> TYPE_SELECT_ONE, select -> TYPE_SELECT_MULTIPLE) and
+  // Upgrade binding types (e.g. select1 -> DATA_TYPE_SELECT_ONE, select ->
+  // DATA_TYPE_SELECT_MULTIPLE) and
   // preserve `<upload>` `max-pixels` fallback when `<bind>` does not specify one.
   private fun upgradeBindingsFromBody(
     rawBindings: List<FieldBinding>,
@@ -199,8 +200,8 @@ internal object FormDefXmlDeserializer {
     val updatedType =
       when {
         !isUpgradeableSelectType(binding.type) -> binding.type
-        binding.field_path in parsedBody.selectOnePaths -> DataType.TYPE_SELECT_ONE
-        binding.field_path in parsedBody.selectMultiplePaths -> DataType.TYPE_SELECT_MULTIPLE
+        binding.field_path in parsedBody.selectOnePaths -> DataType.DATA_TYPE_SELECT_ONE
+        binding.field_path in parsedBody.selectMultiplePaths -> DataType.DATA_TYPE_SELECT_MULTIPLE
         else -> binding.type
       }
     val updatedMaxPixels =
@@ -213,7 +214,7 @@ internal object FormDefXmlDeserializer {
   }
 
   private fun isUpgradeableSelectType(type: DataType): Boolean =
-    type == DataType.DATA_TYPE_UNSPECIFIED || type == DataType.TYPE_STRING
+    type == DataType.DATA_TYPE_UNSPECIFIED || type == DataType.DATA_TYPE_STRING
 
   private fun buildPrimaryInstance(
     header: PrimaryInstanceHeader,

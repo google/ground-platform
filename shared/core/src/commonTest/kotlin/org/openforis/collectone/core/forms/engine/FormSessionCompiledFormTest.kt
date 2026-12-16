@@ -59,14 +59,15 @@ class FormSessionCompiledFormTest {
                   name = "data",
                   fields =
                     listOf(
-                      FieldDefinition(name = "species", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "species_note", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "height_m", type = DataType.TYPE_DOUBLE),
-                      FieldDefinition(name = "height_cm", type = DataType.TYPE_DOUBLE),
+                      FieldDefinition(name = "species", type = DataType.DATA_TYPE_STRING),
+                      FieldDefinition(name = "species_note", type = DataType.DATA_TYPE_STRING),
+                      FieldDefinition(name = "height_m", type = DataType.DATA_TYPE_DOUBLE),
+                      FieldDefinition(name = "height_cm", type = DataType.DATA_TYPE_DOUBLE),
                       FieldDefinition(
                         name = "stem",
-                        type = DataType.TYPE_MESSAGE,
-                        fields = listOf(FieldDefinition(name = "dbh", type = DataType.TYPE_DOUBLE)),
+                        type = DataType.DATA_TYPE_MESSAGE,
+                        fields =
+                          listOf(FieldDefinition(name = "dbh", type = DataType.DATA_TYPE_DOUBLE)),
                       ),
                     ),
                 )
@@ -75,12 +76,12 @@ class FormSessionCompiledFormTest {
             listOf(
               FieldBinding(
                 field_path = "height_cm",
-                type = DataType.TYPE_DOUBLE,
+                type = DataType.DATA_TYPE_DOUBLE,
                 calculate_expression = "/data/height_m * 100",
               ),
               FieldBinding(
                 field_path = "height_m",
-                type = DataType.TYPE_DOUBLE,
+                type = DataType.DATA_TYPE_DOUBLE,
                 required_expression = "true()",
               ),
             ),

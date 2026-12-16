@@ -137,9 +137,9 @@ model {
   primary_instance {
     record_schema {
       name: "clinic_registration"
-      fields { name: "coordinates" type: TYPE_GEOPOINT }
-      fields { name: "facility_name" type: TYPE_STRING }
-      fields { name: "clinic_id" type: TYPE_STRING }
+      fields { name: "coordinates" type: DATA_TYPE_GEOPOINT }
+      fields { name: "facility_name" type: DATA_TYPE_STRING }
+      fields { name: "clinic_id" type: DATA_TYPE_STRING }
     }
   }
 
@@ -179,8 +179,8 @@ model {
   primary_instance {
     record_schema {
       name: "clinic_capacity_update"
-      fields { name: "target_clinic" type: TYPE_STRING }
-      fields { name: "bed_count" type: TYPE_INT32 }
+      fields { name: "target_clinic" type: DATA_TYPE_STRING }
+      fields { name: "bed_count" type: DATA_TYPE_INT32 }
     }
   }
 

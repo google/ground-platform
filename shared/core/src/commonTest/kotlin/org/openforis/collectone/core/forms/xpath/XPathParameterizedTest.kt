@@ -936,29 +936,33 @@ class XPathParameterizedTest {
   fun testLosslessTypedValueConversionForCalculateExpressions() {
     val context = createEvaluationContext()
 
-    val intTv = XPathEngine.evaluateTypedValue("10 + 32", context, DataType.TYPE_INT32)
+    val intTv = XPathEngine.evaluateTypedValue("10 + 32", context, DataType.DATA_TYPE_INT32)
     assertEquals(42, intTv?.int32_value)
 
-    val doubleTv = XPathEngine.evaluateTypedValue("4.5 * 2", context, DataType.TYPE_DOUBLE)
+    val doubleTv = XPathEngine.evaluateTypedValue("4.5 * 2", context, DataType.DATA_TYPE_DOUBLE)
     assertEquals(9.0, doubleTv?.double_value)
 
     val boolTv =
       XPathEngine.evaluateTypedValue(
         "/household/household_size > 1",
         context,
-        DataType.TYPE_BOOLEAN,
+        DataType.DATA_TYPE_BOOLEAN,
       )
     assertEquals(true, boolTv?.bool_value)
 
     val dateTv =
-      XPathEngine.evaluateTypedValue("/household/schedule_date", context, DataType.TYPE_DATE)
+      XPathEngine.evaluateTypedValue("/household/schedule_date", context, DataType.DATA_TYPE_DATE)
     assertNotNull(dateTv?.date_value)
     assertEquals(2026, dateTv.date_value.year)
     assertEquals(9, dateTv.date_value.month)
     assertEquals(17, dateTv.date_value.day)
 
     val multiSelectFv =
-      XPathEngine.evaluateFieldValue("/household/crops", context, DataType.TYPE_SELECT_MULTIPLE)
+      XPathEngine.evaluateFieldValue(
+        "/household/crops",
+        context,
+        DataType.DATA_TYPE_SELECT_MULTIPLE,
+      )
     assertEquals(2, multiSelectFv?.list_value?.values?.size)
   }
 

@@ -143,22 +143,22 @@ class RecordInstanceUnitTest {
       name = "forest_inventory",
       fields =
         listOf(
-          FieldDefinition(name = "plot_location", type = DataType.TYPE_GEOPOINT),
-          FieldDefinition(name = "transect_path", type = DataType.TYPE_GEOTRACE),
-          FieldDefinition(name = "boundary_polygon", type = DataType.TYPE_GEOSHAPE),
+          FieldDefinition(name = "plot_location", type = DataType.DATA_TYPE_GEOPOINT),
+          FieldDefinition(name = "transect_path", type = DataType.DATA_TYPE_GEOTRACE),
+          FieldDefinition(name = "boundary_polygon", type = DataType.DATA_TYPE_GEOSHAPE),
           FieldDefinition(
             name = "equipment_used",
-            type = DataType.TYPE_SELECT_MULTIPLE,
+            type = DataType.DATA_TYPE_SELECT_MULTIPLE,
             is_repeated = true,
           ),
           FieldDefinition(
             name = "tree_measurement",
-            type = DataType.TYPE_MESSAGE,
+            type = DataType.DATA_TYPE_MESSAGE,
             is_repeated = true,
             fields =
               listOf(
-                FieldDefinition(name = "species", type = DataType.TYPE_STRING),
-                FieldDefinition(name = "dbh_cm", type = DataType.TYPE_DOUBLE),
+                FieldDefinition(name = "species", type = DataType.DATA_TYPE_STRING),
+                FieldDefinition(name = "dbh_cm", type = DataType.DATA_TYPE_DOUBLE),
               ),
           ),
         ),
@@ -312,7 +312,7 @@ class RecordInstanceUnitTest {
     val schema =
       RecordSchema(
         name = "data",
-        fields = listOf(FieldDefinition(name = "photo", type = DataType.TYPE_BINARY)),
+        fields = listOf(FieldDefinition(name = "photo", type = DataType.DATA_TYPE_BINARY)),
       )
     val xml = XFormsXmlSerializer.serialize(photoRecord)
 
@@ -342,7 +342,7 @@ class RecordInstanceUnitTest {
     val schema =
       RecordSchema(
         name = "data",
-        fields = listOf(FieldDefinition(name = "signature", type = DataType.TYPE_BINARY)),
+        fields = listOf(FieldDefinition(name = "signature", type = DataType.DATA_TYPE_BINARY)),
       )
     val rawBytes =
       ByteString.of(

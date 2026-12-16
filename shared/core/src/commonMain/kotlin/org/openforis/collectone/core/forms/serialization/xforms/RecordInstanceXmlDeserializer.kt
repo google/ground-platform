@@ -230,7 +230,7 @@ internal object RecordInstanceXmlDeserializer {
   private fun isRepeatGroup(elements: List<XmlElement>, fieldDef: FieldDefinition?): Boolean {
     val isRepeatedMessage =
       fieldDef?.is_repeated == true &&
-        (fieldDef.type == DataType.TYPE_MESSAGE || fieldDef.fields.isNotEmpty())
+        (fieldDef.type == DataType.DATA_TYPE_MESSAGE || fieldDef.fields.isNotEmpty())
     return elements.size > 1 ||
       isRepeatedMessage ||
       elements.any { it.attributes.containsKey("jr:template") }
@@ -241,7 +241,7 @@ internal object RecordInstanceXmlDeserializer {
 
   private fun isNestedGroup(elem: XmlElement, fieldDef: FieldDefinition?): Boolean =
     elem.children.any { it is XmlElement } ||
-      fieldDef?.type == DataType.TYPE_MESSAGE ||
+      fieldDef?.type == DataType.DATA_TYPE_MESSAGE ||
       fieldDef?.fields?.isNotEmpty() == true
 
   private fun parseScalarOrListFieldValue(
@@ -251,7 +251,7 @@ internal object RecordInstanceXmlDeserializer {
   ): FieldValue {
     val text = elem.textContent.trim()
     val isRepeatedScalar =
-      fieldDef?.is_repeated == true || explicitType == DataType.TYPE_SELECT_MULTIPLE
+      fieldDef?.is_repeated == true || explicitType == DataType.DATA_TYPE_SELECT_MULTIPLE
     return if (isRepeatedScalar) {
       val items =
         if (text.isEmpty()) {

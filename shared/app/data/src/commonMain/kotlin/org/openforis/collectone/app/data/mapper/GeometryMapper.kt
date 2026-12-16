@@ -76,18 +76,18 @@ internal object GeometryMapper {
   /** The proto data type that names an app geometry [type], as `LayerDef.geometry_type` does. */
   fun typeToProto(type: GeometryType?): DataType =
     when (type) {
-      GeometryType.POINT -> DataType.TYPE_GEOPOINT
-      GeometryType.LINE_STRING -> DataType.TYPE_GEOTRACE
-      GeometryType.POLYGON -> DataType.TYPE_GEOSHAPE
+      GeometryType.POINT -> DataType.DATA_TYPE_GEOPOINT
+      GeometryType.LINE_STRING -> DataType.DATA_TYPE_GEOTRACE
+      GeometryType.POLYGON -> DataType.DATA_TYPE_GEOSHAPE
       null -> DataType.DATA_TYPE_UNSPECIFIED
     }
 
   /** The app geometry type that a proto data [type] names, or `null` when it names none. */
   fun typeFromProto(type: DataType): GeometryType? =
     when (type) {
-      DataType.TYPE_GEOPOINT -> GeometryType.POINT
-      DataType.TYPE_GEOTRACE -> GeometryType.LINE_STRING
-      DataType.TYPE_GEOSHAPE -> GeometryType.POLYGON
+      DataType.DATA_TYPE_GEOPOINT -> GeometryType.POINT
+      DataType.DATA_TYPE_GEOTRACE -> GeometryType.LINE_STRING
+      DataType.DATA_TYPE_GEOSHAPE -> GeometryType.POLYGON
       else -> null
     }
 

@@ -73,13 +73,17 @@ object SampleFallbackForms : FallbackFormProvider {
     val choiceFields = choiceQuestions.map { q ->
       FieldDefinition(
         name = q.name,
-        type = if (q.isMultiSelect) DataType.TYPE_SELECT_MULTIPLE else DataType.TYPE_SELECT_ONE,
+        type =
+          if (q.isMultiSelect) DataType.DATA_TYPE_SELECT_MULTIPLE
+          else DataType.DATA_TYPE_SELECT_ONE,
       )
     }
     val choiceBindings = choiceQuestions.map { q ->
       FieldBinding(
         field_path = "/data/${q.name}",
-        type = if (q.isMultiSelect) DataType.TYPE_SELECT_MULTIPLE else DataType.TYPE_SELECT_ONE,
+        type =
+          if (q.isMultiSelect) DataType.DATA_TYPE_SELECT_MULTIPLE
+          else DataType.DATA_TYPE_SELECT_ONE,
         required_expression = "true()",
       )
     }
@@ -146,29 +150,29 @@ object SampleFallbackForms : FallbackFormProvider {
                       listOf(
                         FieldDefinition(
                           name = "meta",
-                          type = DataType.TYPE_MESSAGE,
+                          type = DataType.DATA_TYPE_MESSAGE,
                           fields =
                             listOf(
                               FieldDefinition(
                                 name = "instanceID",
-                                type = DataType.TYPE_STRING,
+                                type = DataType.DATA_TYPE_STRING,
                               )
                             ),
                         ),
                         FieldDefinition(
                           name = "organizer_action_cta",
-                          type = DataType.TYPE_STRING,
+                          type = DataType.DATA_TYPE_STRING,
                         ),
                       ) +
                         choiceFields +
                         listOf(
                           FieldDefinition(
                             name = "collector_observation",
-                            type = DataType.TYPE_STRING,
+                            type = DataType.DATA_TYPE_STRING,
                           ),
                           FieldDefinition(
                             name = "canopy_or_parcel_metric",
-                            type = DataType.TYPE_INT32,
+                            type = DataType.DATA_TYPE_INT32,
                           ),
                         ),
                   ),
@@ -195,12 +199,12 @@ object SampleFallbackForms : FallbackFormProvider {
               listOf(
                 FieldBinding(
                   field_path = "/data/meta/instanceID",
-                  type = DataType.TYPE_STRING,
+                  type = DataType.DATA_TYPE_STRING,
                   preload = PreloadType.PRELOAD_UID,
                 ),
                 FieldBinding(
                   field_path = "/data/organizer_action_cta",
-                  type = DataType.TYPE_STRING,
+                  type = DataType.DATA_TYPE_STRING,
                   required_expression = "true()",
                 ),
               ) +
@@ -208,11 +212,11 @@ object SampleFallbackForms : FallbackFormProvider {
                 listOf(
                   FieldBinding(
                     field_path = "/data/collector_observation",
-                    type = DataType.TYPE_STRING,
+                    type = DataType.DATA_TYPE_STRING,
                   ),
                   FieldBinding(
                     field_path = "/data/canopy_or_parcel_metric",
-                    type = DataType.TYPE_INT32,
+                    type = DataType.DATA_TYPE_INT32,
                   ),
                 ),
             translations =

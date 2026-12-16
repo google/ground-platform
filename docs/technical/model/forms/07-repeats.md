@@ -21,7 +21,7 @@ times in a form.
 
 In ProtoForms, repeats are modeled without per-form code generation or protobuf
 reflection. In the schema (`RecordSchema`), a repeat is declared as a
-`FieldDefinition` with `type: TYPE_MESSAGE` and `is_repeated: true`. At runtime,
+`FieldDefinition` with `type: DATA_TYPE_MESSAGE` and `is_repeated: true`. At runtime,
 its collected entries are stored in `RecordInstance.data` inside a `RecordNode`
 under `FieldValue.repeat_value` (`RecordNodeList`):
 
@@ -68,15 +68,15 @@ model {
     record_schema {
       fields {
         name: "person"
-        type: TYPE_MESSAGE
+        type: DATA_TYPE_MESSAGE
         is_repeated: true
         fields {
           name: "name"
-          type: TYPE_STRING
+          type: DATA_TYPE_STRING
         }
         fields {
           name: "relationship"
-          type: TYPE_STRING
+          type: DATA_TYPE_STRING
         }
       }
     }
@@ -174,15 +174,15 @@ primary_instance {
   record_schema {
     fields {
       name: "person"
-      type: TYPE_MESSAGE
+      type: DATA_TYPE_MESSAGE
       is_repeated: true
       fields {
         name: "name"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
       }
       fields {
         name: "relationship"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
       }
     }
   }

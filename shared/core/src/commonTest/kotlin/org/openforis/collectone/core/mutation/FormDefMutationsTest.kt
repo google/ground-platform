@@ -200,8 +200,8 @@ class FormDefMutationsTest {
         id = "grp-tree",
         fields =
           listOf(
-            FieldDefinition(name = "species", id = "f-species", type = DataType.TYPE_STRING),
-            FieldDefinition(name = "dbh", type = DataType.TYPE_INT32),
+            FieldDefinition(name = "species", id = "f-species", type = DataType.DATA_TYPE_STRING),
+            FieldDefinition(name = "dbh", type = DataType.DATA_TYPE_INT32),
           ),
       )
     val base =
@@ -271,7 +271,7 @@ class FormDefMutationsTest {
       FieldBinding(
         id = "b1",
         field_path = "/data/photo",
-        type = DataType.TYPE_BINARY,
+        type = DataType.DATA_TYPE_BINARY,
         read_only = true,
         relevant_expression = "true()",
         calculate_expression = "1+1",
@@ -327,7 +327,7 @@ class FormDefMutationsTest {
       FieldBinding(
         id = "b1",
         field_path = "/data/photo",
-        type = DataType.TYPE_BINARY,
+        type = DataType.DATA_TYPE_BINARY,
         foreign_attributes = listOf(ForeignAttribute(qualified_name = "c:keep", value_ = "3")),
       ),
       remaining,

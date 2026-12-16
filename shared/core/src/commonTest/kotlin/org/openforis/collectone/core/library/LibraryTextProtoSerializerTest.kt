@@ -44,7 +44,7 @@ class LibraryTextProtoSerializerTest {
       description = LocalizedText(mapOf("en" to "Relevant commodity produced on the plot.")),
       keywords =
         listOf(LocalizedText(mapOf("es" to "cultivo")), LocalizedText(mapOf("en" to "crop"))),
-      data_type = DataType.TYPE_SELECT_ONE,
+      data_type = DataType.DATA_TYPE_SELECT_ONE,
       code_list =
         CodeList(
           items =
@@ -142,7 +142,7 @@ class LibraryTextProtoSerializerTest {
   @Test
   fun serializedBundleUsesEnumNamesAndMapEntries() {
     val text = LibraryTextProtoSerializer.serializeBundle(bundle)
-    assertTrue("data_type: TYPE_SELECT_ONE" in text, text)
+    assertTrue("data_type: DATA_TYPE_SELECT_ONE" in text, text)
     assertTrue("aggregation: COUNT_BY_CODE" in text, text)
     assertTrue("key: \"vi\"" in text && "value: \"Mặt hàng\"" in text, text)
   }
@@ -157,7 +157,7 @@ class LibraryTextProtoSerializerTest {
         id: "core.area_ha"
         version: 1
         label { values { key: "en" value: "Area (ha)" } }
-        data_type: TYPE_DOUBLE
+        data_type: DATA_TYPE_DOUBLE
         unit: "ha"
         aggregation: SUM
         status: STABLE
@@ -170,7 +170,7 @@ class LibraryTextProtoSerializerTest {
         id = "core.area_ha",
         version = 1,
         label = LocalizedText(mapOf("en" to "Area (ha)")),
-        data_type = DataType.TYPE_DOUBLE,
+        data_type = DataType.DATA_TYPE_DOUBLE,
         unit = "ha",
         aggregation = Aggregation.SUM,
         status = LibraryStatus.STABLE,

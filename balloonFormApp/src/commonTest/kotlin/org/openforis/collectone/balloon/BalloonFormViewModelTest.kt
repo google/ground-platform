@@ -59,10 +59,12 @@ class BalloonFormViewModelTest {
                 record_schema =
                   RecordSchema(
                     name = "data",
-                    fields = listOf(FieldDefinition(name = "note", type = DataType.TYPE_STRING)),
+                    fields =
+                      listOf(FieldDefinition(name = "note", type = DataType.DATA_TYPE_STRING)),
                   )
               ),
-            bindings = listOf(FieldBinding(field_path = "/data/note", type = DataType.TYPE_STRING)),
+            bindings =
+              listOf(FieldBinding(field_path = "/data/note", type = DataType.DATA_TYPE_STRING)),
           ),
         view =
           ViewDef(

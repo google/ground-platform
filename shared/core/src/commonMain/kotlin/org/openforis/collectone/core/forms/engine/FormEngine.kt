@@ -397,7 +397,7 @@ public object FormEngine {
     val relContext = RecordPaths.normalizeSchemaPath(contextCanonicalPath, compiled.rootAliases)
     val contextSchema = compiled.schemaByRelativePath[relContext]
     val containerCanonicalPath =
-      if (contextSchema != null && contextSchema.type != DataType.TYPE_MESSAGE) {
+      if (contextSchema != null && contextSchema.type != DataType.DATA_TYPE_MESSAGE) {
         RecordPaths.parentCanonicalPath(
             NodePath(contextCanonicalPath),
             NodePath.of(compiled.rootName),

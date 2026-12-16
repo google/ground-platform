@@ -110,7 +110,7 @@ internal fun countUserQuestions(form: org.openforis.collectone.proto.forms.FormD
   val bindings = form.model?.bindings
   if (!bindings.isNullOrEmpty()) {
     return bindings.count {
-      it.type != DataType.TYPE_MESSAGE &&
+      it.type != DataType.DATA_TYPE_MESSAGE &&
         !it.field_path.startsWith("orx:") &&
         !it.field_path.substringAfterLast('/').startsWith("__")
     }
@@ -161,7 +161,7 @@ internal fun countPhotoQuestions(form: org.openforis.collectone.proto.forms.Form
   if (components.isNotEmpty()) {
     return countPhotoControls(components)
   }
-  return form.model?.bindings?.count { it.type == DataType.TYPE_BINARY } ?: 0
+  return form.model?.bindings?.count { it.type == DataType.DATA_TYPE_BINARY } ?: 0
 }
 
 /** The `RESOURCE_EXHAUSTED` error for a request that exceeds a quota, described by [message]. */

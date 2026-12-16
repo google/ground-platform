@@ -86,7 +86,7 @@ class SurveyDesignQuotaTest {
         SurveyDef(
           survey_id = NEW_SURVEY,
           quota_limits = QuotaLimits(max_questions_per_form = 1),
-          forms = listOf(formWith(DataType.TYPE_STRING, DataType.TYPE_STRING)),
+          forms = listOf(formWith(DataType.DATA_TYPE_STRING, DataType.DATA_TYPE_STRING)),
         )
       )
 
@@ -104,7 +104,7 @@ class SurveyDesignQuotaTest {
         SurveyDef(
           survey_id = NEW_SURVEY,
           quota_limits = QuotaLimits(max_photo_questions_per_form = 1),
-          forms = listOf(formWith(DataType.TYPE_BINARY, DataType.TYPE_BINARY)),
+          forms = listOf(formWith(DataType.DATA_TYPE_BINARY, DataType.DATA_TYPE_BINARY)),
         )
       )
 

@@ -73,14 +73,14 @@ class FormEngineReadonlyTest {
                   name = "data",
                   fields =
                     listOf(
-                      FieldDefinition(name = "lock_mode", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "dynamic_field", type = DataType.TYPE_STRING),
+                      FieldDefinition(name = "lock_mode", type = DataType.DATA_TYPE_STRING),
+                      FieldDefinition(name = "dynamic_field", type = DataType.DATA_TYPE_STRING),
                       FieldDefinition(
                         name = "locked_group",
-                        type = DataType.TYPE_MESSAGE,
+                        type = DataType.DATA_TYPE_MESSAGE,
                         fields =
                           listOf(
-                            FieldDefinition(name = "child_input", type = DataType.TYPE_STRING)
+                            FieldDefinition(name = "child_input", type = DataType.DATA_TYPE_STRING)
                           ),
                       ),
                     ),
@@ -89,18 +89,21 @@ class FormEngineReadonlyTest {
             ),
           bindings =
             listOf(
-              FieldBinding(field_path = "lock_mode", type = DataType.TYPE_STRING),
+              FieldBinding(field_path = "lock_mode", type = DataType.DATA_TYPE_STRING),
               FieldBinding(
                 field_path = "dynamic_field",
-                type = DataType.TYPE_STRING,
+                type = DataType.DATA_TYPE_STRING,
                 read_only_expression = "/data/lock_mode = 'locked'",
               ),
               FieldBinding(
                 field_path = "locked_group",
-                type = DataType.TYPE_MESSAGE,
+                type = DataType.DATA_TYPE_MESSAGE,
                 read_only = true,
               ),
-              FieldBinding(field_path = "locked_group/child_input", type = DataType.TYPE_STRING),
+              FieldBinding(
+                field_path = "locked_group/child_input",
+                type = DataType.DATA_TYPE_STRING,
+              ),
             ),
         ),
       view =

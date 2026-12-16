@@ -102,22 +102,23 @@ private fun formatScalarValue(
   words: FieldValueWords,
 ): String? =
   when (dataType) {
-    DataType.TYPE_BOOLEAN -> scalar.bool_value?.let { if (it) words.yes else words.no }
-    DataType.TYPE_INT32 -> (scalar.int32_value ?: scalar.int64_value?.toInt())?.toString()
-    DataType.TYPE_INT64 -> (scalar.int64_value ?: scalar.int32_value?.toLong())?.toString()
-    DataType.TYPE_DOUBLE -> scalar.double_value?.toString()
-    DataType.TYPE_DATE -> formatDateScalar(scalar.date_value)
-    DataType.TYPE_TIME ->
+    DataType.DATA_TYPE_BOOLEAN -> scalar.bool_value?.let { if (it) words.yes else words.no }
+    DataType.DATA_TYPE_INT32 -> (scalar.int32_value ?: scalar.int64_value?.toInt())?.toString()
+    DataType.DATA_TYPE_INT64 -> (scalar.int64_value ?: scalar.int32_value?.toLong())?.toString()
+    DataType.DATA_TYPE_DOUBLE -> scalar.double_value?.toString()
+    DataType.DATA_TYPE_DATE -> formatDateScalar(scalar.date_value)
+    DataType.DATA_TYPE_TIME ->
       scalar.time_value?.let { t -> formatTimeOfDay(t.hours, t.minutes, t.seconds) }
-    DataType.TYPE_DATETIME -> scalar.timestamp_value?.let(::formatIsoInstant)
-    DataType.TYPE_GEOPOINT ->
+    DataType.DATA_TYPE_DATETIME -> scalar.timestamp_value?.let(::formatIsoInstant)
+    DataType.DATA_TYPE_GEOPOINT ->
       scalar.geopoint_value?.let { gp ->
         "${gp.latitude}, ${gp.longitude} (±${gp.accuracy_meters}m)"
       }
-    DataType.TYPE_GEOTRACE -> scalar.geotrace_value?.let { gt -> words.tracePoints(gt.points.size) }
-    DataType.TYPE_GEOSHAPE ->
+    DataType.DATA_TYPE_GEOTRACE ->
+      scalar.geotrace_value?.let { gt -> words.tracePoints(gt.points.size) }
+    DataType.DATA_TYPE_GEOSHAPE ->
       scalar.geoshape_value?.let { gs -> words.polygonVertices(gs.points.size) }
-    DataType.TYPE_BINARY -> MediaCapture.attachmentFileName(value)
+    DataType.DATA_TYPE_BINARY -> MediaCapture.attachmentFileName(value)
     else -> formatFallbackScalar(scalar, words)
   }
 

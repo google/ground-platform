@@ -307,16 +307,16 @@ object LibraryProtoMapper {
 
   private val DATA_TYPES =
     listOf(
-      ConceptDataType.TEXT to DataType.TYPE_STRING,
-      ConceptDataType.INTEGER to DataType.TYPE_INT32,
-      ConceptDataType.DECIMAL to DataType.TYPE_DOUBLE,
-      ConceptDataType.DATE to DataType.TYPE_DATE,
-      ConceptDataType.SELECT_ONE to DataType.TYPE_SELECT_ONE,
-      ConceptDataType.SELECT_MULTIPLE to DataType.TYPE_SELECT_MULTIPLE,
-      ConceptDataType.POINT to DataType.TYPE_GEOPOINT,
-      ConceptDataType.LINE to DataType.TYPE_GEOTRACE,
-      ConceptDataType.POLYGON to DataType.TYPE_GEOSHAPE,
-      ConceptDataType.MEDIA to DataType.TYPE_BINARY,
+      ConceptDataType.TEXT to DataType.DATA_TYPE_STRING,
+      ConceptDataType.INTEGER to DataType.DATA_TYPE_INT32,
+      ConceptDataType.DECIMAL to DataType.DATA_TYPE_DOUBLE,
+      ConceptDataType.DATE to DataType.DATA_TYPE_DATE,
+      ConceptDataType.SELECT_ONE to DataType.DATA_TYPE_SELECT_ONE,
+      ConceptDataType.SELECT_MULTIPLE to DataType.DATA_TYPE_SELECT_MULTIPLE,
+      ConceptDataType.POINT to DataType.DATA_TYPE_GEOPOINT,
+      ConceptDataType.LINE to DataType.DATA_TYPE_GEOTRACE,
+      ConceptDataType.POLYGON to DataType.DATA_TYPE_GEOSHAPE,
+      ConceptDataType.MEDIA to DataType.DATA_TYPE_BINARY,
     )
 
   fun toProto(type: ConceptDataType): DataType = DATA_TYPES.first { it.first == type }.second
@@ -326,5 +326,5 @@ object LibraryProtoMapper {
    */
   fun fromProto(type: DataType): ConceptDataType =
     DATA_TYPES.firstOrNull { it.second == type }?.first
-      ?: if (type == DataType.TYPE_INT64) ConceptDataType.INTEGER else ConceptDataType.TEXT
+      ?: if (type == DataType.DATA_TYPE_INT64) ConceptDataType.INTEGER else ConceptDataType.TEXT
 }

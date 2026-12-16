@@ -190,12 +190,12 @@ enum class DatasetKind {
  * `openforis.collectone.v1.forms.DataType`).
  */
 enum class PropertyType(val dataType: String) {
-  TEXT("TYPE_STRING"),
+  TEXT("DATA_TYPE_STRING"),
   INTEGER("TYPE_INT"),
   DECIMAL("TYPE_DECIMAL"),
-  BOOLEAN("TYPE_BOOLEAN"),
-  DATE("TYPE_DATE"),
-  MEDIA("TYPE_BINARY");
+  BOOLEAN("DATA_TYPE_BOOLEAN"),
+  DATE("DATA_TYPE_DATE"),
+  MEDIA("DATA_TYPE_BINARY");
 
   /** Returns true if [raw] is an acceptable cell value for this type (blank is always allowed). */
   fun accepts(raw: String): Boolean {

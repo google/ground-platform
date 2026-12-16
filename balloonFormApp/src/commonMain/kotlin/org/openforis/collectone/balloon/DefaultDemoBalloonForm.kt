@@ -65,15 +65,15 @@ private fun demoFormModel(): ModelDef =
               listOf(
                 FieldDefinition(
                   name = "meta",
-                  type = DataType.TYPE_MESSAGE,
+                  type = DataType.DATA_TYPE_MESSAGE,
                   fields =
-                    listOf(FieldDefinition(name = "instanceID", type = DataType.TYPE_STRING)),
+                    listOf(FieldDefinition(name = "instanceID", type = DataType.DATA_TYPE_STRING)),
                 ),
-                FieldDefinition(name = "land_use_class", type = DataType.TYPE_STRING),
-                FieldDefinition(name = "canopy_cover_pct", type = DataType.TYPE_INT32),
-                FieldDefinition(name = "deforestation_free", type = DataType.TYPE_STRING),
-                FieldDefinition(name = "disturbance_drivers", type = DataType.TYPE_STRING),
-                FieldDefinition(name = "interpreter_notes", type = DataType.TYPE_STRING),
+                FieldDefinition(name = "land_use_class", type = DataType.DATA_TYPE_STRING),
+                FieldDefinition(name = "canopy_cover_pct", type = DataType.DATA_TYPE_INT32),
+                FieldDefinition(name = "deforestation_free", type = DataType.DATA_TYPE_STRING),
+                FieldDefinition(name = "disturbance_drivers", type = DataType.DATA_TYPE_STRING),
+                FieldDefinition(name = "interpreter_notes", type = DataType.DATA_TYPE_STRING),
               ),
           )
       ),
@@ -81,34 +81,34 @@ private fun demoFormModel(): ModelDef =
       listOf(
         FieldBinding(
           field_path = "/data/meta/instanceID",
-          type = DataType.TYPE_STRING,
+          type = DataType.DATA_TYPE_STRING,
           preload = PreloadType.PRELOAD_UID,
         ),
         FieldBinding(
           field_path = "/data/land_use_class",
-          type = DataType.TYPE_STRING,
+          type = DataType.DATA_TYPE_STRING,
           required_expression = "true()",
         ),
         FieldBinding(
           field_path = "/data/canopy_cover_pct",
-          type = DataType.TYPE_INT32,
+          type = DataType.DATA_TYPE_INT32,
           required_expression = "true()",
           constraint_expression = ". >= 0 and . <= 100",
           constraint_message = "Enter a canopy percentage between 0 and 100.",
         ),
         FieldBinding(
           field_path = "/data/deforestation_free",
-          type = DataType.TYPE_STRING,
+          type = DataType.DATA_TYPE_STRING,
           required_expression = "true()",
         ),
         FieldBinding(
           field_path = "/data/disturbance_drivers",
-          type = DataType.TYPE_STRING,
+          type = DataType.DATA_TYPE_STRING,
           relevant_expression = "/data/deforestation_free != 'yes'",
         ),
         FieldBinding(
           field_path = "/data/interpreter_notes",
-          type = DataType.TYPE_STRING,
+          type = DataType.DATA_TYPE_STRING,
         ),
       ),
   )

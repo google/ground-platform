@@ -59,7 +59,12 @@ internal object EditorXFormsModel {
     entity: XFormsEntityPlan?,
   ): List<FieldDefinition> = buildList {
     if (entity?.selectsTarget == true) {
-      add(FieldDefinition(name = SaveToRules.TARGET_ENTITY_FIELD, type = DataType.TYPE_SELECT_ONE))
+      add(
+        FieldDefinition(
+          name = SaveToRules.TARGET_ENTITY_FIELD,
+          type = DataType.DATA_TYPE_SELECT_ONE,
+        )
+      )
     }
     val processedSectionIds = mutableSetOf<String>()
     val emittedRootNames = mutableSetOf<String>()
@@ -85,7 +90,7 @@ internal object EditorXFormsModel {
         add(
           FieldDefinition(
             name = section.id,
-            type = DataType.TYPE_MESSAGE,
+            type = DataType.DATA_TYPE_MESSAGE,
             is_repeated = section.repeatable,
             fields = childFields,
           )
@@ -104,9 +109,9 @@ internal object EditorXFormsModel {
         emittedRootNames += dq.name
       }
     if (entity?.hasStatus == true) {
-      add(FieldDefinition(name = SaveToRules.STATUS_FIELD, type = DataType.TYPE_STRING))
-      add(FieldDefinition(name = SaveToRules.MARKER_SYMBOL_FIELD, type = DataType.TYPE_STRING))
-      add(FieldDefinition(name = SaveToRules.MARKER_COLOR_FIELD, type = DataType.TYPE_STRING))
+      add(FieldDefinition(name = SaveToRules.STATUS_FIELD, type = DataType.DATA_TYPE_STRING))
+      add(FieldDefinition(name = SaveToRules.MARKER_SYMBOL_FIELD, type = DataType.DATA_TYPE_STRING))
+      add(FieldDefinition(name = SaveToRules.MARKER_COLOR_FIELD, type = DataType.DATA_TYPE_STRING))
     }
   }
 
@@ -157,7 +162,7 @@ internal object EditorXFormsModel {
         add(
           FieldBinding(
             field_path = SaveToRules.TARGET_ENTITY_FIELD,
-            type = DataType.TYPE_SELECT_ONE,
+            type = DataType.DATA_TYPE_SELECT_ONE,
             required_expression = "true()",
           )
         )
@@ -169,7 +174,7 @@ internal object EditorXFormsModel {
             add(
               FieldBinding(
                 field_path = section.id,
-                type = DataType.TYPE_MESSAGE,
+                type = DataType.DATA_TYPE_MESSAGE,
                 relevant_expression = relExpr,
               )
             )
@@ -222,17 +227,17 @@ internal object EditorXFormsModel {
     when (question.type) {
       EditorQuestionType.TEXT,
       EditorQuestionType.LONG_TEXT,
-      EditorQuestionType.NOTE -> DataType.TYPE_STRING
+      EditorQuestionType.NOTE -> DataType.DATA_TYPE_STRING
       EditorQuestionType.NUMBER ->
-        if (question.decimalPlaces <= 0) DataType.TYPE_INT32 else DataType.TYPE_DOUBLE
-      EditorQuestionType.SELECT_ONE -> DataType.TYPE_SELECT_ONE
-      EditorQuestionType.SELECT_MULTIPLE -> DataType.TYPE_SELECT_MULTIPLE
-      EditorQuestionType.DATE -> DataType.TYPE_DATE
-      EditorQuestionType.LOCATION -> DataType.TYPE_GEOPOINT
-      EditorQuestionType.LINE -> DataType.TYPE_GEOTRACE
-      EditorQuestionType.POLYGON -> DataType.TYPE_GEOSHAPE
+        if (question.decimalPlaces <= 0) DataType.DATA_TYPE_INT32 else DataType.DATA_TYPE_DOUBLE
+      EditorQuestionType.SELECT_ONE -> DataType.DATA_TYPE_SELECT_ONE
+      EditorQuestionType.SELECT_MULTIPLE -> DataType.DATA_TYPE_SELECT_MULTIPLE
+      EditorQuestionType.DATE -> DataType.DATA_TYPE_DATE
+      EditorQuestionType.LOCATION -> DataType.DATA_TYPE_GEOPOINT
+      EditorQuestionType.LINE -> DataType.DATA_TYPE_GEOTRACE
+      EditorQuestionType.POLYGON -> DataType.DATA_TYPE_GEOSHAPE
       EditorQuestionType.PHOTO,
       EditorQuestionType.VIDEO,
-      EditorQuestionType.AUDIO -> DataType.TYPE_BINARY
+      EditorQuestionType.AUDIO -> DataType.DATA_TYPE_BINARY
     }
 }

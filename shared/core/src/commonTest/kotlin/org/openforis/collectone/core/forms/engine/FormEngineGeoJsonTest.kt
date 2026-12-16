@@ -91,13 +91,13 @@ class FormEngineGeoJsonTest {
                   name = "data",
                   fields =
                     listOf(
-                      FieldDefinition(name = "station", type = DataType.TYPE_SELECT_ONE),
-                      FieldDefinition(name = "station_label", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "station_geom", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "p1", type = DataType.TYPE_GEOPOINT),
-                      FieldDefinition(name = "p2", type = DataType.TYPE_GEOPOINT),
-                      FieldDefinition(name = "p3", type = DataType.TYPE_GEOPOINT),
-                      FieldDefinition(name = "leg_dist", type = DataType.TYPE_DOUBLE),
+                      FieldDefinition(name = "station", type = DataType.DATA_TYPE_SELECT_ONE),
+                      FieldDefinition(name = "station_label", type = DataType.DATA_TYPE_STRING),
+                      FieldDefinition(name = "station_geom", type = DataType.DATA_TYPE_STRING),
+                      FieldDefinition(name = "p1", type = DataType.DATA_TYPE_GEOPOINT),
+                      FieldDefinition(name = "p2", type = DataType.DATA_TYPE_GEOPOINT),
+                      FieldDefinition(name = "p3", type = DataType.DATA_TYPE_GEOPOINT),
+                      FieldDefinition(name = "leg_dist", type = DataType.DATA_TYPE_DOUBLE),
                     ),
                 ),
               default_values = buildRecordNode { string("station", "station_a") },
@@ -106,24 +106,24 @@ class FormEngineGeoJsonTest {
             listOf(SecondaryInstance(id = "stations", uri = "jr://file/stations.geojson")),
           bindings =
             listOf(
-              FieldBinding(field_path = "station", type = DataType.TYPE_SELECT_ONE),
+              FieldBinding(field_path = "station", type = DataType.DATA_TYPE_SELECT_ONE),
               FieldBinding(
                 field_path = "station_label",
-                type = DataType.TYPE_STRING,
+                type = DataType.DATA_TYPE_STRING,
                 calculate_expression = "jr:choice-name( /data/station , ' /data/station ')",
               ),
               FieldBinding(
                 field_path = "station_geom",
-                type = DataType.TYPE_STRING,
+                type = DataType.DATA_TYPE_STRING,
                 calculate_expression =
                   "instance('stations')/root/item[id = /data/station]/geometry",
               ),
-              FieldBinding(field_path = "p1", type = DataType.TYPE_GEOPOINT),
-              FieldBinding(field_path = "p2", type = DataType.TYPE_GEOPOINT),
-              FieldBinding(field_path = "p3", type = DataType.TYPE_GEOPOINT),
+              FieldBinding(field_path = "p1", type = DataType.DATA_TYPE_GEOPOINT),
+              FieldBinding(field_path = "p2", type = DataType.DATA_TYPE_GEOPOINT),
+              FieldBinding(field_path = "p3", type = DataType.DATA_TYPE_GEOPOINT),
               FieldBinding(
                 field_path = "leg_dist",
-                type = DataType.TYPE_DOUBLE,
+                type = DataType.DATA_TYPE_DOUBLE,
                 calculate_expression = "distance(/data/p1, /data/p2, /data/p3)",
               ),
             ),

@@ -96,10 +96,10 @@ class ResolveFormDefForLaunchUseCase(
                       listOf(
                         FieldDefinition(
                           name = "meta",
-                          type = DataType.TYPE_MESSAGE,
+                          type = DataType.DATA_TYPE_MESSAGE,
                           fields =
                             listOf(
-                              FieldDefinition(name = "instanceID", type = DataType.TYPE_STRING)
+                              FieldDefinition(name = "instanceID", type = DataType.DATA_TYPE_STRING)
                             ),
                         )
                       ),
@@ -109,7 +109,7 @@ class ResolveFormDefForLaunchUseCase(
               listOf(
                 FieldBinding(
                   field_path = "/data/meta/instanceID",
-                  type = DataType.TYPE_STRING,
+                  type = DataType.DATA_TYPE_STRING,
                   preload = PreloadType.PRELOAD_UID,
                 )
               ),
@@ -194,7 +194,7 @@ class ResolveFormDefForLaunchUseCase(
       existingModel.bindings +
         FieldBinding(
           field_path = "/data/target_entity",
-          type = DataType.TYPE_STRING,
+          type = DataType.DATA_TYPE_STRING,
           required_expression = "true()",
         )
     return existingModel.copy(primary_instance = updatedPrimary, bindings = updatedBindings)
@@ -202,7 +202,8 @@ class ResolveFormDefForLaunchUseCase(
 
   private fun insertTargetEntityField(fields: List<FieldDefinition>): List<FieldDefinition> {
     if (fields.any { it.name == "target_entity" }) return fields
-    val targetFieldSchema = FieldDefinition(name = "target_entity", type = DataType.TYPE_STRING)
+    val targetFieldSchema =
+      FieldDefinition(name = "target_entity", type = DataType.DATA_TYPE_STRING)
     val metaIdx = fields.indexOfFirst { it.name == "meta" }
     return if (metaIdx >= 0) {
       fields.take(metaIdx + 1) + listOf(targetFieldSchema) + fields.drop(metaIdx + 1)

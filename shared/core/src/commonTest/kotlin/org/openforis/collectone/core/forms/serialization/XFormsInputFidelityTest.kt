@@ -259,7 +259,7 @@ private val FORM_ACCEPTED_DIFFERENCES: Map<String, AcceptedDifferences> =
                 ),
             ),
             // Requires a `.proto` schema addition (`DataType.TYPE_BARCODE` in `types.proto` or a
-            // raw type field on `FieldBinding`); `barcode` currently maps to `TYPE_STRING`.
+            // raw type field on `FieldBinding`); `barcode` currently maps to `DATA_TYPE_STRING`.
             KnownLoss(
               name = "bind-type-barcode",
               differences =

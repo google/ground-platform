@@ -223,7 +223,7 @@ internal object XFormsModelBuilder {
     fieldDef: FieldDefinition,
     defaultVal: FieldValue?,
   ): List<XmlElement> {
-    if (fieldDef.is_repeated && fieldDef.type == DataType.TYPE_MESSAGE) {
+    if (fieldDef.is_repeated && fieldDef.type == DataType.DATA_TYPE_MESSAGE) {
       return buildList {
         // Emit jr:template="" node
         val templateChildren =
@@ -245,7 +245,7 @@ internal object XFormsModelBuilder {
           add(XmlElement(name = fieldDef.name, children = nodeChildren))
         }
       }
-    } else if (fieldDef.type == DataType.TYPE_MESSAGE) {
+    } else if (fieldDef.type == DataType.DATA_TYPE_MESSAGE) {
       val nodeVal = defaultVal?.node_value
       val children =
         fieldDef.fields.flatMap { childDef ->
@@ -486,20 +486,20 @@ internal object XFormsModelBuilder {
 
   internal fun mapDataTypeToXFormsType(dataType: DataType): String =
     when (dataType) {
-      DataType.TYPE_STRING -> "string"
-      DataType.TYPE_INT32 -> "int"
-      DataType.TYPE_INT64 -> "long"
-      DataType.TYPE_DOUBLE -> "decimal"
-      DataType.TYPE_BOOLEAN -> "boolean"
-      DataType.TYPE_DATE -> "date"
-      DataType.TYPE_TIME -> "time"
-      DataType.TYPE_DATETIME -> "dateTime"
-      DataType.TYPE_GEOPOINT -> "geopoint"
-      DataType.TYPE_GEOTRACE -> "geotrace"
-      DataType.TYPE_GEOSHAPE -> "geoshape"
-      DataType.TYPE_BINARY -> "binary"
-      DataType.TYPE_SELECT_ONE -> "string"
-      DataType.TYPE_SELECT_MULTIPLE -> "string"
+      DataType.DATA_TYPE_STRING -> "string"
+      DataType.DATA_TYPE_INT32 -> "int"
+      DataType.DATA_TYPE_INT64 -> "long"
+      DataType.DATA_TYPE_DOUBLE -> "decimal"
+      DataType.DATA_TYPE_BOOLEAN -> "boolean"
+      DataType.DATA_TYPE_DATE -> "date"
+      DataType.DATA_TYPE_TIME -> "time"
+      DataType.DATA_TYPE_DATETIME -> "dateTime"
+      DataType.DATA_TYPE_GEOPOINT -> "geopoint"
+      DataType.DATA_TYPE_GEOTRACE -> "geotrace"
+      DataType.DATA_TYPE_GEOSHAPE -> "geoshape"
+      DataType.DATA_TYPE_BINARY -> "binary"
+      DataType.DATA_TYPE_SELECT_ONE -> "string"
+      DataType.DATA_TYPE_SELECT_MULTIPLE -> "string"
       else -> ""
     }
 

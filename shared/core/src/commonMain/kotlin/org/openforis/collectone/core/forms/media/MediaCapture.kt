@@ -343,7 +343,7 @@ public object MediaCapture {
    * Extracts the attachment file name stored in a binary field [value], or `null` if empty.
    *
    * Values may arrive as `binary_value` (UTF-8 file name, as produced by the XForms instance parser
-   * and by coercion of string input to `TYPE_BINARY`) or as a plain `string_value`.
+   * and by coercion of string input to `DATA_TYPE_BINARY`) or as a plain `string_value`.
    */
   public fun attachmentFileName(value: FieldValue?): String? {
     val scalar = value?.scalar_value ?: return null

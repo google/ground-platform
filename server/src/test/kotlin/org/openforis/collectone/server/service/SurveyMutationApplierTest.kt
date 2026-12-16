@@ -561,8 +561,8 @@ class SurveyMutationApplierTest {
           ModelDef(
             bindings =
               listOf(
-                FieldBinding(field_path = "/a", type = DataType.TYPE_STRING),
-                FieldBinding(field_path = "/b", type = DataType.TYPE_STRING),
+                FieldBinding(field_path = "/a", type = DataType.DATA_TYPE_STRING),
+                FieldBinding(field_path = "/b", type = DataType.DATA_TYPE_STRING),
               )
           ),
       )

@@ -99,13 +99,15 @@ internal object SerializationGoldenFixtures {
                       name = "data",
                       fields =
                         listOf(
-                          FieldDefinition(name = "height", type = DataType.TYPE_DOUBLE),
+                          FieldDefinition(name = "height", type = DataType.DATA_TYPE_DOUBLE),
                           FieldDefinition(
                             name = "trees",
-                            type = DataType.TYPE_MESSAGE,
+                            type = DataType.DATA_TYPE_MESSAGE,
                             is_repeated = true,
                             fields =
-                              listOf(FieldDefinition(name = "dbh", type = DataType.TYPE_INT64)),
+                              listOf(
+                                FieldDefinition(name = "dbh", type = DataType.DATA_TYPE_INT64)
+                              ),
                           ),
                         ),
                     ),
@@ -131,7 +133,7 @@ internal object SerializationGoldenFixtures {
                 listOf(
                   FieldBinding(
                     field_path = "/data/height",
-                    type = DataType.TYPE_DOUBLE,
+                    type = DataType.DATA_TYPE_DOUBLE,
                     preload = PreloadType.PRELOAD_UID,
                     max_pixels = -5,
                   ),
@@ -345,7 +347,7 @@ internal object SerializationGoldenFixtures {
                 version = 2,
                 label = LocalizedText(linkedMapOf("en" to TRICKY_TEXT, "fr" to "")),
                 keywords = listOf(LocalizedText(), LocalizedText(mapOf("es" to "x"))),
-                data_type = DataType.TYPE_SELECT_ONE,
+                data_type = DataType.DATA_TYPE_SELECT_ONE,
                 code_list =
                   CodeList(
                     items =
@@ -425,25 +427,25 @@ internal object SerializationGoldenFixtures {
                 RecordSchema(
                   fields =
                     listOf(
-                      FieldDefinition(name = "height", type = DataType.TYPE_DOUBLE),
-                      FieldDefinition(name = "count", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "big", type = DataType.TYPE_INT64),
-                      FieldDefinition(name = "when", type = DataType.TYPE_DATE),
-                      FieldDefinition(name = "tags", type = DataType.TYPE_SELECT_MULTIPLE),
+                      FieldDefinition(name = "height", type = DataType.DATA_TYPE_DOUBLE),
+                      FieldDefinition(name = "count", type = DataType.DATA_TYPE_STRING),
+                      FieldDefinition(name = "big", type = DataType.DATA_TYPE_INT64),
+                      FieldDefinition(name = "when", type = DataType.DATA_TYPE_DATE),
+                      FieldDefinition(name = "tags", type = DataType.DATA_TYPE_SELECT_MULTIPLE),
                       FieldDefinition(
                         name = "emptyArr",
-                        type = DataType.TYPE_MESSAGE,
+                        type = DataType.DATA_TYPE_MESSAGE,
                         is_repeated = true,
                       ),
-                      FieldDefinition(name = "loc", type = DataType.TYPE_GEOPOINT),
-                      FieldDefinition(name = "trace", type = DataType.TYPE_GEOSHAPE),
+                      FieldDefinition(name = "loc", type = DataType.DATA_TYPE_GEOPOINT),
+                      FieldDefinition(name = "trace", type = DataType.DATA_TYPE_GEOSHAPE),
                     )
                 )
             ),
           bindings =
             listOf(
-              FieldBinding(field_path = "/data/t", type = DataType.TYPE_TIME),
-              FieldBinding(field_path = "/data/flag", type = DataType.TYPE_STRING),
+              FieldBinding(field_path = "/data/t", type = DataType.DATA_TYPE_TIME),
+              FieldBinding(field_path = "/data/flag", type = DataType.DATA_TYPE_STRING),
             ),
         )
     )
@@ -455,7 +457,7 @@ internal object SerializationGoldenFixtures {
         {"formId": "f", "form_id": "ignored", "sortOrder": "7", "title": null, "version": 5,
          "model": {
            "bindings": [
-             {"fieldPath": "p", "type": "type_double", "readOnly": "true", "maxPixels": "12",
+             {"fieldPath": "p", "type": "data_type_double", "readOnly": "true", "maxPixels": "12",
               "preload": "nonsense", "foreign_attributes": [{"value": "v"}]},
              5, "x"],
            "translations": {"languages": [{"language": "en", "isDefault": 1,
@@ -478,8 +480,8 @@ internal object SerializationGoldenFixtures {
         """
         {"model": {"primaryInstance": {
           "defaultValues": {"height": "12.5", "when": "2026-01-02", "loc": [1, 2]},
-          "recordSchema": {"fields": [{"name": "height", "type": "TYPE_DOUBLE"},
-            {"name": "when", "type": "TYPE_STRING"}]}}}}
+          "recordSchema": {"fields": [{"name": "height", "type": "DATA_TYPE_DOUBLE"},
+            {"name": "when", "type": "DATA_TYPE_STRING"}]}}}}
         """,
       "json_oneof_conflict" to """{"view": {"components": [{"control": {}, "group": {}}]}}""",
       "json_not_object" to "[1]",
@@ -520,7 +522,7 @@ internal object SerializationGoldenFixtures {
         title: 'single'
         sort_order: "5"
         model {
-          bindings { type: type_double preload: BOGUS read_only: t max_pixels: 16 }
+          bindings { type: data_type_double preload: BOGUS read_only: t max_pixels: 16 }
           actions {
             events: [EVENT_VALUE_CHANGED, event_instance_load]
             value_expression: "v"
@@ -568,13 +570,13 @@ internal object SerializationGoldenFixtures {
       "text_bundle" to
         """
         concepts {
-          id: "c" data_type: TYPE_STRING status: STABLE goals: ["a", "b"]
+          id: "c" data_type: DATA_TYPE_STRING status: STABLE goals: ["a", "b"]
           label { values { key: "en" value: "L" } }
           code_list { items { code: "x" external_ids { key: "k" } } }
         }
         form_templates {
           id: "t" version: 3 sort_order: 1
-          form { form_id: "f" model { bindings { type: type_string } } }
+          form { form_id: "f" model { bindings { type: data_type_string } } }
         }
         export_profiles {
           field_concepts { key: "a" value: "b" }

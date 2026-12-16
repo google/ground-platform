@@ -442,7 +442,7 @@ class DataCollectionViewModelActionsTest {
     val ctrl = assertNotNull(f.viewModel.activeFormRunner.value)
     val geoPath =
       ctrl.formState.fieldStates.values
-        .first { it.dataType == DataType.TYPE_GEOPOINT }
+        .first { it.dataType == DataType.DATA_TYPE_GEOPOINT }
         .canonicalPath
     ctrl.addMapDrawingVertex(geoPath, MapDrawingKind.POINT, -0.41, 36.95)
     assertTrue(f.uiState.openForm.formGeometryOverlays.any { it.path == geoPath })

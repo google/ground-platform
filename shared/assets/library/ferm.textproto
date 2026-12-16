@@ -72,7 +72,7 @@ concepts {
       value: "restoration type"
     }
   }
-  data_type: TYPE_SELECT_ONE
+  data_type: DATA_TYPE_SELECT_ONE
   code_list {
     items {
       code: "natural_regeneration"
@@ -187,7 +187,7 @@ concepts {
       value: "hectares restored"
     }
   }
-  data_type: TYPE_DOUBLE
+  data_type: DATA_TYPE_DOUBLE
   unit: "har"
   aggregation: SUM
   privacy_class: AGGREGATE_PUBLIC
@@ -226,7 +226,7 @@ concepts {
       value: "Date restoration activities started on the site."
     }
   }
-  data_type: TYPE_DATE
+  data_type: DATA_TYPE_DATE
   aggregation: NONE
   privacy_class: AGGREGATE_PUBLIC
   goals: "ecosystem_restoration"
@@ -281,7 +281,7 @@ concepts {
       value: "plants"
     }
   }
-  data_type: TYPE_INT32
+  data_type: DATA_TYPE_INT32
   aggregation: SUM
   privacy_class: AGGREGATE_PUBLIC
   goals: "ecosystem_restoration"
@@ -337,7 +337,7 @@ concepts {
       value: "supervivencia"
     }
   }
-  data_type: TYPE_INT32
+  data_type: DATA_TYPE_INT32
   aggregation: SUM
   privacy_class: AGGREGATE_PUBLIC
   goals: "ecosystem_restoration"
@@ -375,7 +375,7 @@ concepts {
       value: "Share of planted trees still alive, as a percentage."
     }
   }
-  data_type: TYPE_DOUBLE
+  data_type: DATA_TYPE_DOUBLE
   unit: "%"
   aggregation: MEAN
   privacy_class: AGGREGATE_PUBLIC
@@ -413,7 +413,7 @@ concepts {
       value: "Broad ecosystem biome being restored, aligned with the IUCN Global Ecosystem Typology."
     }
   }
-  data_type: TYPE_SELECT_ONE
+  data_type: DATA_TYPE_SELECT_ONE
   code_list {
     items {
       code: "forest"
@@ -515,7 +515,7 @@ concepts {
       value: "Primary ecological and social objectives of the restoration initiative."
     }
   }
-  data_type: TYPE_SELECT_MULTIPLE
+  data_type: DATA_TYPE_SELECT_MULTIPLE
   code_list {
     items {
       code: "biodiversity_recovery"
@@ -612,7 +612,7 @@ concepts {
       value: "native species"
     }
   }
-  data_type: TYPE_STRING
+  data_type: DATA_TYPE_STRING
   aggregation: NONE
   privacy_class: AGGREGATE_PUBLIC
   goals: "ecosystem_restoration"
@@ -659,43 +659,43 @@ form_templates {
           title: "Ecosystem restoration site check"
           fields {
             name: "ecosystem_type"
-            type: TYPE_SELECT_ONE
+            type: DATA_TYPE_SELECT_ONE
           }
           fields {
             name: "intervention_type"
-            type: TYPE_SELECT_ONE
+            type: DATA_TYPE_SELECT_ONE
           }
           fields {
             name: "restoration_objective"
-            type: TYPE_SELECT_MULTIPLE
+            type: DATA_TYPE_SELECT_MULTIPLE
           }
           fields {
             name: "area_under_restoration_ha"
-            type: TYPE_DOUBLE
+            type: DATA_TYPE_DOUBLE
           }
           fields {
             name: "start_date"
-            type: TYPE_DATE
+            type: DATA_TYPE_DATE
           }
           fields {
             name: "species_planted"
-            type: TYPE_STRING
+            type: DATA_TYPE_STRING
           }
           fields {
             name: "trees_planted"
-            type: TYPE_INT32
+            type: DATA_TYPE_INT32
           }
           fields {
             name: "trees_surviving"
-            type: TYPE_INT32
+            type: DATA_TYPE_INT32
           }
           fields {
             name: "survival_rate_pct"
-            type: TYPE_DOUBLE
+            type: DATA_TYPE_DOUBLE
           }
           fields {
             name: "site_photo"
-            type: TYPE_BINARY
+            type: DATA_TYPE_BINARY
           }
         }
       }
@@ -1260,7 +1260,7 @@ form_templates {
       }
       bindings {
         field_path: "ecosystem_type"
-        type: TYPE_SELECT_ONE
+        type: DATA_TYPE_SELECT_ONE
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
@@ -1270,7 +1270,7 @@ form_templates {
       }
       bindings {
         field_path: "intervention_type"
-        type: TYPE_SELECT_ONE
+        type: DATA_TYPE_SELECT_ONE
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
@@ -1280,7 +1280,7 @@ form_templates {
       }
       bindings {
         field_path: "restoration_objective"
-        type: TYPE_SELECT_MULTIPLE
+        type: DATA_TYPE_SELECT_MULTIPLE
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -1289,7 +1289,7 @@ form_templates {
       }
       bindings {
         field_path: "area_under_restoration_ha"
-        type: TYPE_DOUBLE
+        type: DATA_TYPE_DOUBLE
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
@@ -1299,7 +1299,7 @@ form_templates {
       }
       bindings {
         field_path: "start_date"
-        type: TYPE_DATE
+        type: DATA_TYPE_DATE
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -1308,7 +1308,7 @@ form_templates {
       }
       bindings {
         field_path: "species_planted"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -1322,7 +1322,7 @@ form_templates {
       }
       bindings {
         field_path: "trees_planted"
-        type: TYPE_INT32
+        type: DATA_TYPE_INT32
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -1331,7 +1331,7 @@ form_templates {
       }
       bindings {
         field_path: "trees_surviving"
-        type: TYPE_INT32
+        type: DATA_TYPE_INT32
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -1340,7 +1340,7 @@ form_templates {
       }
       bindings {
         field_path: "survival_rate_pct"
-        type: TYPE_DOUBLE
+        type: DATA_TYPE_DOUBLE
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -1349,7 +1349,7 @@ form_templates {
       }
       bindings {
         field_path: "site_photo"
-        type: TYPE_BINARY
+        type: DATA_TYPE_BINARY
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"

@@ -84,10 +84,10 @@ model {
       name: "household"
       sms_prefix: "hh"
       sms_delimiter: "+"
-      fields { name: "instance_id" type: TYPE_STRING }
-      fields { name: "first_name" type: TYPE_STRING }
-      fields { name: "last_name" type: TYPE_STRING }
-      fields { name: "age" type: TYPE_INT32 }
+      fields { name: "instance_id" type: DATA_TYPE_STRING }
+      fields { name: "first_name" type: DATA_TYPE_STRING }
+      fields { name: "last_name" type: DATA_TYPE_STRING }
+      fields { name: "age" type: DATA_TYPE_INT32 }
     }
   }
   bindings { field_path: "first_name" sms_tag: "fn" }

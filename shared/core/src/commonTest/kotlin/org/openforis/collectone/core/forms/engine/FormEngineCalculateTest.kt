@@ -119,12 +119,12 @@ class FormEngineCalculateTest {
                   name = "data",
                   fields =
                     listOf(
-                      FieldDefinition(name = "total", type = DataType.TYPE_DOUBLE),
-                      FieldDefinition(name = "tax", type = DataType.TYPE_DOUBLE),
-                      FieldDefinition(name = "subtotal", type = DataType.TYPE_DOUBLE),
-                      FieldDefinition(name = "qty", type = DataType.TYPE_INT32),
-                      FieldDefinition(name = "price", type = DataType.TYPE_DOUBLE),
-                      FieldDefinition(name = "initial_code", type = DataType.TYPE_STRING),
+                      FieldDefinition(name = "total", type = DataType.DATA_TYPE_DOUBLE),
+                      FieldDefinition(name = "tax", type = DataType.DATA_TYPE_DOUBLE),
+                      FieldDefinition(name = "subtotal", type = DataType.DATA_TYPE_DOUBLE),
+                      FieldDefinition(name = "qty", type = DataType.DATA_TYPE_INT32),
+                      FieldDefinition(name = "price", type = DataType.DATA_TYPE_DOUBLE),
+                      FieldDefinition(name = "initial_code", type = DataType.DATA_TYPE_STRING),
                     ),
                 ),
               default_values =
@@ -137,22 +137,22 @@ class FormEngineCalculateTest {
             listOf(
               FieldBinding(
                 field_path = "total",
-                type = DataType.TYPE_DOUBLE,
+                type = DataType.DATA_TYPE_DOUBLE,
                 calculate_expression = "/data/subtotal + /data/tax",
               ),
               FieldBinding(
                 field_path = "tax",
-                type = DataType.TYPE_DOUBLE,
+                type = DataType.DATA_TYPE_DOUBLE,
                 calculate_expression = "/data/subtotal * 0.10",
               ),
               FieldBinding(
                 field_path = "subtotal",
-                type = DataType.TYPE_DOUBLE,
+                type = DataType.DATA_TYPE_DOUBLE,
                 calculate_expression = "/data/qty * /data/price",
               ),
               FieldBinding(
                 field_path = "initial_code",
-                type = DataType.TYPE_STRING,
+                type = DataType.DATA_TYPE_STRING,
                 calculate_expression = "once(concat('CODE-', /data/qty))",
               ),
             ),
@@ -252,24 +252,24 @@ class FormEngineCalculateTest {
                   name = "data",
                   fields =
                     listOf(
-                      FieldDefinition(name = "qty", type = DataType.TYPE_INT32),
-                      FieldDefinition(name = "total", type = DataType.TYPE_INT32),
-                      FieldDefinition(name = "bonus", type = DataType.TYPE_INT32),
+                      FieldDefinition(name = "qty", type = DataType.DATA_TYPE_INT32),
+                      FieldDefinition(name = "total", type = DataType.DATA_TYPE_INT32),
+                      FieldDefinition(name = "bonus", type = DataType.DATA_TYPE_INT32),
                     ),
                 ),
               default_values = buildRecordNode { int32("qty", 6) },
             ),
           bindings =
             listOf(
-              FieldBinding(field_path = "qty", type = DataType.TYPE_INT32),
+              FieldBinding(field_path = "qty", type = DataType.DATA_TYPE_INT32),
               FieldBinding(
                 field_path = "total",
-                type = DataType.TYPE_INT32,
+                type = DataType.DATA_TYPE_INT32,
                 calculate_expression = "/data/qty * 2",
               ),
               FieldBinding(
                 field_path = "bonus",
-                type = DataType.TYPE_INT32,
+                type = DataType.DATA_TYPE_INT32,
                 relevant_expression = "/data/total > 10",
                 calculate_expression = "/data/total + 100",
               ),
@@ -384,17 +384,17 @@ class FormEngineCalculateTest {
                   name = "data",
                   fields =
                     (listOf("seed") + names).map {
-                      FieldDefinition(name = it, type = DataType.TYPE_INT32)
+                      FieldDefinition(name = it, type = DataType.DATA_TYPE_INT32)
                     },
                 ),
               default_values = buildRecordNode { int32("seed", 1) },
             ),
           bindings =
-            listOf(FieldBinding(field_path = "seed", type = DataType.TYPE_INT32)) +
+            listOf(FieldBinding(field_path = "seed", type = DataType.DATA_TYPE_INT32)) +
               names.mapIndexed { i, name ->
                 FieldBinding(
                   field_path = name,
-                  type = DataType.TYPE_INT32,
+                  type = DataType.DATA_TYPE_INT32,
                   relevant_expression = "/data/${predecessorOf(i)} > 0",
                   calculate_expression = "/data/${predecessorOf(i)} + 1",
                 )
@@ -423,7 +423,7 @@ class FormEngineCalculateTest {
                   name = "data",
                   fields =
                     fields.map { (name, _) ->
-                      FieldDefinition(name = name, type = DataType.TYPE_INT32)
+                      FieldDefinition(name = name, type = DataType.DATA_TYPE_INT32)
                     },
                 )
             ),
@@ -431,7 +431,7 @@ class FormEngineCalculateTest {
             fields.map { (name, calculate) ->
               FieldBinding(
                 field_path = name,
-                type = DataType.TYPE_INT32,
+                type = DataType.DATA_TYPE_INT32,
                 calculate_expression = calculate ?: "",
               )
             },

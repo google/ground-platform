@@ -20,7 +20,7 @@ concepts {
       value: "values-value"
     }
   }
-  data_type: TYPE_STRING
+  data_type: DATA_TYPE_STRING
   unit: "unit-value"
   code_list {
     items {
@@ -75,12 +75,12 @@ form_templates {
           fields {
             id: "id-value"
             name: "name-value"
-            type: TYPE_STRING
+            type: DATA_TYPE_STRING
             is_repeated: true
             fields {
               id: "id-value"
               name: "name-value"
-              type: TYPE_STRING
+              type: DATA_TYPE_STRING
               is_repeated: true
               type_name: "type_name-value"
               sort_order: 7
@@ -163,7 +163,7 @@ form_templates {
       bindings {
         id: "id-value"
         field_path: "field_path-value"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         read_only: true
         relevant_expression: "relevant_expression-value"
         calculate_expression: "calculate_expression-value"

@@ -72,7 +72,7 @@ message FieldDefinition {
   // multi-select items).
   bool is_repeated = 3;
 
-  // Child field definitions when type is TYPE_MESSAGE or a nested composite
+  // Child field definitions when type is DATA_TYPE_MESSAGE or a nested composite
   // group.
   repeated FieldDefinition fields = 4;
 

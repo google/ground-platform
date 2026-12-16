@@ -43,34 +43,34 @@ model {
     record_schema {
       fields {
         name: "applicant"
-        type: TYPE_MESSAGE
+        type: DATA_TYPE_MESSAGE
         fields {
           name: "given_name"
-          type: TYPE_STRING
+          type: DATA_TYPE_STRING
         }
         fields {
           name: "family_name"
-          type: TYPE_STRING
+          type: DATA_TYPE_STRING
         }
         fields {
           name: "years_active"
-          type: TYPE_INT32
+          type: DATA_TYPE_INT32
         }
       }
       fields {
         name: "district_info"
-        type: TYPE_MESSAGE
+        type: DATA_TYPE_MESSAGE
         fields {
           name: "coordinates"
-          type: TYPE_STRING
+          type: DATA_TYPE_STRING
         }
         fields {
           name: "municipality"
-          type: TYPE_STRING
+          type: DATA_TYPE_STRING
         }
         fields {
           name: "resident_count"
-          type: TYPE_INT32
+          type: DATA_TYPE_INT32
         }
       }
     }

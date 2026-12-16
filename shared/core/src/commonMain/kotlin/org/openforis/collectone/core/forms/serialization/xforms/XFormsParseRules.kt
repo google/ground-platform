@@ -85,26 +85,26 @@ internal object XFormsParseRules {
     return when (clean) {
       "string",
       "text",
-      "barcode" -> DataType.TYPE_STRING
+      "barcode" -> DataType.DATA_TYPE_STRING
       "int",
-      "integer" -> DataType.TYPE_INT32
-      "long" -> DataType.TYPE_INT64
+      "integer" -> DataType.DATA_TYPE_INT32
+      "long" -> DataType.DATA_TYPE_INT64
       "decimal",
       "double",
-      "float" -> DataType.TYPE_DOUBLE
+      "float" -> DataType.DATA_TYPE_DOUBLE
       "boolean",
-      "bool" -> DataType.TYPE_BOOLEAN
-      "date" -> DataType.TYPE_DATE
-      "time" -> DataType.TYPE_TIME
+      "bool" -> DataType.DATA_TYPE_BOOLEAN
+      "date" -> DataType.DATA_TYPE_DATE
+      "time" -> DataType.DATA_TYPE_TIME
       "datetime",
-      "timestamp" -> DataType.TYPE_DATETIME
-      "geopoint" -> DataType.TYPE_GEOPOINT
-      "geotrace" -> DataType.TYPE_GEOTRACE
-      "geoshape" -> DataType.TYPE_GEOSHAPE
-      "binary" -> DataType.TYPE_BINARY
-      "select1" -> DataType.TYPE_SELECT_ONE
+      "timestamp" -> DataType.DATA_TYPE_DATETIME
+      "geopoint" -> DataType.DATA_TYPE_GEOPOINT
+      "geotrace" -> DataType.DATA_TYPE_GEOTRACE
+      "geoshape" -> DataType.DATA_TYPE_GEOSHAPE
+      "binary" -> DataType.DATA_TYPE_BINARY
+      "select1" -> DataType.DATA_TYPE_SELECT_ONE
       "select",
-      "rank" -> DataType.TYPE_SELECT_MULTIPLE
+      "rank" -> DataType.DATA_TYPE_SELECT_MULTIPLE
       else -> DataType.DATA_TYPE_UNSPECIFIED
     }
   }

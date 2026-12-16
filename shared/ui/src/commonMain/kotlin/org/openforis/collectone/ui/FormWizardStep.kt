@@ -163,28 +163,29 @@ fun ComponentState.ControlState.questionLabel(): String =
   label?.text?.takeIf { it.isNotBlank() } ?: canonicalPath.substringAfterLast('/')
 
 /**
- * Returns `true` if [control] represents a geometry question (`TYPE_GEOPOINT`, `TYPE_GEOTRACE`, or
- * `TYPE_GEOSHAPE`) that has not yet captured the minimum required vertices:
- * - `TYPE_GEOPOINT`: value is null
- * - `TYPE_GEOTRACE`: fewer than 2 points
- * - `TYPE_GEOSHAPE`: fewer than 3 points
+ * Returns `true` if [control] represents a geometry question (`DATA_TYPE_GEOPOINT`,
+ * `DATA_TYPE_GEOTRACE`, or `DATA_TYPE_GEOSHAPE`) that has not yet captured the minimum required
+ * vertices:
+ * - `DATA_TYPE_GEOPOINT`: value is null
+ * - `DATA_TYPE_GEOTRACE`: fewer than 2 points
+ * - `DATA_TYPE_GEOSHAPE`: fewer than 3 points
  */
 fun isControlWaitingForGeometryCapture(control: ComponentState.ControlState): Boolean {
   val fieldState = control.fieldState
   val scalar = fieldState.value?.scalar_value
   return when (fieldState.dataType) {
-    DataType.TYPE_GEOPOINT -> scalar?.geopoint_value == null
-    DataType.TYPE_GEOTRACE -> (scalar?.geotrace_value?.points?.size ?: 0) < 2
-    DataType.TYPE_GEOSHAPE -> (scalar?.geoshape_value?.points?.size ?: 0) < 3
+    DataType.DATA_TYPE_GEOPOINT -> scalar?.geopoint_value == null
+    DataType.DATA_TYPE_GEOTRACE -> (scalar?.geotrace_value?.points?.size ?: 0) < 2
+    DataType.DATA_TYPE_GEOSHAPE -> (scalar?.geoshape_value?.points?.size ?: 0) < 3
     else -> false
   }
 }
 
 /**
- * Returns `true` if [step] contains a geometry question (`TYPE_GEOPOINT`, `TYPE_GEOTRACE`, or
- * `TYPE_GEOSHAPE`) that still has to be captured before Next moves on: a required one without
- * sufficient coordinates, or an optional one left half drawn. An optional geometry question without
- * any answer doesn't hold the step back.
+ * Returns `true` if [step] contains a geometry question (`DATA_TYPE_GEOPOINT`,
+ * `DATA_TYPE_GEOTRACE`, or `DATA_TYPE_GEOSHAPE`) that still has to be captured before Next moves
+ * on: a required one without sufficient coordinates, or an optional one left half drawn. An
+ * optional geometry question without any answer doesn't hold the step back.
  */
 fun isWaitingForGeometryCapture(
   step: FormWizardStep,

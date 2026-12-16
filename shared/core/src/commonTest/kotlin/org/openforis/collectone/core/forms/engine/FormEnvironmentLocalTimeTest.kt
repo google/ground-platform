@@ -118,10 +118,10 @@ class FormEnvironmentLocalTimeTest {
                   name = "visit",
                   fields =
                     listOf(
-                      FieldDefinition(name = "visit_date", type = DataType.TYPE_DATE),
-                      FieldDefinition(name = "calculated_date", type = DataType.TYPE_DATE),
-                      FieldDefinition(name = "visit_time", type = DataType.TYPE_TIME),
-                      FieldDefinition(name = "started", type = DataType.TYPE_DATETIME),
+                      FieldDefinition(name = "visit_date", type = DataType.DATA_TYPE_DATE),
+                      FieldDefinition(name = "calculated_date", type = DataType.DATA_TYPE_DATE),
+                      FieldDefinition(name = "visit_time", type = DataType.DATA_TYPE_TIME),
+                      FieldDefinition(name = "started", type = DataType.DATA_TYPE_DATETIME),
                     ),
                 )
             ),
@@ -129,23 +129,23 @@ class FormEnvironmentLocalTimeTest {
             listOf(
               FieldBinding(
                 field_path = "visit_date",
-                type = DataType.TYPE_DATE,
+                type = DataType.DATA_TYPE_DATE,
                 preload = PreloadType.PRELOAD_DATE,
                 preload_param = "today",
               ),
               FieldBinding(
                 field_path = "calculated_date",
-                type = DataType.TYPE_DATE,
+                type = DataType.DATA_TYPE_DATE,
                 calculate_expression = "today()",
               ),
               FieldBinding(
                 field_path = "visit_time",
-                type = DataType.TYPE_TIME,
+                type = DataType.DATA_TYPE_TIME,
                 preload = PreloadType.PRELOAD_TIME,
               ),
               FieldBinding(
                 field_path = "started",
-                type = DataType.TYPE_DATETIME,
+                type = DataType.DATA_TYPE_DATETIME,
                 preload = PreloadType.PRELOAD_TIMESTAMP,
                 preload_param = "start",
               ),

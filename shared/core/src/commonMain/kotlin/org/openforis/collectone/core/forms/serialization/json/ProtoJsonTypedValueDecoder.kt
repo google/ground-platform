@@ -103,8 +103,8 @@ internal object ProtoJsonTypedValueDecoder {
         } else if (is2DCoordinateArray(element)) {
           val pts = element.mapNotNull { (it as? JsonArray)?.let(::decodeGeoPointArray) }
           val isGeoShape =
-            expectedType == DataType.TYPE_GEOSHAPE ||
-              (expectedType != DataType.TYPE_GEOTRACE && isClosedGeoRing(pts))
+            expectedType == DataType.DATA_TYPE_GEOSHAPE ||
+              (expectedType != DataType.DATA_TYPE_GEOTRACE && isClosedGeoRing(pts))
           if (isGeoShape) {
             TypedValue(geoshape_value = GeoShape(points = pts))
           } else {
@@ -128,17 +128,17 @@ internal object ProtoJsonTypedValueDecoder {
     if (prim.isString) {
       val s = prim.content
       return when (expectedType) {
-        DataType.TYPE_STRING,
-        DataType.TYPE_SELECT_ONE -> TypedValue(string_value = s)
-        DataType.TYPE_DATE -> TypedValue(date_value = XPathTemporal.tryParseDate(s))
-        DataType.TYPE_TIME -> TypedValue(time_value = XPathTemporal.tryParseTime(s))
-        DataType.TYPE_DATETIME ->
+        DataType.DATA_TYPE_STRING,
+        DataType.DATA_TYPE_SELECT_ONE -> TypedValue(string_value = s)
+        DataType.DATA_TYPE_DATE -> TypedValue(date_value = XPathTemporal.tryParseDate(s))
+        DataType.DATA_TYPE_TIME -> TypedValue(time_value = XPathTemporal.tryParseTime(s))
+        DataType.DATA_TYPE_DATETIME ->
           TypedValue(timestamp_value = ProtoJsonTemporal.parseRfc3339Timestamp(s))
-        DataType.TYPE_INT32 -> TypedValue(int32_value = s.toIntOrNull())
-        DataType.TYPE_INT64 -> TypedValue(int64_value = s.toLongOrNull())
-        DataType.TYPE_DOUBLE -> TypedValue(double_value = s.toDoubleOrNull())
-        DataType.TYPE_BOOLEAN -> TypedValue(bool_value = s.toBooleanStrictOrNull())
-        DataType.TYPE_BINARY -> TypedValue(binary_value = s.decodeBase64() ?: s.encodeUtf8())
+        DataType.DATA_TYPE_INT32 -> TypedValue(int32_value = s.toIntOrNull())
+        DataType.DATA_TYPE_INT64 -> TypedValue(int64_value = s.toLongOrNull())
+        DataType.DATA_TYPE_DOUBLE -> TypedValue(double_value = s.toDoubleOrNull())
+        DataType.DATA_TYPE_BOOLEAN -> TypedValue(bool_value = s.toBooleanStrictOrNull())
+        DataType.DATA_TYPE_BINARY -> TypedValue(binary_value = s.decodeBase64() ?: s.encodeUtf8())
         else -> {
           when {
             ProtoJsonTemporal.isIsoDateLiteral(s) ->
@@ -156,9 +156,9 @@ internal object ProtoJsonTypedValueDecoder {
       return TypedValue(bool_value = it)
     }
     return when (expectedType) {
-      DataType.TYPE_DOUBLE -> TypedValue(double_value = prim.doubleOrNull)
-      DataType.TYPE_INT64 -> TypedValue(int64_value = prim.longOrNull)
-      DataType.TYPE_INT32 -> TypedValue(int32_value = prim.intOrNull)
+      DataType.DATA_TYPE_DOUBLE -> TypedValue(double_value = prim.doubleOrNull)
+      DataType.DATA_TYPE_INT64 -> TypedValue(int64_value = prim.longOrNull)
+      DataType.DATA_TYPE_INT32 -> TypedValue(int32_value = prim.intOrNull)
       else -> {
         val raw = prim.content
         when {

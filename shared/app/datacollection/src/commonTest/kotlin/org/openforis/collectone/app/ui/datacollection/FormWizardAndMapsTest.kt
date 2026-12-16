@@ -231,7 +231,7 @@ class FormWizardAndMapsTest {
       "Ada",
       WizardAnswerDisplay.displayValue(
         runner.formState.fieldStates["/data/details/observer"]?.value,
-        DataType.TYPE_STRING,
+        DataType.DATA_TYPE_STRING,
       ),
     )
   }

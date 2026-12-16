@@ -124,11 +124,11 @@ class RecordMutatorTest {
         name = "household",
         fields =
           listOf(
-            FieldDefinition(name = "country", type = DataType.TYPE_STRING),
+            FieldDefinition(name = "country", type = DataType.DATA_TYPE_STRING),
             FieldDefinition(
               name = "address",
-              type = DataType.TYPE_MESSAGE,
-              fields = listOf(FieldDefinition(name = "city", type = DataType.TYPE_STRING)),
+              type = DataType.DATA_TYPE_MESSAGE,
+              fields = listOf(FieldDefinition(name = "city", type = DataType.DATA_TYPE_STRING)),
             ),
           ),
       )
@@ -148,7 +148,7 @@ class RecordMutatorTest {
     val schema =
       RecordSchema(
         name = "household",
-        fields = listOf(FieldDefinition(name = "country", type = DataType.TYPE_STRING)),
+        fields = listOf(FieldDefinition(name = "country", type = DataType.DATA_TYPE_STRING)),
       )
 
     val node =

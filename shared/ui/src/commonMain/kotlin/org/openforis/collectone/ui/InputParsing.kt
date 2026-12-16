@@ -42,14 +42,14 @@ internal sealed interface IntegerInput {
  *
  * Values outside the `int32` range are reported as [IntegerInput.Invalid] rather than being
  * narrowed with `toInt()`, which would silently wrap (for example `3000000000` would be stored as
- * `-1294967296`). Only `TYPE_INT64` fields accept the full `Long` range.
+ * `-1294967296`). Only `DATA_TYPE_INT64` fields accept the full `Long` range.
  */
 internal fun parseIntegerInput(raw: String, dataType: DataType): IntegerInput {
   if (raw.isBlank()) return IntegerInput.Empty
   val parsed =
     raw.trim().toLongOrNull()
       ?: return IntegerInput.Invalid(FormUiText.Resource(Res.string.forms_integer_invalid))
-  if (dataType != DataType.TYPE_INT64 && parsed !in INT32_RANGE) {
+  if (dataType != DataType.DATA_TYPE_INT64 && parsed !in INT32_RANGE) {
     return IntegerInput.Invalid(
       FormUiText.Resource(Res.string.forms_integer_out_of_range, Int.MIN_VALUE, Int.MAX_VALUE)
     )

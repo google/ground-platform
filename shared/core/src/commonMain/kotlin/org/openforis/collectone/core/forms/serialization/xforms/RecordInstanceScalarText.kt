@@ -131,7 +131,7 @@ internal object RecordInstanceScalarText {
   private const val BASE64_BINARY_PREFIX = "base64:"
 
   /**
-   * Formats a [DataType.TYPE_BINARY] value for XForms submission XML.
+   * Formats a [DataType.DATA_TYPE_BINARY] value for XForms submission XML.
    *
    * Per the ODK / OpenRosa Form Submission API (used by ODK Collect, KoboToolbox, and Enketo),
    * binary fields store the attachment **filename** in the XML element (`<photo>image.jpg</photo>`)
@@ -163,12 +163,12 @@ internal object RecordInstanceScalarText {
     val trimmed = text.trim()
     val parsed =
       when (explicitType) {
-        DataType.TYPE_INT32 -> trimmed.toIntOrNull()?.let { TypedValue(int32_value = it) }
-        DataType.TYPE_INT64 -> trimmed.toLongOrNull()?.let { TypedValue(int64_value = it) }
-        DataType.TYPE_DOUBLE ->
+        DataType.DATA_TYPE_INT32 -> trimmed.toIntOrNull()?.let { TypedValue(int32_value = it) }
+        DataType.DATA_TYPE_INT64 -> trimmed.toLongOrNull()?.let { TypedValue(int64_value = it) }
+        DataType.DATA_TYPE_DOUBLE ->
           trimmed.toDoubleOrNull()?.takeIf { it.isFinite() }?.let { TypedValue(double_value = it) }
-        DataType.TYPE_BOOLEAN -> tryParseBoolean(trimmed)?.let { TypedValue(bool_value = it) }
-        DataType.TYPE_BINARY -> parseBinaryValue(text)
+        DataType.DATA_TYPE_BOOLEAN -> tryParseBoolean(trimmed)?.let { TypedValue(bool_value = it) }
+        DataType.DATA_TYPE_BINARY -> parseBinaryValue(text)
         else -> parseTemporalOrGeoValue(trimmed, explicitType)
       }
     return parsed ?: TypedValue()
@@ -176,14 +176,15 @@ internal object RecordInstanceScalarText {
 
   private fun parseTemporalOrGeoValue(trimmed: String, explicitType: DataType): TypedValue? =
     when (explicitType) {
-      DataType.TYPE_DATE -> tryParseDate(trimmed)?.let { TypedValue(date_value = it) }
-      DataType.TYPE_TIME -> tryParseTimeOfDay(trimmed)?.let { TypedValue(time_value = it) }
-      DataType.TYPE_DATETIME ->
+      DataType.DATA_TYPE_DATE -> tryParseDate(trimmed)?.let { TypedValue(date_value = it) }
+      DataType.DATA_TYPE_TIME -> tryParseTimeOfDay(trimmed)?.let { TypedValue(time_value = it) }
+      DataType.DATA_TYPE_DATETIME ->
         tryParseIsoInstant(trimmed)?.let { TypedValue(timestamp_value = it) }
-      DataType.TYPE_GEOPOINT -> tryParseGeoPoint(trimmed)?.let { TypedValue(geopoint_value = it) }
-      DataType.TYPE_GEOTRACE ->
+      DataType.DATA_TYPE_GEOPOINT ->
+        tryParseGeoPoint(trimmed)?.let { TypedValue(geopoint_value = it) }
+      DataType.DATA_TYPE_GEOTRACE ->
         tryParseGeoPoints(trimmed)?.let { TypedValue(geotrace_value = GeoTrace(points = it)) }
-      DataType.TYPE_GEOSHAPE ->
+      DataType.DATA_TYPE_GEOSHAPE ->
         tryParseGeoPoints(trimmed)?.let { TypedValue(geoshape_value = GeoShape(points = it)) }
       else -> TypedValue(string_value = trimmed)
     }
@@ -326,10 +327,10 @@ internal object RecordInstanceScalarText {
   private val STRING_BACKED_TYPES =
     setOf(
       DataType.DATA_TYPE_UNSPECIFIED,
-      DataType.TYPE_STRING,
-      DataType.TYPE_SELECT_ONE,
-      DataType.TYPE_SELECT_MULTIPLE,
-      DataType.TYPE_MESSAGE,
+      DataType.DATA_TYPE_STRING,
+      DataType.DATA_TYPE_SELECT_ONE,
+      DataType.DATA_TYPE_SELECT_MULTIPLE,
+      DataType.DATA_TYPE_MESSAGE,
     )
 
   private val ISO_INSTANT_REGEX = Regex("^\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}:\\d{2}.*$")

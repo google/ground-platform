@@ -66,7 +66,7 @@ class LibraryProtoMapperTest {
   @Test
   fun enumsAndTypes_mapByName() {
     val commodity = LibraryProtoMapper.toProto(global.concept("eudr.commodity")!!)
-    assertEquals(DataType.TYPE_SELECT_ONE, commodity.data_type)
+    assertEquals(DataType.DATA_TYPE_SELECT_ONE, commodity.data_type)
     assertEquals(LibraryStatusProto.STABLE, commodity.status)
     assertEquals(
       "0901",
@@ -75,8 +75,8 @@ class LibraryProtoMapperTest {
     ConceptDataType.entries.forEach {
       assertEquals(it, LibraryProtoMapper.fromProto(LibraryProtoMapper.toProto(it)))
     }
-    assertEquals(ConceptDataType.INTEGER, LibraryProtoMapper.fromProto(DataType.TYPE_INT64))
-    assertEquals(ConceptDataType.TEXT, LibraryProtoMapper.fromProto(DataType.TYPE_BOOLEAN))
+    assertEquals(ConceptDataType.INTEGER, LibraryProtoMapper.fromProto(DataType.DATA_TYPE_INT64))
+    assertEquals(ConceptDataType.TEXT, LibraryProtoMapper.fromProto(DataType.DATA_TYPE_BOOLEAN))
   }
 
   @Test

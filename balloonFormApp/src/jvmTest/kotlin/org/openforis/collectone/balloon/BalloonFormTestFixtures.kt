@@ -99,10 +99,12 @@ internal fun sampleFormEntry(
     title = title,
     fields =
       questionLabels.map { (fieldName, _) ->
-        FieldDefinition(name = fieldName, type = DataType.TYPE_STRING)
+        FieldDefinition(name = fieldName, type = DataType.DATA_TYPE_STRING)
       },
     bindings =
-      questionLabels.map { (fieldName, _) -> binding("/data/$fieldName", DataType.TYPE_STRING) },
+      questionLabels.map { (fieldName, _) ->
+        binding("/data/$fieldName", DataType.DATA_TYPE_STRING)
+      },
     components =
       questionLabels.map { (fieldName, label) -> inputComponent("/data/$fieldName", label) },
   )
@@ -113,15 +115,15 @@ internal fun incompatiblePhotoAndGeometryFormEntry(): BalloonFormEntry =
     title = "Plot Verification",
     fields =
       listOf(
-        FieldDefinition(name = "land_cover", type = DataType.TYPE_STRING),
-        FieldDefinition(name = "canopy_photo", type = DataType.TYPE_BINARY),
-        FieldDefinition(name = "parcel_boundary", type = DataType.TYPE_GEOSHAPE),
+        FieldDefinition(name = "land_cover", type = DataType.DATA_TYPE_STRING),
+        FieldDefinition(name = "canopy_photo", type = DataType.DATA_TYPE_BINARY),
+        FieldDefinition(name = "parcel_boundary", type = DataType.DATA_TYPE_GEOSHAPE),
       ),
     bindings =
       listOf(
-        binding("/data/land_cover", DataType.TYPE_STRING, required = true),
-        binding("/data/canopy_photo", DataType.TYPE_BINARY, required = true),
-        binding("/data/parcel_boundary", DataType.TYPE_GEOSHAPE, required = true),
+        binding("/data/land_cover", DataType.DATA_TYPE_STRING, required = true),
+        binding("/data/canopy_photo", DataType.DATA_TYPE_BINARY, required = true),
+        binding("/data/parcel_boundary", DataType.DATA_TYPE_GEOSHAPE, required = true),
       ),
     components =
       listOf(
@@ -142,15 +144,15 @@ internal fun waterQualityWithHiddenEntityRefFormEntry(): BalloonFormEntry =
     title = "Water Quality Check",
     fields =
       listOf(
-        FieldDefinition(name = "entity_id", type = DataType.TYPE_STRING),
-        FieldDefinition(name = "water_ph", type = DataType.TYPE_STRING),
-        FieldDefinition(name = "turbidity", type = DataType.TYPE_STRING),
+        FieldDefinition(name = "entity_id", type = DataType.DATA_TYPE_STRING),
+        FieldDefinition(name = "water_ph", type = DataType.DATA_TYPE_STRING),
+        FieldDefinition(name = "turbidity", type = DataType.DATA_TYPE_STRING),
       ),
     bindings =
       listOf(
-        binding("/data/entity_id", DataType.TYPE_STRING),
-        binding("/data/water_ph", DataType.TYPE_STRING),
-        binding("/data/turbidity", DataType.TYPE_STRING),
+        binding("/data/entity_id", DataType.DATA_TYPE_STRING),
+        binding("/data/water_ph", DataType.DATA_TYPE_STRING),
+        binding("/data/turbidity", DataType.DATA_TYPE_STRING),
       ),
     components =
       listOf(
@@ -166,21 +168,21 @@ internal fun tabTraversalFormEntry(): BalloonFormEntry =
     title = "Plot Tab Order Check",
     fields =
       listOf(
-        FieldDefinition(name = "observer", type = DataType.TYPE_STRING),
+        FieldDefinition(name = "observer", type = DataType.DATA_TYPE_STRING),
         FieldDefinition(
           name = "site",
-          type = DataType.TYPE_MESSAGE,
-          fields = listOf(FieldDefinition(name = "canopy_pct", type = DataType.TYPE_INT32)),
+          type = DataType.DATA_TYPE_MESSAGE,
+          fields = listOf(FieldDefinition(name = "canopy_pct", type = DataType.DATA_TYPE_INT32)),
         ),
-        FieldDefinition(name = "canopy_photo", type = DataType.TYPE_BINARY),
-        FieldDefinition(name = "remarks", type = DataType.TYPE_STRING),
+        FieldDefinition(name = "canopy_photo", type = DataType.DATA_TYPE_BINARY),
+        FieldDefinition(name = "remarks", type = DataType.DATA_TYPE_STRING),
       ),
     bindings =
       listOf(
-        binding("/data/observer", DataType.TYPE_STRING, required = true),
-        binding("/data/site/canopy_pct", DataType.TYPE_INT32, required = true),
-        binding("/data/canopy_photo", DataType.TYPE_BINARY, required = true),
-        binding("/data/remarks", DataType.TYPE_STRING, required = true),
+        binding("/data/observer", DataType.DATA_TYPE_STRING, required = true),
+        binding("/data/site/canopy_pct", DataType.DATA_TYPE_INT32, required = true),
+        binding("/data/canopy_photo", DataType.DATA_TYPE_BINARY, required = true),
+        binding("/data/remarks", DataType.DATA_TYPE_STRING, required = true),
       ),
     components =
       listOf(

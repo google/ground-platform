@@ -36,52 +36,52 @@ enum DataType {
   DATA_TYPE_UNSPECIFIED = 0;
 
   // UTF-8 encoded text string.
-  TYPE_STRING = 1;
+  DATA_TYPE_STRING = 1;
 
   // 32-bit signed integer.
-  TYPE_INT32 = 2;
+  DATA_TYPE_INT32 = 2;
 
   // 64-bit signed integer.
-  TYPE_INT64 = 3;
+  DATA_TYPE_INT64 = 3;
 
   // Double-precision 64-bit floating point number.
-  TYPE_DOUBLE = 4;
+  DATA_TYPE_DOUBLE = 4;
 
   // Boolean value (true or false).
-  TYPE_BOOLEAN = 5;
+  DATA_TYPE_BOOLEAN = 5;
 
   // Calendar date (year, month, day) without timezone, using google.type.Date.
-  TYPE_DATE = 6;
+  DATA_TYPE_DATE = 6;
 
   // Time of day (hours, minutes, seconds, nanos), using google.type.TimeOfDay.
-  TYPE_TIME = 7;
+  DATA_TYPE_TIME = 7;
 
   // Point in time (UTC instant with nanosecond precision), using
   // google.protobuf.Timestamp.
-  TYPE_DATETIME = 8;
+  DATA_TYPE_DATETIME = 8;
 
   // Geospatial coordinate point with latitude, longitude, altitude, and
   // accuracy radius in meters.
-  TYPE_GEOPOINT = 9;
+  DATA_TYPE_GEOPOINT = 9;
 
   // Open polyline or path formed by two or more geospatial coordinates.
-  TYPE_GEOTRACE = 10;
+  DATA_TYPE_GEOTRACE = 10;
 
   // Bounded polygon formed by three or more geospatial coordinates where the
   // first and last coordinate coincide.
-  TYPE_GEOSHAPE = 11;
+  DATA_TYPE_GEOSHAPE = 11;
 
   // Binary media attachment reference (e.g. image, audio, video, document).
-  TYPE_BINARY = 12;
+  DATA_TYPE_BINARY = 12;
 
   // Nested structured message or composite group.
-  TYPE_MESSAGE = 13;
+  DATA_TYPE_MESSAGE = 13;
 
   // Single choice selection from a discrete list of options.
-  TYPE_SELECT_ONE = 14;
+  DATA_TYPE_SELECT_ONE = 14;
 
   // Multiple choice selection from a discrete list of options.
-  TYPE_SELECT_MULTIPLE = 15;
+  DATA_TYPE_SELECT_MULTIPLE = 15;
 }
 
 // A single geographic coordinate point adhering to the WGS 84 coordinate

@@ -59,9 +59,9 @@ XForms presets.
     Provides mobile-optimized Material 3 widgets for all ProtoForms control
     types (`CONTROL_INPUT`, `CONTROL_SELECT_ONE`, `CONTROL_SELECT_MULTIPLE`,
     `CONTROL_RANGE`, `CONTROL_RANK`, `CONTROL_UPLOAD`, `CONTROL_TRIGGER`) and
-    data types (`TYPE_STRING`, `TYPE_INT32`, `TYPE_INT64`, `TYPE_DOUBLE`,
-    `TYPE_BOOLEAN`, `TYPE_DATE`, `TYPE_TIME`, `TYPE_DATETIME`, `TYPE_GEOPOINT`,
-    `TYPE_GEOTRACE`, `TYPE_GEOSHAPE`).
+    data types (`DATA_TYPE_STRING`, `DATA_TYPE_INT32`, `DATA_TYPE_INT64`, `DATA_TYPE_DOUBLE`,
+    `DATA_TYPE_BOOLEAN`, `DATA_TYPE_DATE`, `DATA_TYPE_TIME`, `DATA_TYPE_DATETIME`, `DATA_TYPE_GEOPOINT`,
+    `DATA_TYPE_GEOTRACE`, `DATA_TYPE_GEOSHAPE`).
 -   **Compact Web Layout
     ([`CompactFormRunner`](src/commonMain/kotlin/org/openforis/collectone/ui/CompactFormRunner.kt))**:
     Renders the same `FormRunnerViewModel` session as a vertical stack of

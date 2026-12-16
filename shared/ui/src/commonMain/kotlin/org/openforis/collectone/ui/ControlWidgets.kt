@@ -363,14 +363,14 @@ private fun InputByDataTypeWidget(
   val isMultiline = "multiline" in appearanceTokens(control.appearance)
 
   when (fieldState.dataType) {
-    DataType.TYPE_BOOLEAN -> BooleanInputWidget(path, fieldState, controller)
-    DataType.TYPE_INT32,
-    DataType.TYPE_INT64 -> IntegerInputWidget(path, fieldState, controller)
-    DataType.TYPE_DOUBLE -> DecimalInputWidget(path, fieldState, controller)
-    DataType.TYPE_DATE -> DateInputWidget(path, fieldState, controller)
-    DataType.TYPE_TIME -> TimeInputWidget(path, fieldState, controller)
-    DataType.TYPE_DATETIME -> TimestampInputWidget(path, fieldState, controller)
-    DataType.TYPE_GEOPOINT ->
+    DataType.DATA_TYPE_BOOLEAN -> BooleanInputWidget(path, fieldState, controller)
+    DataType.DATA_TYPE_INT32,
+    DataType.DATA_TYPE_INT64 -> IntegerInputWidget(path, fieldState, controller)
+    DataType.DATA_TYPE_DOUBLE -> DecimalInputWidget(path, fieldState, controller)
+    DataType.DATA_TYPE_DATE -> DateInputWidget(path, fieldState, controller)
+    DataType.DATA_TYPE_TIME -> TimeInputWidget(path, fieldState, controller)
+    DataType.DATA_TYPE_DATETIME -> TimestampInputWidget(path, fieldState, controller)
+    DataType.DATA_TYPE_GEOPOINT ->
       GeoPointInputWidget(
         path = path,
         point = fieldState.value?.scalar_value?.geopoint_value,
@@ -380,7 +380,7 @@ private fun InputByDataTypeWidget(
         editState = controller.geoEditState(path),
         onPointChange = { point -> controller.answerGeoPoint(path, point) },
       )
-    DataType.TYPE_GEOTRACE ->
+    DataType.DATA_TYPE_GEOTRACE ->
       GeoGeometryDrawingWidget(
         vertices = fieldState.value?.scalar_value?.geotrace_value?.points.orEmpty(),
         isClosedShape = false,
@@ -388,7 +388,7 @@ private fun InputByDataTypeWidget(
         editState = controller.geoEditState(path),
         onVerticesChange = { points -> controller.updateGeoTrace(path, points) },
       )
-    DataType.TYPE_GEOSHAPE ->
+    DataType.DATA_TYPE_GEOSHAPE ->
       GeoGeometryDrawingWidget(
         vertices = fieldState.value?.scalar_value?.geoshape_value?.points.orEmpty(),
         isClosedShape = true,

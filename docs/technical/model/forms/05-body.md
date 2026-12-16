@@ -246,7 +246,7 @@ standard XForms bindings and appearances:
     using the XForms XPath `distance()` function: `distance(.,
     /data/target_entity_location) <= 15.0`.
 *   **Hardware GPS Requirement**: Controlled via `ControlDef.appearance` across
-    `TYPE_GEOPOINT`, `TYPE_GEOTRACE`, and `TYPE_GEOSHAPE`. Omitting a pannable
+    `DATA_TYPE_GEOPOINT`, `DATA_TYPE_GEOTRACE`, and `DATA_TYPE_GEOSHAPE`. Omitting a pannable
     map appearance (`placement-map`, `map`, `maps`, or `walk-or-draw`) forces
     the client to use hardware GNSS sensor readings exclusively (requiring live
     GPS fixes for points and walked GNSS tracking for lines/polygons), disabling

@@ -149,7 +149,7 @@ internal object ProtoJsonRecordDecoder {
   ): FieldValue =
     when {
       element.isEmpty() ->
-        if (fieldDef?.is_repeated == true && fieldDef.type == DataType.TYPE_MESSAGE) {
+        if (fieldDef?.is_repeated == true && fieldDef.type == DataType.DATA_TYPE_MESSAGE) {
           FieldValue(repeat_value = RecordNodeList(nodes = emptyList()))
         } else {
           FieldValue(list_value = TypedValueList(values = emptyList()))
@@ -183,8 +183,8 @@ internal object ProtoJsonRecordDecoder {
     }
 
   private fun isGeoPointFieldArray(element: JsonArray, expectedType: DataType?): Boolean =
-    expectedType == DataType.TYPE_GEOPOINT ||
-      (expectedType != DataType.TYPE_SELECT_MULTIPLE &&
+    expectedType == DataType.DATA_TYPE_GEOPOINT ||
+      (expectedType != DataType.DATA_TYPE_SELECT_MULTIPLE &&
         ProtoJsonTypedValueDecoder.isGeoPointCoordinateArray(element))
 
   private fun decode2DGeoFieldValue(element: JsonArray, expectedType: DataType?): FieldValue {
@@ -192,9 +192,9 @@ internal object ProtoJsonRecordDecoder {
       (it as? JsonArray)?.let(ProtoJsonTypedValueDecoder::decodeGeoPointArray)
     }
     return when {
-      expectedType == DataType.TYPE_GEOTRACE ->
+      expectedType == DataType.DATA_TYPE_GEOTRACE ->
         FieldValue(scalar_value = TypedValue(geotrace_value = GeoTrace(points = pts)))
-      expectedType == DataType.TYPE_GEOSHAPE || (pts.size >= 4 && pts.first() == pts.last()) ->
+      expectedType == DataType.DATA_TYPE_GEOSHAPE || (pts.size >= 4 && pts.first() == pts.last()) ->
         FieldValue(scalar_value = TypedValue(geoshape_value = GeoShape(points = pts)))
       else -> FieldValue(scalar_value = TypedValue(geotrace_value = GeoTrace(points = pts)))
     }

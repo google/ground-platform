@@ -53,7 +53,7 @@ class XFormsUnitTest {
   fun testDeserializeReadsTimestampPreloadWithParam() {
     val startBinding = bindingsFormBindings().first { it.field_path == "start_time" }
 
-    assertEquals(DataType.TYPE_DATETIME, startBinding.type)
+    assertEquals(DataType.DATA_TYPE_DATETIME, startBinding.type)
     assertEquals(PreloadType.PRELOAD_TIMESTAMP, startBinding.preload)
     assertEquals("start", startBinding.preload_param)
   }
@@ -62,7 +62,7 @@ class XFormsUnitTest {
   fun testDeserializeReadsValidationBindWithMessages() {
     val ageBinding = bindingsFormBindings().first { it.field_path == "age" }
 
-    assertEquals(DataType.TYPE_INT32, ageBinding.type)
+    assertEquals(DataType.DATA_TYPE_INT32, ageBinding.type)
     assertEquals("true()", ageBinding.required_expression)
     assertEquals("Age is required", ageBinding.required_message)
     assertEquals(". >= 18", ageBinding.constraint_expression)

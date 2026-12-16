@@ -216,8 +216,8 @@ forms {
     primary_instance {
       record_schema {
         name: "plot"
-        fields { name: "farmer_id" type: TYPE_STRING }
-        fields { name: "boundary" type: TYPE_GEOSHAPE }
+        fields { name: "farmer_id" type: DATA_TYPE_STRING }
+        fields { name: "boundary" type: DATA_TYPE_GEOSHAPE }
       }
     }
   }

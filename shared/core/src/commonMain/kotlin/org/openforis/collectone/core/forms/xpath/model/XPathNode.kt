@@ -180,7 +180,7 @@ public sealed interface XPathNode {
   ) : XPathNode {
     override val repeatIndex: Int = 1
     override val siblingRepeatCount: Int = 1
-    override val schemaType: DataType = DataType.TYPE_MESSAGE
+    override val schemaType: DataType = DataType.DATA_TYPE_MESSAGE
 
     public fun matchesName(candidate: String): Boolean =
       candidate == name || aliases.contains(candidate)
@@ -228,7 +228,7 @@ public sealed interface XPathNode {
     override val repeatIndex: Int = 1,
     override val siblingRepeatCount: Int = 1,
   ) : XPathNode {
-    override val schemaType: DataType = DataType.TYPE_MESSAGE
+    override val schemaType: DataType = DataType.DATA_TYPE_MESSAGE
 
     private val schemaMap: Map<String, FieldDefinition> by lazy {
       schemaFields.associateBy { it.name }
@@ -280,7 +280,7 @@ public sealed interface XPathNode {
     override val name: String = "meta"
     override val repeatIndex: Int = 1
     override val siblingRepeatCount: Int = 1
-    override val schemaType: DataType = DataType.TYPE_MESSAGE
+    override val schemaType: DataType = DataType.DATA_TYPE_MESSAGE
 
     override fun children(nameFilter: String?): List<XPathNode> {
       val fields = mutableListOf<Pair<String, TypedValue>>()
@@ -380,7 +380,7 @@ public sealed interface XPathNode {
       when {
         // Unpopulated field in schema: if it's a repeat, it has 0 items; otherwise 1 empty node
         fieldDef?.is_repeated == true -> emptyList()
-        fieldDef?.type == DataType.TYPE_MESSAGE ->
+        fieldDef?.type == DataType.DATA_TYPE_MESSAGE ->
           listOf(
             GroupOrRepeatNode(
               name = name,

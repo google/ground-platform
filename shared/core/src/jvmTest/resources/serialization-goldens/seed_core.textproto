@@ -77,7 +77,7 @@ concepts {
       value: "ukubwa"
     }
   }
-  data_type: TYPE_DOUBLE
+  data_type: DATA_TYPE_DOUBLE
   unit: "har"
   aggregation: SUM
   privacy_class: AGGREGATE_PUBLIC
@@ -132,7 +132,7 @@ concepts {
       value: "asset registry"
     }
   }
-  data_type: TYPE_STRING
+  data_type: DATA_TYPE_STRING
   aggregation: NONE
   privacy_class: ORG_ONLY
   status: STABLE
@@ -186,7 +186,7 @@ concepts {
       value: "código del productor"
     }
   }
-  data_type: TYPE_STRING
+  data_type: DATA_TYPE_STRING
   aggregation: NONE
   privacy_class: SENSITIVE
   status: STABLE
@@ -258,7 +258,7 @@ concepts {
       value: "mkulima"
     }
   }
-  data_type: TYPE_STRING
+  data_type: DATA_TYPE_STRING
   aggregation: NONE
   privacy_class: SENSITIVE
   status: STABLE
@@ -312,7 +312,7 @@ concepts {
       value: "nación"
     }
   }
-  data_type: TYPE_STRING
+  data_type: DATA_TYPE_STRING
   aggregation: COUNT_DISTINCT_FEATURES
   privacy_class: AGGREGATE_PUBLIC
   status: STABLE
@@ -408,7 +408,7 @@ concepts {
       value: "wilaya"
     }
   }
-  data_type: TYPE_STRING
+  data_type: DATA_TYPE_STRING
   aggregation: NONE
   privacy_class: AGGREGATE_PUBLIC
   status: STABLE
@@ -462,7 +462,7 @@ concepts {
       value: "sexo"
     }
   }
-  data_type: TYPE_SELECT_ONE
+  data_type: DATA_TYPE_SELECT_ONE
   code_list {
     items {
       code: "female"
@@ -618,7 +618,7 @@ concepts {
       value: "famille"
     }
   }
-  data_type: TYPE_INT32
+  data_type: DATA_TYPE_INT32
   aggregation: MEAN
   privacy_class: ORG_ONLY
   status: STABLE
@@ -666,7 +666,7 @@ concepts {
       value: "survey date"
     }
   }
-  data_type: TYPE_DATE
+  data_type: DATA_TYPE_DATE
   aggregation: NONE
   privacy_class: AGGREGATE_PUBLIC
   status: STABLE
@@ -720,7 +720,7 @@ concepts {
       value: "fotografía"
     }
   }
-  data_type: TYPE_BINARY
+  data_type: DATA_TYPE_BINARY
   aggregation: NONE
   privacy_class: ORG_ONLY
   status: STABLE
@@ -774,7 +774,7 @@ concepts {
       value: "permiso"
     }
   }
-  data_type: TYPE_SELECT_ONE
+  data_type: DATA_TYPE_SELECT_ONE
   code_list {
     items {
       code: "yes"
@@ -892,7 +892,7 @@ concepts {
       value: "cooperativa"
     }
   }
-  data_type: TYPE_STRING
+  data_type: DATA_TYPE_STRING
   aggregation: NONE
   privacy_class: ORG_ONLY
   goals: "smallholder_livelihoods"
@@ -948,7 +948,7 @@ concepts {
       value: "certificación"
     }
   }
-  data_type: TYPE_SELECT_ONE
+  data_type: DATA_TYPE_SELECT_ONE
   code_list {
     items {
       code: "certified"
@@ -1081,7 +1081,7 @@ concepts {
       value: "producción anual"
     }
   }
-  data_type: TYPE_DOUBLE
+  data_type: DATA_TYPE_DOUBLE
   unit: "kg"
   aggregation: SUM
   privacy_class: AGGREGATE_PUBLIC
@@ -1130,43 +1130,43 @@ form_templates {
           title: "Producer & farm registration"
           fields {
             name: "data_consent"
-            type: TYPE_SELECT_ONE
+            type: DATA_TYPE_SELECT_ONE
           }
           fields {
             name: "producer_name"
-            type: TYPE_STRING
+            type: DATA_TYPE_STRING
           }
           fields {
             name: "producer_id"
-            type: TYPE_STRING
+            type: DATA_TYPE_STRING
           }
           fields {
             name: "cooperative_name"
-            type: TYPE_STRING
+            type: DATA_TYPE_STRING
           }
           fields {
             name: "producer_gender"
-            type: TYPE_SELECT_ONE
+            type: DATA_TYPE_SELECT_ONE
           }
           fields {
             name: "household_size"
-            type: TYPE_INT32
+            type: DATA_TYPE_INT32
           }
           fields {
             name: "country"
-            type: TYPE_STRING
+            type: DATA_TYPE_STRING
           }
           fields {
             name: "admin_area"
-            type: TYPE_STRING
+            type: DATA_TYPE_STRING
           }
           fields {
             name: "certification_status"
-            type: TYPE_SELECT_ONE
+            type: DATA_TYPE_SELECT_ONE
           }
           fields {
             name: "annual_yield_kg"
-            type: TYPE_DOUBLE
+            type: DATA_TYPE_DOUBLE
           }
         }
       }
@@ -1439,7 +1439,7 @@ form_templates {
       }
       bindings {
         field_path: "data_consent"
-        type: TYPE_SELECT_ONE
+        type: DATA_TYPE_SELECT_ONE
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
@@ -1449,7 +1449,7 @@ form_templates {
       }
       bindings {
         field_path: "producer_name"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
@@ -1464,7 +1464,7 @@ form_templates {
       }
       bindings {
         field_path: "producer_id"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
@@ -1474,7 +1474,7 @@ form_templates {
       }
       bindings {
         field_path: "cooperative_name"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -1483,7 +1483,7 @@ form_templates {
       }
       bindings {
         field_path: "producer_gender"
-        type: TYPE_SELECT_ONE
+        type: DATA_TYPE_SELECT_ONE
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -1492,7 +1492,7 @@ form_templates {
       }
       bindings {
         field_path: "household_size"
-        type: TYPE_INT32
+        type: DATA_TYPE_INT32
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -1501,7 +1501,7 @@ form_templates {
       }
       bindings {
         field_path: "country"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -1510,7 +1510,7 @@ form_templates {
       }
       bindings {
         field_path: "admin_area"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -1519,7 +1519,7 @@ form_templates {
       }
       bindings {
         field_path: "certification_status"
-        type: TYPE_SELECT_ONE
+        type: DATA_TYPE_SELECT_ONE
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -1528,7 +1528,7 @@ form_templates {
       }
       bindings {
         field_path: "annual_yield_kg"
-        type: TYPE_DOUBLE
+        type: DATA_TYPE_DOUBLE
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"

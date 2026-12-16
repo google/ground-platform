@@ -41,18 +41,18 @@ primary_instance {
     name: "household"
     fields {
       name: "member"
-      type: TYPE_MESSAGE
+      type: DATA_TYPE_MESSAGE
       fields {
         name: "given_name"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
       }
       fields {
         name: "family_name"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
       }
       fields {
         name: "years_active"
-        type: TYPE_INT32
+        type: DATA_TYPE_INT32
       }
     }
   }

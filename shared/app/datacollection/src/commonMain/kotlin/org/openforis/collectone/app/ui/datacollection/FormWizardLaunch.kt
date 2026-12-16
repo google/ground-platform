@@ -88,7 +88,9 @@ fun isEntityRefStep(step: FormWizardStep?): Boolean = isEntityReferenceStep(step
 fun isGeometryStep(step: FormWizardStep?): Boolean =
   controlsOf(step).any {
     val dt = it.fieldState.dataType
-    dt == DataType.TYPE_GEOPOINT || dt == DataType.TYPE_GEOTRACE || dt == DataType.TYPE_GEOSHAPE
+    dt == DataType.DATA_TYPE_GEOPOINT ||
+      dt == DataType.DATA_TYPE_GEOTRACE ||
+      dt == DataType.DATA_TYPE_GEOSHAPE
   }
 
 private fun controlsOf(step: FormWizardStep?) =

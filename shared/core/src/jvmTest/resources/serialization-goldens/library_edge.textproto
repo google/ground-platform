@@ -19,7 +19,7 @@ concepts {
       value: "x"
     }
   }
-  data_type: TYPE_SELECT_ONE
+  data_type: DATA_TYPE_SELECT_ONE
   code_list {
     items {
       code: "a"
@@ -65,15 +65,15 @@ form_templates {
           name: "data"
           fields {
             name: "height"
-            type: TYPE_DOUBLE
+            type: DATA_TYPE_DOUBLE
           }
           fields {
             name: "trees"
-            type: TYPE_MESSAGE
+            type: DATA_TYPE_MESSAGE
             is_repeated: true
             fields {
               name: "dbh"
-              type: TYPE_INT64
+              type: DATA_TYPE_INT64
             }
           }
         }
@@ -96,7 +96,7 @@ form_templates {
       }
       bindings {
         field_path: "/data/height"
-        type: TYPE_DOUBLE
+        type: DATA_TYPE_DOUBLE
         max_pixels: -5
         preload: PRELOAD_UID
       }

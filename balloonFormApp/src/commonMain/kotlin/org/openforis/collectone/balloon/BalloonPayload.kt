@@ -231,7 +231,7 @@ private fun applyGeopointDefaults(
   point: GeoPoint,
 ) {
   fields
-    .filter { it.type == DataType.TYPE_GEOPOINT && it.name !in updatedFields }
+    .filter { it.type == DataType.DATA_TYPE_GEOPOINT && it.name !in updatedFields }
     .forEach { field ->
       updatedFields[field.name] = FieldValue(scalar_value = TypedValue(geopoint_value = point))
     }

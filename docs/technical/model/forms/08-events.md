@@ -115,13 +115,13 @@ added repeat items based on a preceding field:
 model {
   primary_instance {
     record_schema {
-      fields { name: "my_age" type: TYPE_INT32 }
+      fields { name: "my_age" type: DATA_TYPE_INT32 }
       fields {
         name: "person"
-        type: TYPE_MESSAGE
+        type: DATA_TYPE_MESSAGE
         is_repeated: true
-        fields { name: "age" type: TYPE_INT32 }
-        fields { name: "location" type: TYPE_GEOPOINT }
+        fields { name: "age" type: DATA_TYPE_INT32 }
+        fields { name: "location" type: DATA_TYPE_GEOPOINT }
       }
     }
   }

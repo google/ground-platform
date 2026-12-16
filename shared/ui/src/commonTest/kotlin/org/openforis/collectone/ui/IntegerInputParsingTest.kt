@@ -27,7 +27,7 @@ class IntegerInputParsingTest {
   fun parse_rejectsValuesAboveInt32Range() {
     // Regression: the widget used to call `parsed.toInt()`, so 3000000000 was silently stored as
     // -1294967296 instead of being surfaced to the user as a validation error.
-    val result = parseIntegerInput("3000000000", DataType.TYPE_INT32)
+    val result = parseIntegerInput("3000000000", DataType.DATA_TYPE_INT32)
 
     assertIs<IntegerInput.Invalid>(result)
     assertEquals(
@@ -38,7 +38,7 @@ class IntegerInputParsingTest {
 
   @Test
   fun parse_rejectsValuesBelowInt32Range() {
-    val result = parseIntegerInput("-3000000000", DataType.TYPE_INT32)
+    val result = parseIntegerInput("-3000000000", DataType.DATA_TYPE_INT32)
 
     assertIs<IntegerInput.Invalid>(result)
   }
@@ -47,11 +47,11 @@ class IntegerInputParsingTest {
   fun parse_acceptsInt32Boundaries() {
     assertEquals(
       IntegerInput.Valid(2147483647L),
-      parseIntegerInput("2147483647", DataType.TYPE_INT32),
+      parseIntegerInput("2147483647", DataType.DATA_TYPE_INT32),
     )
     assertEquals(
       IntegerInput.Valid(-2147483648L),
-      parseIntegerInput("-2147483648", DataType.TYPE_INT32),
+      parseIntegerInput("-2147483648", DataType.DATA_TYPE_INT32),
     )
   }
 
@@ -59,19 +59,19 @@ class IntegerInputParsingTest {
   fun parse_allowsFullLongRangeForInt64Fields() {
     assertEquals(
       IntegerInput.Valid(3000000000L),
-      parseIntegerInput("3000000000", DataType.TYPE_INT64),
+      parseIntegerInput("3000000000", DataType.DATA_TYPE_INT64),
     )
   }
 
   @Test
   fun parse_treatsBlankAsEmpty() {
-    assertEquals(IntegerInput.Empty, parseIntegerInput("", DataType.TYPE_INT32))
-    assertEquals(IntegerInput.Empty, parseIntegerInput("   ", DataType.TYPE_INT32))
+    assertEquals(IntegerInput.Empty, parseIntegerInput("", DataType.DATA_TYPE_INT32))
+    assertEquals(IntegerInput.Empty, parseIntegerInput("   ", DataType.DATA_TYPE_INT32))
   }
 
   @Test
   fun parse_rejectsNonNumericText() {
-    val result = parseIntegerInput("12.5", DataType.TYPE_INT32)
+    val result = parseIntegerInput("12.5", DataType.DATA_TYPE_INT32)
 
     assertIs<IntegerInput.Invalid>(result)
     assertEquals(FormUiText.Resource(Res.string.forms_integer_invalid), result.message)
@@ -79,6 +79,6 @@ class IntegerInputParsingTest {
 
   @Test
   fun parse_toleratesSurroundingWhitespace() {
-    assertEquals(IntegerInput.Valid(42L), parseIntegerInput("  42  ", DataType.TYPE_INT32))
+    assertEquals(IntegerInput.Valid(42L), parseIntegerInput("  42  ", DataType.DATA_TYPE_INT32))
   }
 }

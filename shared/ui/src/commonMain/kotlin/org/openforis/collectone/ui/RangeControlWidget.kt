@@ -67,8 +67,8 @@ private fun applyRangeValue(
     )
   val path = control.canonicalPath
   if (
-    control.fieldState.dataType == DataType.TYPE_INT32 ||
-      control.fieldState.dataType == DataType.TYPE_INT64
+    control.fieldState.dataType == DataType.DATA_TYPE_INT32 ||
+      control.fieldState.dataType == DataType.DATA_TYPE_INT64
   ) {
     controller.updateInt(path, snapped.roundToInt())
   } else {

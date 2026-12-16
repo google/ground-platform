@@ -185,9 +185,9 @@ class BalloonPayloadTest {
                   name = "data",
                   fields =
                     listOf(
-                      FieldDefinition(name = "target_entity", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "plot_gps", type = DataType.TYPE_GEOPOINT),
-                      FieldDefinition(name = "shade_trees", type = DataType.TYPE_INT32),
+                      FieldDefinition(name = "target_entity", type = DataType.DATA_TYPE_STRING),
+                      FieldDefinition(name = "plot_gps", type = DataType.DATA_TYPE_GEOPOINT),
+                      FieldDefinition(name = "shade_trees", type = DataType.DATA_TYPE_INT32),
                     ),
                 )
             ),
@@ -195,11 +195,11 @@ class BalloonPayloadTest {
             listOf(
               FieldBinding(
                 field_path = "/data/target_entity",
-                type = DataType.TYPE_STRING,
+                type = DataType.DATA_TYPE_STRING,
                 required_expression = "true()",
               ),
-              FieldBinding(field_path = "/data/plot_gps", type = DataType.TYPE_GEOPOINT),
-              FieldBinding(field_path = "/data/shade_trees", type = DataType.TYPE_INT32),
+              FieldBinding(field_path = "/data/plot_gps", type = DataType.DATA_TYPE_GEOPOINT),
+              FieldBinding(field_path = "/data/shade_trees", type = DataType.DATA_TYPE_INT32),
             ),
         ),
       view =

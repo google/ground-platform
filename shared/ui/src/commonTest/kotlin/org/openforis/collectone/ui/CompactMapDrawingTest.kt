@@ -73,11 +73,11 @@ class CompactMapDrawingTest {
 
   @Test
   fun mapDrawingKindOf_mapsGeometryTypesOnly() {
-    assertEquals(MapDrawingKind.POINT, mapDrawingKindOf(DataType.TYPE_GEOPOINT))
-    assertEquals(MapDrawingKind.LINE, mapDrawingKindOf(DataType.TYPE_GEOTRACE))
-    assertEquals(MapDrawingKind.POLYGON, mapDrawingKindOf(DataType.TYPE_GEOSHAPE))
-    assertNull(mapDrawingKindOf(DataType.TYPE_STRING))
-    assertNull(mapDrawingKindOf(DataType.TYPE_INT32))
+    assertEquals(MapDrawingKind.POINT, mapDrawingKindOf(DataType.DATA_TYPE_GEOPOINT))
+    assertEquals(MapDrawingKind.LINE, mapDrawingKindOf(DataType.DATA_TYPE_GEOTRACE))
+    assertEquals(MapDrawingKind.POLYGON, mapDrawingKindOf(DataType.DATA_TYPE_GEOSHAPE))
+    assertNull(mapDrawingKindOf(DataType.DATA_TYPE_STRING))
+    assertNull(mapDrawingKindOf(DataType.DATA_TYPE_INT32))
   }
 
   @Test

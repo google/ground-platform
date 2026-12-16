@@ -108,7 +108,7 @@ concepts {
       value: "zao"
     }
   }
-  data_type: TYPE_SELECT_ONE
+  data_type: DATA_TYPE_SELECT_ONE
   code_list {
     items {
       code: "cattle"
@@ -408,7 +408,7 @@ concepts {
       value: "shamba"
     }
   }
-  data_type: TYPE_GEOSHAPE
+  data_type: DATA_TYPE_GEOSHAPE
   aggregation: COUNT_DISTINCT_FEATURES
   privacy_class: ORG_ONLY
   goals: "deforestation_free_supply_chains"
@@ -465,7 +465,7 @@ concepts {
       value: "cosecha"
     }
   }
-  data_type: TYPE_STRING
+  data_type: DATA_TYPE_STRING
   aggregation: NONE
   privacy_class: ORG_ONLY
   goals: "deforestation_free_supply_chains"
@@ -503,7 +503,7 @@ concepts {
       value: "Whether the plot is larger than 4 hectares, so its boundary must be a polygon."
     }
   }
-  data_type: TYPE_SELECT_ONE
+  data_type: DATA_TYPE_SELECT_ONE
   code_list {
     items {
       code: "yes"
@@ -617,7 +617,7 @@ concepts {
       value: "poids"
     }
   }
-  data_type: TYPE_DOUBLE
+  data_type: DATA_TYPE_DOUBLE
   unit: "kg"
   aggregation: SUM
   privacy_class: ORG_ONLY
@@ -656,7 +656,7 @@ concepts {
       value: "Whether the plot has been free of deforestation since 31 December 2020."
     }
   }
-  data_type: TYPE_SELECT_ONE
+  data_type: DATA_TYPE_SELECT_ONE
   code_list {
     items {
       code: "yes"
@@ -790,7 +790,7 @@ concepts {
       value: "legalidad"
     }
   }
-  data_type: TYPE_SELECT_ONE
+  data_type: DATA_TYPE_SELECT_ONE
   code_list {
     items {
       code: "verified_legal"
@@ -949,7 +949,7 @@ concepts {
       value: "nombre científico"
     }
   }
-  data_type: TYPE_STRING
+  data_type: DATA_TYPE_STRING
   aggregation: NONE
   privacy_class: AGGREGATE_PUBLIC
   goals: "deforestation_free_supply_chains"
@@ -1005,7 +1005,7 @@ concepts {
       value: "proveedor"
     }
   }
-  data_type: TYPE_STRING
+  data_type: DATA_TYPE_STRING
   aggregation: NONE
   privacy_class: SENSITIVE
   references: "https://eur-lex.europa.eu/eli/reg/2023/1115/oj"
@@ -1060,7 +1060,7 @@ concepts {
       value: "hectáreas"
     }
   }
-  data_type: TYPE_DOUBLE
+  data_type: DATA_TYPE_DOUBLE
   unit: "har"
   aggregation: SUM
   privacy_class: AGGREGATE_PUBLIC
@@ -1110,35 +1110,35 @@ form_templates {
           title: "Deforestation compliance plot check"
           fields {
             name: "commodity"
-            type: TYPE_SELECT_ONE
+            type: DATA_TYPE_SELECT_ONE
           }
           fields {
             name: "production_place"
-            type: TYPE_GEOSHAPE
+            type: DATA_TYPE_GEOSHAPE
           }
           fields {
             name: "area_ha"
-            type: TYPE_DOUBLE
+            type: DATA_TYPE_DOUBLE
           }
           fields {
             name: "plot_over_4ha"
-            type: TYPE_SELECT_ONE
+            type: DATA_TYPE_SELECT_ONE
           }
           fields {
             name: "producer_id"
-            type: TYPE_STRING
+            type: DATA_TYPE_STRING
           }
           fields {
             name: "harvest_date_range"
-            type: TYPE_STRING
+            type: DATA_TYPE_STRING
           }
           fields {
             name: "deforestation_free"
-            type: TYPE_SELECT_ONE
+            type: DATA_TYPE_SELECT_ONE
           }
           fields {
             name: "legal_land_use"
-            type: TYPE_SELECT_ONE
+            type: DATA_TYPE_SELECT_ONE
           }
         }
       }
@@ -1628,7 +1628,7 @@ form_templates {
       }
       bindings {
         field_path: "commodity"
-        type: TYPE_SELECT_ONE
+        type: DATA_TYPE_SELECT_ONE
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
@@ -1638,7 +1638,7 @@ form_templates {
       }
       bindings {
         field_path: "production_place"
-        type: TYPE_GEOSHAPE
+        type: DATA_TYPE_GEOSHAPE
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
@@ -1653,7 +1653,7 @@ form_templates {
       }
       bindings {
         field_path: "area_ha"
-        type: TYPE_DOUBLE
+        type: DATA_TYPE_DOUBLE
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -1662,7 +1662,7 @@ form_templates {
       }
       bindings {
         field_path: "plot_over_4ha"
-        type: TYPE_SELECT_ONE
+        type: DATA_TYPE_SELECT_ONE
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -1671,7 +1671,7 @@ form_templates {
       }
       bindings {
         field_path: "producer_id"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
@@ -1686,7 +1686,7 @@ form_templates {
       }
       bindings {
         field_path: "harvest_date_range"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -1695,7 +1695,7 @@ form_templates {
       }
       bindings {
         field_path: "deforestation_free"
-        type: TYPE_SELECT_ONE
+        type: DATA_TYPE_SELECT_ONE
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
@@ -1705,7 +1705,7 @@ form_templates {
       }
       bindings {
         field_path: "legal_land_use"
-        type: TYPE_SELECT_ONE
+        type: DATA_TYPE_SELECT_ONE
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -1932,27 +1932,27 @@ form_templates {
           title: "UK forest risk commodity legality check"
           fields {
             name: "commodity"
-            type: TYPE_SELECT_ONE
+            type: DATA_TYPE_SELECT_ONE
           }
           fields {
             name: "production_place"
-            type: TYPE_GEOSHAPE
+            type: DATA_TYPE_GEOSHAPE
           }
           fields {
             name: "area_ha"
-            type: TYPE_DOUBLE
+            type: DATA_TYPE_DOUBLE
           }
           fields {
             name: "producer_id"
-            type: TYPE_STRING
+            type: DATA_TYPE_STRING
           }
           fields {
             name: "harvest_date_range"
-            type: TYPE_STRING
+            type: DATA_TYPE_STRING
           }
           fields {
             name: "legal_land_use"
-            type: TYPE_SELECT_ONE
+            type: DATA_TYPE_SELECT_ONE
           }
         }
       }
@@ -2282,7 +2282,7 @@ form_templates {
       }
       bindings {
         field_path: "commodity"
-        type: TYPE_SELECT_ONE
+        type: DATA_TYPE_SELECT_ONE
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
@@ -2292,7 +2292,7 @@ form_templates {
       }
       bindings {
         field_path: "production_place"
-        type: TYPE_GEOSHAPE
+        type: DATA_TYPE_GEOSHAPE
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
@@ -2307,7 +2307,7 @@ form_templates {
       }
       bindings {
         field_path: "area_ha"
-        type: TYPE_DOUBLE
+        type: DATA_TYPE_DOUBLE
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -2316,7 +2316,7 @@ form_templates {
       }
       bindings {
         field_path: "producer_id"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
@@ -2331,7 +2331,7 @@ form_templates {
       }
       bindings {
         field_path: "harvest_date_range"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -2340,7 +2340,7 @@ form_templates {
       }
       bindings {
         field_path: "legal_land_use"
-        type: TYPE_SELECT_ONE
+        type: DATA_TYPE_SELECT_ONE
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"

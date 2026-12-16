@@ -181,35 +181,38 @@ class ViewMaterializationTest {
                   name = "data",
                   fields =
                     listOf(
-                      FieldDefinition(name = "show_zone", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "zone", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "notes", type = DataType.TYPE_STRING),
+                      FieldDefinition(name = "show_zone", type = DataType.DATA_TYPE_STRING),
+                      FieldDefinition(name = "zone", type = DataType.DATA_TYPE_STRING),
+                      FieldDefinition(name = "notes", type = DataType.DATA_TYPE_STRING),
                       FieldDefinition(
                         name = "zone_details",
-                        type = DataType.TYPE_MESSAGE,
-                        fields = listOf(FieldDefinition(name = "area", type = DataType.TYPE_INT32)),
+                        type = DataType.DATA_TYPE_MESSAGE,
+                        fields =
+                          listOf(FieldDefinition(name = "area", type = DataType.DATA_TYPE_INT32)),
                       ),
-                      FieldDefinition(name = "plot_count", type = DataType.TYPE_INT32),
+                      FieldDefinition(name = "plot_count", type = DataType.DATA_TYPE_INT32),
                       FieldDefinition(
                         name = "plot",
-                        type = DataType.TYPE_MESSAGE,
+                        type = DataType.DATA_TYPE_MESSAGE,
                         is_repeated = true,
                         fields =
-                          listOf(FieldDefinition(name = "tree_count", type = DataType.TYPE_INT32)),
+                          listOf(
+                            FieldDefinition(name = "tree_count", type = DataType.DATA_TYPE_INT32)
+                          ),
                       ),
                       FieldDefinition(
                         name = "fixed",
-                        type = DataType.TYPE_MESSAGE,
+                        type = DataType.DATA_TYPE_MESSAGE,
                         is_repeated = true,
                         fields =
-                          listOf(FieldDefinition(name = "code", type = DataType.TYPE_STRING)),
+                          listOf(FieldDefinition(name = "code", type = DataType.DATA_TYPE_STRING)),
                       ),
                       FieldDefinition(
                         name = "visit",
-                        type = DataType.TYPE_MESSAGE,
+                        type = DataType.DATA_TYPE_MESSAGE,
                         is_repeated = true,
                         fields =
-                          listOf(FieldDefinition(name = "date", type = DataType.TYPE_STRING)),
+                          listOf(FieldDefinition(name = "date", type = DataType.DATA_TYPE_STRING)),
                       ),
                     ),
                 ),
@@ -223,12 +226,12 @@ class ViewMaterializationTest {
             listOf(
               FieldBinding(
                 field_path = "zone",
-                type = DataType.TYPE_STRING,
+                type = DataType.DATA_TYPE_STRING,
                 relevant_expression = "/data/show_zone = 'yes'",
               ),
               FieldBinding(
                 field_path = "zone_details",
-                type = DataType.TYPE_MESSAGE,
+                type = DataType.DATA_TYPE_MESSAGE,
                 relevant_expression = "/data/show_zone = 'yes'",
               ),
             ),

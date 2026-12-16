@@ -129,10 +129,10 @@ fun incompatibleQuestionTypeForVariant(
     FormVariant.WEB -> null
     FormVariant.GOOGLE_EARTH ->
       when {
-        dataType == DataType.TYPE_GEOPOINT -> IncompatibleQuestionType.LOCATION
-        dataType == DataType.TYPE_GEOTRACE -> IncompatibleQuestionType.LINE
-        dataType == DataType.TYPE_GEOSHAPE -> IncompatibleQuestionType.POLYGON
-        controlDef.type == ControlType.CONTROL_UPLOAD || dataType == DataType.TYPE_BINARY -> {
+        dataType == DataType.DATA_TYPE_GEOPOINT -> IncompatibleQuestionType.LOCATION
+        dataType == DataType.DATA_TYPE_GEOTRACE -> IncompatibleQuestionType.LINE
+        dataType == DataType.DATA_TYPE_GEOSHAPE -> IncompatibleQuestionType.POLYGON
+        controlDef.type == ControlType.CONTROL_UPLOAD || dataType == DataType.DATA_TYPE_BINARY -> {
           val resolvedKind = mediaKind ?: MediaCapture.resolveSpec(controlDef, binding)?.kind
           when (resolvedKind) {
             MediaCaptureKind.PHOTO -> IncompatibleQuestionType.PHOTO

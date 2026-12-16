@@ -118,26 +118,26 @@ model {
     record_schema {
       fields {
         name: "given_name"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
       }
       fields {
         name: "family_name"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
       }
       fields {
         name: "years_active"
-        type: TYPE_INT32
+        type: DATA_TYPE_INT32
       }
       fields {
         name: "meta"
-        type: TYPE_MESSAGE
+        type: DATA_TYPE_MESSAGE
         fields {
           name: "instanceID"
-          type: TYPE_STRING
+          type: DATA_TYPE_STRING
         }
         fields {
           name: "instanceName"
-          type: TYPE_STRING
+          type: DATA_TYPE_STRING
         }
       }
     }
@@ -145,25 +145,25 @@ model {
 
   bindings {
     field_path: "given_name"
-    type: TYPE_STRING
+    type: DATA_TYPE_STRING
     required_expression: "true()"
   }
   bindings {
     field_path: "family_name"
-    type: TYPE_STRING
+    type: DATA_TYPE_STRING
   }
   bindings {
     field_path: "years_active"
-    type: TYPE_INT32
+    type: DATA_TYPE_INT32
   }
   bindings {
     field_path: "meta/instanceID"
-    type: TYPE_STRING
+    type: DATA_TYPE_STRING
     preload: PRELOAD_UID
   }
   bindings {
     field_path: "meta/instanceName"
-    type: TYPE_STRING
+    type: DATA_TYPE_STRING
     read_only: true
     calculate_expression: "concat(given_name, ' ', family_name)"
   }

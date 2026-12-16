@@ -251,8 +251,8 @@ open class SurveyServiceImplTest {
           ModelDef(
             bindings =
               listOf(
-                FieldBinding(field_path = "/data/description", type = DataType.TYPE_STRING),
-                FieldBinding(field_path = "/data/tree_photo", type = DataType.TYPE_BINARY),
+                FieldBinding(field_path = "/data/description", type = DataType.DATA_TYPE_STRING),
+                FieldBinding(field_path = "/data/tree_photo", type = DataType.DATA_TYPE_BINARY),
               )
           ),
         view =

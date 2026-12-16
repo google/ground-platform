@@ -59,7 +59,7 @@ open class LibraryServiceImplTest {
                           ConceptDef(
                             id = "org.$ORGANIZATION.soil_ph",
                             label = LocalizedText(values = mapOf("en" to "Soil pH")),
-                            data_type = DataType.TYPE_DOUBLE,
+                            data_type = DataType.DATA_TYPE_DOUBLE,
                           )
                         )
                     )
@@ -194,8 +194,8 @@ open class LibraryServiceImplTest {
 
     assertEquals(listOf("tree_height" to "Height (m)"), search("HEIGHT"))
     assertEquals(listOf(soilPh.id to "Soil pH"), search(" soil "))
-    assertEquals(listOf(soilPh.id to "Soil pH"), search("", DataType.TYPE_DOUBLE))
-    assertEquals(emptyList(), search("soil", DataType.TYPE_STRING))
+    assertEquals(listOf(soilPh.id to "Soil pH"), search("", DataType.DATA_TYPE_DOUBLE))
+    assertEquals(emptyList(), search("soil", DataType.DATA_TYPE_STRING))
   }
 
   private companion object {
@@ -203,6 +203,6 @@ open class LibraryServiceImplTest {
       ConceptDef(id = id, label = LocalizedText(values = mapOf("en" to label)))
 
     val soilPh =
-      concept("org.$ORGANIZATION.soil_ph", "Soil pH").copy(data_type = DataType.TYPE_DOUBLE)
+      concept("org.$ORGANIZATION.soil_ph", "Soil pH").copy(data_type = DataType.DATA_TYPE_DOUBLE)
   }
 }

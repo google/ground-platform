@@ -201,7 +201,7 @@ message SubPlotDesign {
   // Distance between grid points in meters (GRID).
   double spacing_m = 4;
 
-  // Geometry types interpreters may draw (USER_DRAWN): TYPE_GEOPOINT,
-  // TYPE_GEOTRACE or TYPE_GEOSHAPE.
+  // Geometry types interpreters may draw (USER_DRAWN): DATA_TYPE_GEOPOINT,
+  // DATA_TYPE_GEOTRACE or DATA_TYPE_GEOSHAPE.
   repeated openforis.collectone.v1.forms.DataType allowed_geometry_types = 5;
 }

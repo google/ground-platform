@@ -54,7 +54,7 @@ concepts {
       value: "Whether the community identifies as Indigenous Peoples or a local community."
     }
   }
-  data_type: TYPE_SELECT_ONE
+  data_type: DATA_TYPE_SELECT_ONE
   code_list {
     items {
       code: "indigenous_peoples"
@@ -121,7 +121,7 @@ concepts {
       value: "Name of the community, as the community uses it."
     }
   }
-  data_type: TYPE_STRING
+  data_type: DATA_TYPE_STRING
   aggregation: NONE
   privacy_class: SENSITIVE
   goals: "iplc_rights_and_tenure"
@@ -170,7 +170,7 @@ concepts {
       value: "ownership"
     }
   }
-  data_type: TYPE_SELECT_ONE
+  data_type: DATA_TYPE_SELECT_ONE
   code_list {
     items {
       code: "customary"
@@ -255,7 +255,7 @@ concepts {
       value: "Statutory recognition status of the community's land claim, aligned with LandMark."
     }
   }
-  data_type: TYPE_SELECT_ONE
+  data_type: DATA_TYPE_SELECT_ONE
   code_list {
     items {
       code: "formally_titled"
@@ -331,7 +331,7 @@ concepts {
       value: "Traditional council, elders' assembly, or community organization governing the territory."
     }
   }
-  data_type: TYPE_STRING
+  data_type: DATA_TYPE_STRING
   aggregation: NONE
   privacy_class: SENSITIVE
   goals: "iplc_rights_and_tenure"
@@ -368,7 +368,7 @@ concepts {
       value: "Traditional livelihood, stewardship, and cultural uses of the mapped territory."
     }
   }
-  data_type: TYPE_SELECT_MULTIPLE
+  data_type: DATA_TYPE_SELECT_MULTIPLE
   code_list {
     items {
       code: "agroforestry_crops"
@@ -474,7 +474,7 @@ concepts {
       value: "consent"
     }
   }
-  data_type: TYPE_SELECT_ONE
+  data_type: DATA_TYPE_SELECT_ONE
   code_list {
     items {
       code: "given"
@@ -553,7 +553,7 @@ concepts {
       value: "community land"
     }
   }
-  data_type: TYPE_GEOSHAPE
+  data_type: DATA_TYPE_GEOSHAPE
   aggregation: COUNT_DISTINCT_FEATURES
   privacy_class: SENSITIVE
   goals: "iplc_rights_and_tenure"
@@ -601,43 +601,43 @@ form_templates {
           title: "Community land & resource mapping"
           fields {
             name: "fpic_consent"
-            type: TYPE_SELECT_ONE
+            type: DATA_TYPE_SELECT_ONE
           }
           fields {
             name: "community_name"
-            type: TYPE_STRING
+            type: DATA_TYPE_STRING
           }
           fields {
             name: "community_type"
-            type: TYPE_SELECT_ONE
+            type: DATA_TYPE_SELECT_ONE
           }
           fields {
             name: "governance_institution"
-            type: TYPE_STRING
+            type: DATA_TYPE_STRING
           }
           fields {
             name: "tenure_type"
-            type: TYPE_SELECT_ONE
+            type: DATA_TYPE_SELECT_ONE
           }
           fields {
             name: "legal_recognition"
-            type: TYPE_SELECT_ONE
+            type: DATA_TYPE_SELECT_ONE
           }
           fields {
             name: "resource_use"
-            type: TYPE_SELECT_MULTIPLE
+            type: DATA_TYPE_SELECT_MULTIPLE
           }
           fields {
             name: "territory_boundary"
-            type: TYPE_GEOSHAPE
+            type: DATA_TYPE_GEOSHAPE
           }
           fields {
             name: "area_ha"
-            type: TYPE_DOUBLE
+            type: DATA_TYPE_DOUBLE
           }
           fields {
             name: "site_photo"
-            type: TYPE_BINARY
+            type: DATA_TYPE_BINARY
           }
         }
       }
@@ -1260,7 +1260,7 @@ form_templates {
       }
       bindings {
         field_path: "fpic_consent"
-        type: TYPE_SELECT_ONE
+        type: DATA_TYPE_SELECT_ONE
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
@@ -1270,7 +1270,7 @@ form_templates {
       }
       bindings {
         field_path: "community_name"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
@@ -1285,7 +1285,7 @@ form_templates {
       }
       bindings {
         field_path: "community_type"
-        type: TYPE_SELECT_ONE
+        type: DATA_TYPE_SELECT_ONE
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
@@ -1295,7 +1295,7 @@ form_templates {
       }
       bindings {
         field_path: "governance_institution"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -1304,7 +1304,7 @@ form_templates {
       }
       bindings {
         field_path: "tenure_type"
-        type: TYPE_SELECT_ONE
+        type: DATA_TYPE_SELECT_ONE
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
@@ -1314,7 +1314,7 @@ form_templates {
       }
       bindings {
         field_path: "legal_recognition"
-        type: TYPE_SELECT_ONE
+        type: DATA_TYPE_SELECT_ONE
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -1323,7 +1323,7 @@ form_templates {
       }
       bindings {
         field_path: "resource_use"
-        type: TYPE_SELECT_MULTIPLE
+        type: DATA_TYPE_SELECT_MULTIPLE
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -1332,7 +1332,7 @@ form_templates {
       }
       bindings {
         field_path: "territory_boundary"
-        type: TYPE_GEOSHAPE
+        type: DATA_TYPE_GEOSHAPE
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
@@ -1347,7 +1347,7 @@ form_templates {
       }
       bindings {
         field_path: "area_ha"
-        type: TYPE_DOUBLE
+        type: DATA_TYPE_DOUBLE
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
@@ -1356,7 +1356,7 @@ form_templates {
       }
       bindings {
         field_path: "site_photo"
-        type: TYPE_BINARY
+        type: DATA_TYPE_BINARY
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"

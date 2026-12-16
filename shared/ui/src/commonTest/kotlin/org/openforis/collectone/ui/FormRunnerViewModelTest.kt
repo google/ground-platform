@@ -409,17 +409,17 @@ class FormRunnerViewModelTest {
       "Yes",
       formatFieldValueForDisplay(
         FieldValue(scalar_value = TypedValue(bool_value = true)),
-        DataType.TYPE_BOOLEAN,
+        DataType.DATA_TYPE_BOOLEAN,
       ),
     )
     assertEquals(
       "No",
       formatFieldValueForDisplay(
         FieldValue(scalar_value = TypedValue(bool_value = false)),
-        DataType.TYPE_BOOLEAN,
+        DataType.DATA_TYPE_BOOLEAN,
       ),
     )
-    assertEquals("(Unanswered)", formatFieldValueForDisplay(null, DataType.TYPE_BOOLEAN))
+    assertEquals("(Unanswered)", formatFieldValueForDisplay(null, DataType.DATA_TYPE_BOOLEAN))
   }
 
   @Test

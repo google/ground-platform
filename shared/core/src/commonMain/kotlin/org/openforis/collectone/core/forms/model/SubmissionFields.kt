@@ -22,14 +22,15 @@ private const val INTERNAL_FIELD_PREFIX = "__"
 
 /**
  * True when this field is an answer a submission lists: relevant, not empty, and neither a
- * container node (`TYPE_MESSAGE`), form metadata (`meta/...`), nor an internal (`__...`) field.
- * Callers also leave out the fields that reference the map feature the form is collected against.
+ * container node (`DATA_TYPE_MESSAGE`), form metadata (`meta/...`), nor an internal (`__...`)
+ * field. Callers also leave out the fields that reference the map feature the form is collected
+ * against.
  */
 public val FieldState.isAnsweredQuestion: Boolean
   get() =
     isRelevant &&
       !isEmpty &&
-      dataType != DataType.TYPE_MESSAGE &&
+      dataType != DataType.DATA_TYPE_MESSAGE &&
       !relativePath.startsWith(META_PATH_PREFIX) &&
       !relativePath.startsWith(INTERNAL_FIELD_PREFIX) &&
       !canonicalPath.endsWith(INSTANCE_ID_PATH_SUFFIX)

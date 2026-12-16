@@ -420,7 +420,7 @@ internal class FormDefImporter(private val formDef: FormDef) {
     }
     return when {
       control.type == ControlType.CONTROL_TRIGGER -> type to listOf(EditorChoice("OK", "OK"))
-      binding?.type == DataType.TYPE_BOOLEAN ->
+      binding?.type == DataType.DATA_TYPE_BOOLEAN ->
         type to listOf(EditorChoice("yes", "Yes"), EditorChoice("no", "No"))
       else -> {
         notes += "\"$displayName\" picks from a list the editor can't read; imported as Text."
@@ -450,7 +450,7 @@ internal class FormDefImporter(private val formDef: FormDef) {
   }
 
   private fun decimalPlacesFor(type: EditorQuestionType, binding: FieldBinding?): Int =
-    if (type == EditorQuestionType.NUMBER && binding?.type == DataType.TYPE_DOUBLE) {
+    if (type == EditorQuestionType.NUMBER && binding?.type == DataType.DATA_TYPE_DOUBLE) {
       EditorQuestion.DEFAULT_DECIMAL_PLACES
     } else {
       0
@@ -497,7 +497,7 @@ internal class FormDefImporter(private val formDef: FormDef) {
       val key = "q${nextIndex++}"
       val type = deletedTypeOf(binding)
       val decimalPlaces =
-        if (type == EditorQuestionType.NUMBER && binding.type == DataType.TYPE_DOUBLE) {
+        if (type == EditorQuestionType.NUMBER && binding.type == DataType.DATA_TYPE_DOUBLE) {
           EditorQuestion.DEFAULT_DECIMAL_PLACES
         } else {
           0

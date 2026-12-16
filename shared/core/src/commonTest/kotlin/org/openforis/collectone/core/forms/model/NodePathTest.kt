@@ -205,13 +205,13 @@ class NodePathTest {
                   name = "data",
                   fields =
                     listOf(
-                      FieldDefinition(name = "title", type = DataType.TYPE_STRING),
+                      FieldDefinition(name = "title", type = DataType.DATA_TYPE_STRING),
                       FieldDefinition(
                         name = "item",
-                        type = DataType.TYPE_MESSAGE,
+                        type = DataType.DATA_TYPE_MESSAGE,
                         is_repeated = true,
                         fields =
-                          listOf(FieldDefinition(name = "label", type = DataType.TYPE_STRING)),
+                          listOf(FieldDefinition(name = "label", type = DataType.DATA_TYPE_STRING)),
                       ),
                     ),
                 )
@@ -220,10 +220,10 @@ class NodePathTest {
             listOf(
               FieldBinding(
                 field_path = "/data/title",
-                type = DataType.TYPE_STRING,
+                type = DataType.DATA_TYPE_STRING,
                 required_expression = "true()",
               ),
-              FieldBinding(field_path = "/data/item/label", type = DataType.TYPE_STRING),
+              FieldBinding(field_path = "/data/item/label", type = DataType.DATA_TYPE_STRING),
             ),
         ),
       view =

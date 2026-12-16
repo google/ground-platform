@@ -107,7 +107,7 @@ public class CompiledForm internal constructor(public val formDef: FormDef) {
     if (schemaType != null && schemaType != DataType.DATA_TYPE_UNSPECIFIED) {
       return schemaType
     }
-    return DataType.TYPE_STRING
+    return DataType.DATA_TYPE_STRING
   }
 
   private fun buildSchemaIndex(): Map<String, FieldDefinition> {

@@ -49,18 +49,18 @@ class RecordInstanceBlankValueTest {
   fun testMalformedNonBlankTypedValuesAreDroppedAsUnset() {
     val invalidSamples =
       mapOf(
-        DataType.TYPE_INT32 to listOf("abc", "12.5", "99999999999999"),
-        DataType.TYPE_INT64 to listOf("abc", "12.5"),
-        DataType.TYPE_DOUBLE to listOf("abc", "NaN", "Infinity"),
-        DataType.TYPE_BOOLEAN to listOf("maybe", "2", "truthy"),
-        DataType.TYPE_DATE to listOf("not-a-date", "2026-13-01", "2026-00-10", "0000-01-01"),
-        DataType.TYPE_TIME to listOf("noon", "25:00:00", "12:60:00", "12:00:99"),
-        DataType.TYPE_DATETIME to
+        DataType.DATA_TYPE_INT32 to listOf("abc", "12.5", "99999999999999"),
+        DataType.DATA_TYPE_INT64 to listOf("abc", "12.5"),
+        DataType.DATA_TYPE_DOUBLE to listOf("abc", "NaN", "Infinity"),
+        DataType.DATA_TYPE_BOOLEAN to listOf("maybe", "2", "truthy"),
+        DataType.DATA_TYPE_DATE to listOf("not-a-date", "2026-13-01", "2026-00-10", "0000-01-01"),
+        DataType.DATA_TYPE_TIME to listOf("noon", "25:00:00", "12:60:00", "12:00:99"),
+        DataType.DATA_TYPE_DATETIME to
           listOf("yesterday", "2026-13-01T00:00:00Z", "2026-01-01T25:00:00Z"),
-        DataType.TYPE_GEOPOINT to listOf("here", "95.0 10.0", "10.0 200.0", "1.0 2.0 badalt"),
-        DataType.TYPE_GEOTRACE to listOf("bad", "1.0 2.0;bad"),
-        DataType.TYPE_GEOSHAPE to listOf("bad", "0 0;1 0;bad;0 0"),
-        DataType.TYPE_BINARY to listOf("base64:!!!not-base64!!!"),
+        DataType.DATA_TYPE_GEOPOINT to listOf("here", "95.0 10.0", "10.0 200.0", "1.0 2.0 badalt"),
+        DataType.DATA_TYPE_GEOTRACE to listOf("bad", "1.0 2.0;bad"),
+        DataType.DATA_TYPE_GEOSHAPE to listOf("bad", "0 0;1 0;bad;0 0"),
+        DataType.DATA_TYPE_BINARY to listOf("base64:!!!not-base64!!!"),
       )
     for ((type, inputs) in invalidSamples) {
       for (raw in inputs) {
@@ -94,11 +94,11 @@ class RecordInstanceBlankValueTest {
   fun testEmptyElementIsDistinctFromZeroAnswer() {
     val zeroAnswers =
       mapOf(
-        DataType.TYPE_INT32 to "0",
-        DataType.TYPE_INT64 to "0",
-        DataType.TYPE_DOUBLE to "0",
-        DataType.TYPE_BOOLEAN to "false",
-        DataType.TYPE_GEOPOINT to "0 0 0 0",
+        DataType.DATA_TYPE_INT32 to "0",
+        DataType.DATA_TYPE_INT64 to "0",
+        DataType.DATA_TYPE_DOUBLE to "0",
+        DataType.DATA_TYPE_BOOLEAN to "false",
+        DataType.DATA_TYPE_GEOPOINT to "0 0 0 0",
       )
     for ((type, text) in zeroAnswers) {
       val answered = parseAnswer("<answer>$text</answer>", type)
@@ -108,17 +108,17 @@ class RecordInstanceBlankValueTest {
     }
     assertEquals(
       FieldValue(scalar_value = TypedValue(int32_value = 0)),
-      parseAnswer("<answer>0</answer>", DataType.TYPE_INT32),
+      parseAnswer("<answer>0</answer>", DataType.DATA_TYPE_INT32),
     )
     assertEquals(
       FieldValue(scalar_value = TypedValue(bool_value = false)),
-      parseAnswer("<answer>false</answer>", DataType.TYPE_BOOLEAN),
+      parseAnswer("<answer>false</answer>", DataType.DATA_TYPE_BOOLEAN),
     )
   }
 
   @Test
   fun testEmptyElementOfStringBackedFieldStaysEmptyString() {
-    for (type in listOf(DataType.TYPE_STRING, DataType.TYPE_SELECT_ONE)) {
+    for (type in listOf(DataType.DATA_TYPE_STRING, DataType.DATA_TYPE_SELECT_ONE)) {
       assertEquals(
         expected = FieldValue(scalar_value = TypedValue(string_value = "")),
         actual = parseAnswer("<answer/>", type),
@@ -131,7 +131,7 @@ class RecordInstanceBlankValueTest {
   fun testEmptyElementOfMultiSelectStaysEmptyList() {
     assertEquals(
       FieldValue(list_value = TypedValueList()),
-      parseAnswer("<answer/>", DataType.TYPE_SELECT_MULTIPLE),
+      parseAnswer("<answer/>", DataType.DATA_TYPE_SELECT_MULTIPLE),
     )
   }
 
@@ -187,17 +187,17 @@ class RecordInstanceBlankValueTest {
   private companion object {
     val TYPED_FIELD_TYPES =
       listOf(
-        DataType.TYPE_INT32,
-        DataType.TYPE_INT64,
-        DataType.TYPE_DOUBLE,
-        DataType.TYPE_BOOLEAN,
-        DataType.TYPE_DATE,
-        DataType.TYPE_TIME,
-        DataType.TYPE_DATETIME,
-        DataType.TYPE_GEOPOINT,
-        DataType.TYPE_GEOTRACE,
-        DataType.TYPE_GEOSHAPE,
-        DataType.TYPE_BINARY,
+        DataType.DATA_TYPE_INT32,
+        DataType.DATA_TYPE_INT64,
+        DataType.DATA_TYPE_DOUBLE,
+        DataType.DATA_TYPE_BOOLEAN,
+        DataType.DATA_TYPE_DATE,
+        DataType.DATA_TYPE_TIME,
+        DataType.DATA_TYPE_DATETIME,
+        DataType.DATA_TYPE_GEOPOINT,
+        DataType.DATA_TYPE_GEOTRACE,
+        DataType.DATA_TYPE_GEOSHAPE,
+        DataType.DATA_TYPE_BINARY,
       )
 
     val BLANK_ELEMENTS = listOf("<answer/>", "<answer></answer>", "<answer>   </answer>")

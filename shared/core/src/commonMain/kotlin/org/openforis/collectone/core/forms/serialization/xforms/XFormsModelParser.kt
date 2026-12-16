@@ -530,7 +530,7 @@ internal object XFormsModelParser {
     val fieldDef =
       FieldDefinition(
         name = fieldName,
-        type = DataType.TYPE_MESSAGE,
+        type = DataType.DATA_TYPE_MESSAGE,
         is_repeated = isRepeat,
         fields = nestedFieldsMap.values.toList(),
       )
@@ -550,13 +550,13 @@ internal object XFormsModelParser {
     isRepeat: Boolean,
   ): Pair<FieldDefinition, FieldValue?> {
     val effectiveType =
-      if (boundType != DataType.DATA_TYPE_UNSPECIFIED) boundType else DataType.TYPE_STRING
+      if (boundType != DataType.DATA_TYPE_UNSPECIFIED) boundType else DataType.DATA_TYPE_STRING
     val fieldDef = FieldDefinition(name = fieldName, type = effectiveType, is_repeated = isRepeat)
     val firstText = elements.firstOrNull { !isTemplateElement(it) }?.textContent?.trim() ?: ""
     val defaultVal =
       when {
         firstText.isEmpty() -> null
-        effectiveType == DataType.TYPE_SELECT_MULTIPLE -> {
+        effectiveType == DataType.DATA_TYPE_SELECT_MULTIPLE -> {
           val listValues =
             firstText
               .split(XFormsParseRules.WHITESPACE_REGEX)

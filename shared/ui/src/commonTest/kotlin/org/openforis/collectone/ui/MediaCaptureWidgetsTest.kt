@@ -110,7 +110,7 @@ class MediaCaptureWidgetsTest {
     val audioField = controller.formState.findFieldState("/data/farmer_interview_audio")!!
     assertEquals(
       "farmer_interview_audio_42.m4a",
-      formatFieldValueForDisplay(audioField.value, DataType.TYPE_BINARY),
+      formatFieldValueForDisplay(audioField.value, DataType.DATA_TYPE_BINARY),
     )
 
     val result = controller.finalizeForm()
