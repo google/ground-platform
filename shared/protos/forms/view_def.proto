@@ -156,16 +156,9 @@ message GeoConfig {
   // `capture-accuracy` / `body::accuracyThreshold`.
   double accuracy_threshold_meters = 1;
 
-  // Horizontal accuracy threshold in meters above which the UI displays an
-  // uncertainty warning (e.g., red dialog in ODK Collect).
-  // Corresponds to XForms `<input unacceptableAccuracyThreshold="...">` and
-  // XLSForm `warning-accuracy` / `body::unacceptableAccuracyThreshold`.
-  double warning_threshold_meters = 2;
-
-  // Whether mock location provider readings from external GNSS apps or
-  // developer options are accepted.
-  // Corresponds to XLSForm parameter `allow-mock-accuracy=true`.
-  bool allow_mock_accuracy = 3;
+  // Accuracy warning threshold and mock accuracy setting (held out of the MVP).
+  reserved 2, 3;
+  reserved "warning_threshold_meters", "allow_mock_accuracy";
 }
 
 // Configuration for launching an external Android/iOS application or custom URI
