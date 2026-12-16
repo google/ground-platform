@@ -80,8 +80,6 @@ package convention with a 1:1 subpackage mapping.
         submissions.
     -   `types.proto`: Shared primitive data types (`DataType`, `TypedValue`,
         and geospatial coordinates).
-    -   `audit_log.proto`: Client telemetry and question-level interaction audit
-        events.
 -   **[`survey/`](survey/)** (`openforis.collectone.v1.survey`):
     -   `survey_def.proto`: `SurveyDef` root container, `SurveyOverview`,
         and `SurveyState`.
@@ -89,8 +87,7 @@ package convention with a 1:1 subpackage mapping.
         and a form's template origin and concept links.
     -   `entity_dataset_def.proto`: `EntityDatasetDef`, its properties and
         rows, and `GeometryStyle`.
-    -   `map_config.proto`: `MapConfig`, `SurveyArea`, `LayerDef`, and offline
-        tile packages.
+    -   `map_config.proto`: `MapConfig` and `LayerDef`.
     -   `acl.proto`: Access control lists (`SurveyAcl`, `AclEntry`, `Role`),
         survey access policies (`SharingPolicy`, `PeerDataVisibility`), and
         organization quota definitions (`QuotaTier`, `QuotaLimits`).
@@ -109,15 +106,12 @@ package convention with a 1:1 subpackage mapping.
         records (`EntityRecord`).
     -   `submission_record.proto`: Finalized survey submission transactions
         (`SubmissionRecord`).
-    -   `audit_record.proto`: Append-only resource mutation audit logs
-        (`AuditRecord`, `FieldDelta`).
     -   `data_service.proto`: `DataService` gRPC definition for entity and
         submission retrieval (`GetEntity`, `ListEntities`, `GetSubmission`,
         `ListSubmissions`) and idempotent batched data mutations (`MutateData`).
         Its request and response messages are in the files below, by topic.
-    -   `entity_queries.proto`: `GetEntity`, `ListEntities`, and
-        `ListEntityClusters` requests and responses, `EntityCluster`, and
-        `QueueFilterMode`.
+    -   `entity_queries.proto`: `GetEntity` and `ListEntities` requests and
+        responses.
     -   `submission_queries.proto`: `GetSubmission` and `ListSubmissions`
         requests and responses.
     -   `data_mutation.proto`: `MutateData` request and response,
@@ -125,9 +119,6 @@ package convention with a 1:1 subpackage mapping.
         `DataMutationResult`, and `ConflictResolutionStatus`.
     -   `media_transfer.proto`: `PrepareMediaUpload` and `GetMediaDownloadUrl`
         requests and responses.
-    -   `audit_queries.proto`: `ListAuditRecords` request and response.
-    -   `place_record.proto`: `PlaceRecord`, `PlaceSource`, and the `ListPlaces`
-        request and response.
     -   `mutation_log.proto`: `MutationLogRecord`, the `ListMutationLogs` and
         `GetAppliedMutations` requests and responses, and
         `AppliedMutationWatermark`.
@@ -233,7 +224,7 @@ delete), upsert)`:
         field on `base` to its proto3 default (`""`, `false`, `0`,
         `UNSPECIFIED`).
     -   **Repeated value list** (e.g., `purpose_ids`,
-        `program_ids`, `quarantined_user_ids`, `hidden_global_entry_ids`, or
+        `program_ids`, `hidden_global_entry_ids`, or
         geometry vertices) non-empty in `delete` → clears the list to `[]`.
     -   **Map entry** `k -> v` in `delete`: if `v` is a primitive or an empty
         message, removes key `k` from the map; if `v` is a message with child
