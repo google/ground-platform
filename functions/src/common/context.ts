@@ -65,19 +65,29 @@ export function getStorageBucket() {
 }
 
 /**
- * Sets a Firebase Storage download token on the given file and returns a
- * download URL that does not require IAM signing permissions.
+ * Returns a download URL for the given file, giving it a Firebase Storage
+ * download token if it has none. The URL does not require IAM signing
+ * permissions.
  */
 export async function getFirebaseDownloadUrl(file: {
   name: string;
   bucket: { name: string };
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setMetadata: (metadata: any) => Promise<unknown>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  getMetadata: () => Promise<[any, ...unknown[]]>;
 }): Promise<string> {
-  const token = randomUUID();
-  await file.setMetadata({
-    metadata: { firebaseStorageDownloadTokens: token },
-  });
+  // Reuse the token the file already has: replacing it would invalidate the
+  // URLs handed out before, which matters for files that are served repeatedly.
+  const [metadata] = await file.getMetadata();
+  let token: string | undefined =
+    metadata?.metadata?.firebaseStorageDownloadTokens?.split(',')[0];
+  if (!token) {
+    token = randomUUID();
+    await file.setMetadata({
+      metadata: { firebaseStorageDownloadTokens: token },
+    });
+  }
   const encoded = encodeURIComponent(file.name);
   return `https://firebasestorage.googleapis.com/v0/b/${file.bucket.name}/o/${encoded}?alt=media&token=${token}`;
 }

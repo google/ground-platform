@@ -17,16 +17,17 @@
 import { Request } from 'firebase-functions/v2/https';
 import type { Response } from 'express';
 import * as csv from '@fast-csv/format';
+import { pipeline } from 'stream/promises';
 import { canExport, hasOrganizerRole } from './common/auth';
 import { isAccessibleLoi } from './common/utils';
 import { geojsonToWKT } from '@terraformer/wkt';
+import { getDatastore } from './common/context';
 import {
-  getDatastore,
-  getFirebaseDownloadUrl,
-  getStorageBucket,
-} from './common/context';
-import { getTempFilePath } from './common/temp-storage';
-import { getExportMediaUrl, getRequestBaseUrl } from './common/media';
+  createExportWriteStream,
+  serveExport,
+  wantsRefresh,
+} from './common/export-cache';
+import { getExportMediaUrl, getPublicBaseUrl } from './common/media';
 import { DecodedIdToken } from 'firebase-admin/auth';
 import { QueryDocumentSnapshot } from 'firebase-admin/firestore';
 import { StatusCodes } from 'http-status-codes';
@@ -94,77 +95,93 @@ export async function exportCsvHandler(
 
   const tasks = job.tasks.sort((a, b) => a.index! - b.index!);
 
-  const baseUrl = getRequestBaseUrl(req);
+  const baseUrl = getPublicBaseUrl(req);
   const photoUrl: PhotoUrlFn = (submissionId, taskId) =>
     getExportMediaUrl(baseUrl, surveyId, submissionId, taskId);
 
-  const loiProperties = new Set<string>();
-  let query = db.fetchPartialLocationsOfInterest(surveyId, jobId, 1000);
-  let lastVisible = null;
-  do {
-    const snapshot = await query.get();
-    if (snapshot.empty) break;
-    snapshot.docs.forEach(doc =>
-      collectLoiProperties(doc, ownerIdFilter, loiProperties)
-    );
-    lastVisible = snapshot.docs[snapshot.docs.length - 1];
-    query = query.startAfter(lastVisible);
-  } while (lastVisible);
-
-  const headers = getHeaders(tasks, loiProperties);
-
   const fileName = getFileName(jobName);
-  const bucket = getStorageBucket();
-  const file = bucket.file(getTempFilePath(userId, `${Date.now()}.csv`));
-  const writeStream = file.createWriteStream({
-    metadata: {
-      contentType: 'text/csv',
-      contentDisposition: `attachment; filename=${fileName}`,
+
+  await serveExport(
+    res,
+    { surveyId, jobId, ownerIdFilter, extension: 'csv' },
+    userId,
+    async file => {
+      const loiProperties = new Set<string>();
+      let query = db.fetchPartialLocationsOfInterest(surveyId, jobId, 1000);
+      let lastVisible = null;
+      do {
+        const snapshot = await query.get();
+        if (snapshot.empty) break;
+        snapshot.docs.forEach(doc =>
+          collectLoiProperties(doc, ownerIdFilter, loiProperties)
+        );
+        lastVisible = snapshot.docs[snapshot.docs.length - 1];
+        query = query.startAfter(lastVisible);
+      } while (lastVisible);
+
+      const headers = getHeaders(tasks, loiProperties);
+
+      const rows = await db.fetchLoisSubmissions(
+        surveyId,
+        jobId,
+        ownerIdFilter,
+        1000
+      );
+
+      // `pipeline` reads the next row only once the streams downstream can take
+      // it, so rows don't pile up in memory when Storage is slower than
+      // Firestore. It also fails if any of the streams fails.
+      await pipeline(
+        toCsvRows(rows, loiProperties, tasks, ownerIdFilter, photoUrl),
+        csv.format({
+          delimiter: ',',
+          headers,
+          rowDelimiter: '\n',
+          includeEndRowDelimiter: true, // Add \n to last row in CSV
+          quote: false,
+        }),
+        createExportWriteStream(file, {
+          contentType: 'text/csv',
+          contentDisposition: `attachment; filename=${fileName}`,
+        })
+      );
     },
-  });
-
-  const csvStream = csv.format({
-    delimiter: ',',
-    headers,
-    rowDelimiter: '\n',
-    includeEndRowDelimiter: true, // Add \n to last row in CSV
-    quote: false,
-  });
-  csvStream.pipe(writeStream);
-
-  const rows = await db.fetchLoisSubmissions(
-    surveyId,
-    jobId,
-    ownerIdFilter,
-    1000
+    wantsRefresh(req, isOrganizer)
   );
+}
 
-  for await (const row of rows) {
+/**
+ * Yields the CSV row of each LOI and submission in `rows`, skipping those that
+ * can't be read.
+ */
+async function* toCsvRows(
+  rows: AsyncIterable<
+    [QueryDocumentSnapshot, QueryDocumentSnapshot | undefined]
+  >,
+  loiProperties: Set<string>,
+  tasks: Pb.ITask[],
+  ownerIdFilter: string | null,
+  photoUrl: PhotoUrlFn
+): AsyncGenerator<string[]> {
+  for await (const [loiDoc, submissionDoc] of rows) {
+    let row: string[] | null;
     try {
-      const [loiDoc, submissionDoc] = row;
       const loi = toMessage(loiDoc.data(), Pb.LocationOfInterest);
       if (loi instanceof Error) throw loi;
       if (!isAccessibleLoi(loi, ownerIdFilter)) continue;
       if (submissionDoc) {
         const submission = toMessage(submissionDoc.data(), Pb.Submission);
         if (submission instanceof Error) throw submission;
-        writeRow(csvStream, loiProperties, tasks, loi, photoUrl, submission);
+        row = buildRow(loiProperties, tasks, loi, photoUrl, submission);
       } else {
-        writeRow(csvStream, loiProperties, tasks, loi, photoUrl);
+        row = buildRow(loiProperties, tasks, loi, photoUrl);
       }
     } catch (e) {
       console.debug('Skipping row', e);
+      continue;
     }
+    if (row) yield row;
   }
-
-  csvStream.end();
-
-  await new Promise<void>((resolve, reject) => {
-    writeStream.on('finish', resolve);
-    writeStream.on('error', reject);
-  });
-
-  res.redirect(await getFirebaseDownloadUrl(file));
 }
 
 function getHeaders(tasks: Pb.ITask[], loiProperties: Set<string>): string[] {
@@ -215,19 +232,19 @@ function capturesDeviceLocation(task: Pb.ITask): boolean {
  */
 type PhotoUrlFn = (submissionId: string, taskId: string) => string;
 
-function writeRow(
-  csvStream: csv.CsvFormatterStream<csv.Row, csv.Row>,
+/** Returns the CSV row of an LOI and submission, or null to skip it. */
+function buildRow(
   loiProperties: Set<string>,
   tasks: Pb.ITask[],
   loi: Pb.LocationOfInterest,
   photoUrl: PhotoUrlFn,
   submission?: Pb.Submission
-) {
+): string[] | null {
   if (!loi.geometry) {
     console.debug(`Skipping LOI ${loi.id} - missing geometry`);
-    return;
+    return null;
   }
-  const row = [];
+  const row: string[] = [];
   // Header: system:index
   row.push(quote(loi.customTag));
   // Header: geometry
@@ -252,7 +269,7 @@ function writeRow(
       quote(new Date(timestampToInt(created?.serverTimestamp)).toISOString())
     );
   }
-  csvStream.write(row);
+  return row;
 }
 
 function quote(value: unknown): string {
