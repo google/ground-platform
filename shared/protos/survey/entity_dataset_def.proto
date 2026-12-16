@@ -18,7 +18,6 @@ syntax = "proto3";
 
 package openforis.collectone.v1.survey;
 
-import "google/protobuf/timestamp.proto";
 import "shared/protos/common/geometry.proto";
 import "shared/protos/forms/types.proto";
 
@@ -107,18 +106,9 @@ message EntityDatasetDef {
   // reserved "geometry" property.
   openforis.collectone.v1.forms.DataType geometry_type = 9;
 
-  // Provenance of the dataset's entities: how they were produced. Entities are
-  // always stored as ordinary `EntityRecord`s with real geometry; the generator
-  // is recorded so the dataset can be audited. Unset for datasets edited by
-  // hand.
-  oneof generator {
-    // Entities were imported from an uploaded file.
-    ImportProvenance imported = 11;
-  }
-
-  // Sampling design generator (held out of the MVP).
-  reserved 10;
-  reserved "sampling";
+  // Sampling design and import provenance generators (held out of the MVP).
+  reserved 10, 11;
+  reserved "sampling", "imported";
 
   // Stable editor key (e.g., "d1", "d3") used in the Survey Editor.
   string editor_key = 12;
@@ -137,24 +127,6 @@ message EntityDatasetDef {
 
   // Display order of this dataset within its parent survey (0-based).
   int32 sort_order = 17;
-}
-
-// Provenance of entities imported from an uploaded file.
-message ImportProvenance {
-  // Name of the uploaded file (e.g. "plots.geojson").
-  string file_name = 1;
-
-  // File format: "geojson", "kml" or "csv".
-  string format = 2;
-
-  // When the file was imported.
-  google.protobuf.Timestamp imported_at = 3;
-
-  // Opaque hash of the file contents.
-  string input_hash = 4;
-
-  // Number of entities imported.
-  int64 feature_count = 5;
 }
 
 // Schema definition for an individual property in an Entity Dataset.
