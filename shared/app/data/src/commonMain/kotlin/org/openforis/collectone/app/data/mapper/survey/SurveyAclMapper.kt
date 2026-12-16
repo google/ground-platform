@@ -49,6 +49,14 @@ internal object SurveyAclMapper {
       else -> CollaboratorRole.DATA_COLLECTOR
     }
 
+  /**
+   * The role of a `default_role` field: `VIEWER` unless it names `DATA_COLLECTOR`, like
+   * `AccessControl.effectiveSharingRole`.
+   */
+  fun sharingRoleFromProto(protoRole: Role?): CollaboratorRole =
+    if (protoRole == Role.DATA_COLLECTOR) CollaboratorRole.DATA_COLLECTOR
+    else CollaboratorRole.VIEWER
+
   fun collaboratorToProto(c: Collaborator): AclEntry =
     AclEntry(
       user_id = c.userId.orEmpty(),

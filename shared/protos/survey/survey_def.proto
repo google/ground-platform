@@ -280,7 +280,7 @@ message SurveyOverview {
 
   // What people with access through `sharing_policy` can do (copied from
   // `SurveyAcl.default_role`, with `ROLE_UNSPECIFIED` resolved to
-  // `DATA_COLLECTOR`). Clients hide data collection for `VIEWER`.
+  // `VIEWER`). Clients hide data collection for `VIEWER`.
   Role default_role = 27;
 
   // Tiered quota limits (held out of the MVP).

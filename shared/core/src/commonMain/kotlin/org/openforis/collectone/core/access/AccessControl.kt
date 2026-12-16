@@ -79,11 +79,11 @@ public object AccessControl {
     }
 
   /**
-   * Resolves the effective sharing role from [defaultRole], defaulting to [Role.DATA_COLLECTOR] if
-   * unspecified or invalid.
+   * Resolves the effective sharing role from [defaultRole], defaulting to [Role.VIEWER] (least
+   * privilege) if unspecified or invalid.
    */
   public fun effectiveSharingRole(defaultRole: Role?): Role =
-    defaultRole?.takeIf { it in SurveyMutations.SHARING_ROLES } ?: Role.DATA_COLLECTOR
+    defaultRole?.takeIf { it in SurveyMutations.SHARING_ROLES } ?: Role.VIEWER
 
   /** Evaluates the caller's [SurveyRole] on [survey] governed by [acl]. */
   public fun surveyRole(

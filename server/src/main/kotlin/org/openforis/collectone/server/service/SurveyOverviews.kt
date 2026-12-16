@@ -90,8 +90,7 @@ internal fun CollectOneStoreReader.overviewOf(surveyDef: SurveyDef): SurveyOverv
       acl?.peer_data_visibility ?: PeerDataVisibility.PEER_DATA_VISIBILITY_UNSPECIFIED,
     collector_consent_required = acl?.collector_consent_required ?: false,
     collector_consent_text = acl?.collector_consent_text.orEmpty(),
-    default_role =
-      acl?.default_role?.takeIf { it in SurveyMutations.SHARING_ROLES } ?: Role.DATA_COLLECTOR,
+    default_role = acl?.default_role?.takeIf { it in SurveyMutations.SHARING_ROLES } ?: Role.VIEWER,
     thumbnail_features =
       if (surveyDef.trash_time != null) {
         emptyList()

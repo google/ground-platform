@@ -81,7 +81,7 @@ In addition to explicit `entries`, `SurveyAcl` holds the survey's `owner_id` and
 (`quarantined_user_ids`), and sync metadata (`commit_timestamp`, `record_version`).
 `default_role` governs what signed-in users granted access through `ORGANIZATION`,
 `ANYONE_WITH_LINK`, or `PUBLIC` sharing can do (`VIEWER` or `DATA_COLLECTOR`;
-`ROLE_UNSPECIFIED` defaults to `DATA_COLLECTOR`, and `SURVEY_ORGANIZER` is never allowed).
+`ROLE_UNSPECIFIED` defaults to `VIEWER`, and `SURVEY_ORGANIZER` is never allowed).
 
 ## Example: `SurveyAcl`
 
@@ -110,7 +110,7 @@ Beyond the explicit ACL, `SurveyAcl.sharing_policy`, `SurveyAcl.default_role`, a
 `SurveyAcl.peer_data_visibility` govern who can open a survey, what role general access
 grants, and what data participants can see:
 
-| Policy | Who can open the survey (with `default_role`: `DATA_COLLECTOR` by default, or `VIEWER`) |
+| Policy | Who can open the survey (with `default_role`: `VIEWER` by default, or `DATA_COLLECTOR`) |
 | :--- | :--- |
 | `RESTRICTED` | Only the owner and accepted ACL entries (`default_role` does not apply). |
 | `ORGANIZATION` | Additionally every active member of the survey's organization. Invalid when `organization_id` is empty. |
@@ -260,11 +260,11 @@ the strongest of:
 *   **Accepted ACL entry** → the entry's `Role`.
 *   **Active organization `MANAGER`** → `SURVEY_ORGANIZER`.
 *   **Active organization `MEMBER`** under `ORGANIZATION` policy →
-    `SurveyAcl.default_role` (`DATA_COLLECTOR` when `ROLE_UNSPECIFIED`, or
-    `VIEWER`).
+    `SurveyAcl.default_role` (`VIEWER` when `ROLE_UNSPECIFIED`, or
+    `DATA_COLLECTOR`).
 *   **Any signed-in user** under `ANYONE_WITH_LINK` or `PUBLIC` policy →
-    `SurveyAcl.default_role` (`DATA_COLLECTOR` when `ROLE_UNSPECIFIED`, or
-    `VIEWER`).
+    `SurveyAcl.default_role` (`VIEWER` when `ROLE_UNSPECIFIED`, or
+    `DATA_COLLECTOR`).
 
 For links that cannot carry credentials (the KML documents Google Earth fetches
 and the entity status shown in its balloons), `PUBLIC` and `ANYONE_WITH_LINK`

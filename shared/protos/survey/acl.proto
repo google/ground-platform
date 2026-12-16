@@ -179,7 +179,9 @@ message SurveyAcl {
   // What people with access through `sharing_policy` (public, anyone with the
   // link, or organization members) can do when not explicitly named in
   // `entries`: `VIEWER` or `DATA_COLLECTOR`. `ROLE_UNSPECIFIED` means
-  // `DATA_COLLECTOR`. Never `SURVEY_ORGANIZER`: organizers must be named in
-  // `entries`. Doesn't apply to `RESTRICTED`.
+  // `VIEWER`, so a survey that never set this field is read-only for them
+  // (least privilege); organizers opt in to `DATA_COLLECTOR`. Never
+  // `SURVEY_ORGANIZER`: organizers must be named in `entries`. Doesn't apply
+  // to `RESTRICTED`.
   Role default_role = 13;
 }

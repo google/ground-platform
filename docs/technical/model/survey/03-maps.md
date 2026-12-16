@@ -113,10 +113,10 @@ message GeometryStyle {
   string icon = 2;
 
   // Stroke width in pixels for line traces and polygon boundaries.
-  double stroke_width = 3;
+  optional double stroke_width = 3;
 
   // Fill opacity (between 0.0 transparent and 1.0 opaque) for closed polygons.
-  double fill_opacity = 4;
+  optional double fill_opacity = 4;
 }
 ```
 
