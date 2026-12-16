@@ -44,6 +44,27 @@ class BadRequestError extends Error {
 }
 
 /**
+ * Names of the coordinate reference systems that GeoJSON files may declare and
+ * we accept, in upper case: names are compared regardless of case. All of them
+ * are WGS 84 in longitude, latitude order.
+ */
+const SUPPORTED_CRS_NAMES = [
+  'URN:OGC:DEF:CRS:OGC:1.3:CRS84',
+  'URN:OGC:DEF:CRS:OGC::CRS84',
+  'OGC:CRS84',
+  'CRS84',
+  'EPSG:4326',
+];
+
+/** How to convert a file to the one coordinate system supported. */
+const REPROJECT_HINT =
+  'Only WGS84 (EPSG:4326, longitude/latitude in degrees) is supported. ' +
+  'Convert the file first, for example with ' +
+  '"ogr2ogr -f GeoJSON -t_srs EPSG:4326 output.geojson input.geojson", ' +
+  'or in QGIS with Export > Save Features As... > GeoJSON, ' +
+  'setting the CRS to EPSG:4326.';
+
+/**
  * Read the body of a multipart HTTP POSTed form containing a GeoJson 'file'
  * and required 'survey' id and 'job' id to the database.
  */
@@ -79,6 +100,10 @@ export function importGeoJsonCallback(
 
   // Accumulate LOI documents to be bulk-inserted once the file is fully parsed.
   const loiDocs: DocumentData[] = [];
+
+  // Number of features skipped because their coordinates are not valid
+  // longitudes and latitudes, as when the file is in a projected system.
+  let outOfRangeCount = 0;
 
   const db = getDatastore();
 
@@ -171,6 +196,14 @@ export function importGeoJsonCallback(
       // read, and clients delta-sync on last_modified, so the timestamp has to
       // sit as close to the write as possible or the batch sorts before a
       // checkpoint taken while it was still being parsed.
+      if (loiDocs.length === 0 && outOfRangeCount > 0) {
+        return fail(
+          StatusCodes.BAD_REQUEST,
+          `None of the ${outOfRangeCount} features has coordinates within ` +
+            `longitude ±180 and latitude ±90. ${REPROJECT_HINT}`
+        );
+      }
+
       stampAuditInfo(loiDocs, toAuditInfoPb(ownerId, params.clientTimestamp));
 
       const lastLoiId = await db.insertLocationsOfInterest(surveyId, loiDocs);
@@ -229,27 +262,27 @@ export function importGeoJsonCallback(
   }
 
   /**
-   * This function is called by Busboy during file parsing to ensure that the GeoJSON
-   * data uses the 'CRS84' coordinate reference system.
+   * This function is called by Busboy during file parsing to ensure that the
+   * GeoJSON data, if it declares a coordinate reference system, declares WGS84.
+   * The `crs` member was removed from the standard (RFC 7946), but older files
+   * may have it.
    */
   function onGeoJsonCrs(
-    geoJsonCrs: { type: string; properties: { name?: string } } | undefined
+    geoJsonCrs: { type?: string; properties?: { name?: unknown } } | undefined
   ) {
-    let crs = 'CRS84';
-    if (geoJsonCrs) {
-      const { type, properties } = geoJsonCrs;
-      switch (type) {
-        case 'name':
-          crs = properties?.name ?? 'CRS84';
-          break;
-      }
+    if (!geoJsonCrs) return;
+    const name =
+      geoJsonCrs.type === 'name' ? geoJsonCrs.properties?.name : undefined;
+    // The file is untrusted: the name may be anything, not just a string.
+    if (
+      typeof name === 'string' &&
+      SUPPORTED_CRS_NAMES.includes(name.trim().toUpperCase())
+    ) {
+      return;
     }
-    if (!crs.endsWith('CRS84'))
-      throw new BadRequestError(
-        `Unsupported GeoJSON CRS: Expected 'CRS84', got '${JSON.stringify(
-          geoJsonCrs
-        )}'`
-      );
+    throw new BadRequestError(
+      `Unsupported GeoJSON CRS: ${JSON.stringify(geoJsonCrs)}. ${REPROJECT_HINT}`
+    );
   }
 
   /**
@@ -258,13 +291,32 @@ export function importGeoJsonCallback(
    * validity, and converts the feature to a document data format for insertion.
    */
   function onGeoJsonFeature(geoJsonFeature: any, jobId: string) {
+    if (!geoJsonFeature) {
+      console.debug('Skipping null Feature');
+      return;
+    }
     if (geoJsonFeature.type !== 'Feature') {
       console.debug(
         `Skipping Feature with invalid type ${geoJsonFeature.type}`
       );
       return;
     }
-    if (!isGeometryValid(geoJsonFeature.geometry)) {
+    // A feature without a geometry is valid GeoJSON, but of no use here.
+    if (!geoJsonFeature.geometry) {
+      console.debug('Skipping Feature with missing geometry');
+      return;
+    }
+    let valid: boolean;
+    try {
+      valid = isGeometryValid(geoJsonFeature.geometry);
+    } catch (e) {
+      // Not a geometry at all, such as one with no coordinates. Unlike
+      // coordinates out of range, it says nothing about the file's CRS.
+      console.debug('Skipping Feature with malformed geometry', e);
+      return;
+    }
+    if (!valid) {
+      outOfRangeCount++;
       console.debug(
         `Skipping Feature with invalid coordinates ${JSON.stringify(
           geoJsonFeature.geometry
