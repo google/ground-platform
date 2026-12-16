@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.core.sync
 
+import com.squareup.wire.FieldMask
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SyncStatus
 
@@ -165,6 +166,19 @@ public object EntityFieldMask {
 
   private fun <T> ParsedMask.keepOr(field: String, value: T, default: T): T =
     if (has(field)) value else default
+
+  /**
+   * The `google.protobuf.FieldMask` that carries [paths] in a request, or `null` (full records)
+   * when [paths] is empty.
+   */
+  public fun toProto(paths: List<String>): FieldMask? =
+    if (paths.isEmpty()) null else FieldMask(paths)
+
+  /**
+   * Returns [record] trimmed to the paths of [fieldMask], or unchanged when it is unset or empty.
+   */
+  public fun apply(record: EntityRecord, fieldMask: FieldMask?): EntityRecord =
+    apply(record, fieldMask?.paths.orEmpty())
 
   /** Returns [record] trimmed to the fields named in [fieldMask], or unchanged when empty. */
   public fun apply(record: EntityRecord, fieldMask: List<String>): EntityRecord {

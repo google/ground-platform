@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.core.sync
 
+import com.squareup.wire.FieldMask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -45,6 +46,26 @@ class EntityFieldMaskTest {
   fun emptyMask_returnsOriginalRecordUnchanged() {
     val entity = sampleEntity()
     assertEquals(entity, EntityFieldMask.apply(entity, emptyList()))
+  }
+
+  @Test
+  fun unsetOrEmptyProtoMask_returnsOriginalRecordUnchanged() {
+    val entity = sampleEntity()
+
+    assertEquals(entity, EntityFieldMask.apply(entity, null))
+    assertEquals(entity, EntityFieldMask.apply(entity, FieldMask()))
+  }
+
+  @Test
+  fun toProto_carriesThePaths_andIsUnsetForAnEmptyMask() {
+    val entity = sampleEntity()
+    val paths = EntityFieldMask.forTableTile(listOf("whisp_Country"))
+
+    val proto = EntityFieldMask.toProto(paths)
+
+    assertNull(EntityFieldMask.toProto(emptyList()))
+    assertEquals(FieldMask(paths), proto)
+    assertEquals(EntityFieldMask.apply(entity, paths), EntityFieldMask.apply(entity, proto))
   }
 
   @Test

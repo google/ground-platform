@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.server.service
 
+import com.squareup.wire.FieldMask
 import io.grpc.Status
 import io.grpc.StatusException
 import java.time.Instant
@@ -585,7 +586,7 @@ open class DataServiceImplTest {
           survey_id = SURVEY,
           dataset_id = "sample_plots",
           page_size = 1,
-          field_mask = listOf("entity_id"),
+          field_mask = FieldMask(listOf("entity_id")),
           include_property_keys = true,
         )
       )
@@ -617,7 +618,7 @@ open class DataServiceImplTest {
           survey_id = SURVEY,
           dataset_id = "sample_plots",
           entity_ids = listOf(enriched[2], enriched[0]),
-          field_mask = listOf("entity_id", "label", "properties.whisp_TMF_def_2020"),
+          field_mask = FieldMask(listOf("entity_id", "label", "properties.whisp_TMF_def_2020")),
         )
       )
     assertEquals(listOf(enriched[2], enriched[0]), tile.entities.map { it.entity_id })
