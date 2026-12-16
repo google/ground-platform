@@ -29,6 +29,8 @@ import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.editor.isoUtc
+import org.openforis.collectone.app.domain.model.formatMutationTime
+import org.openforis.collectone.app.domain.model.parseMutationTime
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.proto.ProtoColors.toArgbOrNone
 import org.openforis.collectone.core.proto.ProtoColors.toProtoColorOrNull
@@ -400,9 +402,9 @@ object ProtoRecordMapper {
       actor_name = item.actorName,
       state_key = item.state.name,
       state_detail = item.stateDetail,
-      operation_timestamp = item.operationTimestamp,
-      started_timestamp = item.startedTimestamp,
-      completed_timestamp = item.completedTimestamp,
+      operation_timestamp = parseMutationTime(item.operationTimestamp)?.toWireInstant(),
+      started_timestamp = item.startedTimestamp?.let(::parseMutationTime)?.toWireInstant(),
+      completed_timestamp = item.completedTimestamp?.let(::parseMutationTime)?.toWireInstant(),
       payload_summary = item.payloadSummary,
       commit_timestamp = commitTimestamp,
     )
@@ -423,9 +425,9 @@ object ProtoRecordMapper {
         MutationSyncState.entries.firstOrNull { it.name == proto.state_key }
           ?: MutationSyncState.QUEUED,
       stateDetail = proto.state_detail,
-      operationTimestamp = proto.operation_timestamp,
-      startedTimestamp = proto.started_timestamp,
-      completedTimestamp = proto.completed_timestamp,
+      operationTimestamp = proto.operation_timestamp?.let(::mutationTime).orEmpty(),
+      startedTimestamp = proto.started_timestamp?.let(::mutationTime),
+      completedTimestamp = proto.completed_timestamp?.let(::mutationTime),
       payloadSummary = proto.payload_summary,
     )
 
@@ -483,4 +485,6 @@ object ProtoRecordMapper {
       actorUserId = proto.actor_user_id,
       isUploaded = true,
     )
+  /** The mutation log text of a proto timestamp (`MutationLogItem` keeps its times as text). */
+  private fun mutationTime(instant: Instant): String = formatMutationTime(instant.toKotlinInstant())
 }

@@ -34,9 +34,16 @@ message MutationLogRecord {
   string actor_name = 8;
   string state_key = 9;
   string state_detail = 10;
-  string operation_timestamp = 11;
-  optional string started_timestamp = 12;
-  optional string completed_timestamp = 13;
+
+  // When the client recorded the operation.
+  google.protobuf.Timestamp operation_timestamp = 11;
+
+  // When the upload of the operation started; unset while it is queued.
+  google.protobuf.Timestamp started_timestamp = 12;
+
+  // When the upload of the operation completed; unset until then.
+  google.protobuf.Timestamp completed_timestamp = 13;
+
   string payload_summary = 14;
   google.protobuf.Timestamp commit_timestamp = 15;
 }

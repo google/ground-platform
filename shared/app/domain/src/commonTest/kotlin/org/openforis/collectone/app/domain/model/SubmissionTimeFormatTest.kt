@@ -15,6 +15,7 @@ package org.openforis.collectone.app.domain.model
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.time.Instant
 
 class SubmissionTimeFormatTest {
@@ -42,6 +43,20 @@ class SubmissionTimeFormatTest {
   @Test
   fun formatMutationTime_showsTheUtcSecond() {
     assertEquals("2026-09-24 08:15:42 UTC", formatMutationTime(savedOnDevice))
+  }
+
+  @Test
+  fun parseMutationTime_readsBackWhatFormatMutationTimeWrote() {
+    assertEquals(savedOnDevice, parseMutationTime(formatMutationTime(savedOnDevice)))
+    assertEquals(savedOnDevice, parseMutationTime("2026-09-24 08:15:42 UTC"))
+  }
+
+  @Test
+  fun parseMutationTime_ofMalformedText_isNull() {
+    assertNull(parseMutationTime(""))
+    assertNull(parseMutationTime("2026-09-24T08:15:42Z"))
+    assertNull(parseMutationTime("2026-09-24 08:15 UTC"))
+    assertNull(parseMutationTime("not a time"))
   }
 
   @Test
