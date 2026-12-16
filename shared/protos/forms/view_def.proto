@@ -52,6 +52,10 @@ enum ControlType {
 // Dynamic output interpolation fragment embedded within a question label or
 // hint string (replacing XForms `<output value="..."/>`).
 message OutputFragment {
+  // Stable identifier for sparse mutation addressing (defaults to
+  // `placeholder_id` when unset).
+  string id = 3;
+
   // Placeholder identifier within the label text (e.g., "${person_name}" or
   // "{0}").
   string placeholder_id = 1;
@@ -59,10 +63,6 @@ message OutputFragment {
   // Expression evaluated at runtime whose formatted string result replaces the
   // placeholder.
   string value_expression = 2;
-
-  // Stable identifier for sparse mutation addressing (defaults to
-  // `placeholder_id` when unset).
-  string id = 3;
 }
 
 // Question label/hint text supporting static strings and dynamic output
@@ -84,6 +84,10 @@ message LabelDef {
 // Inherited from ODK XForms: see Body Elements (select1 / select)
 // (https://getodk.github.io/xforms-spec/#body-elements).
 message ChoiceItem {
+  // Stable identifier for sparse mutation addressing (defaults to `value` when
+  // unset).
+  string id = 5;
+
   // Underlying machine-readable value stored in the data record when selected.
   string value = 1;
 
@@ -96,10 +100,6 @@ message ChoiceItem {
 
   // Optional parent choice value unlocking this option in a cascading select.
   string parent_value = 4;
-
-  // Stable identifier for sparse mutation addressing (defaults to `value` when
-  // unset).
-  string id = 5;
 
   // Display order of this choice item within its parent selection list
   // (0-based).
@@ -240,6 +240,10 @@ message ControlDef {
 
 // Polymorphic UI element within the form view hierarchy.
 message ViewComponent {
+  // Stable identifier for sparse mutation addressing (defaults to the nested
+  // component's `field_ref` when unset).
+  string id = 4;
+
   // Group and repeat containers (held out of the MVP).
   reserved 2, 3;
   reserved "group", "repeat";
@@ -253,10 +257,6 @@ message ViewComponent {
     // Interactive question control widget.
     ControlDef control = 1;
   }
-
-  // Stable identifier for sparse mutation addressing (defaults to the nested
-  // component's `field_ref` when unset).
-  string id = 4;
 
   // Display order of this component within the view (0-based).
   int32 sort_order = 5;
