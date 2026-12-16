@@ -13659,7 +13659,6 @@
           "singularTypeLabel": "Land Use Observation",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POINT",
             "point": {
               "longitude": 36.677645967880494,
               "latitude": -3.37935
@@ -13690,7 +13689,6 @@
           "singularTypeLabel": "Land Use Observation",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POINT",
             "point": {
               "longitude": 36.68095163000575,
               "latitude": -3.38205
@@ -13721,7 +13719,6 @@
           "singularTypeLabel": "Land Use Observation",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POINT",
             "point": {
               "longitude": 36.682354032119505,
               "latitude": -3.37795
@@ -13793,7 +13790,6 @@
               "vertexCount": 4,
               "colorHex": "4281236786",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {
@@ -13881,7 +13877,6 @@
               "vertexCount": 4,
               "colorHex": "4281236786",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {
@@ -13969,7 +13964,6 @@
               "vertexCount": 4,
               "colorHex": "4278351805",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {
@@ -15391,7 +15385,6 @@
           "singularTypeLabel": "Permanent Forest Sample Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POLYGON",
             "polygon": {
               "rings": [
                 {
@@ -15467,7 +15460,6 @@
           "singularTypeLabel": "Permanent Forest Sample Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POLYGON",
             "polygon": {
               "rings": [
                 {
@@ -15543,7 +15535,6 @@
           "singularTypeLabel": "Permanent Forest Sample Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POLYGON",
             "polygon": {
               "rings": [
                 {
@@ -15619,7 +15610,6 @@
           "singularTypeLabel": "Permanent Forest Sample Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POLYGON",
             "polygon": {
               "rings": [
                 {
@@ -15695,7 +15685,6 @@
           "singularTypeLabel": "Permanent Forest Sample Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POLYGON",
             "polygon": {
               "rings": [
                 {
@@ -15838,7 +15827,6 @@
               "vertexCount": 12,
               "colorHex": "4278225275",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {
@@ -15942,7 +15930,6 @@
               "vertexCount": 12,
               "colorHex": "4278225275",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {
@@ -16041,7 +16028,6 @@
               "vertexCount": 12,
               "colorHex": "4278225275",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {
@@ -17200,7 +17186,6 @@
           "singularTypeLabel": "Commodity Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POLYGON",
             "polygon": {
               "rings": [
                 {
@@ -17276,7 +17261,6 @@
           "singularTypeLabel": "Commodity Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POLYGON",
             "polygon": {
               "rings": [
                 {
@@ -17349,7 +17333,6 @@
           "singularTypeLabel": "Commodity Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POLYGON",
             "polygon": {
               "rings": [
                 {
@@ -17475,7 +17458,6 @@
               "vertexCount": 5,
               "colorHex": "4292363029",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {
@@ -17573,7 +17555,6 @@
               "vertexCount": 4,
               "colorHex": "4281236786",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {
@@ -17666,7 +17647,6 @@
               "vertexCount": 5,
               "colorHex": "4285143962",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {
@@ -19252,7 +19232,6 @@
           "singularTypeLabel": "Preloaded Past Household Individual",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POINT",
             "point": {
               "longitude": 34.748150027613725,
               "latitude": 0.2816
@@ -19305,7 +19284,6 @@
           "singularTypeLabel": "Preloaded Past Household Individual",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POINT",
             "point": {
               "longitude": 34.74875001865792,
               "latitude": 0.2813
@@ -19358,7 +19336,6 @@
           "singularTypeLabel": "Preloaded Past Household Individual",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POINT",
             "point": {
               "longitude": 34.75124998134208,
               "latitude": 0.2798
@@ -19411,7 +19388,6 @@
           "singularTypeLabel": "Preloaded Past Household Individual",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POINT",
             "point": {
               "longitude": 34.747450038062155,
               "latitude": 0.2785
@@ -19464,7 +19440,6 @@
           "singularTypeLabel": "Preloaded Past Household Individual",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POINT",
             "point": {
               "longitude": 34.752549961937845,
               "latitude": 0.2826
@@ -19517,7 +19492,6 @@
           "singularTypeLabel": "Preloaded Past Household Individual",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POINT",
             "point": {
               "longitude": 34.75184997238628,
               "latitude": 0.27740000000000004
@@ -19624,7 +19598,6 @@
               "vertexCount": 4,
               "colorHex": "4278351805",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {
@@ -19754,7 +19727,6 @@
               "vertexCount": 4,
               "colorHex": "4278351805",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {
@@ -27459,7 +27431,6 @@
           "singularTypeLabel": "Coffee Parcel",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POLYGON",
             "polygon": {
               "rings": [
                 {
@@ -27550,7 +27521,6 @@
           "singularTypeLabel": "Shade Tree Monitoring Plot",
           "syncStatusKey": "UPLOADING",
           "geometry": {
-            "type": "GEOMETRY_TYPE_LINE_STRING",
             "lineString": {
               "positions": [
                 {
@@ -27613,7 +27583,6 @@
           "singularTypeLabel": "Coffee Parcel",
           "syncStatusKey": "UPLOADING",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POLYGON",
             "polygon": {
               "rings": [
                 {
@@ -27704,7 +27673,6 @@
           "singularTypeLabel": "Coffee Parcel",
           "syncStatusKey": "FAILED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POLYGON",
             "polygon": {
               "rings": [
                 {
@@ -27795,7 +27763,6 @@
           "singularTypeLabel": "Cooperative Washing Station",
           "syncStatusKey": "FAILED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POINT",
             "point": {
               "longitude": 36.9518,
               "latitude": -0.4212
@@ -27897,7 +27864,6 @@
               "vertexCount": 28,
               "colorHex": "4284922730",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {
@@ -27992,7 +27958,6 @@
               "vertexCount": 19,
               "colorHex": "4282557941",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {
@@ -28151,7 +28116,6 @@
               "vertexCount": 34,
               "colorHex": "4284922730",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {
@@ -28236,7 +28200,6 @@
               "vertexCount": 14,
               "colorHex": "4294953512",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {
@@ -28363,7 +28326,6 @@
               "vertexCount": 11,
               "colorHex": "4289415100",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {
@@ -32835,7 +32797,6 @@
           "singularTypeLabel": "Satellite Interpretation Sample Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POLYGON",
             "polygon": {
               "rings": [
                 {
@@ -32926,7 +32887,6 @@
           "singularTypeLabel": "Satellite Interpretation Sample Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POLYGON",
             "polygon": {
               "rings": [
                 {
@@ -33017,7 +32977,6 @@
           "singularTypeLabel": "Satellite Interpretation Sample Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POLYGON",
             "polygon": {
               "rings": [
                 {
@@ -33108,7 +33067,6 @@
           "singularTypeLabel": "Satellite Interpretation Sample Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POLYGON",
             "polygon": {
               "rings": [
                 {
@@ -33178,7 +33136,6 @@
           "singularTypeLabel": "Satellite Interpretation Sample Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POLYGON",
             "polygon": {
               "rings": [
                 {
@@ -40179,7 +40136,6 @@
           "singularTypeLabel": "Coffee Parcel",
           "syncStatusKey": "SYNCED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POLYGON",
             "polygon": {
               "rings": [
                 {
@@ -40270,7 +40226,6 @@
           "singularTypeLabel": "Shade Tree Monitoring Plot",
           "syncStatusKey": "UPLOADING",
           "geometry": {
-            "type": "GEOMETRY_TYPE_LINE_STRING",
             "lineString": {
               "positions": [
                 {
@@ -40333,7 +40288,6 @@
           "singularTypeLabel": "Coffee Parcel",
           "syncStatusKey": "UPLOADING",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POLYGON",
             "polygon": {
               "rings": [
                 {
@@ -40424,7 +40378,6 @@
           "singularTypeLabel": "Coffee Parcel",
           "syncStatusKey": "FAILED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POLYGON",
             "polygon": {
               "rings": [
                 {
@@ -40515,7 +40468,6 @@
           "singularTypeLabel": "Cooperative Washing Station",
           "syncStatusKey": "FAILED",
           "geometry": {
-            "type": "GEOMETRY_TYPE_POINT",
             "point": {
               "longitude": 106.33871792027695,
               "latitude": 9.820871022274652
@@ -40617,7 +40569,6 @@
               "vertexCount": 28,
               "colorHex": "4284922730",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {
@@ -40712,7 +40663,6 @@
               "vertexCount": 19,
               "colorHex": "4282557941",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {
@@ -40871,7 +40821,6 @@
               "vertexCount": 34,
               "colorHex": "4284922730",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {
@@ -40956,7 +40905,6 @@
               "vertexCount": 14,
               "colorHex": "4294953512",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {
@@ -41083,7 +41031,6 @@
               "vertexCount": 11,
               "colorHex": "4289415100",
               "geometry": {
-                "type": "GEOMETRY_TYPE_POLYGON",
                 "polygon": {
                   "rings": [
                     {

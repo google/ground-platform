@@ -89,6 +89,10 @@ enum DataType {
 //
 // Inherited from ODK XForms: see Data Types (geopoint)
 // (https://getodk.github.io/xforms-spec/#data-types).
+//
+// Field order: latitude first, like ODK XForms. This is the opposite of
+// `openforis.collectone.v1.common.Position`, which is longitude first like
+// GeoJSON; convert by field name, never by position.
 message GeoPoint {
   // Latitude in decimal degrees (WGS 84), between -90.0 and +90.0 inclusive.
   double latitude = 1;

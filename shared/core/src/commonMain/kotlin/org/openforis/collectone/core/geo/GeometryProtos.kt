@@ -32,14 +32,11 @@ import org.openforis.collectone.proto.forms.GeoTrace
 public object GeometryProtos {
   /** A Point at [latitude], [longitude]. */
   public fun point(latitude: Double, longitude: Double): Geometry =
-    Geometry(type = GeometryType.GEOMETRY_TYPE_POINT, point = position(latitude, longitude))
+    Geometry(point = position(latitude, longitude))
 
   /** A LineString through [vertices]. */
   public fun lineString(vertices: List<Position>): Geometry =
-    Geometry(
-      type = GeometryType.GEOMETRY_TYPE_LINE_STRING,
-      line_string = PositionList(positions = vertices),
-    )
+    Geometry(line_string = PositionList(positions = vertices))
 
   /**
    * A Polygon with the exterior ring first, then holes. Rings may be open or closed; they are
@@ -47,60 +44,46 @@ public object GeometryProtos {
    */
   public fun polygon(rings: List<List<Position>>): Geometry =
     Geometry(
-      type = GeometryType.GEOMETRY_TYPE_POLYGON,
-      polygon = PolygonCoordinates(rings = rings.map { PositionList(positions = closed(it)) }),
+      polygon = PolygonCoordinates(rings = rings.map { PositionList(positions = closed(it)) })
     )
 
   /** A MultiPoint of [positions]. */
   public fun multiPoint(positions: List<Position>): Geometry =
-    Geometry(
-      type = GeometryType.GEOMETRY_TYPE_MULTI_POINT,
-      multi_point = PositionList(positions = positions),
-    )
+    Geometry(multi_point = PositionList(positions = positions))
 
   /** A MultiLineString of [lines], each a list of vertices. */
   public fun multiLineString(lines: List<List<Position>>): Geometry =
     Geometry(
-      type = GeometryType.GEOMETRY_TYPE_MULTI_LINE_STRING,
       multi_line_string =
-        MultiLineStringCoordinates(lines = lines.map { PositionList(positions = it) }),
+        MultiLineStringCoordinates(lines = lines.map { PositionList(positions = it) })
     )
 
   /** A MultiPolygon of [polygons], each a list of rings stored closed like [polygon]'s. */
   public fun multiPolygon(polygons: List<List<List<Position>>>): Geometry =
     Geometry(
-      type = GeometryType.GEOMETRY_TYPE_MULTI_POLYGON,
       multi_polygon =
         MultiPolygonCoordinates(
           polygons =
             polygons.map { rings ->
               PolygonCoordinates(rings = rings.map { PositionList(positions = closed(it)) })
             }
-        ),
+        )
     )
 
   public fun position(latitude: Double, longitude: Double): Position =
     Position(longitude = longitude, latitude = latitude)
 
-  /**
-   * The type of [geometry]: the `coordinates` case that is set, or `null` when none is set or
-   * `type` names another one.
-   */
-  public fun typeOf(geometry: Geometry): GeometryType? {
-    val byCoordinates =
-      when {
-        geometry.point != null -> GeometryType.GEOMETRY_TYPE_POINT
-        geometry.line_string != null -> GeometryType.GEOMETRY_TYPE_LINE_STRING
-        geometry.polygon != null -> GeometryType.GEOMETRY_TYPE_POLYGON
-        geometry.multi_point != null -> GeometryType.GEOMETRY_TYPE_MULTI_POINT
-        geometry.multi_line_string != null -> GeometryType.GEOMETRY_TYPE_MULTI_LINE_STRING
-        geometry.multi_polygon != null -> GeometryType.GEOMETRY_TYPE_MULTI_POLYGON
-        else -> return null
-      }
-    return byCoordinates.takeIf {
-      geometry.type == it || geometry.type == GeometryType.GEOMETRY_TYPE_UNSPECIFIED
+  /** The type of [geometry]: the `coordinates` case that is set, or `null` when none is set. */
+  public fun typeOf(geometry: Geometry): GeometryType? =
+    when {
+      geometry.point != null -> GeometryType.GEOMETRY_TYPE_POINT
+      geometry.line_string != null -> GeometryType.GEOMETRY_TYPE_LINE_STRING
+      geometry.polygon != null -> GeometryType.GEOMETRY_TYPE_POLYGON
+      geometry.multi_point != null -> GeometryType.GEOMETRY_TYPE_MULTI_POINT
+      geometry.multi_line_string != null -> GeometryType.GEOMETRY_TYPE_MULTI_LINE_STRING
+      geometry.multi_polygon != null -> GeometryType.GEOMETRY_TYPE_MULTI_POLYGON
+      else -> null
     }
-  }
 
   /**
    * The geometry of [record]: its canonical `geometry`, else the `point`, `trace`, or `shape` that
@@ -120,15 +103,14 @@ public object GeometryProtos {
    */
   public fun fromLegacy(point: GeoPoint?, trace: GeoTrace?, shape: GeoShape?): Geometry? =
     when {
-      point != null -> Geometry(type = GeometryType.GEOMETRY_TYPE_POINT, point = point.toPosition())
+      point != null -> Geometry(point = point.toPosition())
       trace != null -> lineString(trace.points.map { it.toPosition() })
       shape != null ->
         Geometry(
-          type = GeometryType.GEOMETRY_TYPE_POLYGON,
           polygon =
             PolygonCoordinates(
               rings = listOf(PositionList(positions = shape.points.map { it.toPosition() }))
-            ),
+            )
         )
       else -> null
     }

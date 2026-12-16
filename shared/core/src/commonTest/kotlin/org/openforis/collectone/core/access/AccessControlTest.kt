@@ -180,13 +180,14 @@ class AccessControlTest {
   }
 
   @Test
-  fun effectiveSharingRole_surveyOrganizer_isCappedAtDataCollector() {
-    assertEquals(Role.DATA_COLLECTOR, AccessControl.effectiveSharingRole(Role.SURVEY_ORGANIZER))
+  fun effectiveSharingRole_surveyOrganizer_isViewer() {
+    assertEquals(Role.VIEWER, AccessControl.effectiveSharingRole(Role.SURVEY_ORGANIZER))
   }
 
   @Test
-  fun effectiveSharingRole_unset_defaultsToDataCollector() {
-    assertEquals(Role.DATA_COLLECTOR, AccessControl.effectiveSharingRole(null))
+  fun effectiveSharingRole_unset_defaultsToViewer() {
+    assertEquals(Role.VIEWER, AccessControl.effectiveSharingRole(null))
+    assertEquals(Role.VIEWER, AccessControl.effectiveSharingRole(Role.ROLE_UNSPECIFIED))
   }
 
   @Test

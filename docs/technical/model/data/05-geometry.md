@@ -19,7 +19,7 @@
 Collect One stores vector geometry in one canonical form, `Geometry` (defined in
 `shared/protos/common/geometry.proto`, package `openforis.collectone.v1.common`): a
 [GeoJSON](https://datatracker.ietf.org/doc/html/rfc7946) geometry in WGS 84 longitude
-and latitude, with an explicit type.
+and latitude. The `coordinates` case that is set is the geometry type.
 
 ## Schema Definition
 
@@ -41,14 +41,14 @@ message Position {
 }
 
 message Geometry {
-  GeometryType type = 1;
+  reserved 1;  // Formerly `GeometryType type`, which repeated the oneof case.
   oneof coordinates {
-    Position point = 2;
-    PositionList line_string = 3;
-    PolygonCoordinates polygon = 4;
-    PositionList multi_point = 5;
-    MultiLineStringCoordinates multi_line_string = 6;
-    MultiPolygonCoordinates multi_polygon = 7;
+    Position point = 2;                               // "Point"
+    PositionList line_string = 3;                     // "LineString"
+    PolygonCoordinates polygon = 4;                   // "Polygon"
+    PositionList multi_point = 5;                     // "MultiPoint"
+    MultiLineStringCoordinates multi_line_string = 6; // "MultiLineString"
+    MultiPolygonCoordinates multi_polygon = 7;        // "MultiPolygon"
   }
 }
 
@@ -62,7 +62,7 @@ It maps one to one onto GeoJSON:
 
 | GeoJSON | `Geometry` |
 | :--- | :--- |
-| `"type": "Polygon"` | `type: GEOMETRY_TYPE_POLYGON` |
+| `"type": "Polygon"` | the `polygon` case of `coordinates` is set |
 | `"coordinates": [[[lng, lat], …]]` | `polygon { rings { positions { longitude, latitude } … } }` |
 
 *   **Positions** are longitude first, like GeoJSON, in decimal degrees.
@@ -71,9 +71,10 @@ It maps one to one onto GeoJSON:
 *   **Bounding boxes** are GeoJSON `bbox`es (RFC 7946 section 5):
     `southwest` holds the lowest longitude and latitude and `northeast` the
     highest. Boxes that cross the antimeridian aren't supported yet.
-*   **`type` and `coordinates` agree.** Writers set both; readers treat a
-    geometry whose `type` names another case than the one set as invalid.
-    `GeometryProtos.typeOf` in `shared/core` checks this.
+*   **The `coordinates` case is the type.** A geometry stores no separate type,
+    so the two can't disagree; a geometry with no case set is empty and is read
+    like an absent one.
+    `GeometryProtos.typeOf` in `shared/core` returns it.
 
 ## Where It Is Used
 

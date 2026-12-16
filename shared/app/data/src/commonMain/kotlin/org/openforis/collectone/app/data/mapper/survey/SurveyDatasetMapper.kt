@@ -270,10 +270,11 @@ internal object SurveyDatasetMapper {
           },
         style =
           proto.default_style?.let { s ->
+            val defaults = LayerStyle()
             LayerStyle(
               colorHex = s.color.ifBlank { "#2E7D32" },
-              strokeWidth = if (s.stroke_width > 0.0) s.stroke_width else 2.0,
-              fillOpacity = if (s.fill_opacity > 0.0) s.fill_opacity else 0.3,
+              strokeWidth = s.stroke_width ?: defaults.strokeWidth,
+              fillOpacity = s.fill_opacity ?: defaults.fillOpacity,
               visibleByDefault = proto.visible_by_default,
               iconName = s.icon.takeIf { it.isNotBlank() },
             )

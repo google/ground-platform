@@ -95,7 +95,7 @@ object SurveyOverviewMapper {
       collector_consent_required = acl?.collector_consent_required ?: false,
       collector_consent_text = acl?.collector_consent_text.orEmpty(),
       default_role =
-        acl?.default_role?.takeIf { it in SurveyMutations.SHARING_ROLES } ?: Role.DATA_COLLECTOR,
+        acl?.default_role?.takeIf { it in SurveyMutations.SHARING_ROLES } ?: Role.VIEWER,
       quota_limits = surveyDef.quota_limits,
       thumbnail_features =
         if (surveyDef.trash_time != null) {
@@ -271,7 +271,7 @@ object SurveyOverviewMapper {
         SurveyAclMapper.peerDataVisibilityFromProto(overview.peer_data_visibility),
       collectorConsentRequired = overview.collector_consent_required,
       collectorConsentText = overview.collector_consent_text,
-      defaultRole = SurveyAclMapper.collaboratorRoleFromProto(overview.default_role),
+      defaultRole = SurveyAclMapper.sharingRoleFromProto(overview.default_role),
       quotaLimits = ProtoOrganizationMapper.quotaLimitsFromProto(overview.quota_limits),
     )
   }

@@ -161,7 +161,6 @@ dataset_id: "plots"
 revision: 1
 label: "Plot 104 - Grace Wanjiku"
 geometry {
-  type: GEOMETRY_TYPE_POLYGON
   polygon {
     rings {
       positions { longitude: 34.75190 latitude: -0.28270 altitude_meters: 1580.2 }

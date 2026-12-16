@@ -98,7 +98,7 @@ object SurveyEditorDraftMapper {
           collaborators = acl.entries.map(SurveyAclMapper::collaboratorFromProto),
           collectorConsentRequired = acl.collector_consent_required,
           collectorConsentText = acl.collector_consent_text,
-          defaultRole = SurveyAclMapper.collaboratorRoleFromProto(acl.default_role),
+          defaultRole = SurveyAclMapper.sharingRoleFromProto(acl.default_role),
         )
       } else {
         base.sharing

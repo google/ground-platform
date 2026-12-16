@@ -196,9 +196,11 @@ message GeometryStyle {
   // Material or custom vector icon identifier for point markers.
   string icon = 2;
 
-  // Stroke width in pixels for line traces and polygon boundaries.
-  double stroke_width = 3;
+  // Stroke width in pixels for line traces and polygon boundaries. Unset means
+  // the client's default width; 0.0 means no stroke.
+  optional double stroke_width = 3;
 
   // Fill opacity (between 0.0 transparent and 1.0 opaque) for closed polygons.
-  double fill_opacity = 4;
+  // Unset means the client's default opacity; 0.0 means no fill.
+  optional double fill_opacity = 4;
 }

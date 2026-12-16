@@ -43,7 +43,7 @@ class GeometryMapperTest {
     val proto = GeometryMapper.toProto(Geometry.Polygon(listOf(listOf(a, b, c))))
 
     assertEquals(4, proto.polygon?.rings?.single()?.positions?.size)
-    assertEquals(GeometryTypeProto.GEOMETRY_TYPE_POLYGON, proto.type)
+    assertEquals(GeometryTypeProto.GEOMETRY_TYPE_POLYGON, GeometryProtos.typeOf(proto))
   }
 
   @Test
@@ -66,10 +66,7 @@ class GeometryMapperTest {
       checkNotNull(GeometryMapper.toProto(Geometry.Polygon(listOf(listOf(a, b, c)))).polygon)
     val second = PolygonCoordinates(rings = listOf(PositionList(first.rings.single().positions)))
     val multi =
-      GeometryProto(
-        type = GeometryTypeProto.GEOMETRY_TYPE_MULTI_POLYGON,
-        multi_polygon = MultiPolygonCoordinates(polygons = listOf(first, second)),
-      )
+      GeometryProto(multi_polygon = MultiPolygonCoordinates(polygons = listOf(first, second)))
 
     val polygon = Geometry.Polygon(listOf(listOf(a, b, c)))
     assertEquals(Geometry.MultiPolygon(listOf(polygon, polygon)), GeometryMapper.fromProto(multi))
@@ -98,19 +95,14 @@ class GeometryMapperTest {
     val degenerate =
       PolygonCoordinates(rings = listOf(PositionList(valid.rings.single().positions.take(2))))
     val multi =
-      GeometryProto(
-        type = GeometryTypeProto.GEOMETRY_TYPE_MULTI_POLYGON,
-        multi_polygon = MultiPolygonCoordinates(polygons = listOf(valid, degenerate)),
-      )
+      GeometryProto(multi_polygon = MultiPolygonCoordinates(polygons = listOf(valid, degenerate)))
 
     assertNull(GeometryMapper.fromProto(multi))
   }
 
   @Test
-  fun geometryWhoseTypeDisagreesWithItsCoordinates_isNull() {
-    val point = GeometryProtos.point(latitude = -0.4182, longitude = 36.9491)
-
-    assertNull(GeometryMapper.fromProto(point.copy(type = GeometryTypeProto.GEOMETRY_TYPE_POLYGON)))
+  fun geometryWithoutCoordinates_isNull() {
+    assertNull(GeometryMapper.fromProto(GeometryProto()))
   }
 
   @Test

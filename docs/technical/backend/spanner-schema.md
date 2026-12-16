@@ -59,7 +59,7 @@ This design builds on [sync-engine.md](../sync-engine.md),
 | Upload watermarks            | **One-year TTL since last write.** Mobile installs keep `client_id` in `ClientSyncState`; the web console currently uses `InMemoryLocalStore` and creates a fresh `client_id` in memory per page load (not persisted in `localStorage`).                                                                                       |
 | Failed uploads               | **Retry** in Uploads, or tap a failed record to open its detail view (where **View/Download PDF** is available); no data export.                                                                                                                                                                                              |
 | Orgs and libraries on mobile | **Libraries are not synced on mobile; organizations still sync** (`organizations` scope persisted in `ClientSyncState`), supplying organization settings such as imagery sources.                                                                                                                                             |
-| Sharing role                 | **`SurveyAcl.default_role`** (`VIEWER` / `DATA_COLLECTOR`, default `DATA_COLLECTOR`) for everyone with access through `sharing_policy`.                                                                                                                                                                                       |
+| Sharing role                 | **`SurveyAcl.default_role`** (`VIEWER` / `DATA_COLLECTOR`, default `VIEWER`) for everyone with access through `sharing_policy`.                                                                                                                                                                                               |
 | Accounts                     | **Signed-in Firebase accounts required** for every RPC, including public and link surveys; no anonymous users. Email/password sign-up is enabled for participants without Google accounts.                                                                                                                                                                                                                                                                              |
 | ACL ownership                | **Only organizers add or remove ACL entries.** `PUBLIC` and `ANYONE_WITH_LINK` grant access by policy, checked on every request, and never create ACL rows.                                                                                                                                                                                                                                                                                                             |
 | Mobile sync scope            | **Explicit Download, per-survey scope.** Only downloaded surveys sync, each in full (definition, entities, submissions); no area or dataset sub-scopes. The survey list syncs only while its page is open.                                                                                                                                                                                                                                                              |
@@ -550,7 +550,7 @@ role(user, survey) =
 ```
 
 where `defaultRole` is `SurveyAcl.default_role` (`VIEWER` or `DATA_COLLECTOR`,
-defaulting to `DATA_COLLECTOR` when unspecified). Below `SURVEY_ORGANIZER`,
+defaulting to `VIEWER` when unspecified). Below `SURVEY_ORGANIZER`,
 `ContributorIdentities` also redacts other collectors' identity fields on
 submissions and mutation logs.
 
@@ -606,7 +606,7 @@ submissions and mutation logs.
   ACL, and the role says **what they can do**.
   - Applies to all three non-restricted policies: `ORGANIZATION`,
     `ANYONE_WITH_LINK`, and `PUBLIC`.
-  - `ROLE_UNSPECIFIED` reads as `DATA_COLLECTOR`. `SURVEY_ORGANIZER` is rejected
+  - `ROLE_UNSPECIFIED` reads as `VIEWER` (least privilege). `SURVEY_ORGANIZER` is rejected
     with `INVALID_ARGUMENT`, because organizers must be named on the ACL.
   - Set through `SurveyMutation.acl_upsert.default_role` and exposed on
     `SurveyOverview.default_role`, so clients can hide collection UI for

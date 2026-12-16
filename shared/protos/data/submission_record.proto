@@ -201,6 +201,7 @@ message SubmissionRecord {
   // feature and navigate to it.
   openforis.collectone.v1.forms.GeoPoint location = 30;
 
-  // Metadata of media files attached to this submission, keyed by `file_name`.
+  // Metadata of media files attached to this submission, at most one entry per
+  // `file_name`.
   repeated SubmissionMediaDef media_attachments = 31;
 }

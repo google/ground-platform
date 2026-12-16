@@ -94,7 +94,7 @@ internal fun CollectOneStoreReader.overviewOf(surveyDef: SurveyDef): SurveyOverv
     collector_consent_required = acl?.collector_consent_required ?: false,
     collector_consent_text = acl?.collector_consent_text.orEmpty(),
     default_role =
-      acl?.default_role?.takeIf { it in SurveyMutations.SHARING_ROLES } ?: Role.DATA_COLLECTOR,
+      acl?.default_role?.takeIf { it in SurveyMutations.SHARING_ROLES } ?: Role.VIEWER,
     quota_limits = surveyDef.quota_limits,
     thumbnail_features =
       if (surveyDef.trash_time != null) {

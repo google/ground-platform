@@ -18,6 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import okio.Buffer
+import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.proto.common.GeometryType as GeometryTypeProto
@@ -39,7 +40,7 @@ class SurveyGeometryMapperTest {
   fun polygonRow_roundTripsItsOpenRing() {
     val geometry = SurveyGeometryMapper.rowGeometryToProto(GeometryType.POLYGON, listOf(a, b, c))
 
-    assertEquals(GeometryTypeProto.GEOMETRY_TYPE_POLYGON, geometry?.type)
+    assertEquals(GeometryTypeProto.GEOMETRY_TYPE_POLYGON, geometry?.let(GeometryProtos::typeOf))
     assertEquals(
       listOf(a, b, c),
       SurveyGeometryMapper.rowVertices(DataTableRow(row_key = "r1", geometry = geometry)),
@@ -50,7 +51,7 @@ class SurveyGeometryMapperTest {
   fun pointRowWithSeveralVertices_keepsThemAll() {
     val geometry = SurveyGeometryMapper.rowGeometryToProto(GeometryType.POINT, listOf(a, b))
 
-    assertEquals(GeometryTypeProto.GEOMETRY_TYPE_MULTI_POINT, geometry?.type)
+    assertEquals(GeometryTypeProto.GEOMETRY_TYPE_MULTI_POINT, geometry?.let(GeometryProtos::typeOf))
     assertEquals(listOf(a, b), SurveyGeometryMapper.rowVertices(DataTableRow(geometry = geometry)))
   }
 

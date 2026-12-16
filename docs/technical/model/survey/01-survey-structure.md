@@ -48,12 +48,12 @@ Survey organizers control general access via `SurveyAcl.sharing_policy` and
         the survey.
     *   `ORGANIZATION`: Every active member of the survey's organization
         (`SurveyDef.organization_id`) can access the survey with `SurveyAcl.default_role`
-        (`DATA_COLLECTOR` when unset, or `VIEWER`). Invalid for personal surveys.
+        (`VIEWER` when unset, or `DATA_COLLECTOR`). Invalid for personal surveys.
     *   `ANYONE_WITH_LINK`: Anyone signed in with the survey link or QR code can
-        open the survey with `SurveyAcl.default_role` (`DATA_COLLECTOR` when unset, or
-        `VIEWER`).
+        open the survey with `SurveyAcl.default_role` (`VIEWER` when unset, or
+        `DATA_COLLECTOR`).
     *   `PUBLIC`: Discoverable in the public directory; any signed-in user can access the
-        survey with `SurveyAcl.default_role` (`DATA_COLLECTOR` when unset, or `VIEWER`).
+        survey with `SurveyAcl.default_role` (`VIEWER` when unset, or `DATA_COLLECTOR`).
 *   **`PeerDataVisibility`**:
     *   `ALL`: Field collectors can view entities and submissions collected by
         all peers on the map to coordinate coverage and avoid duplicate

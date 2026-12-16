@@ -33,10 +33,10 @@ class GeometryProtosTest {
   private val c = GeometryProtos.position(latitude = -0.4200, longitude = 36.9500)
 
   @Test
-  fun point_storesLongitudeAndLatitudeWithItsType() {
+  fun point_storesLongitudeAndLatitude() {
     val point = GeometryProtos.point(latitude = -0.4182, longitude = 36.9491)
 
-    assertEquals(GeometryType.GEOMETRY_TYPE_POINT, point.type)
+    assertEquals(GeometryType.GEOMETRY_TYPE_POINT, GeometryProtos.typeOf(point))
     assertEquals(Position(longitude = 36.9491, latitude = -0.4182), point.point)
   }
 
@@ -63,15 +63,8 @@ class GeometryProtosTest {
   }
 
   @Test
-  fun typeOf_whenTypeAndCoordinatesDisagree_isNull() {
-    val mislabeled = Geometry(type = GeometryType.GEOMETRY_TYPE_POLYGON, point = a)
-
-    assertNull(GeometryProtos.typeOf(mislabeled))
-  }
-
-  @Test
   fun typeOf_withoutCoordinates_isNull() {
-    assertNull(GeometryProtos.typeOf(Geometry(type = GeometryType.GEOMETRY_TYPE_POINT)))
+    assertNull(GeometryProtos.typeOf(Geometry()))
   }
 
   @Test
@@ -152,11 +145,7 @@ class GeometryProtosTest {
   @Test
   fun polygonVertexCount_countsEveryRingOfEveryPolygon() {
     val square = PolygonCoordinates(rings = listOf(PositionList(listOf(a, b, c, a))))
-    val multi =
-      Geometry(
-        type = GeometryType.GEOMETRY_TYPE_MULTI_POLYGON,
-        multi_polygon = MultiPolygonCoordinates(polygons = listOf(square, square)),
-      )
+    val multi = Geometry(multi_polygon = MultiPolygonCoordinates(polygons = listOf(square, square)))
 
     assertEquals(8, GeometryProtos.polygonVertexCount(multi))
   }
