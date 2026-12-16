@@ -29,6 +29,10 @@ option java_package = "org.openforis.collectone.proto.forms";
 //
 // Inherited from ODK XForms: see Metadata
 // (https://getodk.github.io/xforms-spec/#metadata).
+//
+// The ODK XForms SIM and phone metadata (the `subscriberid`, `simserial`, and
+// `phonenumber` preloads) are not supported: these identifiers are sensitive,
+// and mobile platforms no longer expose them.
 message RecordMetadata {
   // Globally unique submission record UUID (RFC 4122 v4), typically prefixed
   // with "uuid:".
@@ -47,18 +51,6 @@ message RecordMetadata {
   // device.
   string device_id = 5;
 
-  // International Mobile Subscriber Identity (IMSI) of the client SIM.
-  // Note: Highly restricted or unavailable on modern mobile OSs (e.g., Android 10+, iOS).
-  string subscriber_id = 6;
-
-  // SIM card serial number (ICCID) of the client device.
-  // Note: Highly restricted or unavailable on modern mobile OSs (e.g., Android 10+, iOS).
-  string sim_serial = 7;
-
-  // Phone number of the client device.
-  // Note: Restricted or unavailable on modern mobile OSs without explicit user consent/permissions.
-  string phone_number = 8;
-
   // Relative filename or URI pointing to the attached audit log file (e.g.,
   // "audit.csv").
   string audit_file_uri = 9;
@@ -69,7 +61,7 @@ message RecordMetadata {
 }
 
 // A list of scalar/composite typed values, used for multi-select questions
-// (TYPE_SELECT_MULTIPLE).
+// (DATA_TYPE_SELECT_MULTIPLE).
 message TypedValueList {
   // Ordered list of typed literal values.
   repeated TypedValue values = 1;
@@ -88,10 +80,10 @@ message FieldValue {
     // Single scalar, date/time, geospatial, or binary value.
     TypedValue scalar_value = 1;
 
-    // List of values (e.g., for TYPE_SELECT_MULTIPLE).
+    // List of values (e.g., for DATA_TYPE_SELECT_MULTIPLE).
     TypedValueList list_value = 2;
 
-    // Nested structured node (for TYPE_MESSAGE fields such as `meta`).
+    // Nested structured node (for DATA_TYPE_MESSAGE fields such as `meta`).
     RecordNode node_value = 3;
   }
 }

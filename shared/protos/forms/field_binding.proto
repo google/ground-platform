@@ -18,7 +18,7 @@ syntax = "proto3";
 
 package openforis.collectone.v1.forms;
 
-import "google/protobuf/any.proto";
+import "google/protobuf/struct.proto";
 import "shared/protos/forms/record_instance.proto";
 import "shared/protos/forms/types.proto";
 
@@ -28,29 +28,30 @@ option java_package = "org.openforis.collectone.proto.forms";
 // device identifiers, and timestamps without requiring manual user input.
 enum PreloadType {
   // Unspecified or inactive preloader.
-  PRELOAD_UNSPECIFIED = 0;
+  PRELOAD_TYPE_UNSPECIFIED = 0;
 
   // Form timing timestamps (e.g., "start" on first load, "end" on
   // save/finalize).
-  PRELOAD_TIMESTAMP = 1;
+  PRELOAD_TYPE_TIMESTAMP = 1;
 
   // Current local calendar date (e.g., "today" on form first load).
-  PRELOAD_DATE = 2;
+  PRELOAD_TYPE_DATE = 2;
 
   // Current local time of day.
-  PRELOAD_TIME = 3;
+  PRELOAD_TYPE_TIME = 3;
 
   // Globally unique identifier generation (RFC 4122 v4 UUID prefixed with
   // "uuid:").
-  PRELOAD_UID = 4;
+  PRELOAD_TYPE_UID = 4;
 
   // Client device or user environment properties (e.g., "deviceid", "email",
-  // "username", "phonenumber", "simserial", "subscriberid").
-  PRELOAD_PROPERTY = 5;
+  // "username"). The SIM and phone properties of ODK XForms ("subscriberid",
+  // "simserial", "phonenumber") are not supported and produce no value.
+  PRELOAD_TYPE_PROPERTY = 5;
 
   // Session context parameter provided by the launching application or
   // workflow.
-  PRELOAD_CONTEXT = 6;
+  PRELOAD_TYPE_CONTEXT = 6;
 }
 
 // Dynamic schema definition for a field in a record schema.
@@ -71,7 +72,7 @@ message FieldDefinition {
   reserved 3;
   reserved "is_repeated";
 
-  // Child field definitions when type is TYPE_MESSAGE.
+  // Child field definitions when type is DATA_TYPE_MESSAGE.
   repeated FieldDefinition fields = 4;
 
   // Custom compiled message type name (held out of the MVP).
@@ -212,12 +213,12 @@ message FieldBinding {
   // "username").
   string preload_param = 14;
 
-  // Typed extension messages for proprietary, vendor, or experimental binding
-  // attributes.
-  // Not yet supported by the client codecs: reading and writing `Any` payloads
-  // needs a type registry, so ProtoJSON and textproto drop them, and
-  // `ProtoFieldCoverageTest` excludes them from field coverage.
-  repeated google.protobuf.Any custom_extensions = 15;
+  // Extension data for proprietary, vendor, or experimental binding
+  // attributes, keyed by extension name.
+  // A `google.protobuf.Struct` is plain JSON-like data: unlike
+  // `google.protobuf.Any`, it needs no type registry, so the client codecs
+  // read and write it.
+  google.protobuf.Struct custom_extensions = 15;
 
   // Dynamic boolean expression determining whether user editing is disabled
   // (e.g., `readonly="/data/first_question < 4"`). When non-empty, evaluated at
