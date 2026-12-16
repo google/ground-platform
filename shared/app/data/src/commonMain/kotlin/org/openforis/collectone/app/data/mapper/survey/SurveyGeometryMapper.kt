@@ -77,10 +77,7 @@ internal object SurveyGeometryMapper {
    */
   fun areaParts(area: SurveyAreaProto): List<List<LatLng>> {
     val boundary = area.boundary
-    if (
-      boundary != null &&
-        GeometryProtos.typeOf(boundary) == GeometryTypeProto.GEOMETRY_TYPE_MULTI_POLYGON
-    ) {
+    if (boundary != null && GeometryProtos.typeOf(boundary) == GeometryKind.MULTI_POLYGON) {
       return boundary.multi_polygon?.polygons.orEmpty().map { polygon ->
         GeometryProtos.open(polygon.rings.firstOrNull()?.positions.orEmpty()).map(::latLng)
       }

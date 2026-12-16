@@ -15,6 +15,7 @@ package org.openforis.collectone.core.geo.io
 
 import kotlin.math.roundToInt
 import org.openforis.collectone.core.geo.GeoCoord
+import org.openforis.collectone.core.geo.GeometryKind
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.sampling.DefaultSamplingEngine
 import org.openforis.collectone.core.sampling.PlotGeometry
@@ -24,7 +25,6 @@ import org.openforis.collectone.core.sampling.SampleDesign
 import org.openforis.collectone.core.sampling.SampleEncoding
 import org.openforis.collectone.core.sampling.SubPlotLayout
 import org.openforis.collectone.proto.common.Geometry
-import org.openforis.collectone.proto.common.GeometryType
 import org.openforis.collectone.proto.common.Position
 
 /**
@@ -167,11 +167,11 @@ internal object KmlSubPlots {
 
   private fun outerRingOf(geometry: Geometry): Ring =
     when (GeometryProtos.typeOf(geometry)) {
-      GeometryType.GEOMETRY_TYPE_POLYGON ->
+      GeometryKind.POLYGON ->
         geometry.polygon?.rings?.firstOrNull()?.positions.orEmpty().map {
           GeoCoord(it.latitude, it.longitude)
         }
-      GeometryType.GEOMETRY_TYPE_MULTI_POLYGON ->
+      GeometryKind.MULTI_POLYGON ->
         geometry.multi_polygon
           ?.polygons
           ?.firstOrNull()

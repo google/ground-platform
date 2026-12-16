@@ -13,11 +13,11 @@
  */
 package org.openforis.collectone.core.geo.io
 
+import org.openforis.collectone.core.geo.GeometryKind
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.io.KmlBalloonWriter.escapeXml
 import org.openforis.collectone.core.geo.io.KmlBalloonWriter.formatDecimal
 import org.openforis.collectone.proto.common.Geometry
-import org.openforis.collectone.proto.common.GeometryType
 import org.openforis.collectone.proto.common.Position
 
 /** Serializes plot and subplot geometries (`Point`, `LineString`, `Polygon`, `MultiGeometry`). */
@@ -46,36 +46,35 @@ internal object KmlGeometryWriter {
 
   private fun StringBuilder.appendGeometry(indent: String, geometry: Geometry) {
     when (GeometryProtos.typeOf(geometry)) {
-      GeometryType.GEOMETRY_TYPE_POINT -> geometry.point?.let { appendPoint(indent, it) }
-      GeometryType.GEOMETRY_TYPE_LINE_STRING ->
+      GeometryKind.POINT -> geometry.point?.let { appendPoint(indent, it) }
+      GeometryKind.LINE_STRING ->
         appendLineString(indent, geometry.line_string?.positions.orEmpty())
-      GeometryType.GEOMETRY_TYPE_POLYGON ->
+      GeometryKind.POLYGON ->
         appendPolygon(indent, geometry.polygon?.rings.orEmpty().map { it.positions })
-      GeometryType.GEOMETRY_TYPE_MULTI_POINT ->
+      GeometryKind.MULTI_POINT ->
         appendMultiPoints(indent, geometry.multi_point?.positions.orEmpty())
-      GeometryType.GEOMETRY_TYPE_MULTI_LINE_STRING ->
+      GeometryKind.MULTI_LINE_STRING ->
         appendMultiLines(indent, geometry.multi_line_string?.lines.orEmpty().map { it.positions })
-      GeometryType.GEOMETRY_TYPE_MULTI_POLYGON ->
+      GeometryKind.MULTI_POLYGON ->
         appendMultiPolygons(
           indent,
           geometry.multi_polygon?.polygons.orEmpty().map { poly ->
             poly.rings.map { it.positions }
           },
         )
-      GeometryType.GEOMETRY_TYPE_UNSPECIFIED,
       null -> Unit
     }
   }
 
   private fun StringBuilder.appendGeometryPrimitives(indent: String, geometry: Geometry) {
     when (GeometryProtos.typeOf(geometry)) {
-      GeometryType.GEOMETRY_TYPE_MULTI_POINT ->
+      GeometryKind.MULTI_POINT ->
         geometry.multi_point?.positions.orEmpty().forEach { appendPoint(indent, it) }
-      GeometryType.GEOMETRY_TYPE_MULTI_LINE_STRING ->
+      GeometryKind.MULTI_LINE_STRING ->
         geometry.multi_line_string?.lines.orEmpty().forEach {
           appendLineString(indent, it.positions)
         }
-      GeometryType.GEOMETRY_TYPE_MULTI_POLYGON ->
+      GeometryKind.MULTI_POLYGON ->
         geometry.multi_polygon?.polygons.orEmpty().forEach { poly ->
           appendPolygon(indent, poly.rings.map { it.positions })
         }
