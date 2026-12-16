@@ -33,8 +33,7 @@ form-level metadata (`form_id`, `title`, `version`, `default_language`,
         timestamps or geopoints on form load).
     *   **`entities`**: Declarations for creating or updating dataset entities
         upon submission.
-    *   **`metadata`**: Standard form metadata header configuration, preloads,
-        and audit parameters.
+    *   **`audit_config`**: Audit logging configuration.
     *   **`submission`**: Submission endpoint and transmission policies.
     *   **`custom_extensions`**: Typed `google.protobuf.Any` extension payloads
         (currently dropped by client codecs; see
@@ -63,7 +62,7 @@ graph TD
     Translations["translations (TranslationCatalog)"]
     Actions["actions (ActionDef[])"]
     Entities["entities (EntityDeclaration[])"]
-    Metadata["metadata (RecordMetadata)"]
+    AuditConfig["audit_config (AuditConfig)"]
     Submission["submission (SubmissionConfig)"]
 
     PrimaryInstance --> RecordSchema

@@ -129,8 +129,10 @@ compact SMS representation settings live on `RecordSchema`
 
 ### Metadata
 
-Standard record metadata is stored in `RecordMetadata` (on `ModelDef.metadata`
-and `RecordInstance.metadata`):
+Standard record metadata is stored in `RecordMetadata` (on
+`RecordInstance.metadata`). It is run-time data of one record: a form
+definition holds none, and a new record starts from a `RecordMetadata` that
+holds only the form's audit logging configuration (`ModelDef.audit_config`):
 
 *   `instance_id`: Globally unique identifier (UUID, typically prefixed with
     `"uuid:"`) for this submission record.

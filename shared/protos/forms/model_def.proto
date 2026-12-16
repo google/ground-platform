@@ -19,8 +19,8 @@ syntax = "proto3";
 package openforis.collectone.v1.forms;
 
 import "google/protobuf/any.proto";
+import "shared/protos/forms/audit_log.proto";
 import "shared/protos/forms/field_binding.proto";
-import "shared/protos/forms/record_instance.proto";
 import "shared/protos/forms/translation.proto";
 import "shared/protos/forms/types.proto";
 
@@ -214,9 +214,8 @@ message ModelDef {
   // Top-level entity declarations for creating or updating dataset entities.
   repeated EntityDeclaration entities = 6;
 
-  // Standard form metadata header configuration, preloads, and audit
-  // parameters.
-  RecordMetadata metadata = 7;
+  // Audit logging configuration.
+  AuditConfig audit_config = 7;
 
   // Destination endpoints and transmission policies.
   SubmissionConfig submission = 8;

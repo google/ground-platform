@@ -141,7 +141,7 @@ internal object FormDefMutations {
             )
         )
     }
-    if (del.metadata != null) m = m.copy(metadata = null)
+    if (del.audit_config != null) m = m.copy(audit_config = null)
     if (del.submission != null) m = m.copy(submission = null)
     return applyModelVersionsAndAttrsDelete(m, del)
   }
@@ -322,7 +322,7 @@ internal object FormDefMutations {
             )
         )
     }
-    if (up.metadata != null) m = m.copy(metadata = up.metadata)
+    if (up.audit_config != null) m = m.copy(audit_config = up.audit_config)
     if (up.submission != null) m = m.copy(submission = up.submission)
     if (up.custom_extensions.isNotEmpty()) m = m.copy(custom_extensions = up.custom_extensions)
     return mergeModelVersionsAndAttrs(m, up)

@@ -96,7 +96,9 @@ public object FormEngine {
         defaultValues = defaultValues,
         existingNode = existingRecord?.data_,
       )
-    var metadata = existingRecord?.metadata ?: formDef.model?.metadata ?: RecordMetadata()
+    // A new record starts with the form's audit logging configuration.
+    var metadata =
+      existingRecord?.metadata ?: RecordMetadata(audit_config = formDef.model?.audit_config)
     val pass =
       EvaluationPass(
         compiled,

@@ -24,6 +24,7 @@ import kotlin.test.assertTrue
 import okio.ByteString.Companion.encodeUtf8
 import org.openforis.collectone.proto.forms.ActionDef
 import org.openforis.collectone.proto.forms.ActionType
+import org.openforis.collectone.proto.forms.AuditConfig
 import org.openforis.collectone.proto.forms.ChoiceItem
 import org.openforis.collectone.proto.forms.ControlDef
 import org.openforis.collectone.proto.forms.ControlType
@@ -46,7 +47,6 @@ import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PreloadType
 import org.openforis.collectone.proto.forms.PrimaryInstance
 import org.openforis.collectone.proto.forms.RangeConfig
-import org.openforis.collectone.proto.forms.RecordMetadata
 import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.RecordSchema
 import org.openforis.collectone.proto.forms.RepeatDef
@@ -105,7 +105,7 @@ class FormDefMutationsTest {
         version = "1",
         default_language = "en",
         sort_order = 3,
-        model = ModelDef(metadata = RecordMetadata(instance_id = "uuid:1")),
+        model = ModelDef(actions = listOf(ActionDef(id = "a1"))),
         view = ViewDef(components = listOf(ctrl("q1"))),
       )
 
@@ -163,7 +163,7 @@ class FormDefMutationsTest {
         title = "Plot",
         version = "2",
         default_language = "es",
-        model = ModelDef(metadata = RecordMetadata(device_id = "d1")),
+        model = ModelDef(actions = listOf(ActionDef(id = "a1"))),
         view = ViewDef(components = listOf(ctrl("q1"))),
       )
 
@@ -187,7 +187,7 @@ class FormDefMutationsTest {
       FormDefMutations.applyFormDelete(
         FormDef(form_id = "f1"),
         FormDef(
-          model = ModelDef(metadata = RecordMetadata()),
+          model = ModelDef(primary_instance = PrimaryInstance()),
           view = ViewDef(listOf(leafCtrl("q1"))),
         ),
       )
@@ -338,7 +338,7 @@ class FormDefMutationsTest {
   }
 
   @Test
-  fun applyModelDelete_actionsEntitiesMetadataSubmissionAndTranslations() {
+  fun applyModelDelete_actionsEntitiesAuditConfigSubmissionAndTranslations() {
     val aKeep = ActionDef(type = ActionType.ACTION_SET_VALUE, target_field = "/data/keep")
     val eTrees =
       EntityDeclaration(
@@ -364,7 +364,7 @@ class FormDefMutationsTest {
               aKeep,
             ),
           entities = listOf(EntityDeclaration(id = "e1", dataset = "plots"), eTrees),
-          metadata = RecordMetadata(instance_id = "uuid:1"),
+          audit_config = AuditConfig(enabled = true),
           submission = SubmissionConfig(action_url = "https://example.org/submit"),
           translations = TranslationCatalog(listOf(LanguageTranslation(language = "en"))),
         )
@@ -391,7 +391,7 @@ class FormDefMutationsTest {
                   ),
               ),
             ),
-          metadata = RecordMetadata(),
+          audit_config = AuditConfig(),
           submission = SubmissionConfig(),
           translations = TranslationCatalog(),
         ),
@@ -402,7 +402,7 @@ class FormDefMutationsTest {
       listOf("keep"),
       model.entities.single().property_mappings.map { it.entity_property },
     )
-    assertNull(model.metadata)
+    assertNull(model.audit_config)
     assertNull(model.submission)
     assertNull(model.translations)
   }
@@ -422,7 +422,7 @@ class FormDefMutationsTest {
             listOf(ActionDef(id = "act2", sort_order = 2), ActionDef(id = "act1", sort_order = 1)),
           entities =
             listOf(EntityDeclaration(id = "e1", dataset = "trees", create_condition = "true()")),
-          metadata = RecordMetadata(device_id = "old"),
+          audit_config = AuditConfig(location_priority = "low"),
           submission = SubmissionConfig(method = "GET"),
           custom_extensions = listOf(ext("old")),
         )
@@ -442,7 +442,7 @@ class FormDefMutationsTest {
           ),
         entities = listOf(EntityDeclaration(id = "e1", dataset = "trees")),
         translations = TranslationCatalog(listOf(LanguageTranslation(language = "en"))),
-        metadata = RecordMetadata(device_id = "new"),
+        audit_config = AuditConfig(location_priority = "high"),
         submission = SubmissionConfig(method = "POST"),
         custom_extensions = listOf(ext("new")),
       )
@@ -455,7 +455,7 @@ class FormDefMutationsTest {
     assertEquals("/b2", model.actions.last().target_field)
     assertEquals("", model.entities.single().create_condition)
     assertEquals(listOf("en"), model.translations?.languages?.map { it.language })
-    assertEquals("new", model.metadata?.device_id)
+    assertEquals("high", model.audit_config?.location_priority)
     assertEquals("POST", model.submission?.method)
     assertEquals(listOf(ext("new")), model.custom_extensions)
   }
