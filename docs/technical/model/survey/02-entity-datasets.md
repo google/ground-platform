@@ -192,7 +192,8 @@ altitude and accuracy set to 0 and at most 7 decimals:
 `SampleEncoding` in `shared/core` writes and reads this format
 byte-identically on every platform.
 
-*   **`ListEntitiesRequest.field_mask` handling**: when `field_mask` is empty
+*   **`ListEntitiesRequest.field_mask` handling**: when `field_mask`
+    (a `google.protobuf.FieldMask`) is unset or has no paths
     (the default), `ListEntities` returns full `EntityRecord`s unchanged,
     including `samples` and `sample_ids`. `EntityFieldMask.forLightweightSync()`
     (used for web console map/workflow syncs) also includes `"samples"` and

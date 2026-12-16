@@ -16,6 +16,7 @@ package org.openforis.collectone.app.data.datasource.remote
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
+import org.openforis.collectone.core.sync.EntityFieldMask
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
@@ -98,7 +99,7 @@ internal class SyncPageFetcher(private val grpcClient: CollectOneGrpcClient) {
           survey_id = surveyId,
           sync_token = syncToken,
           page_token = pageToken,
-          field_mask = fieldMask,
+          field_mask = EntityFieldMask.toProto(fieldMask),
         )
       )
       .let { ListPage<EntityRecord>(it.entities, it.next_page_token, it.next_sync_token) }

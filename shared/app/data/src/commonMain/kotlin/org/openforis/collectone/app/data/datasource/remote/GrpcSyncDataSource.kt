@@ -26,6 +26,7 @@ import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransa
 import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.app.data.datasource.local.store.SyncTokens
 import org.openforis.collectone.app.data.sync.Rebaser
+import org.openforis.collectone.core.sync.EntityFieldMask
 import org.openforis.collectone.proto.survey.SurveyState
 import org.openforis.collectone.proto.sync.ScopeChanges
 import org.openforis.collectone.proto.sync.ScopeCursor
@@ -313,7 +314,7 @@ class GrpcSyncDataSource(
         scope = scope,
         sync_token = if (isFull) "" else syncToken,
         page_token = pageToken,
-        field_mask = fieldMask(),
+        field_mask = EntityFieldMask.toProto(fieldMask()),
       )
 
     suspend fun accept(store: LocalStore, changes: ScopeChanges) {

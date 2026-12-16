@@ -40,7 +40,7 @@ class GrpcEntityTableRepository(
           survey_id = surveyId,
           dataset_id = datasetId,
           page_size = 1,
-          field_mask = EntityFieldMask.SCHEMA_ONLY_MASK,
+          field_mask = EntityFieldMask.toProto(EntityFieldMask.SCHEMA_ONLY_MASK),
           include_property_keys = true,
         )
       )
@@ -63,7 +63,7 @@ class GrpcEntityTableRepository(
           survey_id = surveyId,
           dataset_id = datasetId,
           entity_ids = entityIds,
-          field_mask = EntityFieldMask.forTableTile(propertyKeys),
+          field_mask = EntityFieldMask.toProto(EntityFieldMask.forTableTile(propertyKeys)),
         )
       )
     return response.entities.associate { entity ->

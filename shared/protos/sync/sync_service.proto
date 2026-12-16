@@ -18,6 +18,7 @@ syntax = "proto3";
 
 package openforis.collectone.v1.sync;
 
+import "google/protobuf/field_mask.proto";
 import "shared/protos/data/entity_record.proto";
 import "shared/protos/data/submission_record.proto";
 import "shared/protos/survey/survey_def.proto";
@@ -73,8 +74,8 @@ message ScopeCursor {
   string page_token = 3;
 
   // Optional field mask forwarded to `ListEntitiesRequest.field_mask` when
-  // syncing a `survey_entities` scope. Empty returns full records.
-  repeated string field_mask = 4;
+  // syncing a `survey_entities` scope. Unset or empty returns full records.
+  google.protobuf.FieldMask field_mask = 4;
 }
 
 message SyncChangesRequest {

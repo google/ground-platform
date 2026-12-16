@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.server.service
 
+import com.squareup.wire.FieldMask
 import org.openforis.collectone.core.access.SurveyRole
 import org.openforis.collectone.core.sync.EntityFieldMask
 import org.openforis.collectone.proto.data.DataMutationResult
@@ -192,9 +193,10 @@ internal class DataServiceImpl(
 
   private fun applyEntityFieldMask(
     items: List<EntityRecord>,
-    fieldMask: List<String>,
+    fieldMask: FieldMask?,
   ): List<EntityRecord> =
-    if (fieldMask.isEmpty()) items else items.map { EntityFieldMask.apply(it, fieldMask) }
+    if (fieldMask == null || fieldMask.paths.isEmpty()) items
+    else items.map { EntityFieldMask.apply(it, fieldMask) }
 
   private suspend fun listEntitiesByIds(
     request: ListEntitiesRequest,
@@ -212,9 +214,7 @@ internal class DataServiceImpl(
     }
     val propertyKeys =
       if (request.include_property_keys) distinctPropertyKeys(rows) else emptyList()
-    val entities =
-      if (request.field_mask.isEmpty()) rows
-      else rows.map { EntityFieldMask.apply(it, request.field_mask) }
+    val entities = applyEntityFieldMask(rows, request.field_mask)
     return ListEntitiesResponse(
       entities = entities,
       total_size = entities.size,
