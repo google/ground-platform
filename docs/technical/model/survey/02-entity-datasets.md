@@ -123,7 +123,7 @@ message EntityDatasetDef {
     deterministic sampling engine in `shared/core`
     (`org.openforis.collectone.core.sampling`).
 *   **`imported`**: the entities came from an uploaded file (`file_name`,
-    `format` — `"geojson"`, `"kml"`, or `"csv"`, `imported_at`, `input_hash`,
+    `format` — `FORMAT_GEOJSON`, `FORMAT_KML`, or `FORMAT_CSV`, `imported_at`, `input_hash`,
     `feature_count`).
 
 Either way the entities are stored as ordinary `EntityRecord`s with real

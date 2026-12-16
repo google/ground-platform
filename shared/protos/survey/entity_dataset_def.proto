@@ -145,8 +145,23 @@ message ImportProvenance {
   // Name of the uploaded file (e.g. "plots.geojson").
   string file_name = 1;
 
-  // File format: "geojson", "kml" or "csv".
-  string format = 2;
+  // Format of an uploaded file.
+  enum Format {
+    // Unspecified or unknown format.
+    FORMAT_UNSPECIFIED = 0;
+
+    // GeoJSON (RFC 7946).
+    FORMAT_GEOJSON = 1;
+
+    // Keyhole Markup Language (KML).
+    FORMAT_KML = 2;
+
+    // Comma-separated values.
+    FORMAT_CSV = 3;
+  }
+
+  // Format of the uploaded file.
+  Format format = 2;
 
   // When the file was imported.
   google.protobuf.Timestamp imported_at = 3;
