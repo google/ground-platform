@@ -18,9 +18,8 @@ syntax = "proto3";
 
 package openforis.collectone.v1.forms;
 
-import "google/protobuf/any.proto";
+import "google/protobuf/struct.proto";
 import "shared/protos/forms/field_binding.proto";
-import "shared/protos/forms/record_instance.proto";
 import "shared/protos/forms/types.proto";
 
 option java_package = "org.openforis.collectone.proto.forms";
@@ -32,14 +31,14 @@ enum EventType {
 
   // Dispatched once when a new form record instance is first created and
   // initialized.
-  EVENT_INSTANCE_FIRST_LOAD = 1;
+  EVENT_TYPE_INSTANCE_FIRST_LOAD = 1;
 
   // Dispatched every time a form record instance is loaded from storage or
   // reopened for editing.
-  EVENT_INSTANCE_LOAD = 2;
+  EVENT_TYPE_INSTANCE_LOAD = 2;
 
   // Dispatched whenever the value of the watched source field changes.
-  EVENT_VALUE_CHANGED = 3;
+  EVENT_TYPE_VALUE_CHANGED = 3;
 
   // Repeat instance insertion event (held out of the MVP).
   reserved 4;
@@ -53,11 +52,11 @@ enum ActionType {
 
   // Evaluates an expression or literal value and assigns it to the target
   // field.
-  ACTION_SET_VALUE = 1;
+  ACTION_TYPE_SET_VALUE = 1;
 
   // Requests an asynchronous GPS location fix from the client hardware sensor
   // and stores the resulting GeoPoint in the target field.
-  ACTION_SET_GEOPOINT = 2;
+  ACTION_TYPE_SET_GEOPOINT = 2;
 }
 
 // Declarative rule executing an action in response to a form lifecycle event.
@@ -179,20 +178,20 @@ message ModelDef {
   // Top-level entity declarations for creating or updating dataset entities.
   repeated EntityDeclaration entities = 6;
 
-  // Standard form metadata header configuration, preloads, and audit
-  // parameters.
-  RecordMetadata metadata = 7;
+  // Audit logging configuration (held out of the MVP).
+  reserved 7;
+  reserved "audit_config";
 
   // Submission configuration (held out of the MVP; tracked in #2768).
   reserved 8;
   reserved "submission";
 
-  // Typed extension payloads for custom, vendor, or experimental model
-  // properties.
-  // Not yet supported by the client codecs: reading and writing `Any` payloads
-  // needs a type registry, so ProtoJSON and textproto drop them, and
-  // `ProtoFieldCoverageTest` excludes them from field coverage.
-  repeated google.protobuf.Any custom_extensions = 9;
+  // Extension data for custom, vendor, or experimental model properties,
+  // keyed by extension name.
+  // A `google.protobuf.Struct` is plain JSON-like data: unlike
+  // `google.protobuf.Any`, it needs no type registry, so the client codecs
+  // read and write it.
+  google.protobuf.Struct custom_extensions = 9;
 
   // XForms specification version (held out of the MVP; tracked in #2768).
   reserved 10;
