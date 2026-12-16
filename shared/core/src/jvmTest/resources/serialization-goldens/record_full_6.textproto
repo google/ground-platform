@@ -30,10 +30,12 @@ metadata {
   }
 }
 data {
+  id: "id-value"
   fields {
     key: "fields-value"
     value {
       node_value {
+        id: "id-value"
         fields {
           key: "fields-value"
           value {
@@ -47,12 +49,10 @@ data {
             }
           }
         }
-        id: "id-value"
         sort_order: 7
       }
     }
   }
-  id: "id-value"
   sort_order: 7
 }
 audit_log {

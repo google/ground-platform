@@ -10,21 +10,21 @@
         "title": "title-value",
         "fields": [
           {
+            "id": "id-value",
             "name": "name-value",
             "type": "TYPE_STRING",
             "is_repeated": true,
             "fields": [
               {
+                "id": "id-value",
                 "name": "name-value",
                 "type": "TYPE_STRING",
                 "is_repeated": true,
                 "type_name": "type_name-value",
-                "id": "id-value",
                 "sort_order": 7
               }
             ],
             "type_name": "type_name-value",
-            "id": "id-value",
             "sort_order": 7
           }
         ],
@@ -78,6 +78,7 @@
     ],
     "bindings": [
       {
+        "id": "id-value",
         "field_path": "field_path-value",
         "type": "TYPE_STRING",
         "read_only": true,
@@ -95,13 +96,12 @@
         "read_only_expression": "read_only_expression-value",
         "foreign_attributes": [
           {
+            "id": "id-value",
             "namespace_uri": "namespace_uri-value",
             "qualified_name": "qualified_name-value",
-            "value": "value-value",
-            "id": "id-value"
+            "value": "value-value"
           }
-        ],
-        "id": "id-value"
+        ]
       }
     ],
     "translations": {
@@ -128,6 +128,7 @@
     },
     "actions": [
       {
+        "id": "id-value",
         "events": [
           "EVENT_INSTANCE_FIRST_LOAD"
         ],
@@ -143,12 +144,12 @@
             ]
           ]
         },
-        "id": "id-value",
         "sort_order": 7
       }
     ],
     "entities": [
       {
+        "id": "id-value",
         "dataset": "dataset-value",
         "entity_id_expression": "entity_id_expression-value",
         "label_expression": "label_expression-value",
@@ -161,12 +162,11 @@
         },
         "property_mappings": [
           {
+            "id": "id-value",
             "entity_property": "entity_property-value",
-            "source_field_path": "source_field_path-value",
-            "id": "id-value"
+            "source_field_path": "source_field_path-value"
           }
-        ],
-        "id": "id-value"
+        ]
       }
     ],
     "metadata": {
@@ -200,16 +200,17 @@
     "entities_version": "entities_version-value",
     "foreign_attributes": [
       {
+        "id": "id-value",
         "namespace_uri": "namespace_uri-value",
         "qualified_name": "qualified_name-value",
-        "value": "value-value",
-        "id": "id-value"
+        "value": "value-value"
       }
     ]
   },
   "view": {
     "components": [
       {
+        "id": "id-value",
         "raw_element": {
           "tag_name": "tag_name-value",
           "raw_xml": "raw_xml-value",
@@ -217,7 +218,6 @@
             "namespaces-value": "namespaces-value"
           }
         },
-        "id": "id-value",
         "sort_order": 7
       }
     ]

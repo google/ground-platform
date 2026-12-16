@@ -19,6 +19,7 @@ metadata {
   }
 }
 data {
+  id: "root"
   fields {
     key: "s"
     value {
@@ -378,7 +379,6 @@ data {
     value {
     }
   }
-  id: "root"
   sort_order: 4
 }
 audit_log {

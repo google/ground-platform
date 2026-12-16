@@ -64,12 +64,13 @@ message EntityDatasetDef {
 }
 
 message EntityPropertyDefinition {
+  string id = 6;
+
   string name = 1;
   openforis.collectone.v1.forms.DataType type = 2;
   string label = 3;
   bool required = 4;
   openforis.collectone.v1.common.ConceptRef concept_ref = 5;
-  string id = 6;
   int32 sort_order = 7;
 }
 

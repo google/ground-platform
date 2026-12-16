@@ -73,25 +73,26 @@ form_templates {
           name: "name-value"
           title: "title-value"
           fields {
+            id: "id-value"
             name: "name-value"
             type: TYPE_STRING
             is_repeated: true
             fields {
+              id: "id-value"
               name: "name-value"
               type: TYPE_STRING
               is_repeated: true
               type_name: "type_name-value"
-              id: "id-value"
               sort_order: 7
             }
             type_name: "type_name-value"
-            id: "id-value"
             sort_order: 7
           }
           sms_prefix: "sms_prefix-value"
           sms_delimiter: "sms_delimiter-value"
         }
         default_values {
+          id: "id-value"
           fields {
             key: "fields-value"
             value {
@@ -100,7 +101,6 @@ form_templates {
               }
             }
           }
-          id: "id-value"
           sort_order: 7
         }
         message_type_name: "message_type_name-value"
@@ -111,6 +111,7 @@ form_templates {
         root_name: "root_name-value"
         item_name: "item_name-value"
         rows {
+          id: "id-value"
           fields {
             key: "fields-value"
             value {
@@ -119,12 +120,12 @@ form_templates {
               }
             }
           }
-          id: "id-value"
           sort_order: 7
         }
         sort_order: 7
       }
       bindings {
+        id: "id-value"
         field_path: "field_path-value"
         type: TYPE_STRING
         read_only: true
@@ -141,12 +142,11 @@ form_templates {
         preload_param: "preload_param-value"
         read_only_expression: "read_only_expression-value"
         foreign_attributes {
+          id: "id-value"
           namespace_uri: "namespace_uri-value"
           qualified_name: "qualified_name-value"
           value: "value-value"
-          id: "id-value"
         }
-        id: "id-value"
       }
       translations {
         languages {
@@ -170,14 +170,15 @@ form_templates {
         }
       }
       actions {
+        id: "id-value"
         events: EVENT_INSTANCE_FIRST_LOAD
         type: ACTION_SET_VALUE
         target_field: "target_field-value"
         value_expression: "value_expression-value"
-        id: "id-value"
         sort_order: 7
       }
       entities {
+        id: "id-value"
         dataset: "dataset-value"
         entity_id_expression: "entity_id_expression-value"
         label_expression: "label_expression-value"
@@ -189,11 +190,10 @@ form_templates {
           branch_id_expression: "branch_id_expression-value"
         }
         property_mappings {
+          id: "id-value"
           entity_property: "entity_property-value"
           source_field_path: "source_field_path-value"
-          id: "id-value"
         }
-        id: "id-value"
       }
       metadata {
         instance_id: "instance_id-value"
@@ -235,14 +235,15 @@ form_templates {
       xforms_version: "xforms_version-value"
       entities_version: "entities_version-value"
       foreign_attributes {
+        id: "id-value"
         namespace_uri: "namespace_uri-value"
         qualified_name: "qualified_name-value"
         value: "value-value"
-        id: "id-value"
       }
     }
     view {
       components {
+        id: "id-value"
         control {
           field_ref: "field_ref-value"
           type: CONTROL_INPUT
@@ -250,30 +251,31 @@ form_templates {
             text: "text-value"
             text_id: "text_id-value"
             outputs {
+              id: "id-value"
               placeholder_id: "placeholder_id-value"
               value_expression: "value_expression-value"
-              id: "id-value"
             }
           }
           hint {
             text: "text-value"
             text_id: "text_id-value"
             outputs {
+              id: "id-value"
               placeholder_id: "placeholder_id-value"
               value_expression: "value_expression-value"
-              id: "id-value"
             }
           }
           appearance: "appearance-value"
           choices {
+            id: "id-value"
             value: "value-value"
             label {
               text: "text-value"
               text_id: "text_id-value"
               outputs {
+                id: "id-value"
                 placeholder_id: "placeholder_id-value"
                 value_expression: "value_expression-value"
-                id: "id-value"
               }
             }
             properties {
@@ -281,7 +283,6 @@ form_templates {
               value: "properties-value"
             }
             parent_value: "parent_value-value"
-            id: "id-value"
             sort_order: 7
           }
           itemset {
@@ -312,11 +313,11 @@ form_templates {
             }
           }
           actions {
+            id: "id-value"
             events: EVENT_INSTANCE_FIRST_LOAD
             type: ACTION_SET_VALUE
             target_field: "target_field-value"
             value_expression: "value_expression-value"
-            id: "id-value"
             sort_order: 7
           }
           geo_config {
@@ -326,13 +327,12 @@ form_templates {
           }
           parent_question_key: "parent_question_key-value"
           foreign_attributes {
+            id: "id-value"
             namespace_uri: "namespace_uri-value"
             qualified_name: "qualified_name-value"
             value: "value-value"
-            id: "id-value"
           }
         }
-        id: "id-value"
         sort_order: 7
       }
     }

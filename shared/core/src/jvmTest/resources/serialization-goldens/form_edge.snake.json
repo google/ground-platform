@@ -90,6 +90,7 @@
   "view": {
     "components": [
       {
+        "id": "c1",
         "control": {
           "type": "CONTROL_RANGE",
           "choices": [
@@ -114,8 +115,7 @@
           "geo_config": {
             "accuracy_threshold_meters": 5.0
           }
-        },
-        "id": "c1"
+        }
       },
       {
         "group": {

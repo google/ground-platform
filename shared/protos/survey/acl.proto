@@ -56,6 +56,10 @@ message CachedProfile {
 
 // Single collaborator entry in an Access Control List (ACL).
 message AclEntry {
+  // Stable identifier for sparse mutation addressing (defaults to `user_id` or
+  // normalized `email` when unset).
+  string id = 7;
+
   // Unique identifier of the user (e.g., Firebase Auth UID). Empty for pending
   // email invitations until the invitee signs in and accepts.
   string user_id = 1;
@@ -85,10 +89,6 @@ message AclEntry {
 
   // Cached display profile of the collaborator once known.
   CachedProfile profile = 6;
-
-  // Stable identifier for sparse mutation addressing (defaults to `user_id` or
-  // normalized `email` when unset).
-  string id = 7;
 
   // Display order of this entry in the collaborator roster (0-based).
   int32 sort_order = 8;

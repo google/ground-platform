@@ -64,6 +64,9 @@ enum ActionType {
 
 // Declarative rule executing an action in response to a form lifecycle event.
 message ActionDef {
+  // Stable identifier for sparse mutation addressing.
+  string id = 6;
+
   // Lifecycle event(s) that trigger this action.
   repeated EventType events = 1;
 
@@ -82,9 +85,6 @@ message ActionDef {
     // not used.
     TypedValue literal_value = 5;
   }
-
-  // Stable identifier for sparse mutation addressing.
-  string id = 6;
 
   // Execution/declaration order of this action (0-based).
   int32 sort_order = 7;

@@ -10,21 +10,21 @@
         "title": "title-value",
         "fields": [
           {
+            "id": "id-value",
             "name": "name-value",
             "type": "TYPE_STRING",
             "isRepeated": true,
             "fields": [
               {
+                "id": "id-value",
                 "name": "name-value",
                 "type": "TYPE_STRING",
                 "isRepeated": true,
                 "typeName": "type_name-value",
-                "id": "id-value",
                 "sortOrder": 7
               }
             ],
             "typeName": "type_name-value",
-            "id": "id-value",
             "sortOrder": 7
           }
         ],
@@ -60,6 +60,7 @@
     ],
     "bindings": [
       {
+        "id": "id-value",
         "fieldPath": "field_path-value",
         "type": "TYPE_STRING",
         "readOnly": true,
@@ -77,13 +78,12 @@
         "readOnlyExpression": "read_only_expression-value",
         "foreignAttributes": [
           {
+            "id": "id-value",
             "namespaceUri": "namespace_uri-value",
             "qualifiedName": "qualified_name-value",
-            "value": "value-value",
-            "id": "id-value"
+            "value": "value-value"
           }
-        ],
-        "id": "id-value"
+        ]
       }
     ],
     "translations": {
@@ -110,18 +110,19 @@
     },
     "actions": [
       {
+        "id": "id-value",
         "events": [
           "EVENT_INSTANCE_FIRST_LOAD"
         ],
         "type": "ACTION_SET_VALUE",
         "targetField": "target_field-value",
         "literalValue": "2026-01-01T00:00:00.125Z",
-        "id": "id-value",
         "sortOrder": 7
       }
     ],
     "entities": [
       {
+        "id": "id-value",
         "dataset": "dataset-value",
         "entityIdExpression": "entity_id_expression-value",
         "labelExpression": "label_expression-value",
@@ -134,12 +135,11 @@
         },
         "propertyMappings": [
           {
+            "id": "id-value",
             "entityProperty": "entity_property-value",
-            "sourceFieldPath": "source_field_path-value",
-            "id": "id-value"
+            "sourceFieldPath": "source_field_path-value"
           }
-        ],
-        "id": "id-value"
+        ]
       }
     ],
     "metadata": {
@@ -173,16 +173,17 @@
     "entitiesVersion": "entities_version-value",
     "foreignAttributes": [
       {
+        "id": "id-value",
         "namespaceUri": "namespace_uri-value",
         "qualifiedName": "qualified_name-value",
-        "value": "value-value",
-        "id": "id-value"
+        "value": "value-value"
       }
     ]
   },
   "view": {
     "components": [
       {
+        "id": "id-value",
         "rawElement": {
           "tagName": "tag_name-value",
           "rawXml": "raw_xml-value",
@@ -190,7 +191,6 @@
             "namespaces-value": "namespaces-value"
           }
         },
-        "id": "id-value",
         "sortOrder": 7
       }
     ]

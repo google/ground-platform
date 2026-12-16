@@ -82,6 +82,7 @@ form_templates {
       secondary_instances {
         id: "list"
         rows {
+          id: "r1"
           fields {
             key: "name"
             value {
@@ -90,7 +91,6 @@ form_templates {
               }
             }
           }
-          id: "r1"
           sort_order: 2
         }
       }
@@ -156,6 +156,7 @@ form_templates {
     }
     view {
       components {
+        id: "c1"
         control {
           type: CONTROL_RANGE
           choices {
@@ -184,7 +185,6 @@ form_templates {
             accuracy_threshold_meters: 5.0
           }
         }
-        id: "c1"
       }
       components {
         group {

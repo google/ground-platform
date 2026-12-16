@@ -65,6 +65,9 @@ enum ActionType {
 // Inherited from ODK XForms: see Events and Actions
 // (https://getodk.github.io/xforms-spec/#events-and-actions).
 message ActionDef {
+  // Stable identifier for sparse mutation addressing.
+  string id = 6;
+
   // Lifecycle event(s) that trigger this action.
   repeated EventType events = 1;
 
@@ -83,9 +86,6 @@ message ActionDef {
     // not used.
     TypedValue literal_value = 5;
   }
-
-  // Stable identifier for sparse mutation addressing.
-  string id = 6;
 
   // Execution/declaration order of this action (0-based).
   int32 sort_order = 7;
@@ -107,15 +107,15 @@ message EntitySyncMetadata {
 
 // Mapping between a form field and a property in an Entity Dataset.
 message EntityPropertyMapping {
+  // Stable identifier for sparse mutation addressing (defaults to
+  // `entity_property` when unset).
+  string id = 3;
+
   // Destination property name in the Entity Dataset.
   string entity_property = 1;
 
   // Source field path in the form primary instance.
   string source_field_path = 2;
-
-  // Stable identifier for sparse mutation addressing (defaults to
-  // `entity_property` when unset).
-  string id = 3;
 }
 
 // Configuration declaring how a form submission creates or updates an entity
@@ -124,6 +124,10 @@ message EntityPropertyMapping {
 // Inherited from ODK XForms: see Entities
 // (https://getodk.github.io/xforms-spec/#entities).
 message EntityDeclaration {
+  // Stable identifier for sparse mutation addressing (defaults to `dataset`
+  // when unset).
+  string id = 8;
+
   // Name of the target Entity Dataset (e.g., "trees", "households").
   string dataset = 1;
 
@@ -147,10 +151,6 @@ message EntityDeclaration {
 
   // Explicit mappings transferring form fields to entity dataset properties.
   repeated EntityPropertyMapping property_mappings = 7;
-
-  // Stable identifier for sparse mutation addressing (defaults to `dataset`
-  // when unset).
-  string id = 8;
 }
 
 // Destination endpoint and transmission policies for sending finalized form
