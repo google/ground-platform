@@ -26,15 +26,6 @@ import "shared/protos/forms/types.proto";
 
 option java_package = "org.openforis.collectone.proto.data";
 
-// Organizer QA/QC review status for a submission.
-enum ReviewStatus {
-  REVIEW_STATUS_UNSPECIFIED = 0;
-  REVIEW_STATUS_PENDING = 1;
-  REVIEW_STATUS_APPROVED = 2;
-  REVIEW_STATUS_FLAGGED = 3;
-  REVIEW_STATUS_REJECTED = 4;
-}
-
 // Denormalized question-and-answer summary entry for fast list/card display.
 message SubmissionFieldEntryDef {
   string question_name = 1;
@@ -140,12 +131,9 @@ message SubmissionRecord {
   // (`docs/technical/sync-engine.md`, "Sync Tokens").
   google.protobuf.Timestamp commit_timestamp = 13;
 
-  // QA/QC review status assigned by a survey organizer.
-  ReviewStatus review_status = 14;
-
-  // True when the contributor or submission is quarantined from consensus and
-  // exports.
-  bool is_quarantined = 15;
+  // QA/QC review status and quarantine flag (held out of the MVP).
+  reserved 14, 15;
+  reserved "review_status", "is_quarantined";
 
   // Human-readable label of the linked entity (`entity_id`), if any.
   string entity_label = 16;
