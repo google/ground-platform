@@ -145,7 +145,7 @@ class FormEditorGeometryAndMediaTest {
     val formDef = EditorXFormsGenerator.compile(form).proto
     assertEquals(DataType.DATA_TYPE_BINARY, formDef.binding("ph").type)
     val upload = formDef.control("ph")
-    assertEquals(ControlType.CONTROL_UPLOAD, upload.type)
+    assertEquals(ControlType.CONTROL_TYPE_UPLOAD, upload.type)
     assertEquals("image/*", upload.media_type)
     // Capture or upload is the ODK default and adds no appearance, so existing output is unchanged.
     assertEquals("", upload.appearance)

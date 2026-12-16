@@ -126,8 +126,8 @@ open class ReplayedDataMutationTest {
             AclEntry(
               user_id = OTHER_COLLECTOR.userId,
               email = OTHER_COLLECTOR.email,
-              role = Role.DATA_COLLECTOR,
-              invitation_status = AclEntry.InvitationStatus.ACCEPTED,
+              role = Role.ROLE_DATA_COLLECTOR,
+              invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED,
             )
           ),
       )
@@ -141,7 +141,7 @@ open class ReplayedDataMutationTest {
 
   @Test
   fun replayOfOwnRecords_returnsThem() = runTest {
-    collectorCreatesRecords(PeerDataVisibility.OWN_ONLY)
+    collectorCreatesRecords(PeerDataVisibility.PEER_DATA_VISIBILITY_OWN_ONLY)
 
     val replayed = mutate(COLLECTOR, collectorMutations)
 
@@ -156,7 +156,7 @@ open class ReplayedDataMutationTest {
   @Test
   fun replayNamingAnotherCollectorsRecords_whereCollectorsSeeOnlyTheirOwn_returnsNoRecord() =
     runTest {
-      collectorCreatesRecords(PeerDataVisibility.OWN_ONLY)
+      collectorCreatesRecords(PeerDataVisibility.PEER_DATA_VISIBILITY_OWN_ONLY)
 
       // The other collector can't read these records, replaying their mutations or not.
       asCaller(OTHER_COLLECTOR) {
@@ -189,7 +189,7 @@ open class ReplayedDataMutationTest {
 
   @Test
   fun replayNamingAnotherCollectorsRecord_besideANewMutation_returnsOnlyTheNewRecord() = runTest {
-    collectorCreatesRecords(PeerDataVisibility.OWN_ONLY)
+    collectorCreatesRecords(PeerDataVisibility.PEER_DATA_VISIBILITY_OWN_ONLY)
     val ownEntityId = testId("replay-own-entity")
     val own =
       DataMutation(
@@ -213,7 +213,7 @@ open class ReplayedDataMutationTest {
 
   @Test
   fun replayNamingAnotherCollectorsRecords_whereCollectorsSeeAll_hidesTheContributor() = runTest {
-    collectorCreatesRecords(PeerDataVisibility.ALL)
+    collectorCreatesRecords(PeerDataVisibility.PEER_DATA_VISIBILITY_ALL)
 
     val replayed = mutate(OTHER_COLLECTOR, collectorMutations)
 
@@ -226,7 +226,7 @@ open class ReplayedDataMutationTest {
 
   @Test
   fun replayByAnOrganizer_returnsACollectorsRecords() = runTest {
-    collectorCreatesRecords(PeerDataVisibility.OWN_ONLY)
+    collectorCreatesRecords(PeerDataVisibility.PEER_DATA_VISIBILITY_OWN_ONLY)
 
     val replayed = mutate(FIELD_LEAD, collectorMutations)
 
@@ -239,7 +239,7 @@ open class ReplayedDataMutationTest {
 
   @Test
   fun replayByAnOutsider_isDenied() = runTest {
-    collectorCreatesRecords(PeerDataVisibility.OWN_ONLY)
+    collectorCreatesRecords(PeerDataVisibility.PEER_DATA_VISIBILITY_OWN_ONLY)
 
     val error = assertFailsWith<StatusException> { mutate(OUTSIDER, collectorMutations) }
 

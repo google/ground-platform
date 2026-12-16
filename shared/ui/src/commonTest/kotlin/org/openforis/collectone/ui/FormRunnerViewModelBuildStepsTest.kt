@@ -51,19 +51,19 @@ class FormRunnerViewModelBuildStepsTest {
       }
     }
     view {
-      components { control { field_ref: "slope" type: CONTROL_INPUT label { text: "Slope" } } }
-      components { control { field_ref: "aspect" type: CONTROL_INPUT label { text: "Aspect" } } }
+      components { control { field_ref: "slope" type: CONTROL_TYPE_INPUT label { text: "Slope" } } }
+      components { control { field_ref: "aspect" type: CONTROL_TYPE_INPUT label { text: "Aspect" } } }
       components {
         control {
           field_ref: "species"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label { text: "Species" }
           choices { value: "baobab" label { text: "Baobab" } }
         }
       }
-      components { control { field_ref: "dbh" type: CONTROL_INPUT label { text: "DBH" } } }
-      components { control { field_ref: "alive" type: CONTROL_INPUT label { text: "Alive" } } }
-      components { control { field_ref: "notes" type: CONTROL_INPUT label { text: "Notes" } } }
+      components { control { field_ref: "dbh" type: CONTROL_TYPE_INPUT label { text: "DBH" } } }
+      components { control { field_ref: "alive" type: CONTROL_TYPE_INPUT label { text: "Alive" } } }
+      components { control { field_ref: "notes" type: CONTROL_TYPE_INPUT label { text: "Notes" } } }
     }
     """
       .trimIndent()

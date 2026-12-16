@@ -72,7 +72,7 @@ class FormWizardAndMapsTest {
       components {
         control {
           field_ref: "target_entity"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Target Parcel" }
           appearance: "map-select"
         }
@@ -80,17 +80,17 @@ class FormWizardAndMapsTest {
       components {
         control {
           field_ref: "sample_plot_entity"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Sample Plot" }
         }
       }
       components {
-        control { field_ref: "location" type: CONTROL_INPUT label { text: "Location" } }
+        control { field_ref: "location" type: CONTROL_TYPE_INPUT label { text: "Location" } }
       }
       components {
-        control { field_ref: "observer" type: CONTROL_INPUT label { text: "Observer" } }
+        control { field_ref: "observer" type: CONTROL_TYPE_INPUT label { text: "Observer" } }
       }
-      components { control { field_ref: "unlabeled" type: CONTROL_INPUT } }
+      components { control { field_ref: "unlabeled" type: CONTROL_TYPE_INPUT } }
     }
     """
       .trimIndent()
@@ -188,7 +188,7 @@ class FormWizardAndMapsTest {
         bindings { field_path: "note" type: DATA_TYPE_STRING }
       }
       view {
-        components { control { field_ref: "note" type: CONTROL_INPUT label { text: "Note" } } }
+        components { control { field_ref: "note" type: CONTROL_TYPE_INPUT label { text: "Note" } } }
       }
       """
         .trimIndent()

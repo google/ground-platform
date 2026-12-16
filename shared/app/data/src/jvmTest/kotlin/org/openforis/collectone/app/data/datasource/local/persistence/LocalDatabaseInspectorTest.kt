@@ -102,7 +102,7 @@ class LocalDatabaseInspectorTest {
     assertEquals("PendingMutationRecord", message.simpleTypeName)
     assertEquals(PendingMutationRecord.ADAPTER.encode(record).size, message.sizeBytes)
     assertTrue("mutation_id: \"m1\"" in message.text, message.text)
-    assertTrue("state: RETRYING" in message.text, message.text)
+    assertTrue("state: STATE_RETRYING" in message.text, message.text)
   }
 
   @Test
@@ -131,5 +131,5 @@ class LocalDatabaseInspectorTest {
   }
 
   private fun mutation(id: String) =
-    PendingMutationRecord(mutation_id = id, state = PendingMutationRecord.State.RETRYING)
+    PendingMutationRecord(mutation_id = id, state = PendingMutationRecord.State.STATE_RETRYING)
 }

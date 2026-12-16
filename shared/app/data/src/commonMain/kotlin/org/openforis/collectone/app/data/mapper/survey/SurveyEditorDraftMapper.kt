@@ -60,11 +60,11 @@ object SurveyEditorDraftMapper {
       )
     val tabularDatasets =
       surveyDef.entity_datasets
-        .filter { it.type == EntityType.TABULAR }
+        .filter { it.type == EntityType.ENTITY_TYPE_TABULAR }
         .map(SurveyDatasetMapper::entityDatasetFromProto)
     val geospatialDatasetsById =
       surveyDef.entity_datasets
-        .filter { it.type == EntityType.GEOSPATIAL }
+        .filter { it.type == EntityType.ENTITY_TYPE_GEOSPATIAL }
         .associate { it.id to SurveyDatasetMapper.entityDatasetFromProto(it) }
     val mergedMapDatasets =
       base.datasets.map { ds ->

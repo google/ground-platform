@@ -203,7 +203,7 @@ class DataReportsTest {
       AclEntry(
         email = caller.email,
         role = role,
-        invitation_status = AclEntry.InvitationStatus.ACCEPTED,
+        invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED,
       )
 
     private fun entity(surveyId: String, name: String, areaHa: Double, deleted: Boolean = false) =
@@ -218,7 +218,7 @@ class DataReportsTest {
       surveyId: String,
       entities: List<EntityRecord>,
       acl: List<AclEntry> = emptyList(),
-      state: SurveyState = SurveyState.PUBLISHED,
+      state: SurveyState = SurveyState.SURVEY_STATE_PUBLISHED,
       trashed: Boolean = false,
     ) =
       SurveySeed(
@@ -245,9 +245,9 @@ class DataReportsTest {
               ),
               acl =
                 listOf(
-                  entry(VIEWER, Role.VIEWER),
-                  entry(COLLECTOR, Role.DATA_COLLECTOR),
-                  entry(ORGANIZER, Role.SURVEY_ORGANIZER),
+                  entry(VIEWER, Role.ROLE_VIEWER),
+                  entry(COLLECTOR, Role.ROLE_DATA_COLLECTOR),
+                  entry(ORGANIZER, Role.ROLE_SURVEY_ORGANIZER),
                 ),
             ),
             surveySeed(OTHER_SURVEY, listOf(entity(OTHER_SURVEY, "c", 3.0))),
@@ -259,7 +259,7 @@ class DataReportsTest {
             surveySeed(
               DELETED_SURVEY,
               listOf(entity(DELETED_SURVEY, "e", 100.0)),
-              state = SurveyState.DELETED,
+              state = SurveyState.SURVEY_STATE_DELETED,
             ),
           ),
         mutation_logs =

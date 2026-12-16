@@ -56,7 +56,7 @@ class LocationQuestionUiTest {
     }
     view {
       components {
-        control { field_ref: "plot_location" type: CONTROL_INPUT label { text: "Plot location" } }
+        control { field_ref: "plot_location" type: CONTROL_TYPE_INPUT label { text: "Plot location" } }
       }
     }
     """

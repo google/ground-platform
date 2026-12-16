@@ -40,7 +40,7 @@ class EntityPropertyLabelsTest {
       control =
         ControlDef(
           field_ref = path,
-          type = ControlType.CONTROL_SELECT_ONE,
+          type = ControlType.CONTROL_TYPE_SELECT_ONE,
           label = LabelDef(text = label),
           choices = choices.toList(),
         )

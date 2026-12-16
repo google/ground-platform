@@ -72,18 +72,18 @@ public object AccessControl {
 
   public fun Role.toSurveyRole(): SurveyRole =
     when (this) {
-      Role.VIEWER -> SurveyRole.VIEWER
-      Role.DATA_COLLECTOR -> SurveyRole.DATA_COLLECTOR
-      Role.SURVEY_ORGANIZER -> SurveyRole.SURVEY_ORGANIZER
+      Role.ROLE_VIEWER -> SurveyRole.VIEWER
+      Role.ROLE_DATA_COLLECTOR -> SurveyRole.DATA_COLLECTOR
+      Role.ROLE_SURVEY_ORGANIZER -> SurveyRole.SURVEY_ORGANIZER
       else -> SurveyRole.NONE
     }
 
   /**
-   * Resolves the effective sharing role from [defaultRole], defaulting to [Role.VIEWER] (least
+   * Resolves the effective sharing role from [defaultRole], defaulting to [Role.ROLE_VIEWER] (least
    * privilege) if unspecified or invalid.
    */
   public fun effectiveSharingRole(defaultRole: Role?): Role =
-    defaultRole?.takeIf { it in SurveyMutations.SHARING_ROLES } ?: Role.VIEWER
+    defaultRole?.takeIf { it in SurveyMutations.SHARING_ROLES } ?: Role.ROLE_VIEWER
 
   /** Evaluates the caller's [SurveyRole] on [survey] governed by [acl]. */
   public fun surveyRole(
@@ -106,12 +106,12 @@ public object AccessControl {
         .orEmpty()
         .filter {
           caller.matches(it.user_id, it.email) &&
-            it.invitation_status != AclEntry.InvitationStatus.PENDING
+            it.invitation_status != AclEntry.InvitationStatus.INVITATION_STATUS_PENDING
         }
         .forEach { add(it.role) }
       when (acl?.sharing_policy) {
-        SharingPolicy.PUBLIC,
-        SharingPolicy.ANYONE_WITH_LINK -> add(sharingRole)
+        SharingPolicy.SHARING_POLICY_PUBLIC,
+        SharingPolicy.SHARING_POLICY_ANYONE_WITH_LINK -> add(sharingRole)
         else -> {}
       }
     }
@@ -136,7 +136,7 @@ public object AccessControl {
     }
     return acl?.entries.orEmpty().any {
       caller.matches(it.user_id, it.email) &&
-        it.invitation_status != AclEntry.InvitationStatus.PENDING
+        it.invitation_status != AclEntry.InvitationStatus.INVITATION_STATUS_PENDING
     }
   }
 
@@ -145,5 +145,6 @@ public object AccessControl {
     peerDataVisibility: PeerDataVisibility?,
     role: SurveyRole,
   ): Boolean =
-    !role.atLeast(SurveyRole.SURVEY_ORGANIZER) && peerDataVisibility == PeerDataVisibility.OWN_ONLY
+    !role.atLeast(SurveyRole.SURVEY_ORGANIZER) &&
+      peerDataVisibility == PeerDataVisibility.PEER_DATA_VISIBILITY_OWN_ONLY
 }

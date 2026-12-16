@@ -194,8 +194,8 @@ internal object FormDefMutations {
     if (del.required_message.isNotEmpty()) b = b.copy(required_message = "")
     if (del.entity_saveto.isNotEmpty()) b = b.copy(entity_saveto = "")
     if (del.max_pixels != 0) b = b.copy(max_pixels = 0)
-    if (del.preload != PreloadType.PRELOAD_UNSPECIFIED) {
-      b = b.copy(preload = PreloadType.PRELOAD_UNSPECIFIED)
+    if (del.preload != PreloadType.PRELOAD_TYPE_UNSPECIFIED) {
+      b = b.copy(preload = PreloadType.PRELOAD_TYPE_UNSPECIFIED)
     }
     if (del.preload_param.isNotEmpty()) b = b.copy(preload_param = "")
     if (del.read_only_expression.isNotEmpty()) b = b.copy(read_only_expression = "")

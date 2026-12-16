@@ -147,13 +147,13 @@ class ViewMaterializationTest {
             listOf(
               ViewComponent(
                 control =
-                  ControlDef(type = ControlType.CONTROL_TRIGGER, label = LabelDef(text = "Go"))
+                  ControlDef(type = ControlType.CONTROL_TYPE_TRIGGER, label = LabelDef(text = "Go"))
               ),
               ViewComponent(
                 control =
                   ControlDef(
                     field_ref = "zone",
-                    type = ControlType.CONTROL_SELECT_ONE,
+                    type = ControlType.CONTROL_TYPE_SELECT_ONE,
                     hint = LabelDef(text = "Pick one"),
                     choices =
                       listOf(
@@ -168,7 +168,7 @@ class ViewMaterializationTest {
               ),
               ViewComponent(
                 control =
-                  ControlDef(field_ref = "zone_details/area", type = ControlType.CONTROL_INPUT)
+                  ControlDef(field_ref = "zone_details/area", type = ControlType.CONTROL_TYPE_INPUT)
               ),
             )
         ),

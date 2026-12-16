@@ -133,7 +133,7 @@ class LegacyTranslationsFormTest {
   private fun text(value: String) = FieldValue(scalar_value = TypedValue(string_value = value))
 
   private fun input(fieldRef: String) =
-    ViewComponent(control = ControlDef(field_ref = fieldRef, type = ControlType.CONTROL_INPUT))
+    ViewComponent(control = ControlDef(field_ref = fieldRef, type = ControlType.CONTROL_TYPE_INPUT))
 
   private fun encoded(write: ProtoWriter.() -> Unit): ByteString {
     val buffer = Buffer()
@@ -221,7 +221,7 @@ class LegacyTranslationsFormTest {
       control =
         ControlDef(
           field_ref = fieldRef,
-          type = ControlType.CONTROL_SELECT_ONE,
+          type = ControlType.CONTROL_TYPE_SELECT_ONE,
           itemset = ItemsetDef(instance_id = instance, value_ref = "name", label_ref = labelRef),
         )
     )
@@ -234,7 +234,7 @@ class LegacyTranslationsFormTest {
             control =
               ControlDef(
                 field_ref = "/data/name",
-                type = ControlType.CONTROL_INPUT,
+                type = ControlType.CONTROL_TYPE_INPUT,
                 label = translated("name:label"),
                 hint = translated("name:hint"),
               )
@@ -243,7 +243,7 @@ class LegacyTranslationsFormTest {
             control =
               ControlDef(
                 field_ref = "/data/crop",
-                type = ControlType.CONTROL_SELECT_ONE,
+                type = ControlType.CONTROL_TYPE_SELECT_ONE,
                 label = translated("crop:label"),
                 choices =
                   listOf(

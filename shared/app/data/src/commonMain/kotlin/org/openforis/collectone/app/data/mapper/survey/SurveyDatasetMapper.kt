@@ -109,8 +109,8 @@ internal object SurveyDatasetMapper {
       description = ds.description,
       type =
         when (ds.kind) {
-          DatasetKind.DATA_TABLE -> EntityType.TABULAR
-          DatasetKind.MAP_LAYER -> EntityType.GEOSPATIAL
+          DatasetKind.DATA_TABLE -> EntityType.ENTITY_TYPE_TABULAR
+          DatasetKind.MAP_LAYER -> EntityType.ENTITY_TYPE_GEOSPATIAL
         },
       key_property = ds.keyProperty,
       label_property = ds.labelProperty,
@@ -163,7 +163,7 @@ internal object SurveyDatasetMapper {
       key = proto.editor_key.ifBlank { proto.id },
       kind =
         when (proto.type) {
-          EntityType.TABULAR -> DatasetKind.DATA_TABLE
+          EntityType.ENTITY_TYPE_TABULAR -> DatasetKind.DATA_TABLE
           else -> DatasetKind.MAP_LAYER
         },
       id = proto.id,

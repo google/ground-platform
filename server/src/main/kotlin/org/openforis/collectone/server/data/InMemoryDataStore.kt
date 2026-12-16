@@ -135,7 +135,9 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
 
     // Search candidates are every record passing the non-text filters; callers match the text.
     override fun searchPublicSurveys(query: String) =
-      surveys.values.filter { acls[it.survey_id]?.sharing_policy == SharingPolicy.PUBLIC }
+      surveys.values.filter {
+        acls[it.survey_id]?.sharing_policy == SharingPolicy.SHARING_POLICY_PUBLIC
+      }
 
     override fun mutationLogs() = mutationLogs.toList()
 

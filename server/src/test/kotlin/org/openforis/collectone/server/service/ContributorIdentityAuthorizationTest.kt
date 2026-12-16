@@ -423,8 +423,8 @@ open class ContributorIdentityAuthorizationTest {
             AclEntry(
               user_id = VIEWER.userId,
               email = VIEWER.email,
-              role = Role.VIEWER,
-              invitation_status = AclEntry.InvitationStatus.ACCEPTED,
+              role = Role.ROLE_VIEWER,
+              invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED,
             )
           )
       )
@@ -655,7 +655,9 @@ open class ContributorIdentityAuthorizationTest {
   fun dataCollectorLimitedToOwnRecords_mayQueryByTheirOwnIdentity() = runTest {
     submit(FIELD_LEAD, KENYA, "by-organizer")
     submit(COLLECTOR, KENYA, "by-collector")
-    updateKenyaAcl(SurveyAcl(peer_data_visibility = PeerDataVisibility.OWN_ONLY))
+    updateKenyaAcl(
+      SurveyAcl(peer_data_visibility = PeerDataVisibility.PEER_DATA_VISIBILITY_OWN_ONLY)
+    )
 
     val own =
       asCaller(COLLECTOR) {

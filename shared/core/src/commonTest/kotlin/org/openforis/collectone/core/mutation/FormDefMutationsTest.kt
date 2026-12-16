@@ -53,7 +53,7 @@ private fun ctrl(
   ref: String,
   id: String = "",
   sortOrder: Int = 0,
-  type: ControlType = ControlType.CONTROL_INPUT,
+  type: ControlType = ControlType.CONTROL_TYPE_INPUT,
   label: String? = null,
 ) =
   ViewComponent(
@@ -260,7 +260,7 @@ class FormDefMutationsTest {
         required_message = "needed",
         entity_saveto = "photo_prop",
         max_pixels = 1024,
-        preload = PreloadType.PRELOAD_TIMESTAMP,
+        preload = PreloadType.PRELOAD_TYPE_TIMESTAMP,
         preload_param = "start",
         read_only_expression = "false()",
         foreign_attributes =
@@ -286,7 +286,7 @@ class FormDefMutationsTest {
         required_message = "_",
         entity_saveto = "_",
         max_pixels = 1,
-        preload = PreloadType.PRELOAD_DATE,
+        preload = PreloadType.PRELOAD_TYPE_DATE,
         preload_param = "_",
         read_only_expression = "_",
         foreign_attributes =
@@ -313,7 +313,7 @@ class FormDefMutationsTest {
 
   @Test
   fun applyModelDelete_actionsAndEntities() {
-    val aKeep = ActionDef(type = ActionType.ACTION_SET_VALUE, target_field = "/data/keep")
+    val aKeep = ActionDef(type = ActionType.ACTION_TYPE_SET_VALUE, target_field = "/data/keep")
     val eTrees =
       EntityDeclaration(
         dataset = "trees",
@@ -333,8 +333,8 @@ class FormDefMutationsTest {
         ModelDef(
           actions =
             listOf(
-              ActionDef(id = "a1", type = ActionType.ACTION_SET_VALUE, target_field = "/x"),
-              ActionDef(type = ActionType.ACTION_SET_GEOPOINT, target_field = "/loc"),
+              ActionDef(id = "a1", type = ActionType.ACTION_TYPE_SET_VALUE, target_field = "/x"),
+              ActionDef(type = ActionType.ACTION_TYPE_SET_GEOPOINT, target_field = "/loc"),
               aKeep,
             ),
           entities = listOf(EntityDeclaration(id = "e1", dataset = "plots"), eTrees),
@@ -348,7 +348,7 @@ class FormDefMutationsTest {
           actions =
             listOf(
               ActionDef(id = "a1"),
-              ActionDef(type = ActionType.ACTION_SET_GEOPOINT, target_field = "/loc"),
+              ActionDef(type = ActionType.ACTION_TYPE_SET_GEOPOINT, target_field = "/loc"),
             ),
           entities =
             listOf(
@@ -438,7 +438,7 @@ class FormDefViewMutationsTest {
           control =
             ControlDef(
               field_ref = "species",
-              type = ControlType.CONTROL_SELECT_ONE,
+              type = ControlType.CONTROL_TYPE_SELECT_ONE,
               label = LabelDef(text = "Species"),
               hint = LabelDef(text = "Pick"),
               appearance = "minimal",
@@ -469,7 +469,7 @@ class FormDefViewMutationsTest {
       )
 
     val updated = requireNotNull(deleteView(base, del).single().control)
-    assertEquals(ControlType.CONTROL_SELECT_ONE, updated.type)
+    assertEquals(ControlType.CONTROL_TYPE_SELECT_ONE, updated.type)
     assertNull(updated.label)
     assertNull(updated.hint)
     assertEquals("", updated.appearance)
@@ -499,14 +499,14 @@ class FormDefViewMutationsTest {
           control =
             ControlDef(
               field_ref = "old_ref",
-              type = ControlType.CONTROL_SELECT_ONE,
+              type = ControlType.CONTROL_TYPE_SELECT_ONE,
               label = LabelDef(text = "Old"),
               choices = listOf(choice("b", "B", sortOrder = 20), choice("a", "A", sortOrder = 10)),
             ),
         )
       )
     val action =
-      ActionDef(events = listOf(EventType.EVENT_VALUE_CHANGED), target_field = "/derived")
+      ActionDef(events = listOf(EventType.EVENT_TYPE_VALUE_CHANGED), target_field = "/derived")
     val intent = IntentConfig(intent_uri = "example.intent.MEASURE")
     val up =
       ViewComponent(
@@ -514,7 +514,7 @@ class FormDefViewMutationsTest {
         control =
           ControlDef(
             field_ref = "new_ref",
-            type = ControlType.CONTROL_SELECT_MULTIPLE,
+            type = ControlType.CONTROL_TYPE_SELECT_MULTIPLE,
             hint = LabelDef(text = "Hint"),
             appearance = "quick",
             choices = listOf(choice("b", "B2", sortOrder = 5), choice("c", "C", sortOrder = 15)),
@@ -532,7 +532,7 @@ class FormDefViewMutationsTest {
     assertEquals(2, comp.sort_order)
     val c = requireNotNull(comp.control)
     assertEquals("new_ref", c.field_ref)
-    assertEquals(ControlType.CONTROL_SELECT_MULTIPLE, c.type)
+    assertEquals(ControlType.CONTROL_TYPE_SELECT_MULTIPLE, c.type)
     assertEquals("Old", c.label?.text)
     assertEquals("Hint", c.hint?.text)
     assertEquals("quick", c.appearance)

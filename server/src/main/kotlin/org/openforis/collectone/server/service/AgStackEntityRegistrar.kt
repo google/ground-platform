@@ -143,7 +143,9 @@ class AgStackEntityRegistrar(
   ): Boolean {
     val survey = tx.survey(candidate.surveyId)
     val surveyActive =
-      survey != null && survey.state != SurveyState.DELETED && survey.trash_time == null
+      survey != null &&
+        survey.state != SurveyState.SURVEY_STATE_DELETED &&
+        survey.trash_time == null
     val existing = if (surveyActive) tx.entity(candidate.surveyId, candidate.entityId) else null
     val target =
       existing?.takeIf { !it.is_deleted && GeometryProtos.of(it) == candidate.geometry }

@@ -93,12 +93,12 @@ class FormSessionCompiledFormTest {
                 control =
                   ControlDef(
                     field_ref = "species",
-                    type = ControlType.CONTROL_INPUT,
+                    type = ControlType.CONTROL_TYPE_INPUT,
                     actions =
                       listOf(
                         ActionDef(
-                          events = listOf(EventType.EVENT_VALUE_CHANGED),
-                          type = ActionType.ACTION_SET_VALUE,
+                          events = listOf(EventType.EVENT_TYPE_VALUE_CHANGED),
+                          type = ActionType.ACTION_TYPE_SET_VALUE,
                           target_field = "species_note",
                           value_expression = "concat('Species: ', /data/species)",
                         )
@@ -106,10 +106,10 @@ class FormSessionCompiledFormTest {
                   )
               ),
               ViewComponent(
-                control = ControlDef(field_ref = "height_m", type = ControlType.CONTROL_INPUT)
+                control = ControlDef(field_ref = "height_m", type = ControlType.CONTROL_TYPE_INPUT)
               ),
               ViewComponent(
-                control = ControlDef(field_ref = "stem/dbh", type = ControlType.CONTROL_INPUT)
+                control = ControlDef(field_ref = "stem/dbh", type = ControlType.CONTROL_TYPE_INPUT)
               ),
             )
         ),

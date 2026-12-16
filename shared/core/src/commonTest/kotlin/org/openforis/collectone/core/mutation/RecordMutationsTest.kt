@@ -163,7 +163,7 @@ class RecordMutationsTest {
   fun aclPatch_grant_addsEntryWithRole() {
     val granted = SurveyMutations.applyAcl(SurveyAcl(survey_id = "s1"), upsert = collectorGrant)
 
-    assertEquals(Role.DATA_COLLECTOR, granted.entries.single().role)
+    assertEquals(Role.ROLE_DATA_COLLECTOR, granted.entries.single().role)
   }
 
   @Test
@@ -182,7 +182,7 @@ class RecordMutationsTest {
   }
 
   private val collectorGrant =
-    SurveyAcl(entries = listOf(AclEntry(email = "a@example.org", role = Role.DATA_COLLECTOR)))
+    SurveyAcl(entries = listOf(AclEntry(email = "a@example.org", role = Role.ROLE_DATA_COLLECTOR)))
 
   @Test
   fun entityPatch_appliedTwice_isIdempotent() {

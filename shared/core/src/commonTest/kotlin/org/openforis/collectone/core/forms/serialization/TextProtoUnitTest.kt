@@ -49,10 +49,10 @@ class TextProtoUnitTest {
       }
       view {
         components {
-          control { field_ref: "species" type: CONTROL_INPUT label { text: "Tree Species" } }
+          control { field_ref: "species" type: CONTROL_TYPE_INPUT label { text: "Tree Species" } }
         }
         components {
-          control { field_ref: "height_m" type: CONTROL_INPUT label { text: "Height (meters)" } }
+          control { field_ref: "height_m" type: CONTROL_TYPE_INPUT label { text: "Height (meters)" } }
         }
       }
       """

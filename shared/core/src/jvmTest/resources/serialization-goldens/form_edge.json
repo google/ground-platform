@@ -38,14 +38,14 @@
         "fieldPath": "/data/height",
         "type": "DATA_TYPE_DOUBLE",
         "maxPixels": -5,
-        "preload": "PRELOAD_UID"
+        "preload": "PRELOAD_TYPE_UID"
       },
       {}
     ],
     "actions": [
       {
         "events": [
-          "EVENT_VALUE_CHANGED"
+          "EVENT_TYPE_VALUE_CHANGED"
         ]
       },
       {},

@@ -23,7 +23,7 @@ import org.openforis.collectone.server.web.failedPrecondition
 /** Fails with `FAILED_PRECONDITION` when survey [surveyId] is in Trash or was purged. */
 internal fun CollectOneStoreReader.checkNotTrashed(surveyId: String) {
   val s = survey(surveyId)
-  checkPrecondition(s?.trash_time == null && s?.state != SurveyState.DELETED) {
+  checkPrecondition(s?.trash_time == null && s?.state != SurveyState.SURVEY_STATE_DELETED) {
     "Survey $surveyId is in Trash"
   }
 }
@@ -38,11 +38,11 @@ internal enum class ClosedSurveyRefusal(val consequence: String) {
 
 /** Whether this survey is closed or archived, so it no longer takes changes. */
 internal val SurveyDef.isClosedOrArchived: Boolean
-  get() = state == SurveyState.CLOSED || state == SurveyState.ARCHIVED
+  get() = state == SurveyState.SURVEY_STATE_CLOSED || state == SurveyState.SURVEY_STATE_ARCHIVED
 
 /** The `FAILED_PRECONDITION` error for a change that closed or archived [survey] refuses. */
 internal fun closedSurveyError(survey: SurveyDef, refusal: ClosedSurveyRefusal): StatusException {
-  val stateLabel = if (survey.state == SurveyState.ARCHIVED) "archived" else "closed"
+  val stateLabel = if (survey.state == SurveyState.SURVEY_STATE_ARCHIVED) "archived" else "closed"
   return failedPrecondition("This survey is $stateLabel and ${refusal.consequence}")
 }
 

@@ -159,8 +159,8 @@ public data class ValidationError(
 }
 
 /**
- * Materialized interactive control widget (`CONTROL_INPUT`, `CONTROL_SELECT_ONE`, etc.) of the form
- * view.
+ * Materialized interactive control widget (`CONTROL_TYPE_INPUT`, `CONTROL_TYPE_SELECT_ONE`, etc.)
+ * of the form view.
  *
  * Unlike the static [org.openforis.collectone.proto.forms.ViewComponent] protobuf definition, it
  * holds evaluated relevancy, localized/interpolated labels, dynamic itemset choices, and the bound
@@ -186,8 +186,8 @@ public data class ControlState(
   /** Evaluated external application launch intent configuration, if declared. */
   val resolvedIntent: ResolvedIntent?,
   /**
-   * Resolved photo capture configuration for `CONTROL_UPLOAD` photo questions, or `null` for every
-   * other control.
+   * Resolved photo capture configuration for `CONTROL_TYPE_UPLOAD` photo questions, or `null` for
+   * every other control.
    */
   val mediaCapture: MediaCaptureSpec? = null,
   /**
@@ -266,8 +266,8 @@ public data class EntityState(
 /** Hardware or platform side-effect requested by a declarative form action. */
 public sealed interface PlatformEffectRequest {
   /**
-   * Requests an asynchronous GPS coordinate fix from the client hardware (`ACTION_SET_GEOPOINT`) to
-   * be written to [targetFieldPath].
+   * Requests an asynchronous GPS coordinate fix from the client hardware
+   * (`ACTION_TYPE_SET_GEOPOINT`) to be written to [targetFieldPath].
    */
   public data class SetGeopointRequest(val targetFieldPath: String) : PlatformEffectRequest
 }

@@ -118,7 +118,7 @@ internal constructor(
   public fun updateBoolean(path: String, value: Boolean): FormState =
     updateField(path, FieldValue(scalar_value = TypedValue(bool_value = value)))
 
-  /** Updates a multi-select (`CONTROL_SELECT_MULTIPLE`) field at [path]. */
+  /** Updates a multi-select (`CONTROL_TYPE_SELECT_MULTIPLE`) field at [path]. */
   public fun updateMultiSelect(path: String, choices: List<String>): FormState =
     updateField(
       path,

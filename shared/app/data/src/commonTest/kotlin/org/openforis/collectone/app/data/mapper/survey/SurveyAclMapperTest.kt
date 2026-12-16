@@ -29,16 +29,16 @@ class SurveyAclMapperTest {
     )
     assertEquals(
       CollaboratorRole.VIEWER,
-      SurveyAclMapper.sharingRoleFromProto(Role.SURVEY_ORGANIZER),
+      SurveyAclMapper.sharingRoleFromProto(Role.ROLE_SURVEY_ORGANIZER),
     )
   }
 
   @Test
   fun sharingRole_viewerOrDataCollector_isKept() {
-    assertEquals(CollaboratorRole.VIEWER, SurveyAclMapper.sharingRoleFromProto(Role.VIEWER))
+    assertEquals(CollaboratorRole.VIEWER, SurveyAclMapper.sharingRoleFromProto(Role.ROLE_VIEWER))
     assertEquals(
       CollaboratorRole.DATA_COLLECTOR,
-      SurveyAclMapper.sharingRoleFromProto(Role.DATA_COLLECTOR),
+      SurveyAclMapper.sharingRoleFromProto(Role.ROLE_DATA_COLLECTOR),
     )
   }
 }

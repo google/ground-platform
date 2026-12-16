@@ -42,9 +42,9 @@ internal object RunnerTestForms {
       }
       view {
         components {
-          control { field_ref: "species" type: CONTROL_INPUT label { text: "Tree species" } }
+          control { field_ref: "species" type: CONTROL_TYPE_INPUT label { text: "Tree species" } }
         }
-        components { control { field_ref: "notes" type: CONTROL_INPUT label { text: "Notes" } } }
+        components { control { field_ref: "notes" type: CONTROL_TYPE_INPUT label { text: "Notes" } } }
       }
       """
         .trimIndent()
@@ -94,7 +94,7 @@ internal object RunnerTestForms {
           components {
             control {
               field_ref: "country"
-              type: CONTROL_SELECT_ONE
+              type: CONTROL_TYPE_SELECT_ONE
               label { text: "Country" }
               choices { value: "kenya" label { text: "Kenya" } }
               choices { value: "uganda" label { text: "Uganda" } }
@@ -103,7 +103,7 @@ internal object RunnerTestForms {
           components {
             control {
               field_ref: "region"
-              type: CONTROL_SELECT_ONE
+              type: CONTROL_TYPE_SELECT_ONE
               label { text: "Region" }
               itemset {
                 instance_id: "region"

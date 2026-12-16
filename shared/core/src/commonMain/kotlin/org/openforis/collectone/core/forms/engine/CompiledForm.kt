@@ -77,13 +77,15 @@ public class CompiledForm internal constructor(public val formDef: FormDef) {
    */
   public val topologicalBindings: List<CompiledFieldBinding> = computeTopologicalOrder()
 
-  /** Actions triggered on `EVENT_VALUE_CHANGED`, keyed by watched source field relative path. */
+  /**
+   * Actions triggered on `EVENT_TYPE_VALUE_CHANGED`, keyed by watched source field relative path.
+   */
   public val valueChangedActionsBySourcePath: Map<String, List<ActionDef>> =
     buildValueChangedActionIndex()
 
   /**
-   * Actions triggered on `EVENT_INSTANCE_FIRST_LOAD` or `EVENT_INSTANCE_LOAD`, collected from model
-   * and view definitions.
+   * Actions triggered on `EVENT_TYPE_INSTANCE_FIRST_LOAD` or `EVENT_TYPE_INSTANCE_LOAD`, collected
+   * from model and view definitions.
    */
   public val startupActions: List<ActionDef> = buildStartupActionIndex()
 
@@ -264,7 +266,7 @@ public class CompiledForm internal constructor(public val formDef: FormDef) {
       val cPath = relativePathOf(c.field_ref)
       if (cPath.isNotEmpty()) {
         for (action in c.actions) {
-          if (EventType.EVENT_VALUE_CHANGED in action.events) {
+          if (EventType.EVENT_TYPE_VALUE_CHANGED in action.events) {
             map.getOrPut(cPath) { mutableListOf() }.add(action)
           }
         }
@@ -284,8 +286,8 @@ public class CompiledForm internal constructor(public val formDef: FormDef) {
   }
 
   private fun isStartupAction(action: ActionDef): Boolean =
-    EventType.EVENT_INSTANCE_FIRST_LOAD in action.events ||
-      EventType.EVENT_INSTANCE_LOAD in action.events
+    EventType.EVENT_TYPE_INSTANCE_FIRST_LOAD in action.events ||
+      EventType.EVENT_TYPE_INSTANCE_LOAD in action.events
 
   /** The schema-relative path a view control's `ref` names (e.g. `"/data/age"` → `"age"`). */
   public fun relativePathOf(fieldRef: String): String =

@@ -23,7 +23,8 @@ import org.openforis.collectone.proto.forms.ControlType
 // Forms saved before the range, rank and file upload question types were removed still carry such
 // questions. The removed `CONTROL_RANGE` (4) and `CONTROL_RANK` (7) values of `ControlDef.type` (2)
 // decode as an unknown field of the control, whose type then reads as unspecified; a file upload
-// (and the audio and video uploads removed earlier) is a `CONTROL_UPLOAD` whose `media_type` isn't
+// (and the audio and video uploads removed earlier) is a `CONTROL_TYPE_UPLOAD` whose `media_type`
+// isn't
 // an image type. This tells them apart, so that the form runner can skip them and the editor can
 // open them as the closest type it has.
 
@@ -42,7 +43,7 @@ public enum class LegacyControlType {
 /** The removed type this question was saved with, or `null` when its type is still supported. */
 public fun ControlDef.legacyControlType(): LegacyControlType? =
   when (type) {
-    ControlType.CONTROL_UPLOAD ->
+    ControlType.CONTROL_TYPE_UPLOAD ->
       LegacyControlType.FILE.takeIf { MediaCapture.resolveSpec(this, binding = null) == null }
     ControlType.CONTROL_TYPE_UNSPECIFIED ->
       when (removedTypeValue()) {

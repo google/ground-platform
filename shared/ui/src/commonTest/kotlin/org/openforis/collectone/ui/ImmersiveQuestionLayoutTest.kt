@@ -41,7 +41,7 @@ class ImmersiveQuestionLayoutTest {
             }
             bindings { field_path: "a" type: $type read_only: $isReadOnly }
           }
-          view { components { control { field_ref: "a" type: CONTROL_INPUT label { text: "A" } } } }
+          view { components { control { field_ref: "a" type: CONTROL_TYPE_INPUT label { text: "A" } } } }
           """
             .trimIndent()
         )

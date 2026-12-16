@@ -136,7 +136,7 @@ class FormEngineGeoJsonTest {
                 control =
                   ControlDef(
                     field_ref = "station",
-                    type = ControlType.CONTROL_SELECT_ONE,
+                    type = ControlType.CONTROL_TYPE_SELECT_ONE,
                     itemset =
                       ItemsetDef(
                         instance_id = "stations",

@@ -46,7 +46,7 @@ class EmailInviteNotifierTest {
           surveyId = "s-1",
           surveyTitle = "Forest Inventory",
           recipientEmail = "collector@example.org",
-          role = Role.DATA_COLLECTOR,
+          role = Role.ROLE_DATA_COLLECTOR,
           inviteToken = "tok-1",
           inviterEmail = "owner@example.org",
         )

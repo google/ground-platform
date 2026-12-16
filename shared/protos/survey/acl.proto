@@ -29,15 +29,15 @@ enum Role {
 
   // Viewer: Read-only access enabling map navigation, entity inspection, and
   // submission viewing while hiding/disabling collection and editing actions.
-  VIEWER = 1;
+  ROLE_VIEWER = 1;
 
   // Data Collector: Field enumerator or desk photo-interpreter authorized to
   // collect submissions and register ad-hoc geospatial entities.
-  DATA_COLLECTOR = 2;
+  ROLE_DATA_COLLECTOR = 2;
 
   // Survey Organizer: Project supervisor/manager authorized to edit forms,
   // manage ACLs, publish schemas, review conflicts, and export data.
-  SURVEY_ORGANIZER = 3;
+  ROLE_SURVEY_ORGANIZER = 3;
 }
 
 // Denormalized collaborator identity snapshot cached on ACL and organization
@@ -73,10 +73,10 @@ message AclEntry {
     INVITATION_STATUS_UNSPECIFIED = 0;
 
     // Invitation dispatched; awaiting recipient acceptance.
-    PENDING = 1;
+    INVITATION_STATUS_PENDING = 1;
 
     // Invitation accepted; survey populated in user's library.
-    ACCEPTED = 2;
+    INVITATION_STATUS_ACCEPTED = 2;
   }
   InvitationStatus invitation_status = 3;
 
@@ -102,13 +102,13 @@ enum SharingPolicy {
 
   // Public: Discoverable in the public directory (`SearchPublicSurveys`); any
   // signed-in user can access the survey with `default_role`.
-  PUBLIC = 1;
+  SHARING_POLICY_PUBLIC = 1;
 
   // Anyone with the link: Any signed-in user who has the survey's URL (for
   // example from its QR code) can access the survey with `default_role`
   // without being on the ACL. The URL contains `survey_id`, so knowing the ID
   // is the link.
-  ANYONE_WITH_LINK = 2;
+  SHARING_POLICY_ANYONE_WITH_LINK = 2;
 
   // Organization-scoped sharing (held out of the MVP).
   reserved 3;
@@ -116,7 +116,7 @@ enum SharingPolicy {
 
   // Restricted: Only users explicitly added to the survey Access Control
   // List (ACL) can open and access the survey.
-  RESTRICTED = 4;
+  SHARING_POLICY_RESTRICTED = 4;
 }
 
 // Peer data visibility controls for mobile field collectors.
@@ -126,11 +126,11 @@ enum PeerDataVisibility {
 
   // Field collectors can view entities and submissions collected by all peers
   // on the map to coordinate coverage and prevent duplicate registrations.
-  ALL = 1;
+  PEER_DATA_VISIBILITY_ALL = 1;
 
   // Field collectors can only view their own collected submissions and entities
   // to preserve respondent confidentiality.
-  OWN_ONLY = 2;
+  PEER_DATA_VISIBILITY_OWN_ONLY = 2;
 }
 
 // Access Control List (ACL) and access rules governing collaborator permissions
@@ -178,10 +178,10 @@ message SurveyAcl {
 
   // What people with access through `sharing_policy` (public, anyone with the
   // link, or organization members) can do when not explicitly named in
-  // `entries`: `VIEWER` or `DATA_COLLECTOR`. `ROLE_UNSPECIFIED` means
-  // `VIEWER`, so a survey that never set this field is read-only for them
-  // (least privilege); organizers opt in to `DATA_COLLECTOR`. Never
-  // `SURVEY_ORGANIZER`: organizers must be named in `entries`. Doesn't apply
-  // to `RESTRICTED`.
+  // `entries`: `ROLE_VIEWER` or `ROLE_DATA_COLLECTOR`. `ROLE_UNSPECIFIED` means
+  // `ROLE_VIEWER`, so a survey that never set this field is read-only for them
+  // (least privilege); organizers opt in to `ROLE_DATA_COLLECTOR`. Never
+  // `ROLE_SURVEY_ORGANIZER`: organizers must be named in `entries`. Doesn't
+  // apply to `SHARING_POLICY_RESTRICTED`.
   Role default_role = 13;
 }

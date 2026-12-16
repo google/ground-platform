@@ -58,9 +58,9 @@ class QuestionControlCardUiTest {
       }
       view {
         components {
-          control { field_ref: "height_m" type: CONTROL_INPUT label { text: "Height (meters)" } }
+          control { field_ref: "height_m" type: CONTROL_TYPE_INPUT label { text: "Height (meters)" } }
         }
-        components { control { field_ref: "notes" type: CONTROL_INPUT label { text: "Notes" } } }
+        components { control { field_ref: "notes" type: CONTROL_TYPE_INPUT label { text: "Notes" } } }
       }
       """
         .trimIndent()
@@ -149,7 +149,7 @@ class QuestionControlCardUiTest {
             components {
               control {
                 field_ref: "tree_gps"
-                type: CONTROL_INPUT
+                type: CONTROL_TYPE_INPUT
                 label { text: "Tree GPS location" }
                 hint { text: "Walk to the base of the trunk" }
               }

@@ -227,7 +227,7 @@ open class SurveyServiceImplTest {
                     listOf(
                       EntityDatasetDef(
                         id = "sample-plots",
-                        type = EntityType.GEOSPATIAL,
+                        type = EntityType.ENTITY_TYPE_GEOSPATIAL,
                         default_style = GeometryStyle(color = 0xFF00897BL.toProtoColor()),
                         rows =
                           listOf(
@@ -291,7 +291,7 @@ open class SurveyServiceImplTest {
               )
           ),
       ),
-      SurveyAcl(survey_id = surveyId, sharing_policy = SharingPolicy.PUBLIC),
+      SurveyAcl(survey_id = surveyId, sharing_policy = SharingPolicy.SHARING_POLICY_PUBLIC),
     )
 
     val visibleMutations =

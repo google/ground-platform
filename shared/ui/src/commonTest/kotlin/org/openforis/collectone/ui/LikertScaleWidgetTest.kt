@@ -71,7 +71,7 @@ class LikertScaleWidgetTest {
           components {
             control {
               field_ref: "/data/canopy_health_rating"
-              type: CONTROL_SELECT_ONE
+              type: CONTROL_TYPE_SELECT_ONE
               appearance: "likert"
               label { text: "Canopy Health" }
               choices { value: "1" label { text: "1 - Severe Dieback" } }
@@ -136,7 +136,7 @@ class LikertScaleWidgetTest {
         components {
           control {
             field_ref: "rating"
-            type: CONTROL_SELECT_ONE
+            type: CONTROL_TYPE_SELECT_ONE
             label { text: "Rate canopy health" }
             appearance: "likert quick"
             choices { value: "poor" label { text: "1 - Poor" } }
@@ -144,7 +144,7 @@ class LikertScaleWidgetTest {
           }
         }
         components {
-          control { field_ref: "follow_up" type: CONTROL_INPUT label { text: "Follow-up note" } }
+          control { field_ref: "follow_up" type: CONTROL_TYPE_INPUT label { text: "Follow-up note" } }
         }
       }
       """

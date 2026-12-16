@@ -226,7 +226,7 @@ class FormEngineCascadingEntityFormTest {
                 control =
                   ControlDef(
                     field_ref = "city",
-                    type = ControlType.CONTROL_SELECT_ONE,
+                    type = ControlType.CONTROL_TYPE_SELECT_ONE,
                     label =
                       LabelDef(
                         text = "Select city in {country}",

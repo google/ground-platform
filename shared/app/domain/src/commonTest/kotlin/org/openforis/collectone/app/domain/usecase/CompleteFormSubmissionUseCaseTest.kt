@@ -807,9 +807,9 @@ class CompleteFormSubmissionUseCaseTest {
       }
       view {
         components {
-          control { field_ref: "land_use" type: CONTROL_INPUT label { text: "Land use" } }
+          control { field_ref: "land_use" type: CONTROL_TYPE_INPUT label { text: "Land use" } }
         }
-        components { control { field_ref: "notes" type: CONTROL_INPUT label { text: "Notes" } } }
+        components { control { field_ref: "notes" type: CONTROL_TYPE_INPUT label { text: "Notes" } } }
       }
       """
         .trimIndent()

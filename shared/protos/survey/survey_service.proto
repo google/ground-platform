@@ -34,8 +34,8 @@ option java_package = "org.openforis.collectone.proto.survey";
 // offline use.
 service SurveyService {
   // Lists the overviews of surveys the caller can access as the owner or
-  // through an ACL entry. Surveys the
-  // caller can open only through `ANYONE_WITH_LINK` or `PUBLIC` sharing aren't
+  // through an ACL entry. Surveys the caller can open only through
+  // `SHARING_POLICY_ANYONE_WITH_LINK` or `SHARING_POLICY_PUBLIC` sharing aren't
   // listed; clients reach them by ID (`BatchGetSurveyOverviews`, `GetSurvey`)
   // or find public ones with `SearchPublicSurveys`. Whether `sync_token` is
   // set selects the mode (`docs/technical/sync-engine.md`, "List RPCs: Query
@@ -46,7 +46,8 @@ service SurveyService {
   //     reads the snapshot pinned in `page_token`; the last page carries
   //     `next_sync_token` for the scope at that snapshot.
   //   - Delta mode (`sync_token` set): every overview in scope changed after
-  //     the token, in commit order, including tombstones (`state == DELETED`)
+  //     the token, in commit order, including tombstones
+  //     (`state == SURVEY_STATE_DELETED`)
   //     for surveys that were trashed or purged and surveys the caller lost
   //     access to. The last page carries
   //     `next_sync_token`. `next_page_token` is itself a valid `sync_token`,
@@ -85,9 +86,9 @@ service SurveyService {
   // one result per requested ID, in request order.
   rpc BatchGetSurveyOverviews(BatchGetSurveyOverviewsRequest) returns (BatchGetSurveyOverviewsResponse);
 
-  // Searches the public directory of surveys with `sharing_policy = PUBLIC`
-  // by keyword (title and description). Trashed and deleted surveys are
-  // excluded.
+  // Searches the public directory of surveys with
+  // `sharing_policy = SHARING_POLICY_PUBLIC` by keyword (title and
+  // description). Trashed and deleted surveys are excluded.
   rpc SearchPublicSurveys(SearchPublicSurveysRequest) returns (SearchPublicSurveysResponse);
 }
 

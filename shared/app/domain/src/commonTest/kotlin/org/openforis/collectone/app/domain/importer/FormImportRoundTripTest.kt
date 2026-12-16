@@ -128,7 +128,7 @@ class FormImportRoundTripTest {
         components {
           control {
             field_ref: "clip"
-            type: CONTROL_UPLOAD
+            type: CONTROL_TYPE_UPLOAD
             label { text: "Clip" }
             media_type: "video/*"
           }
@@ -136,7 +136,7 @@ class FormImportRoundTripTest {
         components {
           control {
             field_ref: "note"
-            type: CONTROL_UPLOAD
+            type: CONTROL_TYPE_UPLOAD
             label { text: "Voice note" }
             media_type: "audio/*"
           }
@@ -144,7 +144,7 @@ class FormImportRoundTripTest {
         components {
           control {
             field_ref: "leaf"
-            type: CONTROL_UPLOAD
+            type: CONTROL_TYPE_UPLOAD
             label { text: "Leaf" }
             media_type: "image/*"
           }
@@ -296,45 +296,45 @@ class FormImportRoundTripTest {
       components {
         control {
           field_ref: "Habitat"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {}
           choices { value: "OTR" label {} }
         }
       }
-      components { control { field_ref: "OtherHabitatDescription" type: CONTROL_INPUT label {} } }
+      components { control { field_ref: "OtherHabitatDescription" type: CONTROL_TYPE_INPUT label {} } }
       components {
         control {
           field_ref: "EvidenceOfLogging"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {}
           choices { value: "Y" label {} }
           choices { value: "N" label {} }
         }
       }
       components {
-        control { field_ref: "EvidenceOfLoggingDescription" type: CONTROL_INPUT label {} }
+        control { field_ref: "EvidenceOfLoggingDescription" type: CONTROL_TYPE_INPUT label {} }
       }
       components {
         control {
           field_ref: "EvidenceOfFire"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {}
           choices { value: "Y" label {} }
           choices { value: "N" label {} }
         }
       }
-      components { control { field_ref: "EvidenceOfFireDescription" type: CONTROL_INPUT label {} } }
+      components { control { field_ref: "EvidenceOfFireDescription" type: CONTROL_TYPE_INPUT label {} } }
       components {
         control {
           field_ref: "EvidenceOfGrazing"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {}
           choices { value: "Y" label {} }
           choices { value: "N" label {} }
         }
       }
       components {
-        control { field_ref: "EvidenceOfGrazingDescription" type: CONTROL_INPUT label {} }
+        control { field_ref: "EvidenceOfGrazingDescription" type: CONTROL_TYPE_INPUT label {} }
       }
     }
     """
@@ -482,28 +482,28 @@ private val validationAndCustomRootRelevanceForm =
   }
   view {
     components {
-      control { field_ref: "SurveyorCode" type: CONTROL_INPUT label { text: "Surveyor Code" } }
+      control { field_ref: "SurveyorCode" type: CONTROL_TYPE_INPUT label { text: "Surveyor Code" } }
     }
     components {
-      control { field_ref: "SurveyorID" type: CONTROL_INPUT label { text: "Surveyor ID" } }
+      control { field_ref: "SurveyorID" type: CONTROL_TYPE_INPUT label { text: "Surveyor ID" } }
     }
     components {
-      control { field_ref: "HeadOfHouseholdAge" type: CONTROL_INPUT label { text: "Age" } }
+      control { field_ref: "HeadOfHouseholdAge" type: CONTROL_TYPE_INPUT label { text: "Age" } }
     }
     components {
-      control { field_ref: "ChildBirthdate" type: CONTROL_INPUT label { text: "Birthdate" } }
+      control { field_ref: "ChildBirthdate" type: CONTROL_TYPE_INPUT label { text: "Birthdate" } }
     }
     components {
       control {
         field_ref: "ChildColors"
-        type: CONTROL_SELECT_MULTIPLE
+        type: CONTROL_TYPE_SELECT_MULTIPLE
         label { text: "Colors" }
         choices { value: "red" label { text: "Red" } }
         choices { value: "blue" label { text: "Blue" } }
         choices { value: "green" label { text: "Green" } }
       }
     }
-    components { control { field_ref: "Email" type: CONTROL_INPUT label { text: "Email" } } }
+    components { control { field_ref: "Email" type: CONTROL_TYPE_INPUT label { text: "Email" } } }
   }
   """
     .trimIndent()

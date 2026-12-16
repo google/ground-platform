@@ -82,7 +82,7 @@ unified schema:
 | `orx:max-pixels` | `orx` | `FieldBinding.max_pixels` |
 | `odk:rank` | `odk` | `ControlDef.type = CONTROL_RANK` |
 | `odk:tick-interval` | `odk` | `RangeConfig.tick_interval` |
-| `odk:setgeopoint` | `odk` | `ActionDef` (`type = ACTION_SET_GEOPOINT`) |
+| `odk:setgeopoint` | `odk` | `ActionDef` (`type = ACTION_TYPE_SET_GEOPOINT`) |
 | `entities:saveto` | `entities` | `FieldBinding.entity_saveto` |
 | `ev:event` | `ev` | `ActionDef.events` |
 

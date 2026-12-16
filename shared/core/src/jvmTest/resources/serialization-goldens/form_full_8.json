@@ -68,7 +68,7 @@
         "requiredMessage": "required_message-value",
         "entitySaveto": "entity_saveto-value",
         "maxPixels": 7,
-        "preload": "PRELOAD_TIMESTAMP",
+        "preload": "PRELOAD_TYPE_TIMESTAMP",
         "preloadParam": "preload_param-value",
         "customExtensions": {
           "key": "value"
@@ -88,9 +88,9 @@
       {
         "id": "id-value",
         "events": [
-          "EVENT_INSTANCE_FIRST_LOAD"
+          "EVENT_TYPE_INSTANCE_FIRST_LOAD"
         ],
-        "type": "ACTION_SET_VALUE",
+        "type": "ACTION_TYPE_SET_VALUE",
         "targetField": "target_field-value",
         "valueExpression": "value_expression-value",
         "sortOrder": 7
@@ -128,7 +128,7 @@
         "id": "id-value",
         "control": {
           "fieldRef": "field_ref-value",
-          "type": "CONTROL_INPUT",
+          "type": "CONTROL_TYPE_INPUT",
           "label": {
             "text": "text-value",
             "outputs": [
@@ -194,9 +194,9 @@
             {
               "id": "id-value",
               "events": [
-                "EVENT_INSTANCE_FIRST_LOAD"
+                "EVENT_TYPE_INSTANCE_FIRST_LOAD"
               ],
-              "type": "ACTION_SET_VALUE",
+              "type": "ACTION_TYPE_SET_VALUE",
               "targetField": "target_field-value",
               "valueExpression": "value_expression-value",
               "sortOrder": 7

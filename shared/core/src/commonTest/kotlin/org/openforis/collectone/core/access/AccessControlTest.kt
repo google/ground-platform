@@ -41,32 +41,32 @@ class AccessControlTest {
     SurveyAcl(
       survey_id = "survey-1",
       owner_id = owner.userId,
-      sharing_policy = SharingPolicy.RESTRICTED,
+      sharing_policy = SharingPolicy.SHARING_POLICY_RESTRICTED,
       entries =
         listOf(
           AclEntry(
             user_id = organizer.userId,
             email = organizer.email,
-            role = Role.SURVEY_ORGANIZER,
-            invitation_status = AclEntry.InvitationStatus.ACCEPTED,
+            role = Role.ROLE_SURVEY_ORGANIZER,
+            invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED,
           ),
           AclEntry(
             user_id = collector.userId,
             email = collector.email,
-            role = Role.DATA_COLLECTOR,
-            invitation_status = AclEntry.InvitationStatus.ACCEPTED,
+            role = Role.ROLE_DATA_COLLECTOR,
+            invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED,
           ),
           AclEntry(
             user_id = viewer.userId,
             email = viewer.email,
-            role = Role.VIEWER,
-            invitation_status = AclEntry.InvitationStatus.ACCEPTED,
+            role = Role.ROLE_VIEWER,
+            invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED,
           ),
           AclEntry(
             user_id = invitee.userId,
             email = invitee.email,
-            role = Role.SURVEY_ORGANIZER,
-            invitation_status = AclEntry.InvitationStatus.PENDING,
+            role = Role.ROLE_SURVEY_ORGANIZER,
+            invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_PENDING,
           ),
         ),
     )
@@ -142,19 +142,22 @@ class AccessControlTest {
 
   @Test
   fun effectiveSharingRole_viewerOrDataCollector_isKept() {
-    assertEquals(Role.VIEWER, AccessControl.effectiveSharingRole(Role.VIEWER))
-    assertEquals(Role.DATA_COLLECTOR, AccessControl.effectiveSharingRole(Role.DATA_COLLECTOR))
+    assertEquals(Role.ROLE_VIEWER, AccessControl.effectiveSharingRole(Role.ROLE_VIEWER))
+    assertEquals(
+      Role.ROLE_DATA_COLLECTOR,
+      AccessControl.effectiveSharingRole(Role.ROLE_DATA_COLLECTOR),
+    )
   }
 
   @Test
   fun effectiveSharingRole_surveyOrganizer_isViewer() {
-    assertEquals(Role.VIEWER, AccessControl.effectiveSharingRole(Role.SURVEY_ORGANIZER))
+    assertEquals(Role.ROLE_VIEWER, AccessControl.effectiveSharingRole(Role.ROLE_SURVEY_ORGANIZER))
   }
 
   @Test
   fun effectiveSharingRole_unset_defaultsToViewer() {
-    assertEquals(Role.VIEWER, AccessControl.effectiveSharingRole(null))
-    assertEquals(Role.VIEWER, AccessControl.effectiveSharingRole(Role.ROLE_UNSPECIFIED))
+    assertEquals(Role.ROLE_VIEWER, AccessControl.effectiveSharingRole(null))
+    assertEquals(Role.ROLE_VIEWER, AccessControl.effectiveSharingRole(Role.ROLE_UNSPECIFIED))
   }
 
   @Test
@@ -201,9 +204,10 @@ class AccessControlTest {
 
   @Test
   fun surveyRole_linkOrPublicPolicyWithCollectorDefault_strangerIsDataCollector() {
-    for (policy in listOf(SharingPolicy.ANYONE_WITH_LINK, SharingPolicy.PUBLIC)) {
+    for (policy in
+      listOf(SharingPolicy.SHARING_POLICY_ANYONE_WITH_LINK, SharingPolicy.SHARING_POLICY_PUBLIC)) {
       val linkAclCollector =
-        baseAcl.copy(sharing_policy = policy, default_role = Role.DATA_COLLECTOR)
+        baseAcl.copy(sharing_policy = policy, default_role = Role.ROLE_DATA_COLLECTOR)
 
       assertEquals(
         SurveyRole.DATA_COLLECTOR,
@@ -215,8 +219,9 @@ class AccessControlTest {
 
   @Test
   fun surveyRole_linkOrPublicPolicyWithViewerDefault_strangerCanViewButNotCollect() {
-    for (policy in listOf(SharingPolicy.ANYONE_WITH_LINK, SharingPolicy.PUBLIC)) {
-      val linkAclViewer = baseAcl.copy(sharing_policy = policy, default_role = Role.VIEWER)
+    for (policy in
+      listOf(SharingPolicy.SHARING_POLICY_ANYONE_WITH_LINK, SharingPolicy.SHARING_POLICY_PUBLIC)) {
+      val linkAclViewer = baseAcl.copy(sharing_policy = policy, default_role = Role.ROLE_VIEWER)
 
       val evaluatedRole = AccessControl.surveyRole(baseSurvey, linkAclViewer, stranger)
 
@@ -230,7 +235,10 @@ class AccessControlTest {
   fun surveyRole_highestRoleWins() {
     // If an organizer also has a VIEWER link policy, SURVEY_ORGANIZER wins.
     val publicViewerAcl =
-      baseAcl.copy(sharing_policy = SharingPolicy.PUBLIC, default_role = Role.VIEWER)
+      baseAcl.copy(
+        sharing_policy = SharingPolicy.SHARING_POLICY_PUBLIC,
+        default_role = Role.ROLE_VIEWER,
+      )
     assertEquals(
       SurveyRole.SURVEY_ORGANIZER,
       AccessControl.surveyRole(baseSurvey, publicViewerAcl, organizer),
@@ -259,7 +267,7 @@ class AccessControlTest {
 
   @Test
   fun listsSurvey_linkPolicy_strangerIsNotListed() {
-    val linkAcl = baseAcl.copy(sharing_policy = SharingPolicy.ANYONE_WITH_LINK)
+    val linkAcl = baseAcl.copy(sharing_policy = SharingPolicy.SHARING_POLICY_ANYONE_WITH_LINK)
 
     assertFalse(AccessControl.listsSurvey(baseSurvey, linkAcl, stranger))
   }
@@ -267,21 +275,42 @@ class AccessControlTest {
   @Test
   fun seesOwnRecordsOnly_ownOnlyVisibility_restrictsCollectorsAndViewers() {
     assertTrue(
-      AccessControl.seesOwnRecordsOnly(PeerDataVisibility.OWN_ONLY, SurveyRole.DATA_COLLECTOR)
+      AccessControl.seesOwnRecordsOnly(
+        PeerDataVisibility.PEER_DATA_VISIBILITY_OWN_ONLY,
+        SurveyRole.DATA_COLLECTOR,
+      )
     )
-    assertTrue(AccessControl.seesOwnRecordsOnly(PeerDataVisibility.OWN_ONLY, SurveyRole.VIEWER))
+    assertTrue(
+      AccessControl.seesOwnRecordsOnly(
+        PeerDataVisibility.PEER_DATA_VISIBILITY_OWN_ONLY,
+        SurveyRole.VIEWER,
+      )
+    )
   }
 
   @Test
   fun seesOwnRecordsOnly_ownOnlyVisibility_doesNotRestrictOrganizersOrOwners() {
     assertFalse(
-      AccessControl.seesOwnRecordsOnly(PeerDataVisibility.OWN_ONLY, SurveyRole.SURVEY_ORGANIZER)
+      AccessControl.seesOwnRecordsOnly(
+        PeerDataVisibility.PEER_DATA_VISIBILITY_OWN_ONLY,
+        SurveyRole.SURVEY_ORGANIZER,
+      )
     )
-    assertFalse(AccessControl.seesOwnRecordsOnly(PeerDataVisibility.OWN_ONLY, SurveyRole.OWNER))
+    assertFalse(
+      AccessControl.seesOwnRecordsOnly(
+        PeerDataVisibility.PEER_DATA_VISIBILITY_OWN_ONLY,
+        SurveyRole.OWNER,
+      )
+    )
   }
 
   @Test
   fun seesOwnRecordsOnly_allVisibility_doesNotRestrictCollectors() {
-    assertFalse(AccessControl.seesOwnRecordsOnly(PeerDataVisibility.ALL, SurveyRole.DATA_COLLECTOR))
+    assertFalse(
+      AccessControl.seesOwnRecordsOnly(
+        PeerDataVisibility.PEER_DATA_VISIBILITY_ALL,
+        SurveyRole.DATA_COLLECTOR,
+      )
+    )
   }
 }

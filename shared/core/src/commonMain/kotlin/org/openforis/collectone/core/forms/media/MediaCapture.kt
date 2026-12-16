@@ -178,12 +178,12 @@ public object MediaCapture {
   /**
    * Resolves the [MediaCaptureSpec] for [control], or `null` if it is not a photo question.
    *
-   * Only `CONTROL_UPLOAD` controls that accept just images are photo questions; an upload of any
-   * other type (a document, audio, video, or any file) can't be answered. [binding] supplies
+   * Only `CONTROL_TYPE_UPLOAD` controls that accept just images are photo questions; an upload of
+   * any other type (a document, audio, video, or any file) can't be answered. [binding] supplies
    * `orx:max-pixels`.
    */
   public fun resolveSpec(control: ControlDef, binding: FieldBinding?): MediaCaptureSpec? {
-    if (control.type != ControlType.CONTROL_UPLOAD) return null
+    if (control.type != ControlType.CONTROL_TYPE_UPLOAD) return null
     val tokens = control.appearance.split(' ', '\t', '\n').filter { it.isNotBlank() }.toSet()
     // ODK Collect falls back to an image widget for an upload without mediatype.
     val declaredType = control.media_type.trim().ifEmpty { DEFAULT_PHOTO_MEDIA_TYPE }

@@ -40,7 +40,7 @@ flowchart TD
 
     subgraph Internal_Model["Internal Protocol Buffer & XForms Architecture"]
         P_Surv["SurveyDef & SurveyAcl"]
-        P_Ent["EntityDatasetDef (GEOSPATIAL vs. TABULAR)"]
+        P_Ent["EntityDatasetDef (ENTITY_TYPE_GEOSPATIAL vs. ENTITY_TYPE_TABULAR)"]
         P_Rec["EntityRecord & simplestyle Properties"]
         P_Form["FormDef (XLSForm / ProtoForms)"]
         P_Sub["SubmissionRecord (1:N Submissions)"]
@@ -82,10 +82,10 @@ The following matrix maps Open Foris Collect One terminology against industry-st
 | **Questionnaire** | **Form** | **Survey** / **Survey Questions** | **Form** | **Form** | `survey` sheet | **Form** | **Survey Definition** | **Job** | `openforis.collectone.v1.forms.FormDef` |
 | **Question Section / Card** | **Group** *(rendered as **Card** in web/desktop)* | **Survey Card** | **Group** (`field-list`) | **Group** | `begin group` / `end group` | **Group** / **Page** | **Form Section** | *(N/A)* | `openforis.collectone.v1.forms.GroupDef` |
 | **Individual Entry** | **Question** | **Question** | **Question** | **Question** | Row in `survey` sheet | **Question** | **Node Definition (Attribute)** | **Task** | `openforis.collectone.v1.forms.FieldBinding` & control |
-| **Fixed Guidance / Note** | **Note** *(form-level) / **Survey Guide** (survey-level)* | **Interpretation Key** / **Learning Material** | **Note** | **Note** | `note` question type | **Note** | **Description / Instructions** | **Instructions** | `openforis.collectone.v1.forms.ControlDef` (read-only `CONTROL_INPUT` with `FieldBinding.read_only = true`, or `CONTROL_TRIGGER`) & `SurveyDef` docs |
+| **Fixed Guidance / Note** | **Note** *(form-level) / **Survey Guide** (survey-level)* | **Interpretation Key** / **Learning Material** | **Note** | **Note** | `note` question type | **Note** | **Description / Instructions** | **Instructions** | `openforis.collectone.v1.forms.ControlDef` (read-only `CONTROL_TYPE_INPUT` with `FieldBinding.read_only = true`, or `CONTROL_TYPE_TRIGGER`) & `SurveyDef` docs |
 | **Data Record** | **Submission** | **Plot Interpretation** / **Sample Labels** | **Submission** | **Submission** / **Record** | Submission XML / Instance | **Response** / **Feature** | **Record** | **Submission** | `openforis.collectone.v1.data.SubmissionRecord` |
-| **Spatial Master Dataset** | **Map layer** | **Plots** (with Sub-Plot Samples) | **Entity List** (Spatial) | **Dynamic Data Attachment** (Spatial) | `entities` sheet + CSV / GeoJSON | **Hosted Feature Layer** | **Sampling Design** (Spatial) | **Data collection site** (LOI) | `EntityDatasetDef (type = GEOSPATIAL)` |
-| **Non-Spatial Master Dataset** | **Data table** | *(N/A)* | **Entity List** (Tabular) | **Dynamic Data Attachment** (CSV) | `entities` sheet / `select_one_from_file` | **Table** | **Code List** / **Taxonomy** | *(N/A)* | `EntityDatasetDef (type = TABULAR)` |
+| **Spatial Master Dataset** | **Map layer** | **Plots** (with Sub-Plot Samples) | **Entity List** (Spatial) | **Dynamic Data Attachment** (Spatial) | `entities` sheet + CSV / GeoJSON | **Hosted Feature Layer** | **Sampling Design** (Spatial) | **Data collection site** (LOI) | `EntityDatasetDef (type = ENTITY_TYPE_GEOSPATIAL)` |
+| **Non-Spatial Master Dataset** | **Data table** | *(N/A)* | **Entity List** (Tabular) | **Dynamic Data Attachment** (CSV) | `entities` sheet / `select_one_from_file` | **Table** | **Code List** / **Taxonomy** | *(N/A)* | `EntityDatasetDef (type = ENTITY_TYPE_TABULAR)` |
 | **Individual Spatial Item** | **Item in a Map layer** *(or Plot / Polygon)* | **Sample Plot** | **Entity** | **Record / Item** | Row in external CSV | **Feature** | **Sampling Point / Plot** | **Site** / **LOI** | `openforis.collectone.v1.data.EntityRecord` |
 | **Within-Plot Sampling Unit** | **Sub-Plot Sample** *(Sample Point / Drawn Feature)* | **Sample** (**Sample Point** or **User-Drawn Sample**) | **Repeat Item** | **Repeat Item** | `begin repeat` | **Repeat** | **Sub-plot Node** | *(N/A)* | `RepeatDef` seeded from plot `samples` property |
 | **Conditional Follow-up** | **Conditional Question (Skip Logic)** | **Parent / Child Question** | **Skip Logic** (`relevant`) | **Skip Logic** | `relevant` expression | **Skip Logic** | **Applicable Condition** | *(N/A)* | `FieldBinding.relevant_expression` |
@@ -141,12 +141,12 @@ The following matrix maps Open Foris Collect One terminology against industry-st
     * **Private submissions** (**Who can view data** set to `Contributors & organizers`): Data collectors only see their own submissions. Survey organizers can view all submissions and contributor identities.
     * **Shared with invited people or organization** (**Who can view data** set to `Invited people` or `Anyone in your organization`): Invited people or organization members can view all map features, answers, and photos, while only survey organizers can view contributor identities.
     * **Public data** (**Who can view data** set to `Anyone`): Anyone can view all map features, answers, and photos, while only survey organizers can view contributor identities. Participants must accept a just-in-time informed consent notice before collecting data, and open forms show a persistent reminder banner.
-    * **Hide from survey directory**: Controls whether an `Anyone` survey is listed in the survey directory (`SharingPolicy.PUBLIC` when unchecked) or requires a link or QR code to access (`SharingPolicy.ANYONE_WITH_LINK` when checked). Unlisted and listed `Anyone` surveys behave identically with respect to data visibility, contributor anonymity, and informed consent.
+    * **Hide from survey directory**: Controls whether an `Anyone` survey is listed in the survey directory (`SHARING_POLICY_PUBLIC` when unchecked) or requires a link or QR code to access (`SHARING_POLICY_ANYONE_WITH_LINK` when checked). Unlisted and listed `Anyone` surveys behave identically with respect to data visibility, contributor anonymity, and informed consent.
 
 ### Survey Lifecycle States
 To align with both CEO and enterprise field governance, Open Foris Collect One adopts a 5-stage lifecycle:
-1. **`DRAFT`**: Authoring, logic testing in live preview, not visible for field synchronization.
-2. **`PUBLISHED`**: Active and live for data collection (mobile sync and web interpretation).
-3. **`CLOSED`**: Data collection concluded; read-only; visible on active lists and reporting dashboards, but rejecting new submissions.
-4. **`ARCHIVED`**: Hidden from default active lists; permanently preserved for long-term historical records and auditability.
-5. **`DELETED`**: Soft-deleted; stored in 30-day recovery trash before purge (`SurveyState.DELETED` is a server-only tombstone on `SurveyOverview.state`, while clients move surveys to Trash via `SurveyDef.trash_time`).
+1. **`SURVEY_STATE_DRAFT`**: Authoring, logic testing in live preview, not visible for field synchronization.
+2. **`SURVEY_STATE_PUBLISHED`**: Active and live for data collection (mobile sync and web interpretation).
+3. **`SURVEY_STATE_CLOSED`**: Data collection concluded; read-only; visible on active lists and reporting dashboards, but rejecting new submissions.
+4. **`SURVEY_STATE_ARCHIVED`**: Hidden from default active lists; permanently preserved for long-term historical records and auditability.
+5. **`SURVEY_STATE_DELETED`**: Soft-deleted; stored in 30-day recovery trash before purge (`SURVEY_STATE_DELETED` is a server-only tombstone on `SurveyOverview.state`, while clients move surveys to Trash via `SurveyDef.trash_time`).

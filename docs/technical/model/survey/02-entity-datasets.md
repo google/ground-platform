@@ -28,10 +28,10 @@ internally, which can be populated via CSV, GeoJSON, or KML imports.
 
 Open Foris Collect One distinguishes between two entity dataset classifications:
 
-1.  **`TABULAR`**: Relational, non-spatial records (such as registries of
+1.  **`ENTITY_TYPE_TABULAR`**: Relational, non-spatial records (such as registries of
     farmers, cooperative member rosters, or species taxonomies). Queried using
     `select_one_from_file` and offline `pulldata()`.
-2.  **`GEOSPATIAL`**: Relational records tied to spatial geometries (points,
+2.  **`ENTITY_TYPE_GEOSPATIAL`**: Relational records tied to spatial geometries (points,
     polylines, polygons). Rendered directly on the web and mobile map as
     interactive vector features with searchable attribute cards.
 
@@ -39,7 +39,7 @@ Open Foris Collect One distinguishes between two entity dataset classifications:
 
 Each `EntityDatasetDef` specifies its unique key property (`key_property`),
 human-readable label property (`label_property`), expected spatial geometry type
-(`geometry_type` for `GEOSPATIAL` datasets), whether field data collectors can
+(`geometry_type` for `ENTITY_TYPE_GEOSPATIAL` datasets), whether field data collectors can
 register new entities on mobile (`field_creation_enabled`), and the typed
 property definitions (`EntityPropertyDefinition`):
 
@@ -99,7 +99,7 @@ following reserved system properties mapped from `EntityRecord`:
 *   **`"label"`**: Human-readable label (`EntityRecord.label`)
 *   **`"__version"`**: Revision number (`EntityRecord.revision`)
 *   **`"geometry"`**: Spatial feature geometry (`EntityRecord.geometry`, for
-    `GEOSPATIAL` datasets)
+    `ENTITY_TYPE_GEOSPATIAL` datasets)
 
 > **Note:** `EntityDatasetDef` stores dataset-level `default_style` (field 14),
 > `visible_by_default` (field 15), and inline `rows` (field 16, used for lookup
@@ -264,11 +264,11 @@ answers:
         question is not relevant are dimmed and non-selectable.
     *   **Unanswered (`fieldState.isEmpty`)**: rendered in the neutral
         unanswered style.
-    *   **Answered Choice (`CONTROL_SELECT_ONE` / `CONTROL_SELECT_MULTIPLE`)**:
+    *   **Answered Choice (`CONTROL_TYPE_SELECT_ONE` / `CONTROL_TYPE_SELECT_MULTIPLE`)**:
         colored using `ResolvedChoiceOption.properties["color"]` (populated from
         `ChoiceItem.properties["color"]` or the `color` column of an
         `<itemset>` secondary instance).
-    *   **Answered Input (`CONTROL_INPUT` / `CONTROL_RANGE`)**: colored using a
+    *   **Answered Input (`CONTROL_TYPE_INPUT` / `CONTROL_RANGE`)**: colored using a
         single answered accent swatch.
 
 ### Sample-to-Plot Aggregation
@@ -293,7 +293,7 @@ plot-level questions) and sample-level answers in
 *   **Schema-Driven Plot Summary Export (planned)**: for plot-level CSV exports
     without requiring per-option calculated fields in `FormDef`, the aggregator
     walks the controls inside `RepeatDef`:
-    *   `CONTROL_SELECT_ONE` / `CONTROL_SELECT_MULTIPLE`: emits
+    *   `CONTROL_TYPE_SELECT_ONE` / `CONTROL_TYPE_SELECT_MULTIPLE`: emits
         `<question>:<option>` columns with `100 × matchCount ÷ sampleCount`.
     *   Numeric inputs (`DATA_TYPE_INT32`, `DATA_TYPE_DOUBLE`): emits plot summary
         statistics (`mean`, `sum`, `min`, `max`).
@@ -359,7 +359,7 @@ entity_datasets {
   id: "plots"
   display_name: "Smallholder Plots"
   description: "Registered agroforestry plots with verified perimeters."
-  type: GEOSPATIAL
+  type: ENTITY_TYPE_GEOSPATIAL
   key_property: "plot_id"
   label_property: "farmer_name"
   geometry_type: DATA_TYPE_GEOSHAPE

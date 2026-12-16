@@ -60,7 +60,7 @@ class GeoQuestionUiTest {
         components {
           control {
             field_ref: "plot"
-            type: CONTROL_INPUT
+            type: CONTROL_TYPE_INPUT
             label { text: "Plot" }
             appearance: "$appearance"
             ${accuracyThresholdMeters?.let { "geo_config { accuracy_threshold_meters: $it }" }.orEmpty()}

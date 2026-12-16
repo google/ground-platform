@@ -27,9 +27,9 @@ import org.openforis.collectone.proto.forms.GeoPoint
  */
 public data class FormEnvironment(
   /**
-   * Supplier for current UTC epoch milliseconds (`today()`, `now()`, `PRELOAD_TIMESTAMP`). Defaults
-   * to a fixed instant (2026-09-17T00:00:00Z) for deterministic tests, so apps collecting data must
-   * supply the device clock.
+   * Supplier for current UTC epoch milliseconds (`today()`, `now()`, `PRELOAD_TYPE_TIMESTAMP`).
+   * Defaults to a fixed instant (2026-09-17T00:00:00Z) for deterministic tests, so apps collecting
+   * data must supply the device clock.
    */
   val clockEpochMillis: () -> Long = { EvaluationContext.DEFAULT_EPOCH_MILLIS },
   /**
@@ -43,16 +43,16 @@ public data class FormEnvironment(
   val randomSeed: Long? = null,
   /**
    * Generator for raw RFC 4122 v4 UUID strings (e.g., `"550e8400-e29b-41d4-a716-446655440000"`).
-   * `PRELOAD_UID` automatically prefixes `"uuid:"` if not already present.
+   * `PRELOAD_TYPE_UID` automatically prefixes `"uuid:"` if not already present.
    */
   val uuidGenerator: () -> String = { generateRfc4122Uuid(randomSeed) },
   /**
-   * Client device and user properties for `PRELOAD_PROPERTY` bindings (e.g., `"deviceid"`,
+   * Client device and user properties for `PRELOAD_TYPE_PROPERTY` bindings (e.g., `"deviceid"`,
    * `"email"`, `"username"`). The SIM and phone properties of ODK XForms (`"subscriberid"`,
    * `"simserial"`, `"phonenumber"`) are not supported: [getDeviceProperty] has no value for them.
    */
   val deviceProperties: Map<String, String> = emptyMap(),
-  /** Session context parameters for `PRELOAD_CONTEXT` bindings. */
+  /** Session context parameters for `PRELOAD_TYPE_CONTEXT` bindings. */
   val contextParams: Map<String, String> = emptyMap(),
   /**
    * Optional custom secondary dataset provider for `instance('id')`, `pulldata()`, and dynamic
@@ -63,9 +63,10 @@ public data class FormEnvironment(
   /** Additional named variables accessible in XPath expressions via `$var`. */
   val variables: Map<String, XPathValue> = emptyMap(),
   /**
-   * Optional synchronous location provider for `odk:setgeopoint` (`ACTION_SET_GEOPOINT`) actions.
-   * When provided, `odk:setgeopoint` populates the target field immediately in addition to emitting
-   * a [ org.openforis.collectone.core.forms.model.PlatformEffectRequest.SetGeopointRequest ].
+   * Optional synchronous location provider for `odk:setgeopoint` (`ACTION_TYPE_SET_GEOPOINT`)
+   * actions. When provided, `odk:setgeopoint` populates the target field immediately in addition to
+   * emitting a
+   * [ org.openforis.collectone.core.forms.model.PlatformEffectRequest.SetGeopointRequest ].
    */
   val locationProvider: (() -> GeoPoint?)? = null,
   /**

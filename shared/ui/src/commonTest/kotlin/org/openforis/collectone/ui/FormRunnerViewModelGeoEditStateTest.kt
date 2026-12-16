@@ -39,9 +39,9 @@ class FormRunnerViewModelGeoEditStateTest {
       bindings { field_path: "location" type: DATA_TYPE_GEOPOINT }
     }
     view {
-      components { control { field_ref: "plot" type: CONTROL_INPUT label { text: "Plot" } } }
+      components { control { field_ref: "plot" type: CONTROL_TYPE_INPUT label { text: "Plot" } } }
       components {
-        control { field_ref: "location" type: CONTROL_INPUT label { text: "Location" } }
+        control { field_ref: "location" type: CONTROL_TYPE_INPUT label { text: "Location" } }
       }
     }
     """

@@ -46,8 +46,8 @@ class InviteNotificationTest {
         listOf(
           AclEntry(
             email = "field1@example.org",
-            role = Role.DATA_COLLECTOR,
-            invitation_status = AclEntry.InvitationStatus.PENDING,
+            role = Role.ROLE_DATA_COLLECTOR,
+            invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_PENDING,
             invite_token = inviteToken,
           )
         )
@@ -101,7 +101,7 @@ class InviteNotificationTest {
       assertEquals("s-invite-1", first.surveyId)
       assertEquals("Canopy Monitoring", first.surveyTitle)
       assertEquals("field1@example.org", first.recipientEmail)
-      assertEquals(Role.DATA_COLLECTOR, first.role)
+      assertEquals(Role.ROLE_DATA_COLLECTOR, first.role)
       assertEquals("tok-initial", first.inviteToken)
       assertEquals("owner@example.org", first.inviterEmail)
       assertEquals("Survey Owner", first.inviterDisplayName)

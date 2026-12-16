@@ -244,9 +244,9 @@ class MobileFormRunnerUiTest {
       }
       view {
         components {
-          control { field_ref: "plot" type: CONTROL_INPUT label { text: "Plot location" } }
+          control { field_ref: "plot" type: CONTROL_TYPE_INPUT label { text: "Plot location" } }
         }
-        components { control { field_ref: "notes" type: CONTROL_INPUT label { text: "Notes" } } }
+        components { control { field_ref: "notes" type: CONTROL_TYPE_INPUT label { text: "Notes" } } }
       }
       """
         .trimIndent()

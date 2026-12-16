@@ -76,7 +76,7 @@ internal class ViewMaterializer(
           isEmpty = true,
           isRelevant = relevancyMap[canonicalPath] ?: true,
           isRequired = false,
-          isReadOnly = control.type == ControlType.CONTROL_TRIGGER,
+          isReadOnly = control.type == ControlType.CONTROL_TYPE_TRIGGER,
           isCalculated = false,
           validationStatus = ValidationStatus.Valid,
         )

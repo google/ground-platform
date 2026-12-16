@@ -147,7 +147,7 @@ class RecordFoldsTest {
     SurveyDef(
       survey_id = "s",
       title = "Saved",
-      state = SurveyState.PUBLISHED,
+      state = SurveyState.SURVEY_STATE_PUBLISHED,
       saved_revision_number = 2L,
     )
 
@@ -190,7 +190,7 @@ class RecordFoldsTest {
     val trash = surveyEdit(SurveyMutation(upsert = SurveyDef(trash_time = trashedAt)))
 
     val trashed = RecordFolds.survey(SurveyBase(saved = savedSurvey), "s", listOf(trash)).value!!
-    assertEquals(SurveyState.DELETED, trashed.saved?.state)
+    assertEquals(SurveyState.SURVEY_STATE_DELETED, trashed.saved?.state)
     assertEquals(trashedAt, trashed.saved?.trash_time)
 
     val restored =

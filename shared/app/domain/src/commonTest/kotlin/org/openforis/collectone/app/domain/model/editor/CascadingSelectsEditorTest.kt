@@ -279,7 +279,7 @@ class CascadingSelectsEditorTest {
       components {
         control {
           field_ref: "city"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label { text: "City" }
           itemset {
             instance_id: "cities"

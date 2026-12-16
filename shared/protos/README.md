@@ -95,7 +95,7 @@ package convention with a 1:1 subpackage mapping.
         Collect Earth Online institution) and its memberships
         (`OrganizationMember`, `OrganizationRole`, `MembershipStatus`).
         Surveys reference one via `SurveyDef.organization_id`; its Managers
-        inherit `SURVEY_ORGANIZER` access to every survey in it.
+        inherit `ROLE_SURVEY_ORGANIZER` access to every survey in it.
     -   `survey_service.proto`: `SurveyService` gRPC definition for survey
         discovery, offline definition retrieval, ACL queries, and idempotent
         batched survey mutations (`MutateSurvey`).
@@ -256,7 +256,7 @@ deletion and restoration are ordinary `upsert` and `delete` field mutations:
     trashed); setting `delete.trash_time` clears `trash_time` and restores it.
     Trashed surveys disappear from survey lists and stop syncing, and the server
     purges them 30 days after `trash_time`. Clients can't hard-delete surveys,
-    and `SurveyState.DELETED` is only a server tombstone marker on
+    and `SURVEY_STATE_DELETED` is only a server tombstone marker on
     `SurveyOverview`.
 -   **Organizations, libraries, entities, and submissions (`is_deleted`)**:
     Setting `upsert.is_deleted = true` soft-deletes the record into a tombstone

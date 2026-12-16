@@ -20,17 +20,17 @@ import org.openforis.collectone.proto.survey.SurveyState
 internal object SurveyLifecycleMapper {
   fun surveyStateToProto(state: SurveyLifecycleState): SurveyState =
     when (state) {
-      SurveyLifecycleState.DRAFT -> SurveyState.DRAFT
-      SurveyLifecycleState.PUBLISHED -> SurveyState.PUBLISHED
-      SurveyLifecycleState.CLOSED -> SurveyState.CLOSED
-      SurveyLifecycleState.ARCHIVED -> SurveyState.ARCHIVED
+      SurveyLifecycleState.DRAFT -> SurveyState.SURVEY_STATE_DRAFT
+      SurveyLifecycleState.PUBLISHED -> SurveyState.SURVEY_STATE_PUBLISHED
+      SurveyLifecycleState.CLOSED -> SurveyState.SURVEY_STATE_CLOSED
+      SurveyLifecycleState.ARCHIVED -> SurveyState.SURVEY_STATE_ARCHIVED
     }
 
   fun surveyStateFromProto(proto: SurveyState): SurveyLifecycleState =
     when (proto) {
-      SurveyState.DRAFT -> SurveyLifecycleState.DRAFT
-      SurveyState.CLOSED -> SurveyLifecycleState.CLOSED
-      SurveyState.ARCHIVED -> SurveyLifecycleState.ARCHIVED
+      SurveyState.SURVEY_STATE_DRAFT -> SurveyLifecycleState.DRAFT
+      SurveyState.SURVEY_STATE_CLOSED -> SurveyLifecycleState.CLOSED
+      SurveyState.SURVEY_STATE_ARCHIVED -> SurveyLifecycleState.ARCHIVED
       else -> SurveyLifecycleState.PUBLISHED
     }
 }

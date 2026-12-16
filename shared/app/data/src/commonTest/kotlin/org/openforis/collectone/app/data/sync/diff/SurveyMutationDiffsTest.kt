@@ -66,7 +66,7 @@ class SurveyMutationDiffsTest {
     val aclBefore =
       SurveyAcl(
         survey_id = "s1",
-        peer_data_visibility = PeerDataVisibility.ALL,
+        peer_data_visibility = PeerDataVisibility.PEER_DATA_VISIBILITY_ALL,
         collector_consent_required = true,
       )
     val aclAfter =

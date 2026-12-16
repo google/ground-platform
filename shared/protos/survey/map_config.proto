@@ -60,7 +60,7 @@ message LayerDef {
 
   // Data source backing this map layer.
   oneof source {
-    // ID of a GEOSPATIAL Entity Dataset (`EntityDatasetDef.id`).
+    // ID of an ENTITY_TYPE_GEOSPATIAL Entity Dataset (`EntityDatasetDef.id`).
     string entity_dataset_id = 5;
 
     // Specific geometry question field within a form (`FormDef`).

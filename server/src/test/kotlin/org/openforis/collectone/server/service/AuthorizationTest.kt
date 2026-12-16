@@ -176,8 +176,8 @@ open class AuthorizationTest {
                       listOf(
                         AclEntry(
                           email = "newinvitee@example.org",
-                          role = Role.DATA_COLLECTOR,
-                          invitation_status = AclEntry.InvitationStatus.PENDING,
+                          role = Role.ROLE_DATA_COLLECTOR,
+                          invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_PENDING,
                           invite_token = inviteToken,
                         )
                       )
@@ -205,7 +205,10 @@ open class AuthorizationTest {
         .orEmpty()
         .first { it.email == "newinvitee@example.org" }
     val acceptedEntry = storedEntry()
-    assertEquals(AclEntry.InvitationStatus.ACCEPTED, acceptedEntry.invitation_status)
+    assertEquals(
+      AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED,
+      acceptedEntry.invitation_status,
+    )
     assertEquals("", acceptedEntry.invite_token)
     assertEquals("uid-new-invitee", acceptedEntry.user_id)
 

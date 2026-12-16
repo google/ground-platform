@@ -122,7 +122,8 @@ open class AccessEpochTest {
                 acl_upsert =
                   acl.copy(
                     entries =
-                      acl.entries + AclEntry(email = "Ana@Example.org", role = Role.DATA_COLLECTOR)
+                      acl.entries +
+                        AclEntry(email = "Ana@Example.org", role = Role.ROLE_DATA_COLLECTOR)
                   )
               )
             ),

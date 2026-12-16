@@ -62,7 +62,7 @@ class DataCollectionMediaAttachmentTest {
         components {
           control {
             field_ref: "leaf_photo"
-            type: CONTROL_UPLOAD
+            type: CONTROL_TYPE_UPLOAD
             label { text: "Leaf" }
             media_type: "image/*"
           }

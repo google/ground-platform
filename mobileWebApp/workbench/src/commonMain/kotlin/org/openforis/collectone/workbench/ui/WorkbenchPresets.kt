@@ -57,7 +57,7 @@ val DEFAULT_WORKBENCH_FORM_DEF: FormDef =
               control =
                 ControlDef(
                   field_ref = "/data/notes",
-                  type = ControlType.CONTROL_INPUT,
+                  type = ControlType.CONTROL_TYPE_INPUT,
                   label = LabelDef(text = "Notes"),
                 )
             )

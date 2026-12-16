@@ -265,7 +265,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "intro_note"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "All Question Types (Read-Only Note)" }
           hint {
             text: "Every field in this form is optional and has no GPS accuracy or distance blocks — you can skip any or all fields."
@@ -275,7 +275,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "short_text"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Short Text (String Input)" }
           hint { text: "Single-line text input (`string`)." }
         }
@@ -283,7 +283,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "long_text"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Long Text (Multiline Textarea)" }
           hint { text: "Multi-line text input (`appearance=\"multiline\"`)." }
           appearance: "multiline"
@@ -292,7 +292,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "integer_count"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Whole Number (Integer Input)" }
           hint { text: "Integer numeric input (`int`)." }
         }
@@ -300,7 +300,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "decimal_measurement"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Decimal Number (Decimal Input)" }
           hint { text: "Floating-point numeric input (`decimal`)." }
         }
@@ -308,7 +308,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "boolean_toggle"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Yes / No Switch (Boolean Toggle)" }
           hint { text: "Boolean true/false toggle (`boolean`)." }
         }
@@ -316,7 +316,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "calendar_date"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Calendar Date (Date Picker)" }
           hint { text: "ISO-8601 date (`date`)." }
         }
@@ -324,7 +324,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "local_time"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Time of Day (Time Picker)" }
           hint { text: "Local time input (`time`)." }
         }
@@ -332,7 +332,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "date_and_time"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Date & Time (Timestamp Picker)" }
           hint { text: "Combined date and time input (`dateTime`)." }
         }
@@ -340,7 +340,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "single_select_radio"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label { text: "Single Choice (Radio List)" }
           hint { text: "Standard single-choice list (`select1`)." }
           choices { value: "forest" label { text: "Forest" } }
@@ -352,7 +352,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "single_select_dropdown"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label { text: "Single Choice Dropdown (Select1 Minimal)" }
           hint { text: "Dropdown backed by a secondary instance (`appearance=\"minimal\"`)." }
           appearance: "minimal"
@@ -362,7 +362,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "likert_rating"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label { text: "Likert Scale (Select1 Likert)" }
           hint { text: "5-point Likert rating scale (`appearance=\"likert\"`)." }
           appearance: "likert"
@@ -372,7 +372,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "multi_select_checkboxes"
-          type: CONTROL_SELECT_MULTIPLE
+          type: CONTROL_TYPE_SELECT_MULTIPLE
           label { text: "Multiple Choice (Checkboxes)" }
           hint { text: "Select any number of options (`select`)." }
           itemset { instance_id: "multi_options" value_ref: "name" label_ref: "label" }
@@ -381,7 +381,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "location_point"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Point Location (GeoPoint — Map Pan Allowed, No GPS Block)" }
           hint { text: "Tap the map or use GPS with no accuracy threshold (`geopoint`)." }
           appearance: "placement-map"
@@ -390,7 +390,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "trace_line"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Line / Path (GeoTrace — Draw or Walk, No GPS Block)" }
           hint { text: "Draw or walk a polyline with no accuracy threshold (`geotrace`)." }
           appearance: "walk-or-draw placement-map"
@@ -399,7 +399,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "area_polygon"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Area / Boundary (GeoShape — Draw or Walk, No GPS Block)" }
           hint { text: "Draw or walk a polygon with no accuracy threshold (`geoshape`)." }
           appearance: "walk-or-draw placement-map"
@@ -408,7 +408,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "photo_upload"
-          type: CONTROL_UPLOAD
+          type: CONTROL_TYPE_UPLOAD
           label { text: "Photo Capture / Upload (Image)" }
           hint { text: "Take or choose a photo (`mediatype=\"image/*\"`)." }
           media_type: "image/*"
@@ -417,7 +417,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "ack_trigger"
-          type: CONTROL_TRIGGER
+          type: CONTROL_TYPE_TRIGGER
           label { text: "Acknowledgement Button (Trigger Control)" }
           hint { text: "Optional tap-to-acknowledge control (`trigger`)." }
         }
@@ -425,7 +425,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "calculated_summary"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Calculated Summary (Read-Only Calculate)" }
           hint {
             text: "Automatically updates from Short Text and Whole Number (`calculate`)."
@@ -435,19 +435,19 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "taxon_genus"
-          type: CONTROL_SELECT_MULTIPLE
+          type: CONTROL_TYPE_SELECT_MULTIPLE
           label { text: "Genus" }
           hint { text: "Select one or more genera, or Other to type a custom name." }
           itemset { instance_id: "taxon_genus" value_ref: "name" label_ref: "label" }
         }
       }
       components {
-        control { field_ref: "taxon_genus_other" type: CONTROL_INPUT label { text: "Other Genus" } }
+        control { field_ref: "taxon_genus_other" type: CONTROL_TYPE_INPUT label { text: "Other Genus" } }
       }
       components {
         control {
           field_ref: "taxon_species"
-          type: CONTROL_SELECT_MULTIPLE
+          type: CONTROL_TYPE_SELECT_MULTIPLE
           label { text: "Species" }
           hint { text: "Filtered by the selected genus." }
           itemset {
@@ -596,7 +596,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "intro_note"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Validation Checks Showcase" }
           hint {
             text: "No field is required and no GPS accuracy rule is enforced. Leave fields blank to skip, or enter out-of-bounds values to trigger each validation check."
@@ -606,7 +606,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "site_code"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Site Code (Text Length: 3–12 chars)" }
           hint { text: "Try 'AB' (too short) vs 'SITE-01' (valid)." }
         }
@@ -614,7 +614,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "plot_tag"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Plot Tag (Regex: XX-0000)" }
           hint {
             text: "Must match 2–3 uppercase letters, a hyphen, and 3–4 digits (e.g., KE-1042)."
@@ -624,7 +624,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "contact_email"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Contact Email (Email Regex)" }
           hint { text: "Must look like collector@example.org." }
         }
@@ -632,7 +632,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "tree_count"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Tree Count (Integer Range: 1–500)" }
           hint { text: "Try `0` or `501` to trigger the constraint." }
         }
@@ -640,7 +640,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "soil_ph"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Soil pH (Decimal Range: 3.5–9.5)" }
           hint { text: "Try `2.0` or `11.5` to trigger the constraint." }
         }
@@ -648,7 +648,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "min_height_m"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Minimum Tree Height in m (Must be > 0)" }
           hint { text: "Cross-checked against Maximum Tree Height below." }
         }
@@ -656,7 +656,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "max_height_m"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Maximum Tree Height in m (Cross-Field: >= Min Height)" }
           hint {
             text: "Enter a value smaller than Minimum Tree Height to trigger the cross-field check."
@@ -666,7 +666,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "forest_share_pct"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Forest Cover Share % (0–100%)" }
           hint { text: "Combined with Cropland Share % below (total must be <= 100%)." }
         }
@@ -674,7 +674,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "cropland_share_pct"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Cropland Share % (Cross-Field Sum <= 100%)" }
           hint { text: "Try values where Forest % + Cropland % exceeds 100%." }
         }
@@ -682,7 +682,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "start_date"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Survey Start Date (Not in Future: <= today)" }
           hint { text: "Pick a future date to trigger the date bound check." }
         }
@@ -690,7 +690,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "end_date"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Survey End Date (Cross-Field: >= Start Date)" }
           hint {
             text: "Pick a date earlier than Start Date to trigger the cross-field date check."
@@ -700,7 +700,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "observed_threats"
-          type: CONTROL_SELECT_MULTIPLE
+          type: CONTROL_TYPE_SELECT_MULTIPLE
           label { text: "Observed Threats (Multi-Select Count: 2–3 selections)" }
           hint { text: "Select 1 or 4 options to trigger `count-selected(.)` validation." }
           choices { value: "logging" label { text: "Illegal Logging" } }
@@ -713,7 +713,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "disturbance_flags"
-          type: CONTROL_SELECT_MULTIPLE
+          type: CONTROL_TYPE_SELECT_MULTIPLE
           label { text: "Disturbance Flags (Mutually Exclusive 'None')" }
           hint { text: "Selecting 'None observed' together with another option fails validation." }
           choices { value: "none" label { text: "None observed" } }
@@ -725,7 +725,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "parcel_polygon"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Parcel Polygon (Area 100 m²–1,000 ha & No Self-Intersection)" }
           hint {
             text: "Map drawing allowed with no GPS accuracy check. Validates `not(intersects(.))` and `area(.)`."
@@ -736,7 +736,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "transect_line"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Transect Line (Minimum Length >= 10 m)" }
           hint {
             text: "Map drawing allowed with no GPS accuracy check. Validates `distance(.) >= 10`."
@@ -747,7 +747,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "has_permit"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label { text: "Does this site have a harvesting permit? (Conditional Reveal)" }
           hint { text: "Select 'Yes' to reveal the Permit Number field with pattern validation." }
           choices { value: "yes" label { text: "Yes" } }
@@ -757,7 +757,7 @@ object AllQuestionTypesShowcaseData {
       components {
         control {
           field_ref: "permit_number"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Permit Number (Conditional Regex: PRM-0000)" }
           hint {
             text: "Shown only when 'Yes' is selected above; must match PRM- followed by 4 digits (e.g., PRM-1234)."

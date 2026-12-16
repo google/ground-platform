@@ -102,53 +102,53 @@ embedded inside web previews and the mobile workbench.
 :                           :                        : read-only values with   :
 :                           :                        : `CALC` / `READ-ONLY`    :
 :                           :                        : badges                  :
-| `CONTROL_INPUT` +         | `StringInputWidget`    | Single-line and         |
+| `CONTROL_TYPE_INPUT` +         | `StringInputWidget`    | Single-line and         |
 : `DATA_TYPE_STRING`             :                        : `multiline` text entry  :
 :                           :                        : with a character count  :
 :                           :                        : against the limit and   :
 :                           :                        : quick clear             :
-| `CONTROL_INPUT` +         | `IntegerInputWidget`   | Numeric validation with |
+| `CONTROL_TYPE_INPUT` +         | `IntegerInputWidget`   | Numeric validation with |
 : `DATA_TYPE_INT32` /            :                        : `-1` / `+1` stepper     :
 : `DATA_TYPE_INT64`              :                        : buttons                 :
-| `CONTROL_INPUT` +         | `DecimalInputWidget`   | Floating-point          |
+| `CONTROL_TYPE_INPUT` +         | `DecimalInputWidget`   | Floating-point          |
 : `DATA_TYPE_DOUBLE`             :                        : validation with `-0.5`  :
 :                           :                        : / `+0.5` stepper        :
 :                           :                        : buttons                 :
-| `CONTROL_INPUT` +         | `BooleanInputWidget`   | Two-card toggle (`Yes`  |
+| `CONTROL_TYPE_INPUT` +         | `BooleanInputWidget`   | Two-card toggle (`Yes`  |
 : `DATA_TYPE_BOOLEAN`            :                        : / `No`)                 :
-| `CONTROL_INPUT` +         | `DateInputWidget`      | `YYYY-MM-DD` input with |
+| `CONTROL_TYPE_INPUT` +         | `DateInputWidget`      | `YYYY-MM-DD` input with |
 : `DATA_TYPE_DATE`               :                        : Material 3              :
 :                           :                        : `DatePickerDialog`      :
 :                           :                        : calendar widget         :
-| `CONTROL_INPUT` +         | `TimeInputWidget`      | Material 3 time picker  |
+| `CONTROL_TYPE_INPUT` +         | `TimeInputWidget`      | Material 3 time picker  |
 : `DATA_TYPE_TIME`               :                        : (hours and minutes)     :
 :                           :                        : with `Now` shortcut     :
-| `CONTROL_INPUT` +         | `TimestampInputWidget` | ISO/Epoch timestamp     |
+| `CONTROL_TYPE_INPUT` +         | `TimestampInputWidget` | ISO/Epoch timestamp     |
 : `DATA_TYPE_DATETIME`           :                        : display with `Capture   :
 :                           :                        : Timestamp` button       :
-| `CONTROL_INPUT` +         | `GeoPointInputWidget`  | Interactive map         |
+| `CONTROL_TYPE_INPUT` +         | `GeoPointInputWidget`  | Interactive map         |
 : `DATA_TYPE_GEOPOINT`           :                        : viewport, coordinates + :
 :                           :                        : accuracy display, and   :
 :                           :                        : `Capture location` /    :
 :                           :                        : `Drop pin` trigger with :
 :                           :                        : undo                    :
-| `CONTROL_INPUT` +         | `GeoVertexListWidget`  | Vertex list editor for  |
+| `CONTROL_TYPE_INPUT` +         | `GeoVertexListWidget`  | Vertex list editor for  |
 : `DATA_TYPE_GEOTRACE` /         :                        : polylines (`GEOTRACE`)  :
 : `DATA_TYPE_GEOSHAPE`           :                        : and closed polygons     :
 :                           :                        : (`GEOSHAPE`)            :
-| `CONTROL_SELECT_ONE`      | `SelectOneWidget`      | Single-choice radio     |
+| `CONTROL_TYPE_SELECT_ONE`      | `SelectOneWidget`      | Single-choice radio     |
 :                           :                        : cards, `likert`         :
 :                           :                        : vertical ordinal scale, :
 :                           :                        : and `quick`             :
 :                           :                        : auto-advance            :
-| `CONTROL_SELECT_MULTIPLE` | `SelectMultipleWidget` | Multi-choice checkbox   |
+| `CONTROL_TYPE_SELECT_MULTIPLE` | `SelectMultipleWidget` | Multi-choice checkbox   |
 :                           :                        : cards backed by         :
 :                           :                        : `TypedValueList`        :
-| `CONTROL_UPLOAD`          | `MediaCaptureWidget`   | Photo capture or upload |
+| `CONTROL_TYPE_UPLOAD`          | `MediaCaptureWidget`   | Photo capture or upload |
 :                           :                        : (`image/*`); an upload  :
 :                           :                        : of any other type is    :
 :                           :                        : shown as unsupported    :
-| `CONTROL_TRIGGER`         | `TriggerControlWidget` | Confirmation button     |
+| `CONTROL_TYPE_TRIGGER`         | `TriggerControlWidget` | Confirmation button     |
 :                           :                        : toggling `"OK"` value   :
 
 

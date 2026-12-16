@@ -36,16 +36,16 @@ import org.openforis.collectone.proto.survey.SharingPolicy as SharingPolicyProto
 internal object SurveyAclMapper {
   fun collaboratorRoleToProto(role: CollaboratorRole?): Role =
     when (role) {
-      CollaboratorRole.VIEWER -> Role.VIEWER
-      CollaboratorRole.DATA_COLLECTOR -> Role.DATA_COLLECTOR
-      CollaboratorRole.SURVEY_ORGANIZER -> Role.SURVEY_ORGANIZER
-      null -> Role.DATA_COLLECTOR
+      CollaboratorRole.VIEWER -> Role.ROLE_VIEWER
+      CollaboratorRole.DATA_COLLECTOR -> Role.ROLE_DATA_COLLECTOR
+      CollaboratorRole.SURVEY_ORGANIZER -> Role.ROLE_SURVEY_ORGANIZER
+      null -> Role.ROLE_DATA_COLLECTOR
     }
 
   fun collaboratorRoleFromProto(protoRole: Role?): CollaboratorRole =
     when (protoRole) {
-      Role.VIEWER -> CollaboratorRole.VIEWER
-      Role.SURVEY_ORGANIZER -> CollaboratorRole.SURVEY_ORGANIZER
+      Role.ROLE_VIEWER -> CollaboratorRole.VIEWER
+      Role.ROLE_SURVEY_ORGANIZER -> CollaboratorRole.SURVEY_ORGANIZER
       else -> CollaboratorRole.DATA_COLLECTOR
     }
 
@@ -54,7 +54,7 @@ internal object SurveyAclMapper {
    * `AccessControl.effectiveSharingRole`.
    */
   fun sharingRoleFromProto(protoRole: Role?): CollaboratorRole =
-    if (protoRole == Role.DATA_COLLECTOR) CollaboratorRole.DATA_COLLECTOR
+    if (protoRole == Role.ROLE_DATA_COLLECTOR) CollaboratorRole.DATA_COLLECTOR
     else CollaboratorRole.VIEWER
 
   fun collaboratorToProto(c: Collaborator): AclEntry =
@@ -64,8 +64,8 @@ internal object SurveyAclMapper {
       role = collaboratorRoleToProto(c.role),
       invitation_status =
         when (c.status) {
-          InvitationStatus.PENDING -> AclEntry.InvitationStatus.PENDING
-          InvitationStatus.ACCEPTED -> AclEntry.InvitationStatus.ACCEPTED
+          InvitationStatus.PENDING -> AclEntry.InvitationStatus.INVITATION_STATUS_PENDING
+          InvitationStatus.ACCEPTED -> AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED
         },
       invite_token = c.inviteToken.orEmpty(),
       profile = c.profile?.let(::cachedProfileToProto),
@@ -77,7 +77,7 @@ internal object SurveyAclMapper {
       role = collaboratorRoleFromProto(proto.role),
       status =
         when (proto.invitation_status) {
-          AclEntry.InvitationStatus.ACCEPTED -> InvitationStatus.ACCEPTED
+          AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED -> InvitationStatus.ACCEPTED
           else -> InvitationStatus.PENDING
         },
       inviteToken = proto.invite_token.takeIf { it.isNotBlank() },
@@ -101,27 +101,27 @@ internal object SurveyAclMapper {
 
   fun sharingPolicyToProto(policy: SharingPolicy): SharingPolicyProto =
     when (policy) {
-      SharingPolicy.RESTRICTED -> SharingPolicyProto.RESTRICTED
-      SharingPolicy.ANYONE_WITH_LINK -> SharingPolicyProto.ANYONE_WITH_LINK
-      SharingPolicy.PUBLIC -> SharingPolicyProto.PUBLIC
+      SharingPolicy.RESTRICTED -> SharingPolicyProto.SHARING_POLICY_RESTRICTED
+      SharingPolicy.ANYONE_WITH_LINK -> SharingPolicyProto.SHARING_POLICY_ANYONE_WITH_LINK
+      SharingPolicy.PUBLIC -> SharingPolicyProto.SHARING_POLICY_PUBLIC
     }
 
   fun sharingPolicyFromProto(proto: SharingPolicyProto): SharingPolicy =
     when (proto) {
-      SharingPolicyProto.ANYONE_WITH_LINK -> SharingPolicy.ANYONE_WITH_LINK
-      SharingPolicyProto.PUBLIC -> SharingPolicy.PUBLIC
+      SharingPolicyProto.SHARING_POLICY_ANYONE_WITH_LINK -> SharingPolicy.ANYONE_WITH_LINK
+      SharingPolicyProto.SHARING_POLICY_PUBLIC -> SharingPolicy.PUBLIC
       else -> SharingPolicy.RESTRICTED
     }
 
   fun peerDataVisibilityToProto(v: PeerDataVisibility): PeerDataVisibilityProto =
     when (v) {
-      PeerDataVisibility.ALL -> PeerDataVisibilityProto.ALL
-      PeerDataVisibility.OWN_ONLY -> PeerDataVisibilityProto.OWN_ONLY
+      PeerDataVisibility.ALL -> PeerDataVisibilityProto.PEER_DATA_VISIBILITY_ALL
+      PeerDataVisibility.OWN_ONLY -> PeerDataVisibilityProto.PEER_DATA_VISIBILITY_OWN_ONLY
     }
 
   fun peerDataVisibilityFromProto(proto: PeerDataVisibilityProto): PeerDataVisibility =
     when (proto) {
-      PeerDataVisibilityProto.OWN_ONLY -> PeerDataVisibility.OWN_ONLY
+      PeerDataVisibilityProto.PEER_DATA_VISIBILITY_OWN_ONLY -> PeerDataVisibility.OWN_ONLY
       else -> PeerDataVisibility.ALL
     }
 }

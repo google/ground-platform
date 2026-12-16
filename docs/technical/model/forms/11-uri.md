@@ -52,7 +52,7 @@ the form runtime rather than static files on disk:
 
 | URI Format | Description |
 | ---------- | ----------- |
-| `jr://instance/last-saved` | Resolves to the most recently finalized or saved record instance for this form. Commonly referenced in initial calculations or `EVENT_INSTANCE_FIRST_LOAD` actions to auto-fill repetitive fields across consecutive form entries. |
+| `jr://instance/last-saved` | Resolves to the most recently finalized or saved record instance for this form. Commonly referenced in initial calculations or `EVENT_TYPE_INSTANCE_FIRST_LOAD` actions to auto-fill repetitive fields across consecutive form entries. |
 
 *(Implementation note: `FormEngine` supports evaluating
 `instance('last-saved')/data/...` when the caller supplies a `"last-saved"`

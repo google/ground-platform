@@ -155,7 +155,7 @@ model {
   bindings {
     field_path: "meta/instanceID"
     type: DATA_TYPE_STRING
-    preload: PRELOAD_UID
+    preload: PRELOAD_TYPE_UID
   }
   bindings {
     field_path: "meta/instanceName"
@@ -169,7 +169,7 @@ view {
   components {
     control {
       field_ref: "given_name"
-      type: CONTROL_INPUT
+      type: CONTROL_TYPE_INPUT
       label {
         text: "Enter given name:"
       }
@@ -178,7 +178,7 @@ view {
   components {
     control {
       field_ref: "family_name"
-      type: CONTROL_INPUT
+      type: CONTROL_TYPE_INPUT
       label {
         text: "Enter family name:"
       }
@@ -187,7 +187,7 @@ view {
   components {
     control {
       field_ref: "years_active"
-      type: CONTROL_INPUT
+      type: CONTROL_TYPE_INPUT
       label {
         text: "Years active:"
       }

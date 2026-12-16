@@ -275,7 +275,7 @@ class ChoiceOptionColorStyleTest {
                 control =
                   ControlDef(
                     field_ref = "/data/canopy_status",
-                    type = ControlType.CONTROL_SELECT_ONE,
+                    type = ControlType.CONTROL_TYPE_SELECT_ONE,
                     label = LabelDef(text = "Canopy status"),
                     choices =
                       listOf(
@@ -328,7 +328,7 @@ class ChoiceOptionColorStyleTest {
                 control =
                   ControlDef(
                     field_ref = "/data/land_use",
-                    type = ControlType.CONTROL_SELECT_ONE,
+                    type = ControlType.CONTROL_TYPE_SELECT_ONE,
                     label = LabelDef(text = "Land use class"),
                     choices =
                       listOf(
@@ -353,7 +353,7 @@ class ChoiceOptionColorStyleTest {
                 control =
                   ControlDef(
                     field_ref = "/data/notes",
-                    type = ControlType.CONTROL_INPUT,
+                    type = ControlType.CONTROL_TYPE_INPUT,
                     label = LabelDef(text = "Field notes"),
                   )
               ),

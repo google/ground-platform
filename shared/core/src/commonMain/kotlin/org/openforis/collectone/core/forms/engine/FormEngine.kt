@@ -71,8 +71,8 @@ public object FormEngine {
 
   /**
    * Initializes a new or reopened form session, executing schema defaults, preload calculations,
-   * `EVENT_INSTANCE_FIRST_LOAD` (when [isFirstLoad] is true), and `EVENT_INSTANCE_LOAD` actions
-   * before evaluating the full [FormState].
+   * `EVENT_TYPE_INSTANCE_FIRST_LOAD` (when [isFirstLoad] is true), and `EVENT_TYPE_INSTANCE_LOAD`
+   * actions before evaluating the full [FormState].
    */
   public fun initialize(
     formDef: FormDef,
@@ -113,10 +113,10 @@ public object FormEngine {
     rawNode = preloaded.first
     metadata = preloaded.second
 
-    // 2. Dispatch EVENT_INSTANCE_FIRST_LOAD and EVENT_INSTANCE_LOAD actions
+    // 2. Dispatch EVENT_TYPE_INSTANCE_FIRST_LOAD and EVENT_TYPE_INSTANCE_LOAD actions
     val startupEvents = buildList {
-      if (isFirstLoad) add(EventType.EVENT_INSTANCE_FIRST_LOAD)
-      add(EventType.EVENT_INSTANCE_LOAD)
+      if (isFirstLoad) add(EventType.EVENT_TYPE_INSTANCE_FIRST_LOAD)
+      add(EventType.EVENT_TYPE_INSTANCE_LOAD)
     }
     val modelActions =
       compiled.startupActions.filter { action -> action.events.any { it in startupEvents } }
@@ -166,8 +166,8 @@ public object FormEngine {
   }
 
   /**
-   * Updates the value of the field at [canonicalPath], triggers any bound `EVENT_VALUE_CHANGED`
-   * actions, and recalculates the resulting [FormState].
+   * Updates the value of the field at [canonicalPath], triggers any bound
+   * `EVENT_TYPE_VALUE_CHANGED` actions, and recalculates the resulting [FormState].
    */
   public fun updateFieldValue(
     state: FormState,
@@ -177,8 +177,8 @@ public object FormEngine {
   ): FormState = updateFieldValue(state, canonicalPath.value, newValue, environment)
 
   /**
-   * Updates the value of the field at [canonicalPath], triggers any bound `EVENT_VALUE_CHANGED`
-   * actions, and recalculates the resulting [FormState].
+   * Updates the value of the field at [canonicalPath], triggers any bound
+   * `EVENT_TYPE_VALUE_CHANGED` actions, and recalculates the resulting [FormState].
    */
   public fun updateFieldValue(
     state: FormState,
@@ -220,7 +220,7 @@ public object FormEngine {
 
     val pass = EvaluationPass(compiled, environment)
 
-    // Trigger EVENT_VALUE_CHANGED actions bound to this control/field
+    // Trigger EVENT_TYPE_VALUE_CHANGED actions bound to this control/field
     val watchedActions = compiled.valueChangedActionsBySourcePath[relPath] ?: emptyList()
     if (watchedActions.isNotEmpty()) {
       val parentContextPath =

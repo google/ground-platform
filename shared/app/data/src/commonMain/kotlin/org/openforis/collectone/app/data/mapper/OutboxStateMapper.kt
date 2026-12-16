@@ -59,10 +59,10 @@ object OutboxStateMapper {
   /** Maps a single [OutboxState] to its persisted proto [PendingMutationRecord.State]. */
   fun toRecordState(state: OutboxState): PendingMutationRecord.State =
     when (state) {
-      OutboxState.QUEUED -> PendingMutationRecord.State.QUEUED
-      OutboxState.IN_FLIGHT -> PendingMutationRecord.State.IN_FLIGHT
-      OutboxState.RETRYING -> PendingMutationRecord.State.RETRYING
-      OutboxState.REJECTED -> PendingMutationRecord.State.REJECTED
+      OutboxState.QUEUED -> PendingMutationRecord.State.STATE_QUEUED
+      OutboxState.IN_FLIGHT -> PendingMutationRecord.State.STATE_IN_FLIGHT
+      OutboxState.RETRYING -> PendingMutationRecord.State.STATE_RETRYING
+      OutboxState.REJECTED -> PendingMutationRecord.State.STATE_REJECTED
     }
 
   /**
@@ -71,10 +71,10 @@ object OutboxStateMapper {
    */
   fun fromRecordState(state: PendingMutationRecord.State): OutboxState =
     when (state) {
-      PendingMutationRecord.State.IN_FLIGHT -> OutboxState.IN_FLIGHT
-      PendingMutationRecord.State.RETRYING -> OutboxState.RETRYING
-      PendingMutationRecord.State.REJECTED -> OutboxState.REJECTED
-      PendingMutationRecord.State.QUEUED,
+      PendingMutationRecord.State.STATE_IN_FLIGHT -> OutboxState.IN_FLIGHT
+      PendingMutationRecord.State.STATE_RETRYING -> OutboxState.RETRYING
+      PendingMutationRecord.State.STATE_REJECTED -> OutboxState.REJECTED
+      PendingMutationRecord.State.STATE_QUEUED,
       PendingMutationRecord.State.STATE_UNSPECIFIED -> OutboxState.QUEUED
     }
 

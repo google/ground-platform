@@ -95,7 +95,7 @@ target_type: "SUBMISSION"
 target_id: "uuid:5b9cf8d1-106f-4004-844f-c072d76762ed"
 timestamp { seconds: 1789352000 }
 actor_id: "uid_987654321"
-actor_role: SURVEY_ORGANIZER
+actor_role: ROLE_SURVEY_ORGANIZER
 action: UPDATE
 field_deltas {
   key: "shade_tree_count"

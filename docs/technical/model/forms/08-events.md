@@ -26,17 +26,17 @@ The following event types are defined in `openforis.collectone.v1.forms.EventTyp
 
 | Event Enum | String Identifier | Description |
 | ---------- | ----------------- | ----------- |
-| `EVENT_INSTANCE_FIRST_LOAD` | `odk-instance-first-load` | Emitted once when a blank record instance is first initialized. |
-| `EVENT_INSTANCE_LOAD` | `odk-instance-load` | Emitted whenever a record instance is opened or resumed from storage. |
-| `EVENT_VALUE_CHANGED` | `xforms-value-changed` | Emitted whenever the answer of the bound field is modified. |
+| `EVENT_TYPE_INSTANCE_FIRST_LOAD` | `odk-instance-first-load` | Emitted once when a blank record instance is first initialized. |
+| `EVENT_TYPE_INSTANCE_LOAD` | `odk-instance-load` | Emitted whenever a record instance is opened or resumed from storage. |
+| `EVENT_TYPE_VALUE_CHANGED` | `xforms-value-changed` | Emitted whenever the answer of the bound field is modified. |
 | `EVENT_REPEAT_INSERT` | `odk-new-repeat` | Emitted whenever a new repeat iteration is appended to a repeated group. |
 
 ```protobuf
 enum EventType {
   EVENT_TYPE_UNSPECIFIED = 0;
-  EVENT_INSTANCE_FIRST_LOAD = 1;
-  EVENT_INSTANCE_LOAD = 2;
-  EVENT_VALUE_CHANGED = 3;
+  EVENT_TYPE_INSTANCE_FIRST_LOAD = 1;
+  EVENT_TYPE_INSTANCE_LOAD = 2;
+  EVENT_TYPE_VALUE_CHANGED = 3;
   EVENT_REPEAT_INSERT = 4;
 }
 ```
@@ -55,11 +55,11 @@ enum ActionType {
 
   // Evaluates an expression or literal value and assigns it to the target
   // field.
-  ACTION_SET_VALUE = 1;
+  ACTION_TYPE_SET_VALUE = 1;
 
   // Requests an asynchronous GPS location fix from the client hardware sensor
   // and stores the resulting GeoPoint in the target field.
-  ACTION_SET_GEOPOINT = 2;
+  ACTION_TYPE_SET_GEOPOINT = 2;
 }
 
 // Declarative rule executing an action in response to a form lifecycle event.
@@ -93,10 +93,10 @@ message ActionDef {
 
 Actions are attached to three containers depending on their triggering event:
 
-*   **`ModelDef.actions`**: Startup events (`EVENT_INSTANCE_FIRST_LOAD`,
-    `EVENT_INSTANCE_LOAD`) and form-level `EVENT_REPEAT_INSERT` actions.
-*   **`ControlDef.actions`**: Field-level edit events (`EVENT_VALUE_CHANGED`).
-    The runtime collects `EVENT_VALUE_CHANGED` actions exclusively from
+*   **`ModelDef.actions`**: Startup events (`EVENT_TYPE_INSTANCE_FIRST_LOAD`,
+    `EVENT_TYPE_INSTANCE_LOAD`) and form-level `EVENT_REPEAT_INSERT` actions.
+*   **`ControlDef.actions`**: Field-level edit events (`EVENT_TYPE_VALUE_CHANGED`).
+    The runtime collects `EVENT_TYPE_VALUE_CHANGED` actions exclusively from
     `ControlDef.actions`.
 *   **`RepeatDef.actions`**: Repeat insertion events (`EVENT_REPEAT_INSERT`)
     scoped to a specific repeat block.
@@ -132,7 +132,7 @@ view {
   components {
     control {
       field_ref: "my_age"
-      type: CONTROL_INPUT
+      type: CONTROL_TYPE_INPUT
       label { text: "Your age" }
     }
   }
@@ -141,19 +141,19 @@ view {
       field_ref: "person"
       actions {
         events: [EVENT_REPEAT_INSERT]
-        type: ACTION_SET_VALUE
+        type: ACTION_TYPE_SET_VALUE
         target_field: "person/age"
         value_expression: "/data/my_age + 2"
       }
       actions {
         events: [EVENT_REPEAT_INSERT]
-        type: ACTION_SET_GEOPOINT
+        type: ACTION_TYPE_SET_GEOPOINT
         target_field: "person/location"
       }
       components {
         control {
           field_ref: "person/age"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Person's age" }
         }
       }
@@ -170,14 +170,14 @@ form is opened:
 ```textproto
 model {
   actions {
-    events: [EVENT_INSTANCE_FIRST_LOAD]
-    type: ACTION_SET_VALUE
+    events: [EVENT_TYPE_INSTANCE_FIRST_LOAD]
+    type: ACTION_TYPE_SET_VALUE
     target_field: "start_time"
     value_expression: "now()"
   }
   actions {
-    events: [EVENT_INSTANCE_FIRST_LOAD]
-    type: ACTION_SET_GEOPOINT
+    events: [EVENT_TYPE_INSTANCE_FIRST_LOAD]
+    type: ACTION_TYPE_SET_GEOPOINT
     target_field: "initial_location"
   }
 }
@@ -192,17 +192,17 @@ view {
   components {
     control {
       field_ref: "my_text"
-      type: CONTROL_INPUT
+      type: CONTROL_TYPE_INPUT
       label { text: "Enter note" }
       actions {
-        events: [EVENT_VALUE_CHANGED]
-        type: ACTION_SET_VALUE
+        events: [EVENT_TYPE_VALUE_CHANGED]
+        type: ACTION_TYPE_SET_VALUE
         target_field: "my_text_changed"
         literal_value { string_value: "Value changed!" }
       }
       actions {
-        events: [EVENT_VALUE_CHANGED]
-        type: ACTION_SET_GEOPOINT
+        events: [EVENT_TYPE_VALUE_CHANGED]
+        type: ACTION_TYPE_SET_GEOPOINT
         target_field: "my_current_location"
       }
     }

@@ -69,22 +69,22 @@ class FormRunnerViewModelTest {
     }
     view {
       components {
-        control { field_ref: "species" type: CONTROL_INPUT label { text: "Tree Species" } }
+        control { field_ref: "species" type: CONTROL_TYPE_INPUT label { text: "Tree Species" } }
       }
       components {
-        control { field_ref: "height_m" type: CONTROL_INPUT label { text: "Height (meters)" } }
+        control { field_ref: "height_m" type: CONTROL_TYPE_INPUT label { text: "Height (meters)" } }
       }
       components {
         control {
           field_ref: "giant_notes"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Giant Baobab Notes" }
         }
       }
       components {
         control {
           field_ref: "branch_length_m"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Branch Length (m)" }
         }
       }
@@ -217,7 +217,7 @@ class FormRunnerViewModelTest {
         components {
           control {
             field_ref: "plot_location"
-            type: CONTROL_INPUT
+            type: CONTROL_TYPE_INPUT
             label { text: "Capture Plot Location" }
             appearance: "placement-map"
           }
@@ -225,7 +225,7 @@ class FormRunnerViewModelTest {
         components {
           control {
             field_ref: "optional_notes"
-            type: CONTROL_INPUT
+            type: CONTROL_TYPE_INPUT
             label { text: "Optional Notes" }
           }
         }
@@ -398,7 +398,7 @@ class FormRunnerViewModelTest {
         components {
           control {
             field_ref: "trail_path"
-            type: CONTROL_INPUT
+            type: CONTROL_TYPE_INPUT
             label { text: "Trail Path" }
             appearance: "placement-map"
           }
@@ -406,12 +406,12 @@ class FormRunnerViewModelTest {
         components {
           control {
             field_ref: "field_boundary"
-            type: CONTROL_INPUT
+            type: CONTROL_TYPE_INPUT
             label { text: "Field Boundary" }
             appearance: "walk-or-draw"
           }
         }
-        components { control { field_ref: "notes" type: CONTROL_INPUT label { text: "Notes" } } }
+        components { control { field_ref: "notes" type: CONTROL_TYPE_INPUT label { text: "Notes" } } }
       }
       """
         .trimIndent()
@@ -566,7 +566,7 @@ class FormRunnerViewModelTest {
         components {
           control {
             field_ref: "country"
-            type: CONTROL_SELECT_ONE
+            type: CONTROL_TYPE_SELECT_ONE
             label { text: "Country" }
             choices { value: "kenya" label { text: "Kenya" } }
             choices { value: "uganda" label { text: "Uganda" } }
@@ -575,7 +575,7 @@ class FormRunnerViewModelTest {
         components {
           control {
             field_ref: "region"
-            type: CONTROL_SELECT_ONE
+            type: CONTROL_TYPE_SELECT_ONE
             label { text: "Region" }
             choices { value: "nairobi" label { text: "Nairobi" } }
             choices { value: "mombasa" label { text: "Mombasa" } }

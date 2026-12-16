@@ -107,16 +107,17 @@ class FormEngineReadonlyTest {
           components =
             listOf(
               ViewComponent(
-                control = ControlDef(field_ref = "lock_mode", type = ControlType.CONTROL_INPUT)
+                control = ControlDef(field_ref = "lock_mode", type = ControlType.CONTROL_TYPE_INPUT)
               ),
               ViewComponent(
-                control = ControlDef(field_ref = "dynamic_field", type = ControlType.CONTROL_INPUT)
+                control =
+                  ControlDef(field_ref = "dynamic_field", type = ControlType.CONTROL_TYPE_INPUT)
               ),
               ViewComponent(
                 control =
                   ControlDef(
                     field_ref = "locked_group/child_input",
-                    type = ControlType.CONTROL_INPUT,
+                    type = ControlType.CONTROL_TYPE_INPUT,
                   )
               ),
             )

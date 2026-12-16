@@ -82,7 +82,7 @@ class WebHintUiTest {
         components {
           control {
             field_ref: "boundary_note"
-            type: CONTROL_INPUT
+            type: CONTROL_TYPE_INPUT
             label { text: "Boundary" }
             hint { text: "$HINT" }
           }

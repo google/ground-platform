@@ -183,7 +183,7 @@ object RecordFolds {
         state.copy(
           saved =
             state.saved?.copy(
-              state = SurveyState.DELETED,
+              state = SurveyState.SURVEY_STATE_DELETED,
               trash_time = mutation.clientTimestamp ?: upSurvey.trash_time,
             ),
           workingCopy = null,

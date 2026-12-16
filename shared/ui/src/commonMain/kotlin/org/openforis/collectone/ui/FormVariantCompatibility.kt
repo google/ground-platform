@@ -123,7 +123,7 @@ fun incompatibleQuestionTypeForVariant(
     dataType == DataType.DATA_TYPE_GEOPOINT -> IncompatibleQuestionType.LOCATION
     dataType == DataType.DATA_TYPE_GEOTRACE -> IncompatibleQuestionType.LINE
     dataType == DataType.DATA_TYPE_GEOSHAPE -> IncompatibleQuestionType.POLYGON
-    controlDef.type == ControlType.CONTROL_UPLOAD || dataType == DataType.DATA_TYPE_BINARY ->
+    controlDef.type == ControlType.CONTROL_TYPE_UPLOAD || dataType == DataType.DATA_TYPE_BINARY ->
       IncompatibleQuestionType.PHOTO
     else -> null
   }

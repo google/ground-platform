@@ -81,7 +81,7 @@ class LegacyControlTypeFormTest {
 
   @Test
   fun supportedControls_areNotLegacy() {
-    for (type in ControlType.entries.filter { it != ControlType.CONTROL_UPLOAD }) {
+    for (type in ControlType.entries.filter { it != ControlType.CONTROL_TYPE_UPLOAD }) {
       assertNull(ControlDef(field_ref = "q", type = type).legacyControlType(), type.name)
     }
   }
@@ -139,7 +139,7 @@ class LegacyControlTypeFormTest {
   private fun text(value: String) = FieldValue(scalar_value = TypedValue(string_value = value))
 
   private fun upload(mediaType: String) =
-    ControlDef(field_ref = "report", type = ControlType.CONTROL_UPLOAD, media_type = mediaType)
+    ControlDef(field_ref = "report", type = ControlType.CONTROL_TYPE_UPLOAD, media_type = mediaType)
 
   /**
    * A control as it decodes when it was saved with a `type` (tag 2) the schema no longer has: the
@@ -197,7 +197,7 @@ class LegacyControlTypeFormTest {
           components =
             listOf(
               ViewComponent(
-                control = ControlDef(field_ref = "name", type = ControlType.CONTROL_INPUT)
+                control = ControlDef(field_ref = "name", type = ControlType.CONTROL_TYPE_INPUT)
               ),
               ViewComponent(control = stored("cover", CONTROL_RANGE_VALUE)),
               ViewComponent(control = stored("priorities", CONTROL_RANK_VALUE)),

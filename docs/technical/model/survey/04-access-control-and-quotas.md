@@ -30,9 +30,9 @@ rather than email addresses. Each collaborator is assigned a `Role`:
 
 | Role | Permissions |
 | :--- | :--- |
-| `VIEWER` | Read-only access enabling map navigation, entity inspection, and submission viewing while hiding/disabling collection and editing actions. |
-| `DATA_COLLECTOR` | Field data collector or desk photo-interpreter authorized to collect submissions and register ad-hoc geospatial entities. |
-| `SURVEY_ORGANIZER` | Project supervisor/manager authorized to edit forms, manage ACLs, publish schemas, review conflicts, and export data. |
+| `ROLE_VIEWER` | Read-only access enabling map navigation, entity inspection, and submission viewing while hiding/disabling collection and editing actions. |
+| `ROLE_DATA_COLLECTOR` | Field data collector or desk photo-interpreter authorized to collect submissions and register ad-hoc geospatial entities. |
+| `ROLE_SURVEY_ORGANIZER` | Project supervisor/manager authorized to edit forms, manage ACLs, publish schemas, review conflicts, and export data. |
 
 ```protobuf
 message CachedProfile {
@@ -48,8 +48,8 @@ message AclEntry {
   Role role = 2;
   enum InvitationStatus {
     INVITATION_STATUS_UNSPECIFIED = 0;
-    PENDING = 1;
-    ACCEPTED = 2;
+    INVITATION_STATUS_PENDING = 1;
+    INVITATION_STATUS_ACCEPTED = 2;
   }
   InvitationStatus invitation_status = 3;
   string email = 4;
@@ -81,8 +81,8 @@ In addition to explicit `entries`, `SurveyAcl` holds the survey's `owner_id` and
 `collector_consent_text`, `care_sovereignty_applied`), QA/QC contributor quarantine
 (`quarantined_user_ids`), and sync metadata (`commit_timestamp`, `record_version`).
 `default_role` governs what signed-in users granted access through `ORGANIZATION`,
-`ANYONE_WITH_LINK`, or `PUBLIC` sharing can do (`VIEWER` or `DATA_COLLECTOR`;
-`ROLE_UNSPECIFIED` defaults to `VIEWER`, and `SURVEY_ORGANIZER` is never allowed).
+`SHARING_POLICY_ANYONE_WITH_LINK`, or `SHARING_POLICY_PUBLIC` sharing can do (`ROLE_VIEWER` or `ROLE_DATA_COLLECTOR`;
+`ROLE_UNSPECIFIED` defaults to `ROLE_VIEWER`, and `ROLE_SURVEY_ORGANIZER` is never allowed).
 
 ## Example: `SurveyAcl`
 
@@ -90,18 +90,18 @@ In addition to explicit `entries`, `SurveyAcl` holds the survey's `owner_id` and
 survey_id: "550e8400-e29b-41d4-a716-446655440000"
 entries {
   user_id: "uid_987654321"
-  role: SURVEY_ORGANIZER
-  invitation_status: ACCEPTED
+  role: ROLE_SURVEY_ORGANIZER
+  invitation_status: INVITATION_STATUS_ACCEPTED
 }
 entries {
   user_id: "uid_112233445"
-  role: DATA_COLLECTOR
-  invitation_status: ACCEPTED
+  role: ROLE_DATA_COLLECTOR
+  invitation_status: INVITATION_STATUS_ACCEPTED
 }
 entries {
   user_id: "uid_556677889"
-  role: VIEWER
-  invitation_status: PENDING
+  role: ROLE_VIEWER
+  invitation_status: INVITATION_STATUS_PENDING
 }
 ```
 
@@ -111,12 +111,12 @@ Beyond the explicit ACL, `SurveyAcl.sharing_policy`, `SurveyAcl.default_role`, a
 `SurveyAcl.peer_data_visibility` govern who can open a survey, what role general access
 grants, and what data participants can see:
 
-| Policy | Who can open the survey (with `default_role`: `VIEWER` by default, or `DATA_COLLECTOR`) |
+| Policy | Who can open the survey (with `default_role`: `ROLE_VIEWER` by default, or `ROLE_DATA_COLLECTOR`) |
 | :--- | :--- |
-| `RESTRICTED` | Only the owner and accepted ACL entries (`default_role` does not apply). |
+| `SHARING_POLICY_RESTRICTED` | Only the owner and accepted ACL entries (`default_role` does not apply). |
 | `ORGANIZATION` | Additionally every active member of the survey's organization. Invalid when `organization_id` is empty. |
-| `ANYONE_WITH_LINK` | Any signed-in user with a link or QR code (unlisted). |
-| `PUBLIC` | Any signed-in user; the survey is listed in the public directory. |
+| `SHARING_POLICY_ANYONE_WITH_LINK` | Any signed-in user with a link or QR code (unlisted). |
+| `SHARING_POLICY_PUBLIC` | Any signed-in user; the survey is listed in the public directory. |
 
 To avoid conflating open participation with public data visibility, the Survey
 editor's **General access** card presents two Google Groups-style stepped
@@ -143,40 +143,40 @@ plus a **Who can find this survey** dropdown when the survey is open to **Anyone
         "Contributor identity privacy across all tiers" in
         [terminology.md](../../../product/terminology.md#anyone-access-who-can-view-data-vs-who-can-collect-data)
         for every field it covers.
-    *   **Contributors & organizers** (`PeerDataVisibility.OWN_ONLY`): Data
+    *   **Contributors & organizers** (`PEER_DATA_VISIBILITY_OWN_ONLY`): Data
         collectors only see their own submissions. Survey organizers can view
         all submissions and contributor identities.
-    *   **Invited people** (`PeerDataVisibility.ALL` + `RESTRICTED`): People
+    *   **Invited people** (`PEER_DATA_VISIBILITY_ALL` + `SHARING_POLICY_RESTRICTED`): People
         added to the ACL can view all map features, answers, and photos. Only
         survey organizers can view contributor identities.
-    *   **Anyone in your organization** (`PeerDataVisibility.ALL` +
+    *   **Anyone in your organization** (`PEER_DATA_VISIBILITY_ALL` +
         `ORGANIZATION`): Active members of the survey's organization can view
         all map features, answers, and photos. Only survey organizers can view
         contributor identities. The hint below the slider names the specific
         organization.
-    *   **Anyone** (`PeerDataVisibility.ALL` + `PUBLIC` or `ANYONE_WITH_LINK`):
+    *   **Anyone** (`PEER_DATA_VISIBILITY_ALL` + `SHARING_POLICY_PUBLIC` or `SHARING_POLICY_ANYONE_WITH_LINK`):
         Anyone can view all map features, answers, and photos. Only survey
         organizers can view contributor identities. Participants must accept a
         just-in-time informed consent notice before collecting data, and forms
         display a persistent public-data reminder banner.
 *   **Who can collect data**:
-    *   **Invited people** (`RESTRICTED`): Only people added to the ACL (and
+    *   **Invited people** (`SHARING_POLICY_RESTRICTED`): Only people added to the ACL (and
         survey organizers) can open the survey and collect data.
     *   **Anyone in your organization** (`ORGANIZATION`): Members of the
         survey's organization can open the survey with `default_role`
-        (`DATA_COLLECTOR` by default, or `VIEWER`); managers of the
+        (`ROLE_DATA_COLLECTOR` by default, or `ROLE_VIEWER`); managers of the
         organization can also edit the survey.
-    *   **Anyone** (`PUBLIC` by default, or `ANYONE_WITH_LINK` when unlisted):
+    *   **Anyone** (`SHARING_POLICY_PUBLIC` by default, or `SHARING_POLICY_ANYONE_WITH_LINK` when unlisted):
         Anyone signed in can open the survey with `default_role`
-        (`DATA_COLLECTOR` by default, or `VIEWER`). Expanding **Who can collect
+        (`ROLE_DATA_COLLECTOR` by default, or `ROLE_VIEWER`). Expanding **Who can collect
         data** to **Anyone** defaults **Who can view data** to **Contributors &
         organizers** (*Private submissions*) so organizers must explicitly slide
         **Who can view data** to **Anyone** to make collected data public.
 *   **Who can find this survey** (dropdown shown when open to **Anyone**):
-    *   **Public (listed in the survey directory)** (`PUBLIC`): The survey is
+    *   **Public (listed in the survey directory)** (`SHARING_POLICY_PUBLIC`): The survey is
         listed in the survey directory so anyone can find and open it, or use
         the direct link and QR code.
-    *   **Unlisted (only people with a link or QR code)** (`ANYONE_WITH_LINK`):
+    *   **Unlisted (only people with a link or QR code)** (`SHARING_POLICY_ANYONE_WITH_LINK`):
         Only people who have the direct link or scan the QR code can find and
         open the survey. Both modes share identical data visibility, contributor
         identity hiding, and informed consent behavior.
@@ -217,13 +217,13 @@ the counterpart of a Collect Earth Online institution. Organizations layer on
 top of per-survey ACLs rather than replacing them:
 
 *   The survey keeps its `owner_id` and ACL. The owner is always a
-    `SURVEY_ORGANIZER`.
-*   Every active `MANAGER` of the organization has `SURVEY_ORGANIZER` access to
+    `ROLE_SURVEY_ORGANIZER`.
+*   Every active `MANAGER` of the organization has `ROLE_SURVEY_ORGANIZER` access to
     every survey in it (edit forms, manage sharing, export data). They are not
     copied into the ACL; clients show them as inherited, read-only entries.
 *   `MEMBER`s see the organization's surveys in their survey list, can open the
     ones shared with `ORGANIZATION` policy with `SurveyAcl.default_role`
-    (`DATA_COLLECTOR` by default, or `VIEWER`), and can create new surveys in
+    (`ROLE_DATA_COLLECTOR` by default, or `ROLE_VIEWER`), and can create new surveys in
     the organization (becoming their owner).
 *   Memberships are `INVITED` (a Manager sent an invite link), `REQUESTED` (the
     person asked to join a listed organization), or `ACTIVE`. Only `ACTIVE`
@@ -254,21 +254,21 @@ A signed-in person's effective role in a survey (`AccessControl.surveyRole`) is
 the strongest of:
 
 *   **Platform administrator** (deployment administrator or active `MANAGER` of
-    the synthetic `"All users"` organization) → `OWNER` (`SURVEY_ORGANIZER` on
+    the synthetic `"All users"` organization) → `OWNER` (`ROLE_SURVEY_ORGANIZER` on
     every survey).
-*   **Survey owner** → `OWNER` (`SURVEY_ORGANIZER`).
+*   **Survey owner** → `OWNER` (`ROLE_SURVEY_ORGANIZER`).
 *   **Accepted ACL entry** → the entry's `Role`.
-*   **Active organization `MANAGER`** → `SURVEY_ORGANIZER`.
+*   **Active organization `MANAGER`** → `ROLE_SURVEY_ORGANIZER`.
 *   **Active organization `MEMBER`** under `ORGANIZATION` policy →
-    `SurveyAcl.default_role` (`VIEWER` when `ROLE_UNSPECIFIED`, or
-    `DATA_COLLECTOR`).
-*   **Any signed-in user** under `ANYONE_WITH_LINK` or `PUBLIC` policy →
-    `SurveyAcl.default_role` (`VIEWER` when `ROLE_UNSPECIFIED`, or
-    `DATA_COLLECTOR`).
+    `SurveyAcl.default_role` (`ROLE_VIEWER` when `ROLE_UNSPECIFIED`, or
+    `ROLE_DATA_COLLECTOR`).
+*   **Any signed-in user** under `SHARING_POLICY_ANYONE_WITH_LINK` or `SHARING_POLICY_PUBLIC` policy →
+    `SurveyAcl.default_role` (`ROLE_VIEWER` when `ROLE_UNSPECIFIED`, or
+    `ROLE_DATA_COLLECTOR`).
 
 For links that cannot carry credentials (the KML documents Google Earth fetches
-and the entity status shown in its balloons), `PUBLIC` and `ANYONE_WITH_LINK`
-surveys additionally allow unauthenticated read-only `VIEWER` access
+and the entity status shown in its balloons), `SHARING_POLICY_PUBLIC` and `SHARING_POLICY_ANYONE_WITH_LINK`
+surveys additionally allow unauthenticated read-only `ROLE_VIEWER` access
 (`Access.linkReadRole`); every other read requires a signed-in caller.
 
 ## Submission Media
@@ -286,7 +286,7 @@ gets one:
     uploaded for two submissions are two objects. Sharing one object between
     submissions would let anyone who learns a file's hash claim the file for a
     submission of their own and then read it.
-*   **Upload** needs a `DATA_COLLECTOR` who may change the submission: its
+*   **Upload** needs a `ROLE_DATA_COLLECTOR` who may change the submission: its
     creator, or a survey organizer. Media may arrive before the server holds
     its submission (a device uploads on its own schedule), so an upload for a
     submission the server doesn't hold yet is accepted from any data collector
@@ -296,7 +296,7 @@ gets one:
 *   **Download** follows `GetSubmission`: the caller must be able to view the
     survey, the survey must not be in Trash, and the submission must exist,
     not be deleted, and be one the caller sees (under
-    `PeerDataVisibility.OWN_ONLY`, below organizer, only the caller's own).
+    `PEER_DATA_VISIBILITY_OWN_ONLY`, below organizer, only the caller's own).
     Media uploaded ahead of its submission is therefore readable by no one
     until the submission arrives.
 *   **The audit file** of the collector's session follows the contributor
@@ -356,7 +356,7 @@ verified partner institutions), with hierarchical overrides configured via
     survey names them by user ID or by email. Surveys in Trash (`trash_time`
     set, which is what deleting a survey does) and purged surveys don't count,
     so deleting a survey frees its owner's slot right away.
-*   Anyone with `SURVEY_ORGANIZER` access (the owner, an accepted organizer on
+*   Anyone with `ROLE_SURVEY_ORGANIZER` access (the owner, an accepted organizer on
     the ACL, a Manager of the survey's organization, or a platform
     administrator) can delete a survey from **Survey details** > **Danger
     zone**, in any lifecycle state, including closed and archived.

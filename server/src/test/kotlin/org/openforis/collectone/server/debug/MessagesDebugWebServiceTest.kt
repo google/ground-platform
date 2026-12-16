@@ -115,8 +115,8 @@ class MessagesDebugWebServiceTest {
                       listOf(
                         AclEntry(
                           email = "invitee@example.org",
-                          role = Role.SURVEY_ORGANIZER,
-                          invitation_status = AclEntry.InvitationStatus.PENDING,
+                          role = Role.ROLE_SURVEY_ORGANIZER,
+                          invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_PENDING,
                           invite_token = "tok-abc",
                         )
                       )

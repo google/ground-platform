@@ -93,7 +93,7 @@ class LegacyGroupFormTest {
   private fun text(value: String) = FieldValue(scalar_value = TypedValue(string_value = value))
 
   private fun input(fieldRef: String) =
-    ViewComponent(control = ControlDef(field_ref = fieldRef, type = ControlType.CONTROL_INPUT))
+    ViewComponent(control = ControlDef(field_ref = fieldRef, type = ControlType.CONTROL_TYPE_INPUT))
 
   private fun encoded(write: ProtoWriter.() -> Unit): ByteString {
     val buffer = Buffer()

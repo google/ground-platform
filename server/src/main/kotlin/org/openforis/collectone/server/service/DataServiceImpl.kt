@@ -63,11 +63,12 @@ internal class DataServiceImpl(
   private val reports = DataReports(store, syncLists)
 
   /**
-   * Which records of a survey a caller sees: all, or only those it created (`OWN_ONLY` below
-   * organizer). [key] goes into entity and submission tokens, so a token issued under another
-   * visibility (after a `peer_data_visibility` flip, a role change, or for another user) fails with
-   * `FAILED_PRECONDITION` and the client runs a full sync of the survey. Submission tokens carry
-   * [submissionsKey], which also differs by what the caller sees of contributor [identities].
+   * Which records of a survey a caller sees: all, or only those it created
+   * (`PEER_DATA_VISIBILITY_OWN_ONLY` below organizer). [key] goes into entity and submission
+   * tokens, so a token issued under another visibility (after a `peer_data_visibility` flip, a role
+   * change, or for another user) fails with `FAILED_PRECONDITION` and the client runs a full sync
+   * of the survey. Submission tokens carry [submissionsKey], which also differs by what the caller
+   * sees of contributor [identities].
    */
   private class DataVisibility(
     val key: String,

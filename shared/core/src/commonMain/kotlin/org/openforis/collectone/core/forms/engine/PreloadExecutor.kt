@@ -51,7 +51,7 @@ internal class PreloadExecutor(private val pass: EvaluationPass) {
 
     for (compiledBinding in compiled.bindingsByRelativePath.values) {
       val binding = compiledBinding.binding
-      if (binding.preload == PreloadType.PRELOAD_UNSPECIFIED) continue
+      if (binding.preload == PreloadType.PRELOAD_TYPE_UNSPECIFIED) continue
       val canonicalPath = "/${compiled.rootName}/${compiledBinding.relativePath}"
       val existingVal =
         RecordMutator.getFieldValue(currentRaw, currentMeta, compiled.rootAliases, canonicalPath)
@@ -143,21 +143,21 @@ internal class PreloadExecutor(private val pass: EvaluationPass) {
     isExistingEmpty: Boolean,
   ): TypedValue? {
     val param = binding.preload_param.trim().lowercase()
-    if (binding.preload == PreloadType.PRELOAD_TIMESTAMP) {
+    if (binding.preload == PreloadType.PRELOAD_TYPE_TIMESTAMP) {
       return resolveTimestampPreload(param, clock.instant, isFirstLoad, isFinalize, isExistingEmpty)
     }
     if (!isFirstLoad || !isExistingEmpty) return null
     return when (binding.preload) {
-      PreloadType.PRELOAD_UID ->
+      PreloadType.PRELOAD_TYPE_UID ->
         TypedValue(string_value = metadata.instance_id.ifEmpty { generateFormattedUuid() })
-      PreloadType.PRELOAD_DATE -> TypedValue(date_value = clock.date)
-      PreloadType.PRELOAD_TIME -> TypedValue(time_value = clock.time)
-      PreloadType.PRELOAD_PROPERTY ->
+      PreloadType.PRELOAD_TYPE_DATE -> TypedValue(date_value = clock.date)
+      PreloadType.PRELOAD_TYPE_TIME -> TypedValue(time_value = clock.time)
+      PreloadType.PRELOAD_TYPE_PROPERTY ->
         environment.getDeviceProperty(param)?.let { TypedValue(string_value = it) }
-      PreloadType.PRELOAD_CONTEXT ->
+      PreloadType.PRELOAD_TYPE_CONTEXT ->
         environment.contextParams[binding.preload_param]?.let { TypedValue(string_value = it) }
-      PreloadType.PRELOAD_TIMESTAMP,
-      PreloadType.PRELOAD_UNSPECIFIED -> null
+      PreloadType.PRELOAD_TYPE_TIMESTAMP,
+      PreloadType.PRELOAD_TYPE_UNSPECIFIED -> null
     }
   }
 

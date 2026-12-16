@@ -38,7 +38,7 @@ internal suspend fun GrpcSyncDataSource.fetchInitialSync(): InitialSyncSnapshot 
     }
 
     val overviewsResult = overviewsDeferred.await()
-    val live = overviewsResult.records.filter { it.state != SurveyState.DELETED }
+    val live = overviewsResult.records.filter { it.state != SurveyState.SURVEY_STATE_DELETED }
     val downloaded = live.filter { it.is_downloaded }.map { it.survey_id }.toSet()
     val synced = if (downloadedSurveysOnly) live.filter { it.survey_id in downloaded } else live
     val surveyIds = synced.map { it.survey_id }

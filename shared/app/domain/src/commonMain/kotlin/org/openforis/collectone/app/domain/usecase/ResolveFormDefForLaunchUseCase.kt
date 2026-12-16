@@ -111,7 +111,7 @@ class ResolveFormDefForLaunchUseCase(
                 FieldBinding(
                   field_path = "/data/meta/instanceID",
                   type = DataType.DATA_TYPE_STRING,
-                  preload = PreloadType.PRELOAD_UID,
+                  preload = PreloadType.PRELOAD_TYPE_UID,
                 )
               ),
           ),
@@ -166,7 +166,7 @@ class ResolveFormDefForLaunchUseCase(
       control =
         ControlDef(
           field_ref = "/data/target_entity",
-          type = ControlType.CONTROL_SELECT_ONE,
+          type = ControlType.CONTROL_TYPE_SELECT_ONE,
           appearance = "map-select",
           label = LabelDef(text = selectTargetLabel(form)),
           choices = choices,

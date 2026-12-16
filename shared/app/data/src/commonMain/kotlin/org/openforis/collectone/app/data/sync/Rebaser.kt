@@ -134,7 +134,7 @@ class Rebaser(private val tx: LocalStoreTransaction) {
     overview: SurveyOverview? = null,
     replace: Boolean = false,
   ) {
-    if (overview?.state == SurveyState.DELETED) {
+    if (overview?.state == SurveyState.SURVEY_STATE_DELETED) {
       acceptSurveyDeleted(surveyId)
       return
     }

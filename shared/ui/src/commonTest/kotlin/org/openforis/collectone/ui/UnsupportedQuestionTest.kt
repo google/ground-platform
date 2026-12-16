@@ -135,7 +135,7 @@ class UnsupportedQuestionTest {
   private fun upload(ref: String, mediaType: String) =
     ControlDef(
       field_ref = ref,
-      type = ControlType.CONTROL_UPLOAD,
+      type = ControlType.CONTROL_TYPE_UPLOAD,
       label = LabelDef(text = ref),
       media_type = mediaType,
     )
@@ -190,7 +190,7 @@ class UnsupportedQuestionTest {
                 listOf(
                     ControlDef(
                       field_ref = "name",
-                      type = ControlType.CONTROL_INPUT,
+                      type = ControlType.CONTROL_TYPE_INPUT,
                       label = LabelDef(text = "name"),
                     ),
                     legacyControl("cover", CONTROL_RANGE_VALUE),

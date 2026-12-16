@@ -47,7 +47,7 @@ class LegacyGroupImportTest {
       control =
         ControlDef(
           field_ref = ref,
-          type = ControlType.CONTROL_INPUT,
+          type = ControlType.CONTROL_TYPE_INPUT,
           label = LabelDef(text = label),
         )
     )
@@ -57,7 +57,7 @@ class LegacyGroupImportTest {
       control =
         ControlDef(
           field_ref = ref,
-          type = ControlType.CONTROL_SELECT_ONE,
+          type = ControlType.CONTROL_TYPE_SELECT_ONE,
           label = LabelDef(text = label),
           choices =
             listOf(

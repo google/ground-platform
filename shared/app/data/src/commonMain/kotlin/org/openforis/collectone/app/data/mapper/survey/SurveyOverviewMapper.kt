@@ -61,7 +61,9 @@ object SurveyOverviewMapper {
   ): SurveyOverview {
     val geoEntitiesCount = entities.count { it.geometry != null }
     val geospatialRowsCount =
-      surveyDef.entity_datasets.filter { it.type == EntityType.GEOSPATIAL }.sumOf { it.rows.size }
+      surveyDef.entity_datasets
+        .filter { it.type == EntityType.ENTITY_TYPE_GEOSPATIAL }
+        .sumOf { it.rows.size }
     val resolvedEntityCount =
       when {
         surveyDef.entity_count > 0 -> surveyDef.entity_count
@@ -74,7 +76,8 @@ object SurveyOverviewMapper {
       description = surveyDef.description,
       owner_id = surveyDef.owner_id,
       // A trashed survey's overview is a tombstone, matching the server's survey list.
-      state = if (surveyDef.trash_time != null) SurveyState.DELETED else surveyDef.state,
+      state =
+        if (surveyDef.trash_time != null) SurveyState.SURVEY_STATE_DELETED else surveyDef.state,
       trash_time = surveyDef.trash_time,
       version = surveyDef.version,
       saved_revision_number = surveyDef.saved_revision_number,
@@ -92,7 +95,7 @@ object SurveyOverviewMapper {
       collector_consent_required = acl?.collector_consent_required ?: false,
       collector_consent_text = acl?.collector_consent_text.orEmpty(),
       default_role =
-        acl?.default_role?.takeIf { it in SurveyMutations.SHARING_ROLES } ?: Role.VIEWER,
+        acl?.default_role?.takeIf { it in SurveyMutations.SHARING_ROLES } ?: Role.ROLE_VIEWER,
       thumbnail_features =
         if (surveyDef.trash_time != null) {
           emptyList()
@@ -141,7 +144,7 @@ object SurveyOverviewMapper {
     layersByDatasetId: Map<String, MapLayerItem>,
   ): List<SurveyThumbnailFeatureProto> =
     surveyDef.entity_datasets
-      .filter { it.type == EntityType.GEOSPATIAL }
+      .filter { it.type == EntityType.ENTITY_TYPE_GEOSPATIAL }
       .flatMap { ds ->
         val mappedDs = SurveyDatasetMapper.entityDatasetFromProto(ds)
         val layer = layersByDatasetId[ds.id]

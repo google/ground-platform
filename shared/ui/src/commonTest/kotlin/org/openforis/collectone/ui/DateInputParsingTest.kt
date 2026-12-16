@@ -94,7 +94,7 @@ class DateInputParsingTest {
       }
       view {
         components {
-          control { field_ref: "visit_date" type: CONTROL_INPUT label { text: "Visit date" } }
+          control { field_ref: "visit_date" type: CONTROL_TYPE_INPUT label { text: "Visit date" } }
         }
       }
       """

@@ -129,8 +129,8 @@ open class DataAuthorizationTest {
                         AclEntry(
                           user_id = collector.userId,
                           email = collector.email,
-                          role = Role.DATA_COLLECTOR,
-                          invitation_status = AclEntry.InvitationStatus.ACCEPTED,
+                          role = Role.ROLE_DATA_COLLECTOR,
+                          invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED,
                         )
                       )
                   )
@@ -203,7 +203,8 @@ open class DataAuthorizationTest {
                 acl_upsert =
                   SurveyAcl(
                     peer_data_visibility =
-                      org.openforis.collectone.proto.survey.PeerDataVisibility.OWN_ONLY
+                      org.openforis.collectone.proto.survey.PeerDataVisibility
+                        .PEER_DATA_VISIBILITY_OWN_ONLY
                   )
               )
             ),

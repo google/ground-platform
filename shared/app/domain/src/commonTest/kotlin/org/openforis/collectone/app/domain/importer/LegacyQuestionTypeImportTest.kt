@@ -165,9 +165,9 @@ class LegacyQuestionTypeImportTest {
 
     assertEquals(
       listOf(
-        ControlType.CONTROL_INPUT,
-        ControlType.CONTROL_SELECT_MULTIPLE,
-        ControlType.CONTROL_UPLOAD,
+        ControlType.CONTROL_TYPE_INPUT,
+        ControlType.CONTROL_TYPE_SELECT_MULTIPLE,
+        ControlType.CONTROL_TYPE_UPLOAD,
       ),
       controls.map { it.type },
     )
@@ -206,7 +206,7 @@ class LegacyQuestionTypeImportTest {
       control =
         ControlDef(
           field_ref = ref,
-          type = ControlType.CONTROL_UPLOAD,
+          type = ControlType.CONTROL_TYPE_UPLOAD,
           label = LabelDef(text = ref),
           media_type = mediaType,
         )

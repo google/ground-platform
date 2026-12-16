@@ -47,11 +47,11 @@ class FormRunnerViewModelTextTest {
     }
     view {
       components {
-        control { field_ref: "species" type: CONTROL_INPUT label { text: "Tree species" } }
+        control { field_ref: "species" type: CONTROL_TYPE_INPUT label { text: "Tree species" } }
       }
-      components { control { field_ref: "unlabeled_note" type: CONTROL_INPUT } }
-      components { control { field_ref: "soil" type: CONTROL_INPUT label { text: "Soil" } } }
-      components { control { field_ref: "slope" type: CONTROL_INPUT } }
+      components { control { field_ref: "unlabeled_note" type: CONTROL_TYPE_INPUT } }
+      components { control { field_ref: "soil" type: CONTROL_TYPE_INPUT label { text: "Soil" } } }
+      components { control { field_ref: "slope" type: CONTROL_TYPE_INPUT } }
     }
     """
       .trimIndent()

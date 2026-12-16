@@ -77,14 +77,14 @@ class MediaCaptureUnitTest {
       components {
         control {
           field_ref: "include_extras"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label { text: "Include extras?" }
         }
       }
       components {
         control {
           field_ref: "leaf_photo"
-          type: CONTROL_UPLOAD
+          type: CONTROL_TYPE_UPLOAD
           label { text: "Leaf photo" }
           media_type: "image/*"
         }
@@ -92,7 +92,7 @@ class MediaCaptureUnitTest {
       components {
         control {
           field_ref: "selfie"
-          type: CONTROL_UPLOAD
+          type: CONTROL_TYPE_UPLOAD
           label { text: "Selfie" }
           appearance: "new-front"
           media_type: "image/*"
@@ -101,7 +101,7 @@ class MediaCaptureUnitTest {
       components {
         control {
           field_ref: "site_photo"
-          type: CONTROL_UPLOAD
+          type: CONTROL_TYPE_UPLOAD
           label { text: "Site photo" }
           appearance: "new"
           media_type: "image/jpeg"
@@ -110,7 +110,7 @@ class MediaCaptureUnitTest {
       components {
         control {
           field_ref: "interview_audio"
-          type: CONTROL_UPLOAD
+          type: CONTROL_TYPE_UPLOAD
           label { text: "Audio" }
           media_type: "audio/*"
         }
@@ -118,7 +118,7 @@ class MediaCaptureUnitTest {
       components {
         control {
           field_ref: "extra_photo"
-          type: CONTROL_UPLOAD
+          type: CONTROL_TYPE_UPLOAD
           label { text: "Extra" }
           media_type: "image/*"
         }
@@ -202,14 +202,14 @@ class MediaCaptureUnitTest {
 
   @Test
   fun resolveSpec_videoUpload_isNull() {
-    val video = ControlDef(type = ControlType.CONTROL_UPLOAD, media_type = "video/*")
+    val video = ControlDef(type = ControlType.CONTROL_TYPE_UPLOAD, media_type = "video/*")
 
     assertNull(MediaCapture.resolveSpec(video, null))
   }
 
   @Test
   fun resolveSpec_nonUploadControl_isNull() {
-    assertNull(MediaCapture.resolveSpec(ControlDef(type = ControlType.CONTROL_INPUT), null))
+    assertNull(MediaCapture.resolveSpec(ControlDef(type = ControlType.CONTROL_TYPE_INPUT), null))
   }
 
   @Test
@@ -217,7 +217,7 @@ class MediaCaptureUnitTest {
     val spec =
       assertNotNull(
         MediaCapture.resolveSpec(
-          ControlDef(type = ControlType.CONTROL_UPLOAD),
+          ControlDef(type = ControlType.CONTROL_TYPE_UPLOAD),
           FieldBinding(max_pixels = 640),
         )
       )
@@ -228,14 +228,15 @@ class MediaCaptureUnitTest {
 
   @Test
   fun resolveSpec_documentUpload_isNull() {
-    val document = ControlDef(type = ControlType.CONTROL_UPLOAD, media_type = "application/pdf")
+    val document =
+      ControlDef(type = ControlType.CONTROL_TYPE_UPLOAD, media_type = "application/pdf")
 
     assertNull(MediaCapture.resolveSpec(document, null))
   }
 
   @Test
   fun resolveSpec_anyFileUpload_isNull() {
-    val anyFile = ControlDef(type = ControlType.CONTROL_UPLOAD, media_type = "*/*")
+    val anyFile = ControlDef(type = ControlType.CONTROL_TYPE_UPLOAD, media_type = "*/*")
 
     assertNull(MediaCapture.resolveSpec(anyFile, null))
   }
@@ -243,7 +244,7 @@ class MediaCaptureUnitTest {
   @Test
   fun resolveSpec_uploadOfImagesAndOtherFiles_isNull() {
     val mixed =
-      ControlDef(type = ControlType.CONTROL_UPLOAD, media_type = "image/*,application/pdf")
+      ControlDef(type = ControlType.CONTROL_TYPE_UPLOAD, media_type = "image/*,application/pdf")
 
     assertNull(MediaCapture.resolveSpec(mixed, null))
   }

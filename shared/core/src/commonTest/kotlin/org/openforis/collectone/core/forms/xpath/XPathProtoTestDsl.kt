@@ -56,7 +56,7 @@ fun buildTestFormDef(
       control =
         ControlDef(
           field_ref = fieldRef,
-          type = ControlType.CONTROL_SELECT_ONE,
+          type = ControlType.CONTROL_TYPE_SELECT_ONE,
           choices =
             choicePairs.map { (valStr, label) ->
               ChoiceItem(value_ = valStr, label = LabelDef(text = label))

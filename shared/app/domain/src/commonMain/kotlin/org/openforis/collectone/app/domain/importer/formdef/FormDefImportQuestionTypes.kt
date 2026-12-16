@@ -52,10 +52,10 @@ internal fun FormDefImporter.typeOf(
     return it
   }
   return when (control.type) {
-    ControlType.CONTROL_SELECT_ONE -> EditorQuestionType.SELECT_ONE
-    ControlType.CONTROL_SELECT_MULTIPLE -> EditorQuestionType.SELECT_MULTIPLE
-    ControlType.CONTROL_UPLOAD -> EditorQuestionType.PHOTO
-    ControlType.CONTROL_TRIGGER -> {
+    ControlType.CONTROL_TYPE_SELECT_ONE -> EditorQuestionType.SELECT_ONE
+    ControlType.CONTROL_TYPE_SELECT_MULTIPLE -> EditorQuestionType.SELECT_MULTIPLE
+    ControlType.CONTROL_TYPE_UPLOAD -> EditorQuestionType.PHOTO
+    ControlType.CONTROL_TYPE_TRIGGER -> {
       notes += "\"$label\" is an acknowledgement; imported as Select one."
       EditorQuestionType.SELECT_ONE
     }

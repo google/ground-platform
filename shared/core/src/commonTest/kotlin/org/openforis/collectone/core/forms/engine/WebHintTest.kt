@@ -106,16 +106,16 @@ class WebHintTest {
         components {
           control {
             field_ref: "boundary"
-            type: CONTROL_INPUT
+            type: CONTROL_TYPE_INPUT
             label { text: "Boundary" }
             hint { text: "Walk or draw the plot boundary." }
           }
         }
-        components { control { field_ref: "centre" type: CONTROL_INPUT label { text: "Centre" } } }
+        components { control { field_ref: "centre" type: CONTROL_TYPE_INPUT label { text: "Centre" } } }
         components {
           control {
             field_ref: "notes"
-            type: CONTROL_INPUT
+            type: CONTROL_TYPE_INPUT
             label { text: "Notes" }
             hint { text: "Anything else worth recording." }
           }

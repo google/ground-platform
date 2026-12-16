@@ -64,7 +64,7 @@ class TimeInputTest {
         }
         view {
           components {
-            control { field_ref: "arrival_time" type: CONTROL_INPUT label { text: "Arrival time" } }
+            control { field_ref: "arrival_time" type: CONTROL_TYPE_INPUT label { text: "Arrival time" } }
           }
         }
         """

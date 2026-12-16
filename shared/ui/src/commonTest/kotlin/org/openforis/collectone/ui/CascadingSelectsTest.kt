@@ -54,7 +54,7 @@ class CascadingSelectsTest {
         components {
           control {
             field_ref: "country"
-            type: CONTROL_SELECT_ONE
+            type: CONTROL_TYPE_SELECT_ONE
             label { text: "Country" }
             choices { value: "kenya" label { text: "Kenya" } }
             choices { value: "uganda" label { text: "Uganda" } }
@@ -63,7 +63,7 @@ class CascadingSelectsTest {
         components {
           control {
             field_ref: "regions"
-            type: CONTROL_SELECT_MULTIPLE
+            type: CONTROL_TYPE_SELECT_MULTIPLE
             label { text: "Regions" }
             choices { value: "nairobi" label { text: "Nairobi" } }
             choices { value: "coast" label { text: "Coast" } }
@@ -74,7 +74,7 @@ class CascadingSelectsTest {
         components {
           control {
             field_ref: "district"
-            type: CONTROL_SELECT_ONE
+            type: CONTROL_TYPE_SELECT_ONE
             label { text: "District" }
             choices { value: "westlands" label { text: "Westlands" } }
             choices { value: "kilifi" label { text: "Kilifi" } }
@@ -384,7 +384,7 @@ private val itemsetBackedEditorChildForm =
     components {
       control {
         field_ref: "country"
-        type: CONTROL_SELECT_ONE
+        type: CONTROL_TYPE_SELECT_ONE
         label { text: "Country" }
         choices { value: "kenya" label { text: "Kenya" } }
         choices { value: "uganda" label { text: "Uganda" } }
@@ -393,7 +393,7 @@ private val itemsetBackedEditorChildForm =
     components {
       control {
         field_ref: "regions"
-        type: CONTROL_SELECT_MULTIPLE
+        type: CONTROL_TYPE_SELECT_MULTIPLE
         label { text: "Regions" }
         itemset {
           instance_id: "regions"
@@ -406,7 +406,7 @@ private val itemsetBackedEditorChildForm =
     components {
       control {
         field_ref: "district"
-        type: CONTROL_SELECT_ONE
+        type: CONTROL_TYPE_SELECT_ONE
         label { text: "District" }
         itemset {
           instance_id: "district"
@@ -479,7 +479,7 @@ private const val CHOICE_FILTER_FORM =
       components {
         control {
           field_ref: "country"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label { text: "Country" }
           choices { value: "kenya" label { text: "Kenya" } }
           choices { value: "uganda" label { text: "Uganda" } }
@@ -488,7 +488,7 @@ private const val CHOICE_FILTER_FORM =
       components {
         control {
           field_ref: "city"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label { text: "City" }
           appearance: "CITY_APPEARANCE"
           itemset {
@@ -502,7 +502,7 @@ private const val CHOICE_FILTER_FORM =
       components {
         control {
           field_ref: "street"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label { text: "Street" }
           itemset {
             instance_id: "streets"

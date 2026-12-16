@@ -75,7 +75,7 @@ internal class SurveyServiceImpl(
           else
             SurveyOverview(
               survey_id = s.survey_id,
-              state = SurveyState.DELETED,
+              state = SurveyState.SURVEY_STATE_DELETED,
               commit_timestamp = overview.commit_timestamp,
               record_version = overview.record_version,
             )
@@ -89,7 +89,7 @@ internal class SurveyServiceImpl(
             id = SurveyOverview::survey_id,
             query =
               commitOrderQuery(SurveyOverview::commit_timestamp) {
-                it.state != SurveyState.DELETED
+                it.state != SurveyState.SURVEY_STATE_DELETED
               },
             watermark = r.snapshotTimestamp,
             accessEpoch = r.accessEpochOf(caller),
@@ -266,13 +266,13 @@ internal class SurveyServiceImpl(
     val refused = if (matchedEntry == null) !access.isAdmin else !invitee.wasSent(matchedEntry)
     if (refused) throw Access.denied("invite to survey $surveyId")
     val pending = matchedEntry?.takeIf {
-      it.invitation_status != AclEntry.InvitationStatus.ACCEPTED
+      it.invitation_status != AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED
     }
     // Without an invitation to accept, nothing is written.
     val written = pending?.let {
       val accepted =
         pending.copy(
-          invitation_status = AclEntry.InvitationStatus.ACCEPTED,
+          invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED,
           invite_token = "",
           user_id = invitee.userId.ifBlank { pending.user_id },
           profile = request.profile ?: pending.profile,
@@ -340,7 +340,7 @@ internal class SurveyServiceImpl(
               saved == null ->
                 SurveyOverviewResult(survey_id = id, error_code = Status.Code.NOT_FOUND.value())
               // A purged survey's tombstone tells every former holder it's gone.
-              saved.state != SurveyState.DELETED &&
+              saved.state != SurveyState.SURVEY_STATE_DELETED &&
                 access.surveyRole(saved, r.acl(id)) == SurveyRole.NONE ->
                 SurveyOverviewResult(
                   survey_id = id,
@@ -360,9 +360,9 @@ internal class SurveyServiceImpl(
     val matching = store.read { r ->
       r.searchPublicSurveys(q)
         .filter { s ->
-          r.acl(s.survey_id)?.sharing_policy == SharingPolicy.PUBLIC &&
+          r.acl(s.survey_id)?.sharing_policy == SharingPolicy.SHARING_POLICY_PUBLIC &&
             s.trash_time == null &&
-            s.state != SurveyState.DELETED &&
+            s.state != SurveyState.SURVEY_STATE_DELETED &&
             (q.isEmpty() ||
               s.title.lowercase().contains(q) ||
               s.description.lowercase().contains(q))

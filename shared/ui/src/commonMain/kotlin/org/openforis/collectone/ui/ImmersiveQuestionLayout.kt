@@ -46,7 +46,7 @@ fun isImmersiveQuestionStep(
 ): Boolean {
   val control = (step as? FormWizardStep.QuestionStep)?.control ?: return false
   val isInput =
-    control.controlDef.type == ControlType.CONTROL_INPUT ||
+    control.controlDef.type == ControlType.CONTROL_TYPE_INPUT ||
       control.controlDef.type == ControlType.CONTROL_TYPE_UNSPECIFIED
   val isGeometry =
     when (control.fieldState.dataType) {

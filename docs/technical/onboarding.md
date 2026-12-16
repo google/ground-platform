@@ -73,7 +73,7 @@ If you are coming from Ground 1.0, Collect Earth Online, or Open Foris Arena, us
 | :--- | :--- | :--- | :--- | :--- |
 | **Organization** | `Organization` | *(None)* | Institution | Multi-tenant container owning members (`MANAGER`, `MEMBER`), imagery sources, and shared libraries |
 | **Survey** | `SurveyDef` | Survey | Project | Top-level campaign container holding forms, map layers, data tables, sharing policies, and ACLs |
-| **Map layer** / **Data table** | `EntityDatasetDef` | Job site layer | Plot set / ODK Entity List | Schema for stateful spatial features (`GEOSPATIAL`) or non-spatial reference rows (`TABULAR`) |
+| **Map layer** / **Data table** | `EntityDatasetDef` | Job site layer | Plot set / ODK Entity List | Schema for stateful spatial features (`ENTITY_TYPE_GEOSPATIAL`) or non-spatial reference rows (`ENTITY_TYPE_TABULAR`) |
 | **Map feature** / **Table row** | `EntityRecord` | Location of Interest (LOI) | Sample plot / ODK Entity | Persistent real-world object (point, line, polygon, or plot with sub-plots) rendered on the map |
 | **Form** | `FormDef` | Job (tasks list) | Survey questionnaire / XForm | Questionnaire defining questions, groups, repeats, XPath logic, and entity `save_to` bindings |
 | **Question / Group / Repeat** | `ViewComponent` (`ControlDef` / `GroupDef` / `RepeatDef`) | Task | Question / Group / Repeat | Nodes in the hierarchical form tree |
@@ -99,7 +99,7 @@ flowchart LR
   Sub ==>|"appends timeline & updates state via save_to"| Entity
 ```
 
-- **Entity-only map**: The map renders **Map features** (`GEOSPATIAL` `EntityRecord`s) exclusively—never raw submission geometries—so longitudinal revisits and multi-interpreter checks never duplicate pins on the map.
+- **Entity-only map**: The map renders **Map features** (`ENTITY_TYPE_GEOSPATIAL` `EntityRecord`s) exclusively—never raw submission geometries—so longitudinal revisits and multi-interpreter checks never duplicate pins on the map.
 - **Automatic `1 Form → 1 Map Layer` provisioning**: When an organizer creates a spatial form in the Survey Designer, Collect One automatically provisions a backing `EntityDatasetDef`, configures the form's `EntityDeclaration` (`create_condition`), and keeps top-level question `save_to` bindings synchronized with dataset properties.
 - **Desk-to-field plot review loop**: Sample plots generated in the wizard or Survey Editor live in a geospatial `EntityDatasetDef`. Desk interpreters classify plots on imagery in the Web Console or Google Earth (`✓` desk verified), and low-confidence or ambiguous plots are automatically or manually flagged (`!`) for **field data collectors** to verify offline on mobile.
 

@@ -40,7 +40,7 @@ class SurveyMutationsTest {
       control =
         ControlDef(
           field_ref = fieldRef,
-          type = ControlType.CONTROL_SELECT_ONE,
+          type = ControlType.CONTROL_TYPE_SELECT_ONE,
           label = LabelDef(text = label),
           choices = choices.toList(),
         )
@@ -143,7 +143,7 @@ class SurveyMutationsTest {
     val species = form.view!!.components[0].control!!
     // Unset fields of the upsert keep their stored values.
     assertEquals("Species", species.label?.text)
-    assertEquals(ControlType.CONTROL_SELECT_ONE, species.type)
+    assertEquals(ControlType.CONTROL_TYPE_SELECT_ONE, species.type)
     assertEquals(
       listOf("oak" to "Oak", "pine" to "Scots pine", "fir" to "Fir"),
       species.choices.map { it.value_ to it.label?.text },
@@ -203,8 +203,8 @@ class SurveyMutationsTest {
       SurveyAcl(
         entries =
           listOf(
-            AclEntry(email = "ana@example.org", role = Role.VIEWER, invite_token = "t1"),
-            AclEntry(email = "bo@example.org", role = Role.VIEWER),
+            AclEntry(email = "ana@example.org", role = Role.ROLE_VIEWER, invite_token = "t1"),
+            AclEntry(email = "bo@example.org", role = Role.ROLE_VIEWER),
           )
       )
 
@@ -213,27 +213,27 @@ class SurveyMutationsTest {
         base,
         upsert =
           SurveyAcl(
-            entries = listOf(AclEntry(email = "ANA@example.org", role = Role.DATA_COLLECTOR))
+            entries = listOf(AclEntry(email = "ANA@example.org", role = Role.ROLE_DATA_COLLECTOR))
           ),
       )
 
     val ana = merged.entries.first()
     assertEquals(2, merged.entries.size)
-    assertEquals(Role.DATA_COLLECTOR, ana.role)
+    assertEquals(Role.ROLE_DATA_COLLECTOR, ana.role)
     assertEquals("t1", ana.invite_token)
   }
 
   @Test
   fun aclUpsert_acceptsOnlySharingRolesAsDefault() {
-    val base = SurveyAcl(default_role = Role.VIEWER)
+    val base = SurveyAcl(default_role = Role.ROLE_VIEWER)
 
     val organizer =
-      SurveyMutations.applyAcl(base, upsert = SurveyAcl(default_role = Role.SURVEY_ORGANIZER))
+      SurveyMutations.applyAcl(base, upsert = SurveyAcl(default_role = Role.ROLE_SURVEY_ORGANIZER))
     val collector =
-      SurveyMutations.applyAcl(base, upsert = SurveyAcl(default_role = Role.DATA_COLLECTOR))
+      SurveyMutations.applyAcl(base, upsert = SurveyAcl(default_role = Role.ROLE_DATA_COLLECTOR))
 
-    assertEquals(Role.VIEWER, organizer.default_role)
-    assertEquals(Role.DATA_COLLECTOR, collector.default_role)
+    assertEquals(Role.ROLE_VIEWER, organizer.default_role)
+    assertEquals(Role.ROLE_DATA_COLLECTOR, collector.default_role)
   }
 
   @Test
@@ -241,7 +241,7 @@ class SurveyMutationsTest {
     val base =
       SurveyAcl(
         entries =
-          listOf(AclEntry(email = "ana@example.org", role = Role.VIEWER, invite_token = "old"))
+          listOf(AclEntry(email = "ana@example.org", role = Role.ROLE_VIEWER, invite_token = "old"))
       )
 
     val result =
@@ -249,10 +249,13 @@ class SurveyMutationsTest {
         base,
         delete = SurveyAcl(entries = listOf(AclEntry(email = "ana@example.org"))),
         upsert =
-          SurveyAcl(entries = listOf(AclEntry(email = "ana@example.org", role = Role.VIEWER))),
+          SurveyAcl(entries = listOf(AclEntry(email = "ana@example.org", role = Role.ROLE_VIEWER))),
       )
 
     // The leaf delete removes the entry (and its token); the upsert then adds it back fresh.
-    assertEquals(listOf(AclEntry(email = "ana@example.org", role = Role.VIEWER)), result.entries)
+    assertEquals(
+      listOf(AclEntry(email = "ana@example.org", role = Role.ROLE_VIEWER)),
+      result.entries,
+    )
   }
 }

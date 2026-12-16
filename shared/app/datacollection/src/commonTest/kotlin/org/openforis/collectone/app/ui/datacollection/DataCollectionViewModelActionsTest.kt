@@ -413,7 +413,7 @@ class DataCollectionViewModelActionsTest {
           primary_instance { record_schema { name: "data" fields { name: "location" type: DATA_TYPE_GEOPOINT } } }
           bindings { field_path: "/data/location" type: DATA_TYPE_GEOPOINT }
         }
-        view { components { control { field_ref: "/data/location" type: CONTROL_INPUT label { text: "Location" } } } }
+        view { components { control { field_ref: "/data/location" type: CONTROL_TYPE_INPUT label { text: "Location" } } } }
         """
       )
     f.viewModel.updateCustomFormDef(customDef, isPreset = true)
@@ -475,7 +475,7 @@ class DataCollectionViewModelActionsTest {
           primary_instance { record_schema { name: "data" fields { name: "location" type: DATA_TYPE_GEOPOINT } } }
           bindings { field_path: "/data/location" type: DATA_TYPE_GEOPOINT }
         }
-        view { components { control { field_ref: "/data/location" type: CONTROL_INPUT label { text: "Location" } } } }
+        view { components { control { field_ref: "/data/location" type: CONTROL_TYPE_INPUT label { text: "Location" } } } }
         """
       )
     f.viewModel.updateCustomFormDef(customDef, isPreset = true)

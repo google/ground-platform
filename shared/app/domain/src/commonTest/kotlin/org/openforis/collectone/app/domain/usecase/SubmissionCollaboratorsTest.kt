@@ -611,7 +611,7 @@ class SubmissionCollaboratorsTest {
       }
       view {
         components {
-          control { field_ref: "sample_plot_entity" type: CONTROL_INPUT label { text: "Plot" } }
+          control { field_ref: "sample_plot_entity" type: CONTROL_TYPE_INPUT label { text: "Plot" } }
         }
       }
       """

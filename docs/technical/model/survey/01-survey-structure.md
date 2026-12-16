@@ -31,13 +31,13 @@ configurations. Sharing policies and collaborator permissions are stored separat
 A survey transitions through four authoring/collection lifecycle states, plus a server-only
 tombstone marker:
 
-| State       | Description                                                                                     |
-| ----------- | ----------------------------------------------------------------------------------------------- |
-| `DRAFT`     | Staged in draft mode for creation, refinement, and testing without affecting operations.        |
-| `PUBLISHED` | Published release active for mobile synchronization and field/desk data collection.             |
-| `CLOSED`    | Closed survey: collection ended; submissions and entities are read-only.                        |
-| `ARCHIVED`  | Retired survey no longer active for new field data collection.                                  |
-| `DELETED`   | Server-only tombstone marker on `SurveyOverview.state` indicating the survey was trashed or purged, or that the caller lost access. Clients never set `DELETED`; they move surveys to Trash via `SurveyDef.trash_time` (independent of `state`), which purges automatically after 30 days. |
+| State                    | Description                                                                                     |
+| ------------------------ | ----------------------------------------------------------------------------------------------- |
+| `SURVEY_STATE_DRAFT`     | Staged in draft mode for creation, refinement, and testing without affecting operations.        |
+| `SURVEY_STATE_PUBLISHED` | Published release active for mobile synchronization and field/desk data collection.             |
+| `SURVEY_STATE_CLOSED`    | Closed survey: collection ended; submissions and entities are read-only.                        |
+| `SURVEY_STATE_ARCHIVED`  | Retired survey no longer active for new field data collection.                                  |
+| `SURVEY_STATE_DELETED`   | Server-only tombstone marker on `SurveyOverview.state` indicating the survey was trashed or purged, or that the caller lost access. Clients never set `SURVEY_STATE_DELETED`; they move surveys to Trash via `SurveyDef.trash_time` (independent of `state`), which purges automatically after 30 days. |
 
 ## Sharing Policies (`SharingPolicy`) and Visibility (`PeerDataVisibility`)
 
@@ -47,21 +47,21 @@ Survey organizers control general access via `SurveyAcl.sharing_policy` and
 `SurveyOverview`; see [Access Control Lists and Quotas](04-access-control-and-quotas.md)):
 
 *   **`SharingPolicy`**:
-    *   `RESTRICTED`: Only the owner and users explicitly invited in `SurveyAcl` can access
+    *   `SHARING_POLICY_RESTRICTED`: Only the owner and users explicitly invited in `SurveyAcl` can access
         the survey.
     *   `ORGANIZATION`: Every active member of the survey's organization
         (`SurveyDef.organization_id`) can access the survey with `SurveyAcl.default_role`
-        (`VIEWER` when unset, or `DATA_COLLECTOR`). Invalid for personal surveys.
-    *   `ANYONE_WITH_LINK`: Anyone signed in with the survey link or QR code can
-        open the survey with `SurveyAcl.default_role` (`VIEWER` when unset, or
-        `DATA_COLLECTOR`).
-    *   `PUBLIC`: Discoverable in the public directory; any signed-in user can access the
-        survey with `SurveyAcl.default_role` (`VIEWER` when unset, or `DATA_COLLECTOR`).
+        (`ROLE_VIEWER` when unset, or `ROLE_DATA_COLLECTOR`). Invalid for personal surveys.
+    *   `SHARING_POLICY_ANYONE_WITH_LINK`: Anyone signed in with the survey link or QR code can
+        open the survey with `SurveyAcl.default_role` (`ROLE_VIEWER` when unset, or
+        `ROLE_DATA_COLLECTOR`).
+    *   `SHARING_POLICY_PUBLIC`: Discoverable in the public directory; any signed-in user can access the
+        survey with `SurveyAcl.default_role` (`ROLE_VIEWER` when unset, or `ROLE_DATA_COLLECTOR`).
 *   **`PeerDataVisibility`**:
-    *   `ALL`: Field collectors can view entities and submissions collected by
+    *   `PEER_DATA_VISIBILITY_ALL`: Field collectors can view entities and submissions collected by
         all peers on the map to coordinate coverage and avoid duplicate
         registrations.
-    *   `OWN_ONLY`: Field collectors can only view their own collected
+    *   `PEER_DATA_VISIBILITY_OWN_ONLY`: Field collectors can only view their own collected
         submissions and entities to preserve respondent confidentiality.
 
 ## Form Launch & Multilingual CTA Configuration (`FormLaunchConfig`)
@@ -167,7 +167,7 @@ To list surveys and render catalog cards without transferring full `FormDef` sch
 lookup tables, or working copies, `SurveyService.ListSurveyOverviews`,
 `BatchGetSurveyOverviews`, and `SearchPublicSurveys` return lightweight `SurveyOverview`
 records (`survey_def.proto`). Each overview copies core identity, lifecycle `state`
-(including the server-only `DELETED` tombstone), `version`, `saved_revision_number`,
+(including the server-only `SURVEY_STATE_DELETED` tombstone), `version`, `saved_revision_number`,
 `survey_area`, `outcome`, `closed_at`, `has_working_copy`, access summary fields from
 `SurveyAcl` (`sharing_policy`, `peer_data_visibility`, `collector_consent_required`,
 `collector_consent_text`, `default_role`), `record_version`, `trash_time`, `quota_limits`,
@@ -187,7 +187,7 @@ title: "Western Kenya Agroforestry & Shade Tree Census"
 description: "Field census of smallholder agroforestry plots and shade tree survival."
 organization_id: "org-kenya-forestry-01"
 owner_id: "uid_987654321"
-state: PUBLISHED
+state: SURVEY_STATE_PUBLISHED
 version: "2026091401"
 default_language: "en"
 supported_languages: "en"
@@ -238,7 +238,7 @@ form_launch_configs {
 entity_datasets {
   id: "cooperatives"
   display_name: "Farmer Cooperatives"
-  type: TABULAR
+  type: ENTITY_TYPE_TABULAR
   key_property: "coop_id"
   label_property: "coop_name"
 }

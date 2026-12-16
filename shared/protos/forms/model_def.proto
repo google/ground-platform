@@ -31,14 +31,14 @@ enum EventType {
 
   // Dispatched once when a new form record instance is first created and
   // initialized.
-  EVENT_INSTANCE_FIRST_LOAD = 1;
+  EVENT_TYPE_INSTANCE_FIRST_LOAD = 1;
 
   // Dispatched every time a form record instance is loaded from storage or
   // reopened for editing.
-  EVENT_INSTANCE_LOAD = 2;
+  EVENT_TYPE_INSTANCE_LOAD = 2;
 
   // Dispatched whenever the value of the watched source field changes.
-  EVENT_VALUE_CHANGED = 3;
+  EVENT_TYPE_VALUE_CHANGED = 3;
 
   // Repeat instance insertion event (held out of the MVP).
   reserved 4;
@@ -52,11 +52,11 @@ enum ActionType {
 
   // Evaluates an expression or literal value and assigns it to the target
   // field.
-  ACTION_SET_VALUE = 1;
+  ACTION_TYPE_SET_VALUE = 1;
 
   // Requests an asynchronous GPS location fix from the client hardware sensor
   // and stores the resulting GeoPoint in the target field.
-  ACTION_SET_GEOPOINT = 2;
+  ACTION_TYPE_SET_GEOPOINT = 2;
 }
 
 // Declarative rule executing an action in response to a form lifecycle event.

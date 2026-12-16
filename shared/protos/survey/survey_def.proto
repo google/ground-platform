@@ -281,7 +281,7 @@ message SurveyOverview {
 
   // What people with access through `sharing_policy` can do (copied from
   // `SurveyAcl.default_role`, with `ROLE_UNSPECIFIED` resolved to
-  // `VIEWER`). Clients hide data collection for `VIEWER`.
+  // `ROLE_VIEWER`). Clients hide data collection for `ROLE_VIEWER`.
   Role default_role = 27;
 
   // Tiered quota limits (held out of the MVP).
@@ -311,21 +311,21 @@ enum SurveyState {
 
   // Staged in draft mode for creation, refinement, and testing without
   // affecting ongoing field operations.
-  DRAFT = 1;
+  SURVEY_STATE_DRAFT = 1;
 
   // Published release active for mobile synchronization and field/desk
   // data collection.
-  PUBLISHED = 2;
+  SURVEY_STATE_PUBLISHED = 2;
 
   // Closed survey: collection ended; submissions and entities are read-only.
-  CLOSED = 3;
+  SURVEY_STATE_CLOSED = 3;
 
   // Retired survey no longer active for new field data collection.
-  ARCHIVED = 4;
+  SURVEY_STATE_ARCHIVED = 4;
 
   // Server-only tombstone marker on `SurveyOverview.state`: the survey was
   // trashed or purged, or the caller lost access, so clients remove it.
   // Clients never set it; they move surveys to Trash with
   // `SurveyMutation.upsert.trash_time`.
-  DELETED = 5;
+  SURVEY_STATE_DELETED = 5;
 }

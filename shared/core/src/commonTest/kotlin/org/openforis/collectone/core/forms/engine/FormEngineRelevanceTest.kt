@@ -128,11 +128,14 @@ class FormEngineRelevanceTest {
           components =
             listOf(
               ViewComponent(
-                control = ControlDef(field_ref = "has_farm", type = ControlType.CONTROL_INPUT)
+                control = ControlDef(field_ref = "has_farm", type = ControlType.CONTROL_TYPE_INPUT)
               ),
               ViewComponent(
                 control =
-                  ControlDef(field_ref = "farm_details/acres", type = ControlType.CONTROL_INPUT)
+                  ControlDef(
+                    field_ref = "farm_details/acres",
+                    type = ControlType.CONTROL_TYPE_INPUT,
+                  )
               ),
             )
         ),

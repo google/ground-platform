@@ -63,7 +63,7 @@ class MediaCaptureWidgetsTest {
             components {
               control {
                 field_ref: "/data/leaf_voucher_photo"
-                type: CONTROL_UPLOAD
+                type: CONTROL_TYPE_UPLOAD
                 media_type: "image/*"
                 label { text: "Leaf Voucher Photo" }
               }

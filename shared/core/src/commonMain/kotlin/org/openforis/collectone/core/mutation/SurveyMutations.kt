@@ -33,9 +33,9 @@ import org.openforis.collectone.proto.survey.SurveyState
 public object SurveyMutations {
   /**
    * Roles allowed in `SurveyAcl.default_role`. Others leave it unchanged; the server rejects
-   * `SURVEY_ORGANIZER` because organizers must be named on the ACL.
+   * `ROLE_SURVEY_ORGANIZER` because organizers must be named on the ACL.
    */
-  public val SHARING_ROLES: Set<Role> = setOf(Role.VIEWER, Role.DATA_COLLECTOR)
+  public val SHARING_ROLES: Set<Role> = setOf(Role.ROLE_VIEWER, Role.ROLE_DATA_COLLECTOR)
 
   /** Applies [delete] then merges [upsert] onto [survey]. */
   public fun apply(

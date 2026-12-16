@@ -67,7 +67,7 @@ class ProtoTimestampMappingTest {
     val surveyDef =
       SurveyDef(
         survey_id = "survey-1",
-        state = SurveyState.CLOSED,
+        state = SurveyState.SURVEY_STATE_CLOSED,
         closed_at = ofEpochSecond(closedAtSeconds, 0L),
       )
 
@@ -78,7 +78,7 @@ class ProtoTimestampMappingTest {
 
   @Test
   fun closedAt_isNullWithoutAClosedAtTimestamp() {
-    val surveyDef = SurveyDef(survey_id = "survey-1", state = SurveyState.PUBLISHED)
+    val surveyDef = SurveyDef(survey_id = "survey-1", state = SurveyState.SURVEY_STATE_PUBLISHED)
 
     val survey = SurveyOverviewMapper.surveyPreviewFromProto(surveyDef, acl = null)
 

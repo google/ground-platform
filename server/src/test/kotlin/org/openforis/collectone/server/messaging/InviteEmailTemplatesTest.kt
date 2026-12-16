@@ -28,7 +28,7 @@ class InviteEmailTemplatesTest {
         surveyId = "s-1",
         surveyTitle = "Amazon <Canopy> & Plots",
         recipientEmail = "alice@example.org",
-        role = Role.DATA_COLLECTOR,
+        role = Role.ROLE_DATA_COLLECTOR,
         inviteToken = "tok-123",
         inviterEmail = "alex@example.org",
         inviterDisplayName = "Alex Rivera",
@@ -62,7 +62,7 @@ class InviteEmailTemplatesTest {
         surveyId = "s-1",
         surveyTitle = "Canopy Plots",
         recipientEmail = "alice@example.org",
-        role = Role.SURVEY_ORGANIZER,
+        role = Role.ROLE_SURVEY_ORGANIZER,
         inviteToken = "tok-123",
       )
 

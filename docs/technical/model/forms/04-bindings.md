@@ -453,16 +453,16 @@ Preloaders populate metadata fields according to predetermined system hooks via
 
 | `PreloadType` | `preload_param` | Value Populated | Trigger Event |
 | ------------- | --------------- | --------------- | ------------- |
-| `PRELOAD_UID` | *(none)* | `uuid:...` | `EVENT_INSTANCE_FIRST_LOAD` |
-| `PRELOAD_TIMESTAMP` | `"start"` (or empty) | Form start timestamp (`Timestamp`) | `EVENT_INSTANCE_FIRST_LOAD` |
-| `PRELOAD_TIMESTAMP` | `"end"` | Form completion timestamp (`Timestamp`) | First load / Finalize |
-| `PRELOAD_DATE` | `"today"` | Date of form entry (`google.type.Date`) | `EVENT_INSTANCE_FIRST_LOAD` |
-| `PRELOAD_TIME` | *(none)* | Current local time of day (`google.type.TimeOfDay`) | `EVENT_INSTANCE_FIRST_LOAD` |
-| `PRELOAD_PROPERTY` | `"deviceid"` | Unique device install ID | `EVENT_INSTANCE_FIRST_LOAD` |
-| `PRELOAD_PROPERTY` | `"email"` | User email address | `EVENT_INSTANCE_FIRST_LOAD` |
-| `PRELOAD_PROPERTY` | `"username"` | Authenticated username | `EVENT_INSTANCE_FIRST_LOAD` |
-| `PRELOAD_PROPERTY` | `"phonenumber"`, `"simserial"`, `"subscriberid"` | *(none: not supported)* | *(never)* |
-| `PRELOAD_CONTEXT` | *(context key)* | Session context parameter provided by the launching application or workflow | `EVENT_INSTANCE_FIRST_LOAD` |
+| `PRELOAD_TYPE_UID` | *(none)* | `uuid:...` | `EVENT_TYPE_INSTANCE_FIRST_LOAD` |
+| `PRELOAD_TYPE_TIMESTAMP` | `"start"` (or empty) | Form start timestamp (`Timestamp`) | `EVENT_TYPE_INSTANCE_FIRST_LOAD` |
+| `PRELOAD_TYPE_TIMESTAMP` | `"end"` | Form completion timestamp (`Timestamp`) | First load / Finalize |
+| `PRELOAD_TYPE_DATE` | `"today"` | Date of form entry (`google.type.Date`) | `EVENT_TYPE_INSTANCE_FIRST_LOAD` |
+| `PRELOAD_TYPE_TIME` | *(none)* | Current local time of day (`google.type.TimeOfDay`) | `EVENT_TYPE_INSTANCE_FIRST_LOAD` |
+| `PRELOAD_TYPE_PROPERTY` | `"deviceid"` | Unique device install ID | `EVENT_TYPE_INSTANCE_FIRST_LOAD` |
+| `PRELOAD_TYPE_PROPERTY` | `"email"` | User email address | `EVENT_TYPE_INSTANCE_FIRST_LOAD` |
+| `PRELOAD_TYPE_PROPERTY` | `"username"` | Authenticated username | `EVENT_TYPE_INSTANCE_FIRST_LOAD` |
+| `PRELOAD_TYPE_PROPERTY` | `"phonenumber"`, `"simserial"`, `"subscriberid"` | *(none: not supported)* | *(never)* |
+| `PRELOAD_TYPE_CONTEXT` | *(context key)* | Session context parameter provided by the launching application or workflow | `EVENT_TYPE_INSTANCE_FIRST_LOAD` |
 
 ### Audit Configuration
 

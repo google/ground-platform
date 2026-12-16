@@ -48,8 +48,8 @@ Code fonts), and form runners (`MobileFormRunner`, `CompactFormRunner`) across
 -   **Reusable Multiplatform Control Widgets
     ([`QuestionControlCard` & `ControlWidget`](src/commonMain/kotlin/org/openforis/collectone/ui/ControlWidgets.kt))**:
     Provides mobile-optimized Material 3 widgets for all ProtoForms control
-    types (`CONTROL_INPUT`, `CONTROL_SELECT_ONE`, `CONTROL_SELECT_MULTIPLE`,
-    `CONTROL_UPLOAD`, `CONTROL_TRIGGER`) and
+    types (`CONTROL_TYPE_INPUT`, `CONTROL_TYPE_SELECT_ONE`, `CONTROL_TYPE_SELECT_MULTIPLE`,
+    `CONTROL_TYPE_UPLOAD`, `CONTROL_TYPE_TRIGGER`) and
     data types (`DATA_TYPE_STRING`, `DATA_TYPE_INT32`, `DATA_TYPE_INT64`, `DATA_TYPE_DOUBLE`,
     `DATA_TYPE_BOOLEAN`, `DATA_TYPE_DATE`, `DATA_TYPE_TIME`, `DATA_TYPE_DATETIME`, `DATA_TYPE_GEOPOINT`,
     `DATA_TYPE_GEOTRACE`, `DATA_TYPE_GEOSHAPE`).

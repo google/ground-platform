@@ -365,7 +365,7 @@ internal class FormDefImporter(savedFormDef: FormDef) {
       return type to choiceData.choices
     }
     return when {
-      control.type == ControlType.CONTROL_TRIGGER -> type to listOf(EditorChoice("OK", "OK"))
+      control.type == ControlType.CONTROL_TYPE_TRIGGER -> type to listOf(EditorChoice("OK", "OK"))
       binding?.type == DataType.DATA_TYPE_BOOLEAN ->
         type to listOf(EditorChoice("yes", "Yes"), EditorChoice("no", "No"))
       else -> {

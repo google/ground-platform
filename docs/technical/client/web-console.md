@@ -339,7 +339,7 @@ lists:
             in the field) and property schema editing, mirroring
             `EntityDatasetDef` / `EntityRecord`.
 
-**Survey lifecycle (`DRAFT`, `PUBLISHED`, `CLOSED`, `ARCHIVED`) and delete**
+**Survey lifecycle (`SURVEY_STATE_DRAFT`, `SURVEY_STATE_PUBLISHED`, `SURVEY_STATE_CLOSED`, `SURVEY_STATE_ARCHIVED`) and delete**
 (`SurveyLifecycleUseCase`, `details/SurveyLifecycleMenu.kt`, mirroring
 `SurveyDef.state`): people who can manage the survey click the
 **`SurveyStatusBadgeMenu`** pill next to the survey title in the top bar (also
@@ -347,7 +347,7 @@ shown in Survey details) to transition between states—publishing a Draft,
 switching back to Draft, closing a Published survey, archiving, or reopening
 (destructive transitions ask for confirmation and note that unpublished changes
 are discarded). The primary header button (`SurveyEditorUiState.saveActionLabel`)
-reads **Save changes** for `DRAFT` surveys and **Republish** for `PUBLISHED`
+reads **Save changes** for `SURVEY_STATE_DRAFT` surveys and **Republish** for `SURVEY_STATE_PUBLISHED`
 surveys. Closed and archived surveys are read-only: a banner explains why with a
 **Reopen** button (also in the top bar), edits are ignored, saving/republishing
 stays disabled, and the dashboard's **Collect data** button and the mobile `+`

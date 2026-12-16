@@ -79,7 +79,7 @@ class FormInputWidgetsUiTest {
       }
       view {
         components {
-          control { field_ref: "arrival_time" type: CONTROL_INPUT label { text: "Arrival time" } }
+          control { field_ref: "arrival_time" type: CONTROL_TYPE_INPUT label { text: "Arrival time" } }
         }
       }
       """
@@ -167,7 +167,7 @@ class FormInputWidgetsUiTest {
         components {
           control {
             field_ref: "notes"
-            type: CONTROL_INPUT
+            type: CONTROL_TYPE_INPUT
             label { text: "Notes" }
             appearance: "${if (isMultiline) "multiline" else ""}"
           }
@@ -265,7 +265,7 @@ class FormInputWidgetsUiTest {
         components {
           control {
             field_ref: "leaf_photo"
-            type: CONTROL_UPLOAD
+            type: CONTROL_TYPE_UPLOAD
             label { text: "Leaf photo" }
             appearance: "${appearance.orEmpty()}"
             media_type: "$mediaType"
@@ -367,7 +367,7 @@ private val selectedOptionsForm =
     components {
       control {
         field_ref: "health"
-        type: CONTROL_SELECT_ONE
+        type: CONTROL_TYPE_SELECT_ONE
         label { text: "Canopy health" }
         appearance: "likert"
         itemset { instance_id: "health" value_ref: "name" label_ref: "label" }
@@ -376,7 +376,7 @@ private val selectedOptionsForm =
     components {
       control {
         field_ref: "drivers"
-        type: CONTROL_SELECT_MULTIPLE
+        type: CONTROL_TYPE_SELECT_MULTIPLE
         label { text: "Disturbance drivers" }
         itemset { instance_id: "drivers" value_ref: "name" label_ref: "label" }
       }

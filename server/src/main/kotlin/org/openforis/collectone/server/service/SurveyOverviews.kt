@@ -46,7 +46,8 @@ private val instantComparator =
 /**
  * Builds the catalog overview of [surveyDef]. Its `commit_timestamp` is the later of the survey's
  * and [acl]'s, so access changes also reach `ListSurveyOverviews` delta polls. A trashed survey's
- * overview is a tombstone (`state == DELETED`) carrying `trash_time`, so lists drop it.
+ * overview is a tombstone (`state == SURVEY_STATE_DELETED`) carrying `trash_time`, so lists drop
+ * it.
  */
 internal fun CollectOneStoreReader.overviewOf(surveyDef: SurveyDef): SurveyOverview {
   val acl = acl(surveyDef.survey_id)
@@ -65,7 +66,7 @@ internal fun CollectOneStoreReader.overviewOf(surveyDef: SurveyDef): SurveyOverv
   val liveGeoCount = liveEntities.count(GeometryProtos::hasGeometry)
   val datasetGeoCount =
     effectiveFeatureDef.entity_datasets
-      .filter { it.type == EntityType.GEOSPATIAL }
+      .filter { it.type == EntityType.ENTITY_TYPE_GEOSPATIAL }
       .sumOf { it.rows.size }
   val resolvedEntityCount = maxOf(surveyDef.entity_count, liveGeoCount, datasetGeoCount)
   return SurveyOverview(
@@ -73,7 +74,7 @@ internal fun CollectOneStoreReader.overviewOf(surveyDef: SurveyDef): SurveyOverv
     title = surveyDef.title,
     description = surveyDef.description,
     owner_id = surveyDef.owner_id,
-    state = if (surveyDef.trash_time != null) SurveyState.DELETED else surveyDef.state,
+    state = if (surveyDef.trash_time != null) SurveyState.SURVEY_STATE_DELETED else surveyDef.state,
     trash_time = surveyDef.trash_time,
     version = surveyDef.version,
     saved_revision_number = surveyDef.saved_revision_number,
@@ -92,7 +93,8 @@ internal fun CollectOneStoreReader.overviewOf(surveyDef: SurveyDef): SurveyOverv
       acl?.peer_data_visibility ?: PeerDataVisibility.PEER_DATA_VISIBILITY_UNSPECIFIED,
     collector_consent_required = acl?.collector_consent_required ?: false,
     collector_consent_text = acl?.collector_consent_text.orEmpty(),
-    default_role = acl?.default_role?.takeIf { it in SurveyMutations.SHARING_ROLES } ?: Role.VIEWER,
+    default_role =
+      acl?.default_role?.takeIf { it in SurveyMutations.SHARING_ROLES } ?: Role.ROLE_VIEWER,
     thumbnail_features =
       if (surveyDef.trash_time != null) {
         emptyList()
@@ -169,7 +171,7 @@ private fun thumbnailFeaturesFromDatasets(
 ): List<SurveyThumbnailFeature> {
   val geoDatasets =
     surveyDef.entity_datasets.filter {
-      it.type == EntityType.GEOSPATIAL && it.rows.isNotEmpty()
+      it.type == EntityType.ENTITY_TYPE_GEOSPATIAL && it.rows.isNotEmpty()
     }
   if (geoDatasets.isEmpty()) return emptyList()
   val sourceDatasets =

@@ -56,7 +56,7 @@ internal class ActionExecutor(private val pass: EvaluationPass) {
       val targetType = compiled.resolveDataType(targetRel)
 
       when {
-        action.type == ActionType.ACTION_SET_GEOPOINT -> {
+        action.type == ActionType.ACTION_TYPE_SET_GEOPOINT -> {
           pass.pendingRequests.add(PlatformEffectRequest.SetGeopointRequest(targetCanonical))
           val location = pass.environment.locationProvider?.invoke()
           if (location != null) {
@@ -72,7 +72,7 @@ internal class ActionExecutor(private val pass: EvaluationPass) {
             currentMeta = nextMeta
           }
         }
-        action.type == ActionType.ACTION_SET_VALUE ||
+        action.type == ActionType.ACTION_TYPE_SET_VALUE ||
           !action.value_expression.isNullOrEmpty() ||
           action.literal_value != null -> {
           val exprStr = action.value_expression

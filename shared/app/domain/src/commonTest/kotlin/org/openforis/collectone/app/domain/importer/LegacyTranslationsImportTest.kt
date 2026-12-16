@@ -177,7 +177,7 @@ class LegacyTranslationsImportTest {
       control =
         ControlDef(
           field_ref = ref,
-          type = ControlType.CONTROL_INPUT,
+          type = ControlType.CONTROL_TYPE_INPUT,
           label = translated("/data/$ref:label"),
           hint = hint,
         )
@@ -235,7 +235,7 @@ class LegacyTranslationsImportTest {
                   control =
                     ControlDef(
                       field_ref = "crop",
-                      type = ControlType.CONTROL_SELECT_ONE,
+                      type = ControlType.CONTROL_TYPE_SELECT_ONE,
                       label = translated("/data/crop:label"),
                       choices =
                         listOf(
@@ -254,7 +254,7 @@ class LegacyTranslationsImportTest {
                   control =
                     ControlDef(
                       field_ref = "shade",
-                      type = ControlType.CONTROL_SELECT_ONE,
+                      type = ControlType.CONTROL_TYPE_SELECT_ONE,
                       label = LabelDef(text = "shade"),
                       itemset =
                         ItemsetDef(

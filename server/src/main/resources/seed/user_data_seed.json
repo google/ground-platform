@@ -6,7 +6,7 @@
         "title": "Simple Point & Land Use Survey",
         "description": "Single GPS point (map pan allowed, <= 10m accuracy required) and land-use classification. Forms auto-create land_use_observations entities via save_to.",
         "ownerId": "maya.lin@collect-one.example.org",
-        "state": "PUBLISHED",
+        "state": "SURVEY_STATE_PUBLISHED",
         "version": "2026092401",
         "mapConfig": {
           "layers": [
@@ -95,7 +95,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/sample_point",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Sample Point"
                     },
@@ -105,7 +105,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/land_use",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Land Use"
                     },
@@ -128,7 +128,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/observer_note",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Observer Note"
                     }
@@ -194,7 +194,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/sample_point",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Sample Point"
                     },
@@ -204,7 +204,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/land_use",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Land Use"
                     },
@@ -227,7 +227,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/observer_note",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Observer Note"
                     }
@@ -255,12 +255,12 @@
       },
       "acl": {
         "surveyId": "00000036-1a1c-5c51-997f-28b67d813aa3",
-        "sharingPolicy": "PUBLIC",
-        "peerDataVisibility": "ALL",
+        "sharingPolicy": "SHARING_POLICY_PUBLIC",
+        "peerDataVisibility": "PEER_DATA_VISIBILITY_ALL",
         "ownerId": "maya.lin@collect-one.example.org",
         "commitTimestamp": "2026-02-02T02:40:01Z",
         "recordVersion": "1",
-        "defaultRole": "DATA_COLLECTOR"
+        "defaultRole": "ROLE_DATA_COLLECTOR"
       },
       "entities": [
         {
@@ -648,7 +648,7 @@
         "title": "Sample Plot Forest Assessment Survey",
         "description": "Predefined permanent sample plot entities (SP-01 to SP-05) with forest stand assessment form: selecting the sample plot entity, taking a canopy photo, canopy cover %, and basal area.",
         "ownerId": "maya.lin@collect-one.example.org",
-        "state": "PUBLISHED",
+        "state": "SURVEY_STATE_PUBLISHED",
         "version": "2026092401",
         "mapConfig": {
           "layers": [
@@ -868,7 +868,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -900,7 +900,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Assess Forest Sample Plot)"
                     }
@@ -909,7 +909,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/pest_or_disease",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Observed Pest or Disease Category"
                     },
@@ -927,7 +927,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/land_use",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Surrounding Land Cover Type"
                     },
@@ -945,7 +945,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -954,7 +954,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -1151,7 +1151,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -1183,7 +1183,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Assess Forest Sample Plot)"
                     }
@@ -1192,7 +1192,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/pest_or_disease",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Observed Pest or Disease Category"
                     },
@@ -1210,7 +1210,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/land_use",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Surrounding Land Cover Type"
                     },
@@ -1228,7 +1228,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -1237,7 +1237,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -1266,12 +1266,12 @@
       },
       "acl": {
         "surveyId": "00000034-c088-5ab9-8b98-e6bccb3dca71",
-        "sharingPolicy": "RESTRICTED",
-        "peerDataVisibility": "ALL",
+        "sharingPolicy": "SHARING_POLICY_RESTRICTED",
+        "peerDataVisibility": "PEER_DATA_VISIBILITY_ALL",
         "ownerId": "maya.lin@collect-one.example.org",
         "commitTimestamp": "2026-02-02T02:40:08Z",
         "recordVersion": "1",
-        "defaultRole": "DATA_COLLECTOR"
+        "defaultRole": "ROLE_DATA_COLLECTOR"
       },
       "entities": [
         {
@@ -2002,7 +2002,7 @@
         "title": "Commodity Plot Perimeter & Center Mapping (EUDR)",
         "description": "Map the boundary of a forest-risk commodity plot (GPS override / manual pan allowed) and capture the plot center point. Forms auto-create commodity_plots entities via save_to.",
         "ownerId": "maya.lin@collect-one.example.org",
-        "state": "PUBLISHED",
+        "state": "SURVEY_STATE_PUBLISHED",
         "version": "2026092401",
         "mapConfig": {
           "layers": [
@@ -2222,7 +2222,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -2254,7 +2254,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Map Plot Perimeter & Center)"
                     }
@@ -2263,7 +2263,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/pest_or_disease",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Observed Pest or Disease Category"
                     },
@@ -2281,7 +2281,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/land_use",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Surrounding Land Cover Type"
                     },
@@ -2299,7 +2299,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -2308,7 +2308,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -2505,7 +2505,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -2537,7 +2537,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Map Plot Perimeter & Center)"
                     }
@@ -2546,7 +2546,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/pest_or_disease",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Observed Pest or Disease Category"
                     },
@@ -2564,7 +2564,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/land_use",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Surrounding Land Cover Type"
                     },
@@ -2582,7 +2582,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -2591,7 +2591,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -2619,12 +2619,12 @@
       },
       "acl": {
         "surveyId": "00000031-ffc6-5c8e-934c-d14ec07533ad",
-        "sharingPolicy": "ANYONE_WITH_LINK",
-        "peerDataVisibility": "OWN_ONLY",
+        "sharingPolicy": "SHARING_POLICY_ANYONE_WITH_LINK",
+        "peerDataVisibility": "PEER_DATA_VISIBILITY_OWN_ONLY",
         "ownerId": "maya.lin@collect-one.example.org",
         "commitTimestamp": "2026-02-02T02:40:17Z",
         "recordVersion": "1",
-        "defaultRole": "DATA_COLLECTOR"
+        "defaultRole": "ROLE_DATA_COLLECTOR"
       },
       "entities": [
         {
@@ -3168,7 +3168,7 @@
         "title": "Household Panel Survey (Past Individuals)",
         "description": "Household longitudinal survey using a preloaded roster of past household individuals (IND-101 to IND-106) for residency reconciliation, occupation updates, and new member enrollment.",
         "ownerId": "maya.lin@collect-one.example.org",
-        "state": "CLOSED",
+        "state": "SURVEY_STATE_CLOSED",
         "version": "2026092401",
         "mapConfig": {
           "layers": [
@@ -3389,7 +3389,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -3421,7 +3421,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Conduct Household Follow-Up)"
                     }
@@ -3430,7 +3430,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/pest_or_disease",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Observed Pest or Disease Category"
                     },
@@ -3448,7 +3448,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/land_use",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Surrounding Land Cover Type"
                     },
@@ -3466,7 +3466,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -3475,7 +3475,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -3672,7 +3672,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -3704,7 +3704,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Conduct Household Follow-Up)"
                     }
@@ -3713,7 +3713,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/pest_or_disease",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Observed Pest or Disease Category"
                     },
@@ -3731,7 +3731,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/land_use",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Surrounding Land Cover Type"
                     },
@@ -3749,7 +3749,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -3758,7 +3758,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -3787,12 +3787,12 @@
       },
       "acl": {
         "surveyId": "00000032-8d62-5717-8074-f4917e0cd76d",
-        "sharingPolicy": "RESTRICTED",
-        "peerDataVisibility": "ALL",
+        "sharingPolicy": "SHARING_POLICY_RESTRICTED",
+        "peerDataVisibility": "PEER_DATA_VISIBILITY_ALL",
         "ownerId": "maya.lin@collect-one.example.org",
         "commitTimestamp": "2026-02-02T02:40:24Z",
         "recordVersion": "1",
-        "defaultRole": "DATA_COLLECTOR"
+        "defaultRole": "ROLE_DATA_COLLECTOR"
       },
       "entities": [
         {
@@ -4417,7 +4417,7 @@
         "title": "Kenya Coffee Traceability & Shade-Tree Survey",
         "description": "EUDR traceability polygon mapping, shade-tree biodiversity inventory, and cooperative coffee parcel monitoring in Nyeri County.",
         "ownerId": "organizer@example.org",
-        "state": "PUBLISHED",
+        "state": "SURVEY_STATE_PUBLISHED",
         "version": "v2026.09.1",
         "mapConfig": {
           "layers": [
@@ -4690,7 +4690,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -4722,7 +4722,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Register baseline parcel)"
                     }
@@ -4731,7 +4731,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/commodity_type",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Primary Regulated Commodity Crop"
                     },
@@ -4749,7 +4749,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/certification_schemes",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Active Sustainability Certifications"
                     },
@@ -4767,7 +4767,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -4776,7 +4776,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -4992,7 +4992,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -5024,7 +5024,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Register baseline parcel)"
                     }
@@ -5033,7 +5033,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/commodity_type",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Primary Regulated Commodity Crop"
                     },
@@ -5051,7 +5051,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/certification_schemes",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Active Sustainability Certifications"
                     },
@@ -5069,7 +5069,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -5078,7 +5078,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -5294,7 +5294,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -5326,7 +5326,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Interview household)"
                     }
@@ -5335,7 +5335,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/clean_cooking_energy",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Primary Household Cooking Fuel / Stove Type"
                     },
@@ -5353,7 +5353,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/primary_livelihood_sources",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Household Livelihood & Income Sources"
                     },
@@ -5371,7 +5371,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -5380,7 +5380,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -5577,7 +5577,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -5609,7 +5609,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Record canopy audit)"
                     }
@@ -5618,7 +5618,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_stratum",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Dominant Shade Canopy Stratum"
                     },
@@ -5636,7 +5636,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/soil_moisture_class",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Topsoil Moisture Regime"
                     },
@@ -5654,7 +5654,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -5663,7 +5663,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -5860,7 +5860,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -5892,7 +5892,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Validate alert)"
                     }
@@ -5901,7 +5901,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/alert_cause",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Verified Canopy Disturbance Cause"
                     },
@@ -5919,7 +5919,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/disturbance_indicators",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Observed Forest Disturbance Signs"
                     },
@@ -5937,7 +5937,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -5946,7 +5946,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -6077,7 +6077,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -6104,7 +6104,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Inspect water effluent)"
                     }
@@ -6113,7 +6113,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/effluent_treatment",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Active Effluent Treatment Stage"
                     },
@@ -6131,7 +6131,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -6140,7 +6140,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -6337,7 +6337,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -6369,7 +6369,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Log field sighting)"
                     }
@@ -6378,7 +6378,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/pest_or_disease",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Observed Pest or Disease Category"
                     },
@@ -6396,7 +6396,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/land_use",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Surrounding Land Cover Type"
                     },
@@ -6414,7 +6414,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -6423,7 +6423,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -6438,7 +6438,7 @@
             "id": "farmers",
             "displayName": "Farmers",
             "description": "Cooperative member roster (fictional sample data).",
-            "type": "TABULAR",
+            "type": "ENTITY_TYPE_TABULAR",
             "keyProperty": "farmer_id",
             "labelProperty": "name",
             "fieldCreationEnabled": true,
@@ -6520,7 +6520,7 @@
             "id": "tree_species",
             "displayName": "Tree species",
             "description": "Shade tree species lookup list.",
-            "type": "TABULAR",
+            "type": "ENTITY_TYPE_TABULAR",
             "keyProperty": "code",
             "labelProperty": "common_name",
             "geometryType": "DATA_TYPE_GEOPOINT",
@@ -6684,8 +6684,8 @@
       },
       "acl": {
         "surveyId": "00000033-6b50-51cd-ac94-baea2ea06d65",
-        "sharingPolicy": "RESTRICTED",
-        "peerDataVisibility": "ALL",
+        "sharingPolicy": "SHARING_POLICY_RESTRICTED",
+        "peerDataVisibility": "PEER_DATA_VISIBILITY_ALL",
         "ownerId": "organizer@example.org",
         "ownerProfile": {
           "displayName": "Amina Wanjiru",
@@ -6694,12 +6694,12 @@
         },
         "commitTimestamp": "2026-02-02T02:40:35Z",
         "recordVersion": "1",
-        "defaultRole": "DATA_COLLECTOR",
+        "defaultRole": "ROLE_DATA_COLLECTOR",
         "entries": [
           {
             "userId": "uid-maya-lin",
-            "role": "SURVEY_ORGANIZER",
-            "invitationStatus": "ACCEPTED",
+            "role": "ROLE_SURVEY_ORGANIZER",
+            "invitationStatus": "INVITATION_STATUS_ACCEPTED",
             "email": "maya.lin@collect-one.example.org",
             "profile": {
               "displayName": "Maya Lin",
@@ -6709,8 +6709,8 @@
           },
           {
             "userId": "uid-field-lead",
-            "role": "SURVEY_ORGANIZER",
-            "invitationStatus": "ACCEPTED",
+            "role": "ROLE_SURVEY_ORGANIZER",
+            "invitationStatus": "INVITATION_STATUS_ACCEPTED",
             "email": "field.lead@example.org",
             "profile": {
               "displayName": "Daniel Kiprop",
@@ -6720,8 +6720,8 @@
           },
           {
             "userId": "uid-collector-one",
-            "role": "DATA_COLLECTOR",
-            "invitationStatus": "ACCEPTED",
+            "role": "ROLE_DATA_COLLECTOR",
+            "invitationStatus": "INVITATION_STATUS_ACCEPTED",
             "email": "collector.one@example.org",
             "profile": {
               "displayName": "Grace Njeri",
@@ -6731,8 +6731,8 @@
           },
           {
             "userId": "uid-ima-user",
-            "role": "DATA_COLLECTOR",
-            "invitationStatus": "ACCEPTED",
+            "role": "ROLE_DATA_COLLECTOR",
+            "invitationStatus": "INVITATION_STATUS_ACCEPTED",
             "email": "ima.user@example.org",
             "profile": {
               "displayName": "Ima User",
@@ -6741,14 +6741,14 @@
             }
           },
           {
-            "role": "DATA_COLLECTOR",
-            "invitationStatus": "PENDING",
+            "role": "ROLE_DATA_COLLECTOR",
+            "invitationStatus": "INVITATION_STATUS_PENDING",
             "email": "collector.two@example.org",
             "inviteToken": "k7q2-mx4p"
           },
           {
-            "role": "VIEWER",
-            "invitationStatus": "PENDING",
+            "role": "ROLE_VIEWER",
+            "invitationStatus": "INVITATION_STATUS_PENDING",
             "email": "reviewer@example.org",
             "inviteToken": "r9w3-bt6d"
           }
@@ -6759,7 +6759,7 @@
         "title": "Kenya Coffee Traceability & Shade-Tree Survey",
         "description": "EUDR traceability polygon mapping, shade-tree biodiversity inventory, and cooperative coffee parcel monitoring in Nyeri County.",
         "ownerId": "organizer@example.org",
-        "state": "PUBLISHED",
+        "state": "SURVEY_STATE_PUBLISHED",
         "version": "v2026.09.1",
         "mapConfig": {
           "layers": [
@@ -7032,7 +7032,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -7064,7 +7064,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Register baseline parcel)"
                     }
@@ -7073,7 +7073,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/commodity_type",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Primary Regulated Commodity Crop"
                     },
@@ -7091,7 +7091,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/certification_schemes",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Active Sustainability Certifications"
                     },
@@ -7109,7 +7109,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -7118,7 +7118,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -7334,7 +7334,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -7366,7 +7366,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Register baseline parcel)"
                     }
@@ -7375,7 +7375,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/commodity_type",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Primary Regulated Commodity Crop"
                     },
@@ -7393,7 +7393,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/certification_schemes",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Active Sustainability Certifications"
                     },
@@ -7411,7 +7411,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -7420,7 +7420,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -7636,7 +7636,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -7668,7 +7668,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Interview household)"
                     }
@@ -7677,7 +7677,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/clean_cooking_energy",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Primary Household Cooking Fuel / Stove Type"
                     },
@@ -7695,7 +7695,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/primary_livelihood_sources",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Household Livelihood & Income Sources"
                     },
@@ -7713,7 +7713,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -7722,7 +7722,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -7919,7 +7919,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -7951,7 +7951,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Record canopy audit)"
                     }
@@ -7960,7 +7960,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_stratum",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Dominant Shade Canopy Stratum"
                     },
@@ -7978,7 +7978,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/soil_moisture_class",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Topsoil Moisture Regime"
                     },
@@ -7996,7 +7996,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -8005,7 +8005,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -8202,7 +8202,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -8234,7 +8234,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Validate alert)"
                     }
@@ -8243,7 +8243,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/alert_cause",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Verified Canopy Disturbance Cause"
                     },
@@ -8261,7 +8261,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/disturbance_indicators",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Observed Forest Disturbance Signs"
                     },
@@ -8279,7 +8279,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -8288,7 +8288,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -8419,7 +8419,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -8446,7 +8446,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Inspect water effluent)"
                     }
@@ -8455,7 +8455,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/effluent_treatment",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Active Effluent Treatment Stage"
                     },
@@ -8473,7 +8473,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -8482,7 +8482,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -8679,7 +8679,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -8711,7 +8711,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Log field sighting)"
                     }
@@ -8720,7 +8720,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/pest_or_disease",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Observed Pest or Disease Category"
                     },
@@ -8738,7 +8738,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/land_use",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Surrounding Land Cover Type"
                     },
@@ -8756,7 +8756,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -8765,7 +8765,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -8780,7 +8780,7 @@
             "id": "farmers",
             "displayName": "Farmers",
             "description": "Cooperative member roster (fictional sample data).",
-            "type": "TABULAR",
+            "type": "ENTITY_TYPE_TABULAR",
             "keyProperty": "farmer_id",
             "labelProperty": "name",
             "fieldCreationEnabled": true,
@@ -8862,7 +8862,7 @@
             "id": "tree_species",
             "displayName": "Tree species",
             "description": "Shade tree species lookup list.",
-            "type": "TABULAR",
+            "type": "ENTITY_TYPE_TABULAR",
             "keyProperty": "code",
             "labelProperty": "common_name",
             "geometryType": "DATA_TYPE_GEOPOINT",
@@ -10058,7 +10058,7 @@
         "title": "All Question Types & Validation Showcase",
         "description": "Two-form test survey: one form with every supported question type (all optional and skippable, with no GPS accuracy or distance blocks) and a second form demonstrating diverse validation checks (excluding GPS accuracy and required).",
         "ownerId": "maya.lin@collect-one.example.org",
-        "state": "PUBLISHED",
+        "state": "SURVEY_STATE_PUBLISHED",
         "version": "2026120901",
         "mapConfig": {},
         "commitTimestamp": "2026-02-02T02:40:50Z",
@@ -10624,7 +10624,7 @@
                 {
                   "control": {
                     "fieldRef": "intro_note",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "All Question Types (Read-Only Note)"
                     },
@@ -10636,7 +10636,7 @@
                 {
                   "control": {
                     "fieldRef": "short_text",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Short Text (String Input)"
                     },
@@ -10648,7 +10648,7 @@
                 {
                   "control": {
                     "fieldRef": "long_text",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Long Text (Multiline Textarea)"
                     },
@@ -10661,7 +10661,7 @@
                 {
                   "control": {
                     "fieldRef": "integer_count",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Whole Number (Integer Input)"
                     },
@@ -10673,7 +10673,7 @@
                 {
                   "control": {
                     "fieldRef": "decimal_measurement",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Decimal Number (Decimal Input)"
                     },
@@ -10685,7 +10685,7 @@
                 {
                   "control": {
                     "fieldRef": "boolean_toggle",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Yes / No Switch (Boolean Toggle)"
                     },
@@ -10697,7 +10697,7 @@
                 {
                   "control": {
                     "fieldRef": "calendar_date",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Calendar Date (Date Picker)"
                     },
@@ -10709,7 +10709,7 @@
                 {
                   "control": {
                     "fieldRef": "local_time",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Time of Day (Time Picker)"
                     },
@@ -10721,7 +10721,7 @@
                 {
                   "control": {
                     "fieldRef": "date_and_time",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Date & Time (Timestamp Picker)"
                     },
@@ -10733,7 +10733,7 @@
                 {
                   "control": {
                     "fieldRef": "single_select_radio",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Single Choice (Radio List)"
                     },
@@ -10771,7 +10771,7 @@
                 {
                   "control": {
                     "fieldRef": "single_select_dropdown",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Single Choice Dropdown (Select1 Minimal)"
                     },
@@ -10789,7 +10789,7 @@
                 {
                   "control": {
                     "fieldRef": "likert_rating",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Likert Scale (Select1 Likert)"
                     },
@@ -10807,7 +10807,7 @@
                 {
                   "control": {
                     "fieldRef": "multi_select_checkboxes",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Multiple Choice (Checkboxes)"
                     },
@@ -10824,7 +10824,7 @@
                 {
                   "control": {
                     "fieldRef": "location_point",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Point Location (GeoPoint — Map Pan Allowed, No GPS Block)"
                     },
@@ -10837,7 +10837,7 @@
                 {
                   "control": {
                     "fieldRef": "trace_line",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Line / Path (GeoTrace — Draw or Walk, No GPS Block)"
                     },
@@ -10850,7 +10850,7 @@
                 {
                   "control": {
                     "fieldRef": "area_polygon",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Area / Boundary (GeoShape — Draw or Walk, No GPS Block)"
                     },
@@ -10863,7 +10863,7 @@
                 {
                   "control": {
                     "fieldRef": "photo_upload",
-                    "type": "CONTROL_UPLOAD",
+                    "type": "CONTROL_TYPE_UPLOAD",
                     "label": {
                       "text": "Photo Capture / Upload (Image)"
                     },
@@ -10876,7 +10876,7 @@
                 {
                   "control": {
                     "fieldRef": "ack_trigger",
-                    "type": "CONTROL_TRIGGER",
+                    "type": "CONTROL_TYPE_TRIGGER",
                     "label": {
                       "text": "Acknowledgement Button (Trigger Control)"
                     },
@@ -10888,7 +10888,7 @@
                 {
                   "control": {
                     "fieldRef": "calculated_summary",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Calculated Summary (Read-Only Calculate)"
                     },
@@ -10900,7 +10900,7 @@
                 {
                   "control": {
                     "fieldRef": "taxon_genus",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Genus"
                     },
@@ -10917,7 +10917,7 @@
                 {
                   "control": {
                     "fieldRef": "taxon_genus_other",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Other Genus"
                     }
@@ -10926,7 +10926,7 @@
                 {
                   "control": {
                     "fieldRef": "taxon_species",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Species"
                     },
@@ -11499,7 +11499,7 @@
                 {
                   "control": {
                     "fieldRef": "intro_note",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "All Question Types (Read-Only Note)"
                     },
@@ -11511,7 +11511,7 @@
                 {
                   "control": {
                     "fieldRef": "short_text",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Short Text (String Input)"
                     },
@@ -11523,7 +11523,7 @@
                 {
                   "control": {
                     "fieldRef": "long_text",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Long Text (Multiline Textarea)"
                     },
@@ -11536,7 +11536,7 @@
                 {
                   "control": {
                     "fieldRef": "integer_count",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Whole Number (Integer Input)"
                     },
@@ -11548,7 +11548,7 @@
                 {
                   "control": {
                     "fieldRef": "decimal_measurement",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Decimal Number (Decimal Input)"
                     },
@@ -11560,7 +11560,7 @@
                 {
                   "control": {
                     "fieldRef": "boolean_toggle",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Yes / No Switch (Boolean Toggle)"
                     },
@@ -11572,7 +11572,7 @@
                 {
                   "control": {
                     "fieldRef": "calendar_date",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Calendar Date (Date Picker)"
                     },
@@ -11584,7 +11584,7 @@
                 {
                   "control": {
                     "fieldRef": "local_time",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Time of Day (Time Picker)"
                     },
@@ -11596,7 +11596,7 @@
                 {
                   "control": {
                     "fieldRef": "date_and_time",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Date & Time (Timestamp Picker)"
                     },
@@ -11608,7 +11608,7 @@
                 {
                   "control": {
                     "fieldRef": "single_select_radio",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Single Choice (Radio List)"
                     },
@@ -11646,7 +11646,7 @@
                 {
                   "control": {
                     "fieldRef": "single_select_dropdown",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Single Choice Dropdown (Select1 Minimal)"
                     },
@@ -11664,7 +11664,7 @@
                 {
                   "control": {
                     "fieldRef": "likert_rating",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Likert Scale (Select1 Likert)"
                     },
@@ -11682,7 +11682,7 @@
                 {
                   "control": {
                     "fieldRef": "multi_select_checkboxes",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Multiple Choice (Checkboxes)"
                     },
@@ -11699,7 +11699,7 @@
                 {
                   "control": {
                     "fieldRef": "location_point",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Point Location (GeoPoint — Map Pan Allowed, No GPS Block)"
                     },
@@ -11712,7 +11712,7 @@
                 {
                   "control": {
                     "fieldRef": "trace_line",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Line / Path (GeoTrace — Draw or Walk, No GPS Block)"
                     },
@@ -11725,7 +11725,7 @@
                 {
                   "control": {
                     "fieldRef": "area_polygon",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Area / Boundary (GeoShape — Draw or Walk, No GPS Block)"
                     },
@@ -11738,7 +11738,7 @@
                 {
                   "control": {
                     "fieldRef": "photo_upload",
-                    "type": "CONTROL_UPLOAD",
+                    "type": "CONTROL_TYPE_UPLOAD",
                     "label": {
                       "text": "Photo Capture / Upload (Image)"
                     },
@@ -11751,7 +11751,7 @@
                 {
                   "control": {
                     "fieldRef": "ack_trigger",
-                    "type": "CONTROL_TRIGGER",
+                    "type": "CONTROL_TYPE_TRIGGER",
                     "label": {
                       "text": "Acknowledgement Button (Trigger Control)"
                     },
@@ -11763,7 +11763,7 @@
                 {
                   "control": {
                     "fieldRef": "calculated_summary",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Calculated Summary (Read-Only Calculate)"
                     },
@@ -11775,7 +11775,7 @@
                 {
                   "control": {
                     "fieldRef": "taxon_genus",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Genus"
                     },
@@ -11792,7 +11792,7 @@
                 {
                   "control": {
                     "fieldRef": "taxon_genus_other",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Other Genus"
                     }
@@ -11801,7 +11801,7 @@
                 {
                   "control": {
                     "fieldRef": "taxon_species",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Species"
                     },
@@ -12018,7 +12018,7 @@
                 {
                   "control": {
                     "fieldRef": "intro_note",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Validation Checks Showcase"
                     },
@@ -12030,7 +12030,7 @@
                 {
                   "control": {
                     "fieldRef": "site_code",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Site Code (Text Length: 3–12 chars)"
                     },
@@ -12042,7 +12042,7 @@
                 {
                   "control": {
                     "fieldRef": "plot_tag",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Plot Tag (Regex: XX-0000)"
                     },
@@ -12054,7 +12054,7 @@
                 {
                   "control": {
                     "fieldRef": "contact_email",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Contact Email (Email Regex)"
                     },
@@ -12066,7 +12066,7 @@
                 {
                   "control": {
                     "fieldRef": "tree_count",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Tree Count (Integer Range: 1–500)"
                     },
@@ -12078,7 +12078,7 @@
                 {
                   "control": {
                     "fieldRef": "soil_ph",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Soil pH (Decimal Range: 3.5–9.5)"
                     },
@@ -12090,7 +12090,7 @@
                 {
                   "control": {
                     "fieldRef": "min_height_m",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Minimum Tree Height in m (Must be > 0)"
                     },
@@ -12102,7 +12102,7 @@
                 {
                   "control": {
                     "fieldRef": "max_height_m",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Maximum Tree Height in m (Cross-Field: >= Min Height)"
                     },
@@ -12114,7 +12114,7 @@
                 {
                   "control": {
                     "fieldRef": "forest_share_pct",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Forest Cover Share % (0–100%)"
                     },
@@ -12126,7 +12126,7 @@
                 {
                   "control": {
                     "fieldRef": "cropland_share_pct",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Cropland Share % (Cross-Field Sum <= 100%)"
                     },
@@ -12138,7 +12138,7 @@
                 {
                   "control": {
                     "fieldRef": "start_date",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Survey Start Date (Not in Future: <= today)"
                     },
@@ -12150,7 +12150,7 @@
                 {
                   "control": {
                     "fieldRef": "end_date",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Survey End Date (Cross-Field: >= Start Date)"
                     },
@@ -12162,7 +12162,7 @@
                 {
                   "control": {
                     "fieldRef": "observed_threats",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Observed Threats (Multi-Select Count: 2–3 selections)"
                     },
@@ -12206,7 +12206,7 @@
                 {
                   "control": {
                     "fieldRef": "disturbance_flags",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Disturbance Flags (Mutually Exclusive 'None')"
                     },
@@ -12244,7 +12244,7 @@
                 {
                   "control": {
                     "fieldRef": "parcel_polygon",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Parcel Polygon (Area 100 m²–1,000 ha & No Self-Intersection)"
                     },
@@ -12257,7 +12257,7 @@
                 {
                   "control": {
                     "fieldRef": "transect_line",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Transect Line (Minimum Length >= 10 m)"
                     },
@@ -12270,7 +12270,7 @@
                 {
                   "control": {
                     "fieldRef": "has_permit",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Does this site have a harvesting permit? (Conditional Reveal)"
                     },
@@ -12296,7 +12296,7 @@
                 {
                   "control": {
                     "fieldRef": "permit_number",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Permit Number (Conditional Regex: PRM-0000)"
                     },
@@ -12334,12 +12334,12 @@
       },
       "acl": {
         "surveyId": "00000038-8f2a-5c1d-a4e0-7b9c3d5e6f01",
-        "sharingPolicy": "PUBLIC",
-        "peerDataVisibility": "ALL",
+        "sharingPolicy": "SHARING_POLICY_PUBLIC",
+        "peerDataVisibility": "PEER_DATA_VISIBILITY_ALL",
         "ownerId": "maya.lin@collect-one.example.org",
         "commitTimestamp": "2026-02-02T02:40:50Z",
         "recordVersion": "1",
-        "defaultRole": "DATA_COLLECTOR"
+        "defaultRole": "ROLE_DATA_COLLECTOR"
       }
     },
     {
@@ -12348,7 +12348,7 @@
         "title": "Peatland & Canopy Change Interpretation (Google Earth)",
         "description": "Visual interpretation of predefined permanent sample plots (PLT-GE-01 to PLT-GE-05) in Google Earth 3D & historical imagery: land-use transition, canopy stratum, crown cover %, disturbance drivers, and EUDR deforestation-free status (`save_to` updates `marker-symbol` ○ → ◐ → ✓).",
         "ownerId": "maya.lin@collect-one.example.org",
-        "state": "PUBLISHED",
+        "state": "SURVEY_STATE_PUBLISHED",
         "version": "1",
         "mapConfig": {
           "layers": [
@@ -12567,7 +12567,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -12599,7 +12599,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Interpret Sample Plot)"
                     }
@@ -12608,7 +12608,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/pest_or_disease",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Observed Pest or Disease Category"
                     },
@@ -12626,7 +12626,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/land_use",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Surrounding Land Cover Type"
                     },
@@ -12644,7 +12644,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -12653,7 +12653,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -12850,7 +12850,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -12882,7 +12882,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Interpret Sample Plot)"
                     }
@@ -12891,7 +12891,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/pest_or_disease",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Observed Pest or Disease Category"
                     },
@@ -12909,7 +12909,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/land_use",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Surrounding Land Cover Type"
                     },
@@ -12927,7 +12927,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -12936,7 +12936,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -12965,12 +12965,12 @@
       },
       "acl": {
         "surveyId": "00000037-7e4a-5b2c-9d18-3f8a61c4e902",
-        "sharingPolicy": "PUBLIC",
-        "peerDataVisibility": "ALL",
+        "sharingPolicy": "SHARING_POLICY_PUBLIC",
+        "peerDataVisibility": "PEER_DATA_VISIBILITY_ALL",
         "ownerId": "maya.lin@collect-one.example.org",
         "commitTimestamp": "2026-02-02T02:40:51Z",
         "recordVersion": "1",
-        "defaultRole": "DATA_COLLECTOR"
+        "defaultRole": "ROLE_DATA_COLLECTOR"
       },
       "entities": [
         {
@@ -13589,7 +13589,7 @@
         "title": "Mekong Delta Mangrove Restoration",
         "description": "Coastal shoreline erosion monitoring and sapling survival rate audits across intertidal restoration zones.",
         "ownerId": "linh.tran@example.org",
-        "state": "PUBLISHED",
+        "state": "SURVEY_STATE_PUBLISHED",
         "version": "v2026.09.1",
         "mapConfig": {
           "layers": [
@@ -13861,7 +13861,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -13893,7 +13893,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Register baseline parcel)"
                     }
@@ -13902,7 +13902,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/commodity_type",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Primary Regulated Commodity Crop"
                     },
@@ -13920,7 +13920,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/certification_schemes",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Active Sustainability Certifications"
                     },
@@ -13938,7 +13938,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -13947,7 +13947,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -14163,7 +14163,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -14195,7 +14195,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Register baseline parcel)"
                     }
@@ -14204,7 +14204,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/commodity_type",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Primary Regulated Commodity Crop"
                     },
@@ -14222,7 +14222,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/certification_schemes",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Active Sustainability Certifications"
                     },
@@ -14240,7 +14240,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -14249,7 +14249,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -14465,7 +14465,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -14497,7 +14497,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Interview household)"
                     }
@@ -14506,7 +14506,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/clean_cooking_energy",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Primary Household Cooking Fuel / Stove Type"
                     },
@@ -14524,7 +14524,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/primary_livelihood_sources",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Household Livelihood & Income Sources"
                     },
@@ -14542,7 +14542,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -14551,7 +14551,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -14748,7 +14748,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -14780,7 +14780,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Record canopy audit)"
                     }
@@ -14789,7 +14789,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_stratum",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Dominant Shade Canopy Stratum"
                     },
@@ -14807,7 +14807,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/soil_moisture_class",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Topsoil Moisture Regime"
                     },
@@ -14825,7 +14825,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -14834,7 +14834,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -15031,7 +15031,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -15063,7 +15063,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Validate alert)"
                     }
@@ -15072,7 +15072,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/alert_cause",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Verified Canopy Disturbance Cause"
                     },
@@ -15090,7 +15090,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/disturbance_indicators",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Observed Forest Disturbance Signs"
                     },
@@ -15108,7 +15108,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -15117,7 +15117,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -15248,7 +15248,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -15275,7 +15275,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Inspect water effluent)"
                     }
@@ -15284,7 +15284,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/effluent_treatment",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Active Effluent Treatment Stage"
                     },
@@ -15302,7 +15302,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -15311,7 +15311,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -15508,7 +15508,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -15540,7 +15540,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Log field sighting)"
                     }
@@ -15549,7 +15549,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/pest_or_disease",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Observed Pest or Disease Category"
                     },
@@ -15567,7 +15567,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/land_use",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Surrounding Land Cover Type"
                     },
@@ -15585,7 +15585,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -15594,7 +15594,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -15689,8 +15689,8 @@
       },
       "acl": {
         "surveyId": "00000035-caf4-571e-b907-f506f92666ab",
-        "sharingPolicy": "RESTRICTED",
-        "peerDataVisibility": "ALL",
+        "sharingPolicy": "SHARING_POLICY_RESTRICTED",
+        "peerDataVisibility": "PEER_DATA_VISIBILITY_ALL",
         "ownerId": "linh.tran@example.org",
         "ownerProfile": {
           "displayName": "Linh Tran",
@@ -15699,12 +15699,12 @@
         },
         "commitTimestamp": "2026-02-02T02:41:00Z",
         "recordVersion": "1",
-        "defaultRole": "DATA_COLLECTOR",
+        "defaultRole": "ROLE_DATA_COLLECTOR",
         "entries": [
           {
             "userId": "uid-maya-lin",
-            "role": "DATA_COLLECTOR",
-            "invitationStatus": "ACCEPTED",
+            "role": "ROLE_DATA_COLLECTOR",
+            "invitationStatus": "INVITATION_STATUS_ACCEPTED",
             "email": "maya.lin@collect-one.example.org",
             "profile": {
               "displayName": "Maya Lin",
@@ -15719,7 +15719,7 @@
         "title": "Mekong Delta Mangrove Restoration",
         "description": "Coastal shoreline erosion monitoring and sapling survival rate audits across intertidal restoration zones.",
         "ownerId": "linh.tran@example.org",
-        "state": "PUBLISHED",
+        "state": "SURVEY_STATE_PUBLISHED",
         "version": "v2026.09.1",
         "mapConfig": {
           "layers": [
@@ -15991,7 +15991,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -16023,7 +16023,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Register baseline parcel)"
                     }
@@ -16032,7 +16032,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/commodity_type",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Primary Regulated Commodity Crop"
                     },
@@ -16050,7 +16050,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/certification_schemes",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Active Sustainability Certifications"
                     },
@@ -16068,7 +16068,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -16077,7 +16077,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -16293,7 +16293,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -16325,7 +16325,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Register baseline parcel)"
                     }
@@ -16334,7 +16334,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/commodity_type",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Primary Regulated Commodity Crop"
                     },
@@ -16352,7 +16352,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/certification_schemes",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Active Sustainability Certifications"
                     },
@@ -16370,7 +16370,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -16379,7 +16379,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -16595,7 +16595,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -16627,7 +16627,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Interview household)"
                     }
@@ -16636,7 +16636,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/clean_cooking_energy",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Primary Household Cooking Fuel / Stove Type"
                     },
@@ -16654,7 +16654,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/primary_livelihood_sources",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Household Livelihood & Income Sources"
                     },
@@ -16672,7 +16672,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -16681,7 +16681,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -16878,7 +16878,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -16910,7 +16910,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Record canopy audit)"
                     }
@@ -16919,7 +16919,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_stratum",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Dominant Shade Canopy Stratum"
                     },
@@ -16937,7 +16937,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/soil_moisture_class",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Topsoil Moisture Regime"
                     },
@@ -16955,7 +16955,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -16964,7 +16964,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -17161,7 +17161,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -17193,7 +17193,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Validate alert)"
                     }
@@ -17202,7 +17202,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/alert_cause",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Verified Canopy Disturbance Cause"
                     },
@@ -17220,7 +17220,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/disturbance_indicators",
-                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "type": "CONTROL_TYPE_SELECT_MULTIPLE",
                     "label": {
                       "text": "Observed Forest Disturbance Signs"
                     },
@@ -17238,7 +17238,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -17247,7 +17247,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -17378,7 +17378,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -17405,7 +17405,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Inspect water effluent)"
                     }
@@ -17414,7 +17414,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/effluent_treatment",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Active Effluent Treatment Stage"
                     },
@@ -17432,7 +17432,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -17441,7 +17441,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }
@@ -17638,7 +17638,7 @@
                 {
                   "fieldPath": "/data/meta/instanceID",
                   "type": "DATA_TYPE_STRING",
-                  "preload": "PRELOAD_UID"
+                  "preload": "PRELOAD_TYPE_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
@@ -17670,7 +17670,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/organizer_action_cta",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Completed Form Action (Log field sighting)"
                     }
@@ -17679,7 +17679,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/pest_or_disease",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Observed Pest or Disease Category"
                     },
@@ -17697,7 +17697,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/land_use",
-                    "type": "CONTROL_SELECT_ONE",
+                    "type": "CONTROL_TYPE_SELECT_ONE",
                     "label": {
                       "text": "Surrounding Land Cover Type"
                     },
@@ -17715,7 +17715,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/collector_observation",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Field Observation Notes"
                     }
@@ -17724,7 +17724,7 @@
                 {
                   "control": {
                     "fieldRef": "/data/canopy_or_parcel_metric",
-                    "type": "CONTROL_INPUT",
+                    "type": "CONTROL_TYPE_INPUT",
                     "label": {
                       "text": "Measured Field Metric / Score (%)"
                     }

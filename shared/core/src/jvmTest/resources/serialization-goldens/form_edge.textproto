@@ -37,12 +37,12 @@ model {
     field_path: "/data/height"
     type: DATA_TYPE_DOUBLE
     max_pixels: -5
-    preload: PRELOAD_UID
+    preload: PRELOAD_TYPE_UID
   }
   bindings {
   }
   actions {
-    events: EVENT_VALUE_CHANGED
+    events: EVENT_TYPE_VALUE_CHANGED
   }
   actions {
     literal_value {

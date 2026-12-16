@@ -38,9 +38,10 @@ import org.openforis.collectone.server.service.ServiceTestSeed.DATASET
 import org.openforis.collectone.server.service.ServiceTestSeed.SURVEY
 
 /**
- * Survey lifecycle preconditions on [ServiceTestSeed]: a `CLOSED` or `ARCHIVED` survey refuses
- * design, ACL, invite, and data edits, but still accepts lifecycle changes, trash, and discarding
- * its working copy; and a survey over its design quota can still change state.
+ * Survey lifecycle preconditions on [ServiceTestSeed]: a `SURVEY_STATE_CLOSED` or
+ * `SURVEY_STATE_ARCHIVED` survey refuses design, ACL, invite, and data edits, but still accepts
+ * lifecycle changes, trash, and discarding its working copy; and a survey over its design quota can
+ * still change state.
  */
 open class SurveyLifecycleTest {
   /** A backend loaded with [seed]; overridden to test other stores. */
@@ -76,8 +77,8 @@ open class SurveyLifecycleTest {
               listOf(
                 AclEntry(
                   email = "invitee@example.org",
-                  role = Role.DATA_COLLECTOR,
-                  invitation_status = AclEntry.InvitationStatus.PENDING,
+                  role = Role.ROLE_DATA_COLLECTOR,
+                  invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_PENDING,
                   invite_token = inviteToken,
                 )
               )
@@ -87,13 +88,15 @@ open class SurveyLifecycleTest {
 
   private suspend fun closeSurvey(surveyId: String = SURVEY) =
     mutateSurvey(
-      SurveyMutation(upsert = SurveyDef(state = SurveyState.CLOSED, closed_at = closedAt)),
+      SurveyMutation(
+        upsert = SurveyDef(state = SurveyState.SURVEY_STATE_CLOSED, closed_at = closedAt)
+      ),
       surveyId = surveyId,
     )
 
   private suspend fun archiveSurvey() {
     closeSurvey()
-    setState(SurveyState.ARCHIVED)
+    setState(SurveyState.SURVEY_STATE_ARCHIVED)
   }
 
   private suspend fun failureOf(call: suspend () -> Unit): Status.Code =
@@ -141,7 +144,7 @@ open class SurveyLifecycleTest {
     closeSurvey()
 
     val failure = failureOf {
-      mutateSurvey(SurveyMutation(acl_upsert = SurveyAcl(default_role = Role.VIEWER)))
+      mutateSurvey(SurveyMutation(acl_upsert = SurveyAcl(default_role = Role.ROLE_VIEWER)))
     }
 
     assertEquals(Status.Code.FAILED_PRECONDITION, failure)
@@ -211,16 +214,16 @@ open class SurveyLifecycleTest {
   fun closedSurvey_canBeArchived() = devTest {
     closeSurvey()
 
-    setState(SurveyState.ARCHIVED)
+    setState(SurveyState.SURVEY_STATE_ARCHIVED)
 
-    assertEquals(SurveyState.ARCHIVED, savedSurvey()?.state)
+    assertEquals(SurveyState.SURVEY_STATE_ARCHIVED, savedSurvey()?.state)
   }
 
   @Test
   fun archivedSurvey_cannotBeClosedAgain() = devTest {
     archiveSurvey()
 
-    val failure = failureOf { setState(SurveyState.CLOSED) }
+    val failure = failureOf { setState(SurveyState.SURVEY_STATE_CLOSED) }
 
     assertEquals(Status.Code.FAILED_PRECONDITION, failure)
   }
@@ -239,7 +242,7 @@ open class SurveyLifecycleTest {
   @Test
   fun archivedSurvey_switchedBackToPublished_acceptsTitleEdits() = devTest {
     archiveSurvey()
-    setState(SurveyState.PUBLISHED)
+    setState(SurveyState.SURVEY_STATE_PUBLISHED)
 
     mutateSurvey(SurveyMutation(upsert = SurveyDef(title = "Reopened title")))
 

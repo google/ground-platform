@@ -87,7 +87,7 @@ class DeviceFormEnvironmentTest {
               FieldBinding(
                 field_path = "visit_date",
                 type = DataType.DATA_TYPE_DATE,
-                preload = PreloadType.PRELOAD_DATE,
+                preload = PreloadType.PRELOAD_TYPE_DATE,
                 preload_param = "today",
               )
             ),

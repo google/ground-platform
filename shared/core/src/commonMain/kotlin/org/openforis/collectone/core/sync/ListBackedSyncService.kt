@@ -179,7 +179,7 @@ public class ListBackedSyncService(
     overviews: List<SurveyOverview>
   ): Map<String, GetSurveyResponse> = buildMap {
     for (overview in overviews) {
-      if (overview.state == SurveyState.DELETED) continue
+      if (overview.state == SurveyState.SURVEY_STATE_DELETED) continue
       runCatching { surveyService.GetSurvey(GetSurveyRequest(survey_id = overview.survey_id)) }
         .onSuccess { put(overview.survey_id, it) }
         .onFailure { e ->

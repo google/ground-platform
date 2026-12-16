@@ -28,7 +28,7 @@ view {
   components {
     control {
       field_ref: "given_name"
-      type: CONTROL_INPUT
+      type: CONTROL_TYPE_INPUT
       label {
         text: "Enter given name:"
       }
@@ -37,7 +37,7 @@ view {
   components {
     control {
       field_ref: "family_name"
-      type: CONTROL_INPUT
+      type: CONTROL_TYPE_INPUT
       label {
         text: "Enter family name:"
       }
@@ -46,7 +46,7 @@ view {
   components {
     control {
       field_ref: "years_active"
-      type: CONTROL_INPUT
+      type: CONTROL_TYPE_INPUT
       label {
         text: "Years active:"
       }
@@ -61,11 +61,11 @@ The `ControlType` enum specifies the interactive widget used to gather input:
 
 | `ControlType` | Description |
 | ------------- | ----------- |
-| `CONTROL_INPUT` | Text, integer, decimal, date, time, and geo entry fields. |
-| `CONTROL_SELECT_ONE` | Single-select choice list (radio buttons, dropdown, quick select). |
-| `CONTROL_SELECT_MULTIPLE` | Multi-select choice list (checkboxes). |
-| `CONTROL_UPLOAD` | Media attachment capture (image, audio, video, file). |
-| `CONTROL_TRIGGER` | Confirmation button or checkbox (records `"OK"` when confirmed). |
+| `CONTROL_TYPE_INPUT` | Text, integer, decimal, date, time, and geo entry fields. |
+| `CONTROL_TYPE_SELECT_ONE` | Single-select choice list (radio buttons, dropdown, quick select). |
+| `CONTROL_TYPE_SELECT_MULTIPLE` | Multi-select choice list (checkboxes). |
+| `CONTROL_TYPE_UPLOAD` | Media attachment capture (image, audio, video, file). |
+| `CONTROL_TYPE_TRIGGER` | Confirmation button or checkbox (records `"OK"` when confirmed). |
 | `CONTROL_RANGE` | Numeric slider widget with bounds (`start`, `end`, `step`). |
 | `CONTROL_RANK` | Ordered ranking widget for sorting choices. |
 
@@ -88,16 +88,16 @@ Within each `ControlDef`:
 | Field | Type | Description |
 | ----- | ---- | ----------- |
 | `field_ref` | `string` | Target field path within the record schema. |
-| `type` | `ControlType` | Widget type (`CONTROL_INPUT`, `CONTROL_SELECT_ONE`, etc.). |
+| `type` | `ControlType` | Widget type (`CONTROL_TYPE_INPUT`, `CONTROL_TYPE_SELECT_ONE`, etc.). |
 | `label` | `LabelDef` | Primary prompt text, translation `text_id`, and dynamic `outputs`. |
 | `hint` | `LabelDef` | Secondary guidance text, translation `text_id`, and dynamic `outputs`. |
 | `appearance` | `string` | Space-separated widget styling cues (e.g., `"quick"`, `"likert"`, `"multiline"`). |
 | `choices` | `repeated ChoiceItem` | Inline list of choices for selection or ranking. |
 | `itemset` | `ItemsetDef` | Dynamic selection choices populated via a [Secondary Instance](03-instances.md#secondary-instances). |
 | `range_config` | `RangeConfig` | Bounds and tick configuration for `CONTROL_RANGE` controls. |
-| `media_type` | `string` | Accepted MIME media type filter for `CONTROL_UPLOAD` controls (e.g., `"image/*"`, `"audio/*"`, `"application/pdf"`). |
+| `media_type` | `string` | Accepted MIME media type filter for `CONTROL_TYPE_UPLOAD` controls (e.g., `"image/*"`, `"audio/*"`, `"application/pdf"`). |
 | `intent` | `IntentConfig` | External application intent launch configuration. |
-| `actions` | `repeated ActionDef` | Lifecycle actions triggered by UI interactions on this control (e.g., `EVENT_VALUE_CHANGED`). |
+| `actions` | `repeated ActionDef` | Lifecycle actions triggered by UI interactions on this control (e.g., `EVENT_TYPE_VALUE_CHANGED`). |
 | `custom_extensions` | `google.protobuf.Struct` | Extension data for custom widget configurations, keyed by extension name (see [Experimental Features](13-experimental.md)). |
 | `geo_config` | `GeoConfig` | Auto-acceptance accuracy thresholds, warning threshold, and mock location settings for geospatial questions. |
 | `parent_question_key` | `string` | Optional parent question data name whose selection controls this question's choice options (cascading select). |
@@ -221,7 +221,7 @@ message GeoConfig {
 components {
   control {
     field_ref: "plot/boundary_point"
-    type: CONTROL_INPUT
+    type: CONTROL_TYPE_INPUT
     label {
       text: "Record parcel boundary vertex"
     }

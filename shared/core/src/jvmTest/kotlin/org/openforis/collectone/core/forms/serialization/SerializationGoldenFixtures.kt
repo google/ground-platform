@@ -104,7 +104,7 @@ internal object SerializationGoldenFixtures {
                   FieldBinding(
                     field_path = "/data/height",
                     type = DataType.DATA_TYPE_DOUBLE,
-                    preload = PreloadType.PRELOAD_UID,
+                    preload = PreloadType.PRELOAD_TYPE_UID,
                     max_pixels = -5,
                   ),
                   FieldBinding(),
@@ -115,7 +115,7 @@ internal object SerializationGoldenFixtures {
                     events =
                       listOf(
                         EventType.EVENT_TYPE_UNSPECIFIED,
-                        EventType.EVENT_VALUE_CHANGED,
+                        EventType.EVENT_TYPE_VALUE_CHANGED,
                         EventType.EVENT_TYPE_UNSPECIFIED,
                       ),
                     value_expression = "",
@@ -289,7 +289,7 @@ internal object SerializationGoldenFixtures {
               "preload": "nonsense", "foreign_attributes": [{"value": "v"}]},
              5, "x"],
            "actions": [
-             {"events": ["event_value_changed", "BOGUS", 3], "literalValue": "2026-01-02",
+             {"events": ["event_type_value_changed", "BOGUS", 3], "literalValue": "2026-01-02",
               "valueExpression": "x"},
              {"valueExpression": "y", "literal_value": null}],
            "metadata": {"startTime": "2026-01-02T03:04:05.5+01:30",
@@ -349,7 +349,7 @@ internal object SerializationGoldenFixtures {
         model {
           bindings { type: data_type_double preload: BOGUS read_only: t max_pixels: 16 }
           actions {
-            events: [EVENT_VALUE_CHANGED, event_instance_load]
+            events: [EVENT_TYPE_VALUE_CHANGED, event_type_instance_load]
             value_expression: "v"
             literal_value { int32_value: 3 }
           }

@@ -40,7 +40,7 @@ In early iterations of the XForms transition, map layers could point to either a
 
 To keep the user experience simple and unified:
 
-1.  **The Map Only Displays Entities (Map features)**: Every spatial feature rendered on the Web Console and Mobile App map represents a stateful **Entity** (`EntityRecord` in a `GEOSPATIAL` `EntityDatasetDef`). Raw `SubmissionRecord` geometries are never rendered as independent map layers.
+1.  **The Map Only Displays Entities (Map features)**: Every spatial feature rendered on the Web Console and Mobile App map represents a stateful **Entity** (`EntityRecord` in a `ENTITY_TYPE_GEOSPATIAL` `EntityDatasetDef`). Raw `SubmissionRecord` geometries are never rendered as independent map layers.
 2.  **Default 1-Form-to-1-Entity Creation in the Survey Designer**: When an organizer creates a new form in the Survey Designer, Collect One **automatically provisions a backing Entity Dataset** (`EntityDatasetDef`) and configures the form's `EntityDeclaration` to **append a new Entity on each submission** (`create_condition: "true()"` with `save_to` / `entity_saveto` bindings).
 3.  **Automatic Schema Synchronization**: As questions are added, renamed, or modified in the Survey Designer, Collect One automatically keeps the backing `EntityDatasetDef` schema and the form's `save_to` mappings in sync behind the scenes.
 4.  **Submissions Live in the Entity History Timeline**: Every completed form still produces an immutable, timestamped `SubmissionRecord` linked to the Entity's UUID (`entity_id`). Tapping an Entity on the map opens its **current state** (from the Entity properties) alongside its chronological **Submission History** timeline and available follow-up forms (`[ + Inspect Plot ]`, `[ + Update Info ]`).
@@ -99,7 +99,7 @@ Under the hood, every Collect One form interaction with a Map layer or Data tabl
         *   `survey` sheet: Uses `select_one_from_file <table_name>.csv` for cascading choices or `instance('<table_name>')/root/item[...]` in `calculate` / `note` fields, with no `entities` sheet or `save_to` bindings.
 4.  **Tabular / Non-Spatial Registry**:
     *   *User Experience*: Form registers or updates non-spatial entities (e.g., a cooperative member roster without coordinates).
-    *   *XLSForm Mapping*: Same `entities` + `save_to` structure, backed by an `EntityDatasetDef` with `type: TABULAR` (managed in the Data tables view rather than rendered as a map layer).
+    *   *XLSForm Mapping*: Same `entities` + `save_to` structure, backed by an `EntityDatasetDef` with `type: ENTITY_TYPE_TABULAR` (managed in the Data tables view rather than rendered as a map layer).
 
 
 ## Default Survey Designer Behavior & Schema Synchronization
@@ -110,10 +110,10 @@ To make the Entity-only map seamless for non-technical organizers, the Web Conso
 
 When an organizer creates the first form in a new survey (e.g., *"Tree Planting Registration"*):
 
-1.  **Provision `EntityDatasetDef`**: The Designer automatically creates a companion `EntityDatasetDef` (`id: "tree_planting_registration"`, `type: GEOSPATIAL`, `field_creation_enabled: true`) and adds a corresponding `LayerDef` to `SurveyDef.map_config.layers`.
+1.  **Provision `EntityDatasetDef`**: The Designer automatically creates a companion `EntityDatasetDef` (`id: "tree_planting_registration"`, `type: ENTITY_TYPE_GEOSPATIAL`, `field_creation_enabled: true`) and adds a corresponding `LayerDef` to `SurveyDef.map_config.layers`.
 2.  **Configure `EntityDeclaration`**: The form's `ModelDef.entities` block is initialized with:
     *   `dataset`: `"tree_planting_registration"`
-    *   `entity_id_expression`: `"uuid()"` (populated on `EVENT_INSTANCE_FIRST_LOAD`)
+    *   `entity_id_expression`: `"uuid()"` (populated on `EVENT_TYPE_INSTANCE_FIRST_LOAD`)
     *   `create_condition`: `"true()"` (boolean XPath expression; update forms set `update_condition`)
 3.  **Bind Primary Geometry**: The form's primary spatial question (`geopoint`, `geotrace`, or `geoshape`) is automatically bound to `entity_saveto: "geometry"` and sets `EntityDatasetDef.geometry_type`.
 4.  **Bind Entity Label**: The first required text or select question (or a configurable title template such as `concat(${farmer_name}, ' - ', ${plot_code})`) is bound to `EntityDeclaration.label_expression`.
@@ -127,7 +127,7 @@ As the organizer edits the form in the Survey Designer, Collect One keeps `Entit
 | Designer Action on Form | Automatic `FormDef` (`entity_saveto`) Update | Automatic `EntityDatasetDef` Schema Update |
 | :--- | :--- | :--- |
 | **Add top-level question** (`text`, `int`, `decimal`, `date`, `select_*`, `image`, `video`, `audio`) | Sets `FieldBinding.entity_saveto = sanitize(field_name)` | Appends matching `EntityPropertyDefinition(name, type, label, required)` (with photo, video, and audio synced as `MEDIA` / `DATA_TYPE_BINARY` entity attributes) |
-| **Add first spatial question** (`geopoint`, `geotrace`, `geoshape`) | Sets `FieldBinding.entity_saveto = "geometry"` | Sets `EntityDatasetDef.type = GEOSPATIAL` and `geometry_type = field.type` |
+| **Add first spatial question** (`geopoint`, `geotrace`, `geoshape`) | Sets `FieldBinding.entity_saveto = "geometry"` | Sets `EntityDatasetDef.type = ENTITY_TYPE_GEOSPATIAL` and `geometry_type = field.type` |
 | **Rename question / update label** | Preserves stable `entity_saveto` property identifier | Updates `EntityPropertyDefinition.label` to match the new question label |
 | **Delete question** | Removes field and `entity_saveto` from the new `FormDef` version | **Soft-deprecates** the property in `EntityDatasetDef` (retains existing values on previously created entities) |
 

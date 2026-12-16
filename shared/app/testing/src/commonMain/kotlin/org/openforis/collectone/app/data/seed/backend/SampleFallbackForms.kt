@@ -92,8 +92,8 @@ object SampleFallbackForms : FallbackFormProvider {
           ControlDef(
             field_ref = "/data/${q.name}",
             type =
-              if (q.isMultiSelect) ControlType.CONTROL_SELECT_MULTIPLE
-              else ControlType.CONTROL_SELECT_ONE,
+              if (q.isMultiSelect) ControlType.CONTROL_TYPE_SELECT_MULTIPLE
+              else ControlType.CONTROL_TYPE_SELECT_ONE,
             label = LabelDef(text = q.label),
             hint = LabelDef(text = q.hint),
             itemset =
@@ -173,7 +173,7 @@ object SampleFallbackForms : FallbackFormProvider {
                 FieldBinding(
                   field_path = "/data/meta/instanceID",
                   type = DataType.DATA_TYPE_STRING,
-                  preload = PreloadType.PRELOAD_UID,
+                  preload = PreloadType.PRELOAD_TYPE_UID,
                 ),
                 FieldBinding(
                   field_path = "/data/organizer_action_cta",
@@ -201,7 +201,7 @@ object SampleFallbackForms : FallbackFormProvider {
                   control =
                     ControlDef(
                       field_ref = "/data/organizer_action_cta",
-                      type = ControlType.CONTROL_INPUT,
+                      type = ControlType.CONTROL_TYPE_INPUT,
                       label = LabelDef(text = "Completed Form Action (${form.ctaLabel})"),
                     )
                 )
@@ -212,7 +212,7 @@ object SampleFallbackForms : FallbackFormProvider {
                     control =
                       ControlDef(
                         field_ref = "/data/collector_observation",
-                        type = ControlType.CONTROL_INPUT,
+                        type = ControlType.CONTROL_TYPE_INPUT,
                         label = LabelDef(text = "Field Observation Notes"),
                       )
                   ),
@@ -220,7 +220,7 @@ object SampleFallbackForms : FallbackFormProvider {
                     control =
                       ControlDef(
                         field_ref = "/data/canopy_or_parcel_metric",
-                        type = ControlType.CONTROL_INPUT,
+                        type = ControlType.CONTROL_TYPE_INPUT,
                         label = LabelDef(text = "Measured Field Metric / Score (%)"),
                       )
                   ),
@@ -253,17 +253,17 @@ object SampleFallbackForms : FallbackFormProvider {
           entities { dataset: "land_use_observations" create_condition: "true()" label_expression: "/data/land_use" }
         }
         view {
-          components { control { field_ref: "/data/sample_point" type: CONTROL_INPUT appearance: "placement-map" label { text: "Sample Point" } } }
+          components { control { field_ref: "/data/sample_point" type: CONTROL_TYPE_INPUT appearance: "placement-map" label { text: "Sample Point" } } }
           components {
             control {
               field_ref: "/data/land_use"
-              type: CONTROL_SELECT_ONE
+              type: CONTROL_TYPE_SELECT_ONE
               label { text: "Land Use" }
               choices { value: "primary_forest" label { text: "Primary Forest" } }
               choices { value: "agroforestry" label { text: "Agroforestry" } }
             }
           }
-          components { control { field_ref: "/data/observer_note" type: CONTROL_INPUT label { text: "Observer Note" } } }
+          components { control { field_ref: "/data/observer_note" type: CONTROL_TYPE_INPUT label { text: "Observer Note" } } }
         }
         """
       )

@@ -99,8 +99,10 @@ object SurveyAccess {
               role = collaborator.role.toProto(),
               invitation_status =
                 when (collaborator.status) {
-                  InvitationStatus.PENDING -> ProtoAclEntry.InvitationStatus.PENDING
-                  InvitationStatus.ACCEPTED -> ProtoAclEntry.InvitationStatus.ACCEPTED
+                  InvitationStatus.PENDING ->
+                    ProtoAclEntry.InvitationStatus.INVITATION_STATUS_PENDING
+                  InvitationStatus.ACCEPTED ->
+                    ProtoAclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED
                 },
             )
           },
@@ -116,16 +118,16 @@ object SurveyAccess {
 
   private fun CollaboratorRole.toProto(): ProtoRole =
     when (this) {
-      CollaboratorRole.VIEWER -> ProtoRole.VIEWER
-      CollaboratorRole.DATA_COLLECTOR -> ProtoRole.DATA_COLLECTOR
-      CollaboratorRole.SURVEY_ORGANIZER -> ProtoRole.SURVEY_ORGANIZER
+      CollaboratorRole.VIEWER -> ProtoRole.ROLE_VIEWER
+      CollaboratorRole.DATA_COLLECTOR -> ProtoRole.ROLE_DATA_COLLECTOR
+      CollaboratorRole.SURVEY_ORGANIZER -> ProtoRole.ROLE_SURVEY_ORGANIZER
     }
 
   private fun SharingPolicy.toProto(): ProtoSharingPolicy =
     when (this) {
-      SharingPolicy.RESTRICTED -> ProtoSharingPolicy.RESTRICTED
-      SharingPolicy.ANYONE_WITH_LINK -> ProtoSharingPolicy.ANYONE_WITH_LINK
-      SharingPolicy.PUBLIC -> ProtoSharingPolicy.PUBLIC
+      SharingPolicy.RESTRICTED -> ProtoSharingPolicy.SHARING_POLICY_RESTRICTED
+      SharingPolicy.ANYONE_WITH_LINK -> ProtoSharingPolicy.SHARING_POLICY_ANYONE_WITH_LINK
+      SharingPolicy.PUBLIC -> ProtoSharingPolicy.SHARING_POLICY_PUBLIC
     }
 
   /** Whether [email] or [userId] can open the Survey editor for a survey with [sharing]. */

@@ -31,7 +31,7 @@ steps, success criteria, and how much of it exists in the code today.
 *   **Personas** describe people and their goals. **Roles** are what the access
     model enforces (`acl.proto`, `organization.proto`). One person often holds
     several roles, and one role serves several personas: there is no separate
-    interpreter role, for example, because `DATA_COLLECTOR` covers both field
+    interpreter role, for example, because `ROLE_DATA_COLLECTOR` covers both field
     and desk collection.
 *   **CUJ IDs** are stable (`ORG-3`, `FLD-2`, ...). Refer to them in issues,
     pull requests, and test names. Add new journeys at the end of their group
@@ -62,9 +62,9 @@ and `SurveyAccess.kt`).
 | Scope | Role | How it is granted | What it allows |
 | :--- | :--- | :--- | :--- |
 | Survey | Owner | Creating the survey | Everything a Survey organizer can do; always a Survey organizer |
-| Survey | `SURVEY_ORGANIZER` | Accepted invite (verified email required), or inherited by Managers of the survey's organization | Edit forms, layers, and tables; manage sharing; publish; close, archive, reopen, and delete; export; see contributor identities |
-| Survey | `DATA_COLLECTOR` | Accepted invite (verified email required); organization membership under `ORGANIZATION`, or anyone under `ANYONE_WITH_LINK` / `PUBLIC` when `SurveyAcl.default_role` allows collecting (default) | Open the survey, submit forms, add map features where the dataset allows it |
-| Survey | `VIEWER` | Accepted invite (verified email required); organization membership under `ORGANIZATION`, or anyone under `ANYONE_WITH_LINK` / `PUBLIC` when `SurveyAcl.default_role` is `VIEWER` (and credential-less KML/balloon links on `ANYONE_WITH_LINK` / `PUBLIC` surveys) | Browse the map, map features, and submissions; collection and editing actions are hidden |
+| Survey | `ROLE_SURVEY_ORGANIZER` | Accepted invite (verified email required), or inherited by Managers of the survey's organization | Edit forms, layers, and tables; manage sharing; publish; close, archive, reopen, and delete; export; see contributor identities |
+| Survey | `ROLE_DATA_COLLECTOR` | Accepted invite (verified email required); organization membership under `ORGANIZATION`, or anyone under `SHARING_POLICY_ANYONE_WITH_LINK` / `SHARING_POLICY_PUBLIC` when `SurveyAcl.default_role` allows collecting (default) | Open the survey, submit forms, add map features where the dataset allows it |
+| Survey | `ROLE_VIEWER` | Accepted invite (verified email required); organization membership under `ORGANIZATION`, or anyone under `SHARING_POLICY_ANYONE_WITH_LINK` / `SHARING_POLICY_PUBLIC` when `SurveyAcl.default_role` is `ROLE_VIEWER` (and credential-less KML/balloon links on `SHARING_POLICY_ANYONE_WITH_LINK` / `SHARING_POLICY_PUBLIC` surveys) | Browse the map, map features, and submissions; collection and editing actions are hidden |
 | Organization | `MANAGER` | Creating the organization (governed by `OrganizationCreationPolicy`: `ADMINS_ONLY`, `SPONSORED_USERS`, or `ANYONE`), or invited or promoted by a Manager (verified email required to accept an invite) | Edit the organization, members, XYZ imagery sources, cost controls, and library; Survey organizer on every survey in it |
 | Organization | `MEMBER` | Accepted invite or approved join request (verified email required) | See the organization's surveys, create surveys in it, collect on those shared with the organization |
 | Platform | Administrator | Active Manager of the synthetic "All users" organization, or named by the deployment (`ADMIN_EMAILS`) | Edit the global library and global imagery sources (only role allowed to configure Earth Engine presets), see platform-wide impact, set quota limits and `OrganizationCreationPolicy`, manage mobile client version policy, triage user feedback, and create surveys without the per-owner limit |
@@ -81,14 +81,14 @@ contributor identity hiding (only Survey organizers see who submitted what).
 
 | ID | Persona | Who they are | Surface | Typical role | Top goals |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| P1 | **Survey organizer** | Project manager, conservation lead, or GIS lead at an NGO, cooperative, agency, or research group. Comfortable with spreadsheets; not necessarily with GIS or XLSForm | Web Console | Owner or `SURVEY_ORGANIZER` | Launch a survey quickly, get the right people collecting, see progress, export data others accept |
-| P2 | **Field data collector** | Enumerator, community ranger, or extension agent. May be a first-time smartphone user; works in sunlight, under canopy, and without a connection | Mobile App | `DATA_COLLECTOR` | Find the right map feature, capture it correctly once, never lose data, know it was uploaded |
-| P3 | **Desk interpreter** | Remote-sensing analyst who classifies sample plots from imagery, often migrating from Collect Earth or Collect Earth Online | Web Console; Google Earth | `DATA_COLLECTOR` | Work through plots fast, compare imagery over time, record confidence, hand off what can't be decided from above |
-| P4 | **QA/QC supervisor** | Senior analyst or field supervisor who checks the quality of others' work | Web Console | `SURVEY_ORGANIZER` | See what was collected and by whom, spot problems, send plots to the field, correct boundaries |
+| P1 | **Survey organizer** | Project manager, conservation lead, or GIS lead at an NGO, cooperative, agency, or research group. Comfortable with spreadsheets; not necessarily with GIS or XLSForm | Web Console | Owner or `ROLE_SURVEY_ORGANIZER` | Launch a survey quickly, get the right people collecting, see progress, export data others accept |
+| P2 | **Field data collector** | Enumerator, community ranger, or extension agent. May be a first-time smartphone user; works in sunlight, under canopy, and without a connection | Mobile App | `ROLE_DATA_COLLECTOR` | Find the right map feature, capture it correctly once, never lose data, know it was uploaded |
+| P3 | **Desk interpreter** | Remote-sensing analyst who classifies sample plots from imagery, often migrating from Collect Earth or Collect Earth Online | Web Console; Google Earth | `ROLE_DATA_COLLECTOR` | Work through plots fast, compare imagery over time, record confidence, hand off what can't be decided from above |
+| P4 | **QA/QC supervisor** | Senior analyst or field supervisor who checks the quality of others' work | Web Console | `ROLE_SURVEY_ORGANIZER` | See what was collected and by whom, spot problems, send plots to the field, correct boundaries |
 | P5 | **Organization manager** | Program or data lead who runs many surveys for an institution (the CEO "institution admin") | Web Console | Organization `MANAGER` | Standardize forms and vocabulary, manage people, report what the organization's work adds up to |
 | P6 | **Organization member** | Staff member or partner affiliated with an organization | Web Console; Mobile App | Organization `MEMBER` | Find the organization's surveys, start new ones under it |
-| P7 | **Viewer** | Donor, auditor, buyer, or government partner who needs to see the data but not change it | Web Console; Mobile App | `VIEWER` | Inspect the map and records with confidence that nothing can be changed by accident |
-| P8 | **Public contributor** | Volunteer or community member joining an open survey from a link, QR code, or the directory | Mobile App; Web Console | `DATA_COLLECTOR` (by policy) | Start contributing in minutes, understand what becomes public |
+| P7 | **Viewer** | Donor, auditor, buyer, or government partner who needs to see the data but not change it | Web Console; Mobile App | `ROLE_VIEWER` | Inspect the map and records with confidence that nothing can be changed by accident |
+| P8 | **Public contributor** | Volunteer or community member joining an open survey from a link, QR code, or the directory | Mobile App; Web Console | `ROLE_DATA_COLLECTOR` (by policy) | Start contributing in minutes, understand what becomes public |
 | P9 | **Platform administrator** | Steward of a Collect One deployment (FAO or SIG staff on the hosted instance) | Web Console | Platform administrator | Curate the global library, manage quotas, mobile client versions, and user feedback, report platform-wide impact |
 | P10 | **Deployment operator** | Engineer who hosts, configures, or develops Collect One | Server, debug UIs, launchpad | None (infrastructure access) | Run the service, control who may sign in, diagnose sync and email problems |
 
@@ -320,7 +320,7 @@ field forms are created and wired to plot status without hand-written logic.
     or renew an invite link.
 3.  Set **Who can collect data** (invited people, the organization, or anyone)
     and **Who can view data**; optionally hide the survey from the directory.
-    For `ANYONE_WITH_LINK` and `PUBLIC` surveys, copy or display the live
+    For `SHARING_POLICY_ANYONE_WITH_LINK` and `SHARING_POLICY_PUBLIC` surveys, copy or display the live
     **survey share link and scannable QR code** card.
 4.  For community or tenure data, apply the CARE defaults (restricted access,
     own submissions only, consent terms).
@@ -355,7 +355,7 @@ clustering and a virtualized table.
 
 1.  In the dashboard's data table, open the export menu, which groups options
     under **All layers** (**Download survey KML (all layers)** and, for
-    `ANYONE_WITH_LINK` / `PUBLIC` surveys only, **Open in Google Earth**) and
+    `SHARING_POLICY_ANYONE_WITH_LINK` / `SHARING_POLICY_PUBLIC` surveys only, **Open in Google Earth**) and
     **Selected layer only** (**Download CSV**, **Download GeoJSON**,
     **Download KML (Google Earth)**, and any matching purpose export profiles
     such as **EUDR GeoJSON**).
@@ -592,8 +592,8 @@ records stay attached to the same plot.
 
 1.  An organizer exports KML (ORG-9): either an authenticated direct KML
     download (**Download survey KML (all layers)** or **Download KML (Google
-    Earth)**, available for any readable survey) or, for `ANYONE_WITH_LINK` /
-    `PUBLIC` surveys only, **Open in Google Earth** (a live `<NetworkLink>` KML
+    Earth)**, available for any readable survey) or, for `SHARING_POLICY_ANYONE_WITH_LINK` /
+    `SHARING_POLICY_PUBLIC` surveys only, **Open in Google Earth** (a live `<NetworkLink>` KML
     fetched by Google Earth without credentials).
 2.  The interpreter opens it in Google Earth; each layer is a folder of
     placemarks.
