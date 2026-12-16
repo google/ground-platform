@@ -94,7 +94,7 @@ class SubmissionFlowUiTest {
       geometry = null,
       areaHectares = 0.0,
       perimeterMeters = 0,
-      colorHex = 0xFF2E7D32L,
+      colorArgb = 0xFF2E7D32L,
       properties = mapOf("crop" to "Coffee", "owner" to "Imported owner"),
       submissions =
         listOf(

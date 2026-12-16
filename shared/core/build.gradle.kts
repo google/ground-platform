@@ -87,6 +87,7 @@ wire {
   }
   sourcePath {
     srcJar(libs.google.common.protos)
+    include("google/type/color.proto")
     include("google/type/date.proto")
     include("google/type/timeofday.proto")
   }

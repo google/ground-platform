@@ -23,6 +23,7 @@ import org.openforis.collectone.core.mutation.DataMutations
 import org.openforis.collectone.core.mutation.LibraryMutations
 import org.openforis.collectone.core.mutation.OrganizationMutations
 import org.openforis.collectone.core.mutation.SurveyMutations
+import org.openforis.collectone.core.proto.ProtoColors.toProtoColor
 import org.openforis.collectone.proto.common.Geometry
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.PlotLock
@@ -148,7 +149,7 @@ class MutationDiffsTest {
         geo_id = "geo-123",
         area_hectares = 1.25,
         perimeter_meters = 400,
-        color_hex = 0xFF2E7D32L,
+        color = 0xFF2E7D32L.toProtoColor(),
         singular_type_label = "Sample plot",
       )
 
@@ -163,7 +164,7 @@ class MutationDiffsTest {
         geo_id = "geo-123",
         area_hectares = 1.25,
         perimeter_meters = 400,
-        color_hex = 0xFF2E7D32L,
+        color = 0xFF2E7D32L.toProtoColor(),
         singular_type_label = "Sample plot",
       ),
       diff.diff.upsert,
@@ -178,7 +179,7 @@ class MutationDiffsTest {
     assertEquals("Sample plots", merged.dataset_name)
     assertEquals("layer-plots", merged.layer_id)
     assertEquals("geo-123", merged.geo_id)
-    assertEquals(0xFF2E7D32L, merged.color_hex)
+    assertEquals(0xFF2E7D32L.toProtoColor(), merged.color)
   }
 
   @Test

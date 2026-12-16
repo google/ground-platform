@@ -19,6 +19,7 @@ syntax = "proto3";
 package openforis.collectone.v1.survey;
 
 import "google/protobuf/timestamp.proto";
+import "google/type/color.proto";
 import "shared/protos/common/concept_ref.proto";
 import "shared/protos/common/geometry.proto";
 import "shared/protos/forms/types.proto";
@@ -204,9 +205,10 @@ message EntityPropertyDefinition {
 // Visual styling attributes for map layers, form geometries, and geospatial
 // entities.
 message GeometryStyle {
-  // Hex color code (e.g., "#4285F4") for marker pins, polylines, and polygon
-  // perimeters.
-  string color = 1;
+  // Color of marker pins, polylines, and polygon perimeters. Unset means no
+  // color is set; the client falls back to its default. An unset `alpha` means
+  // opaque.
+  google.type.Color color = 1;
 
   // Material or custom vector icon identifier for point markers.
   string icon = 2;

@@ -20,6 +20,7 @@ package openforis.collectone.v1.survey;
 
 import "google/protobuf/any.proto";
 import "google/protobuf/timestamp.proto";
+import "google/type/color.proto";
 import "shared/protos/common/audit_info.proto";
 import "shared/protos/common/geometry.proto";
 import "shared/protos/forms/form_def.proto";
@@ -316,7 +317,9 @@ message SurveyOverview {
 message SurveyThumbnailFeature {
   string entity_id = 1;
   openforis.collectone.v1.common.Geometry geometry = 2;
-  int64 color_hex = 3;
+  // Resolved color of the feature. Unset means no color is set; the client
+  // falls back to its default. An unset `alpha` means opaque.
+  google.type.Color color = 3;
 }
 
 // The organizer's answer to "What happened with this data?" when a survey is

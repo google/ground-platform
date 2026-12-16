@@ -19,6 +19,7 @@ syntax = "proto3";
 package openforis.collectone.v1.data;
 
 import "google/protobuf/timestamp.proto";
+import "google/type/color.proto";
 import "shared/protos/common/audit_info.proto";
 import "shared/protos/common/geometry.proto";
 import "shared/protos/forms/types.proto";
@@ -147,8 +148,9 @@ message EntityRecord {
   reserved 25, 26;
   reserved "normalized_x", "normalized_y";
 
-  // Default ARGB color hex (`0xFFRRGGBB`) for map rendering.
-  int64 color_hex = 27;
+  // Default color for map rendering. Unset means no color is set; the client
+  // falls back to its default. An unset `alpha` means opaque.
+  google.type.Color color = 27;
 
   // The survey author's singular noun for this entity's type (e.g., "Coffee
   // Parcel"), or empty when the author gave none; clients then use a generic

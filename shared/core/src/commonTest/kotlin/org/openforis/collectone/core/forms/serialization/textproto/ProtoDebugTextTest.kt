@@ -12,6 +12,7 @@
  * the License.
  */ package org.openforis.collectone.core.forms.serialization.textproto
 
+import com.google.type.Color
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.openforis.collectone.proto.data.EntityRecord
@@ -31,6 +32,36 @@ class ProtoDebugTextTest {
       """
         .trimIndent(),
       ProtoDebugText.format(EntityRecord.ADAPTER, record).trim(),
+    )
+  }
+
+  @Test
+  fun aColor_isWrittenAsItsChannels_withAlphaAsAWrapperMessage() {
+    val opaque = EntityRecord(entity_id = "plot-1", color = Color(red = 0.5f, blue = 0.25f))
+    val translucent = EntityRecord(color = Color(green = 1f, alpha = 0.5f))
+
+    assertEquals(
+      """
+      entity_id: "plot-1"
+      color {
+        red: 0.5
+        blue: 0.25
+      }
+      """
+        .trimIndent(),
+      ProtoDebugText.format(EntityRecord.ADAPTER, opaque).trim(),
+    )
+    assertEquals(
+      """
+      color {
+        green: 1.0
+        alpha {
+          value: 0.5
+        }
+      }
+      """
+        .trimIndent(),
+      ProtoDebugText.format(EntityRecord.ADAPTER, translucent).trim(),
     )
   }
 

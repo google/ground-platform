@@ -60,7 +60,7 @@ public object DataMutations {
     if (delete.geo_id.isNotEmpty()) r = r.copy(geo_id = "")
     if (delete.area_hectares != 0.0) r = r.copy(area_hectares = 0.0)
     if (delete.perimeter_meters != 0) r = r.copy(perimeter_meters = 0)
-    if (delete.color_hex != 0L) r = r.copy(color_hex = 0L)
+    if (delete.color != null) r = r.copy(color = null)
     if (delete.singular_type_label.isNotEmpty()) r = r.copy(singular_type_label = "")
     if (delete.sync_status_key.isNotEmpty()) r = r.copy(sync_status_key = "")
     return r
@@ -99,7 +99,7 @@ public object DataMutations {
     if (upsert.geo_id.isNotEmpty()) r = r.copy(geo_id = upsert.geo_id)
     if (upsert.area_hectares != 0.0) r = r.copy(area_hectares = upsert.area_hectares)
     if (upsert.perimeter_meters != 0) r = r.copy(perimeter_meters = upsert.perimeter_meters)
-    if (upsert.color_hex != 0L) r = r.copy(color_hex = upsert.color_hex)
+    if (upsert.color != null) r = r.copy(color = upsert.color)
     if (upsert.singular_type_label.isNotEmpty()) {
       r = r.copy(singular_type_label = upsert.singular_type_label)
     }

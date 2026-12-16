@@ -310,6 +310,37 @@ class ProtoSchemaDescriptorsFactoryTest {
   }
 
   @Test
+  fun handle_describesAFloatWrapperAsAMessageWithOneValueField() {
+    val source =
+      generate(
+        """
+        import "google/protobuf/wrappers.proto";
+        message Color {
+          float red = 1;
+          google.protobuf.FloatValue alpha = 4;
+        }
+        message Root {
+          Color color = 1;
+        }
+        """
+      )
+
+    assertEquals(
+      listOf(
+        """ProtoFieldDescriptor("red", 1, ProtoFieldType.FLOAT, ProtoFieldLabel.IMPLICIT),""",
+        """ProtoFieldDescriptor("alpha", 4, ProtoFieldType.MESSAGE, ProtoFieldLabel.EXPLICIT, typeName = "google.protobuf.FloatValue"),""",
+      ),
+      fieldsOf(source, "test.Color"),
+    )
+    assertEquals(
+      listOf(
+        """ProtoFieldDescriptor("value", 1, ProtoFieldType.FLOAT, ProtoFieldLabel.IMPLICIT),"""
+      ),
+      fieldsOf(source, "google.protobuf.FloatValue"),
+    )
+  }
+
+  @Test
   fun handle_addsEveryTypeAWellKnownStructRefersTo() {
     val source =
       generate(

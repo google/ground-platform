@@ -83,7 +83,7 @@ internal class BuildEntityFromSubmission(
         targetTypeNoun = target.form.targetTypeNoun,
       )
 
-    val (layerId, layerColorHex) =
+    val (layerId, layerColorArgb) =
       resolveLayer(
         mapLayers = target.snapshot.mapLayers,
         datasetId = mode.datasetId,
@@ -112,7 +112,7 @@ internal class BuildEntityFromSubmission(
         geometry = resolvedGeometry.geometry,
         areaHectares = resolvedGeometry.measures.areaHectares,
         perimeterMeters = resolvedGeometry.measures.perimeterMeters,
-        colorHex = layerColorHex,
+        colorArgb = layerColorArgb,
         properties = bindings.properties.toMap(),
         submissions = listOf(newSubmission),
         typeNoun = target.form.targetTypeNoun,
@@ -224,8 +224,8 @@ internal class BuildEntityFromSubmission(
           it.id == "layer-form-single-point-land-use" && datasetId == "land_use_observations"
         }
     val layerId = matchingLayer?.id ?: "layer-$datasetDashed"
-    val colorHex = matchingLayer?.colorHex ?: DEFAULT_LAYER_COLOR_HEX
-    return layerId to colorHex
+    val colorArgb = matchingLayer?.colorArgb ?: DEFAULT_LAYER_COLOR_ARGB
+    return layerId to colorArgb
   }
 
   private fun resolveNewGeometry(
@@ -262,6 +262,6 @@ internal class BuildEntityFromSubmission(
   )
 
   private companion object {
-    const val DEFAULT_LAYER_COLOR_HEX = 0xFF2E7D32L
+    const val DEFAULT_LAYER_COLOR_ARGB = 0xFF2E7D32L
   }
 }

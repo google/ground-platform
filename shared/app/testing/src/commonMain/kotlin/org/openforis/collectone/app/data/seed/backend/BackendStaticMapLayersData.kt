@@ -30,7 +30,7 @@ object BackendStaticMapLayersData {
           MapLayerItem(
             id = "layer-land-use-observations",
             label = "Land Use Observations",
-            colorHex = 0xFF2E7D32,
+            colorArgb = 0xFF2E7D32,
             geometryType = GeometryType.POINT,
             isVisible = true,
             sourceType = LayerSourceType.ENTITY_DATASET,
@@ -45,7 +45,7 @@ object BackendStaticMapLayersData {
           MapLayerItem(
             id = "layer-sample-plots",
             label = "Permanent Forest Sample Plots",
-            colorHex = 0xFF1B5E20,
+            colorArgb = 0xFF1B5E20,
             geometryType = GeometryType.POLYGON,
             isVisible = true,
             sourceType = LayerSourceType.ENTITY_DATASET,
@@ -60,7 +60,7 @@ object BackendStaticMapLayersData {
           MapLayerItem(
             id = "layer-commodity-plots",
             label = "Commodity Plots (EUDR)",
-            colorHex = 0xFFD84315,
+            colorArgb = 0xFFD84315,
             geometryType = GeometryType.POLYGON,
             isVisible = true,
             sourceType = LayerSourceType.ENTITY_DATASET,
@@ -75,7 +75,7 @@ object BackendStaticMapLayersData {
           MapLayerItem(
             id = "layer-past-individuals",
             label = "Preloaded Past Household Individuals",
-            colorHex = 0xFF6A1B9A,
+            colorArgb = 0xFF6A1B9A,
             geometryType = GeometryType.POINT,
             isVisible = true,
             sourceType = LayerSourceType.ENTITY_DATASET,
@@ -90,7 +90,7 @@ object BackendStaticMapLayersData {
           MapLayerItem(
             id = "layer-interpretation-plots",
             label = "Satellite Interpretation Sample Plots",
-            colorHex = 0xFF00897B,
+            colorArgb = 0xFF00897B,
             geometryType = GeometryType.POLYGON,
             isVisible = true,
             sourceType = LayerSourceType.ENTITY_DATASET,
@@ -115,7 +115,7 @@ object BackendStaticMapLayersData {
       MapLayerItem(
         id = "layer-coffee-parcels",
         label = "Smallholder Coffee Parcels",
-        colorHex = 0xFF6D4C41,
+        colorArgb = 0xFF6D4C41,
         geometryType = GeometryType.POLYGON,
         isVisible = true,
         sourceType = LayerSourceType.ENTITY_DATASET,
@@ -127,7 +127,7 @@ object BackendStaticMapLayersData {
       MapLayerItem(
         id = "layer-shade-transects",
         label = "Shade Tree Monitoring Plots",
-        colorHex = 0xFF2E7D32,
+        colorArgb = 0xFF2E7D32,
         geometryType = GeometryType.LINE_STRING,
         isVisible = true,
         sourceType = LayerSourceType.ENTITY_DATASET,
@@ -139,7 +139,7 @@ object BackendStaticMapLayersData {
       MapLayerItem(
         id = "layer-water-points",
         label = "Cooperative Washing Stations",
-        colorHex = 0xFF0277BD,
+        colorArgb = 0xFF0277BD,
         geometryType = GeometryType.POINT,
         isVisible = true,
         sourceType = LayerSourceType.ENTITY_DATASET,

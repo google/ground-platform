@@ -23,11 +23,12 @@ import org.openforis.collectone.app.domain.model.MapThumbnailTheme
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.isoUtc
 import org.openforis.collectone.app.domain.model.outline
-import org.openforis.collectone.app.domain.model.parseHexColorOrDefault
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailFeature
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailGenerator
 import org.openforis.collectone.app.domain.model.thumbnail.sampleEvenly
 import org.openforis.collectone.core.mutation.SurveyMutations
+import org.openforis.collectone.core.proto.ProtoColors.toArgb
+import org.openforis.collectone.core.proto.ProtoColors.toProtoColor
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.proto.survey.EntityType
@@ -45,7 +46,7 @@ import org.openforis.collectone.proto.survey.SurveyThumbnailFeature as SurveyThu
  * its thumbnail) and the domain preview of an overview.
  */
 object SurveyOverviewMapper {
-  private const val DEFAULT_THUMBNAIL_COLOR_HEX: Long = 0xFF2E7D32L
+  private const val DEFAULT_THUMBNAIL_COLOR_ARGB: Long = 0xFF2E7D32L
 
   /**
    * Builds the catalog overview of [surveyDef]. Its `commit_timestamp` is the later of the survey's
@@ -130,11 +131,11 @@ object SurveyOverviewMapper {
         val geometry = entity.geometry ?: return@mapNotNull null
         val layer = layersById[entity.layerId] ?: layersByDatasetId[entity.datasetId]
         val rawColor =
-          layer?.colorHex ?: entity.colorHex.takeIf { it != 0L } ?: DEFAULT_THUMBNAIL_COLOR_HEX
+          layer?.colorArgb ?: entity.colorArgb.takeIf { it != 0L } ?: DEFAULT_THUMBNAIL_COLOR_ARGB
         SurveyThumbnailFeatureProto(
           entity_id = entity.id,
           geometry = GeometryMapper.toProto(geometry),
-          color_hex = 0xFF000000L or (rawColor and 0xFFFFFFL),
+          color = (0xFF000000L or (rawColor and 0xFFFFFFL)).toProtoColor(),
         )
       }
       .sampleEvenly(SurveyThumbnailGenerator.MAX_THUMBNAIL_FEATURES)
@@ -150,9 +151,8 @@ object SurveyOverviewMapper {
         val mappedDs = SurveyDatasetMapper.entityDatasetFromProto(ds)
         val layer = layersByDatasetId[ds.id]
         val rawColor =
-          layer?.colorHex
-            ?: parseHexColorOrDefault(ds.default_style?.color, DEFAULT_THUMBNAIL_COLOR_HEX)
-        val colorHex = 0xFF000000L or (rawColor and 0xFFFFFFL)
+          layer?.colorArgb ?: ds.default_style?.color?.toArgb() ?: DEFAULT_THUMBNAIL_COLOR_ARGB
+        val colorArgb = 0xFF000000L or (rawColor and 0xFFFFFFL)
         val geomType = mappedDs.geometryType
         mappedDs.rows.mapNotNull { row ->
           val geom =
@@ -166,7 +166,7 @@ object SurveyOverviewMapper {
           SurveyThumbnailFeatureProto(
             entity_id = row.key,
             geometry = GeometryMapper.toProto(geom),
-            color_hex = colorHex,
+            color = colorArgb.toProtoColor(),
           )
         }
       }
@@ -198,15 +198,14 @@ object SurveyOverviewMapper {
     features: List<SurveyThumbnailFeatureProto>
   ): List<SurveyThumbnailFeature> = features.flatMap { proto ->
     val geometry = proto.geometry?.let(GeometryMapper::fromProto) ?: return@flatMap emptyList()
-    val colorHex =
-      0xFF000000L or
-        ((proto.color_hex.takeIf { it != 0L } ?: DEFAULT_THUMBNAIL_COLOR_HEX) and 0xFFFFFFL)
+    val colorArgb =
+      0xFF000000L or ((proto.color?.toArgb() ?: DEFAULT_THUMBNAIL_COLOR_ARGB) and 0xFFFFFFL)
     geometry.parts.map { part ->
       SurveyThumbnailFeature(
         id = proto.entity_id,
         type = geometry.type,
         vertices = part.outline,
-        colorHex = colorHex,
+        colorArgb = colorArgb,
       )
     }
   }

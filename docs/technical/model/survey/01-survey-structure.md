@@ -169,7 +169,7 @@ records (`survey_def.proto`). Each overview copies core identity, lifecycle `sta
 `SurveyAcl` (`sharing_policy`, `peer_data_visibility`, `collector_consent_required`,
 `collector_consent_text`, `default_role`), `record_version`, `trash_time`, `quota_limits`,
 and up to 150 `SurveyThumbnailFeature` items (`entity_id`, `common.Geometry geometry`,
-`color_hex`) for rendering map feature thumbnails before the full survey is downloaded.
+`google.type.Color color`) for rendering map feature thumbnails before the full survey is downloaded.
 
 ## Complete `SurveyDef` Example
 

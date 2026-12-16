@@ -114,7 +114,7 @@ class ExportSurveyDataUseCaseTest {
       geometry = geometry,
       areaHectares = area,
       perimeterMeters = 0,
-      colorHex = 0xFF000000,
+      colorArgb = 0xFF000000,
       properties = properties,
       submissions = emptyList(),
     )

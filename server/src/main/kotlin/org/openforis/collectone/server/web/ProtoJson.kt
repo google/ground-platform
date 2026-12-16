@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.server.web
 
+import com.google.type.Color
 import com.google.type.Date
 import com.google.type.TimeOfDay
 import com.squareup.moshi.JsonAdapter
@@ -24,12 +25,13 @@ import com.squareup.wire.WireJsonAdapterFactory
 /**
  * Moshi for proto JSON of Wire messages.
  *
- * `google.type.Date` and `google.type.TimeOfDay` get explicit adapters: grpc-protobuf (needed by
- * Armeria) puts protobuf-java classes with the same names on the classpath, which confuses the
- * reflection behind [WireJsonAdapterFactory].
+ * `google.type.Color`, `google.type.Date` and `google.type.TimeOfDay` get explicit adapters:
+ * grpc-protobuf (needed by Armeria) puts protobuf-java classes with the same names on the
+ * classpath, which confuses the reflection behind [WireJsonAdapterFactory].
  */
 internal val protoJsonMoshi: Moshi =
   Moshi.Builder()
+    .add(Color::class.java, ColorAdapter)
     .add(
       Date::class.java,
       IntFieldsAdapter(listOf("year", "month", "day"), { Date(it[0], it[1], it[2]) }) {
@@ -81,4 +83,51 @@ private class IntFieldsAdapter<T : Any>(
       .forEach { writer.name(it.first).value(it.second) }
     writer.endObject()
   }
+}
+
+/**
+ * Proto JSON adapter for `google.type.Color`: `{"red": 0.1, "green": 0.2, "blue": 0.3}`, with
+ * `alpha` (a `google.protobuf.FloatValue`) as a bare number when it is set. Like Wire, it omits
+ * zero channels when writing.
+ */
+private object ColorAdapter : JsonAdapter<Color>() {
+  override fun fromJson(reader: JsonReader): Color? {
+    if (reader.peek() == JsonReader.Token.NULL) return reader.nextNull()
+    var red = 0f
+    var green = 0f
+    var blue = 0f
+    var alpha: Float? = null
+    reader.beginObject()
+    while (reader.hasNext()) {
+      val name = reader.nextName()
+      if (name !in CHANNELS || reader.peek() == JsonReader.Token.NULL) {
+        reader.skipValue()
+        continue
+      }
+      val value = reader.nextDouble().toFloat()
+      when (name) {
+        "red" -> red = value
+        "green" -> green = value
+        "blue" -> blue = value
+        else -> alpha = value
+      }
+    }
+    reader.endObject()
+    return Color(red = red, green = green, blue = blue, alpha = alpha)
+  }
+
+  override fun toJson(writer: JsonWriter, value: Color?) {
+    if (value == null) {
+      writer.nullValue()
+      return
+    }
+    writer.beginObject()
+    listOf("red" to value.red, "green" to value.green, "blue" to value.blue)
+      .filter { it.second != 0f }
+      .forEach { writer.name(it.first).value(it.second) }
+    value.alpha?.let { writer.name("alpha").value(it) }
+    writer.endObject()
+  }
+
+  private val CHANNELS = setOf("red", "green", "blue", "alpha")
 }

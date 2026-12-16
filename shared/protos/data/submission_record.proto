@@ -19,6 +19,7 @@ syntax = "proto3";
 package openforis.collectone.v1.data;
 
 import "google/protobuf/timestamp.proto";
+import "google/type/color.proto";
 import "shared/protos/common/audit_info.proto";
 import "shared/protos/common/geometry.proto";
 import "shared/protos/forms/record_instance.proto";
@@ -79,7 +80,9 @@ message SubmissionGeometryPolygonDef {
   reserved 14 to 17;
   reserved "normalized_x", "normalized_y", "width_fraction", "height_fraction";
 
-  int64 color_hex = 18;
+  // Color of this submission's map feature. Unset means no color is set; the
+  // client falls back to its default. An unset `alpha` means opaque.
+  google.type.Color color = 18;
 
   // The recorded geometry in WGS 84.
   openforis.collectone.v1.common.Geometry geometry = 19;

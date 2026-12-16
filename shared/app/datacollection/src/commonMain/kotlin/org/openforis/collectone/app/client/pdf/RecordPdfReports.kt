@@ -96,7 +96,8 @@ internal object RecordPdfReports {
         statusChip(
           markerSymbol = entity.markerSymbol,
           statusText = entity.workflowStatus,
-          statusColor = PdfColor.fromCss(entity.markerColorCss, PdfColor.fromArgb(entity.colorHex)),
+          statusColor =
+            PdfColor.fromCss(entity.markerColorCss, PdfColor.fromArgb(entity.colorArgb)),
         )
       }
 
@@ -108,7 +109,7 @@ internal object RecordPdfReports {
 
       if (geometry != null && entity.geometryType != null) {
         sectionHeading(strings.location)
-        val color = PdfColor.fromCss(entity.strokeColorCss, PdfColor.fromArgb(entity.colorHex))
+        val color = PdfColor.fromCss(entity.strokeColorCss, PdfColor.fromArgb(entity.colorArgb))
         geometryFigure(
           paths = geometry.paths(),
           closed = geometry.type == GeometryType.POLYGON,

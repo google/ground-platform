@@ -192,7 +192,7 @@ class SurveyBottomSheetContentUiTest {
           MapLayerItem(
             id = "layer-parcels",
             label = "Whisp Parcels",
-            colorHex = 0xFF2E7D32,
+            colorArgb = 0xFF2E7D32,
             geometryType = null,
             isVisible = true,
             sourceType = LayerSourceType.ENTITY_DATASET,

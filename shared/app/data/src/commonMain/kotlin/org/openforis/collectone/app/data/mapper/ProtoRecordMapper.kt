@@ -30,6 +30,8 @@ import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.editor.isoUtc
 import org.openforis.collectone.core.geo.GeometryProtos
+import org.openforis.collectone.core.proto.ProtoColors.toArgbOrNone
+import org.openforis.collectone.core.proto.ProtoColors.toProtoColorOrNull
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
 import org.openforis.collectone.proto.data.EntityRecord
@@ -77,7 +79,7 @@ object ProtoRecordMapper {
       geometry = entity.geometry?.let(GeometryMapper::toProto),
       area_hectares = entity.areaHectares,
       perimeter_meters = entity.perimeterMeters,
-      color_hex = entity.colorHex,
+      color = entity.colorArgb.toProtoColorOrNull(),
       singular_type_label = entity.typeNoun,
       sync_status_key = entity.syncStatus.name,
     )
@@ -105,7 +107,7 @@ object ProtoRecordMapper {
         GeometryProtos.of(proto)?.let(GeometryMapper::fromProto) ?: LegacyEntityGeometry.of(proto),
       areaHectares = proto.area_hectares,
       perimeterMeters = proto.perimeter_meters,
-      colorHex = proto.color_hex,
+      colorArgb = proto.color.toArgbOrNone(),
       properties = proto.properties.mapValues { (_, v) -> v.string_value.orEmpty() },
       submissions = submissions,
       typeNoun = proto.singular_type_label.takeUnless { it in LEGACY_TYPE_NOUNS }.orEmpty(),
@@ -256,7 +258,7 @@ object ProtoRecordMapper {
       collector_name = poly.collectorName,
       area_hectares = poly.areaHectares,
       vertex_count = poly.vertexCount,
-      color_hex = poly.colorHex,
+      color = poly.colorArgb.toProtoColorOrNull(),
       geometry = GeometryMapper.toProto(poly.geometry),
     )
 
@@ -279,7 +281,7 @@ object ProtoRecordMapper {
       collectorName = proto.collector_name,
       areaHectares = proto.area_hectares,
       vertexCount = proto.vertex_count,
-      colorHex = proto.color_hex,
+      colorArgb = proto.color.toArgbOrNone(),
       geometry = geometry,
     )
   }

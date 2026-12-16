@@ -100,7 +100,7 @@ class SurveyMapAnchorTest {
       geometry = Geometry.Point(position),
       areaHectares = 0.0,
       perimeterMeters = 0,
-      colorHex = 0xFF000000L,
+      colorArgb = 0xFF000000L,
       properties = emptyMap(),
       submissions = emptyList(),
     )

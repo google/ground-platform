@@ -62,7 +62,7 @@ class LayerIconsTest {
   @Test
   fun seedLayers_useDistinctColorsAndKnownIcons() {
     val layers = SampleMapLayersData.defaultMapLayers()
-    assertEquals(layers.size, layers.map { it.colorHex }.toSet().size)
+    assertEquals(layers.size, layers.map { it.colorArgb }.toSet().size)
     layers.forEach { assertTrue(LayerIcons.forName(it.iconName) != null, it.id) }
     SurveyEditorSamples.draft()
       .datasets

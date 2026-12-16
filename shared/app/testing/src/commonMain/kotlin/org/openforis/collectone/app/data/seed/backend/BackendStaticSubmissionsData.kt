@@ -94,7 +94,7 @@ object BackendStaticSubmissionsData {
             collectorName = "Maya Lin",
             areaHectares = 0.05,
             vertexCount = 4,
-            colorHex = 0xFF2E7D32,
+            colorArgb = 0xFF2E7D32,
             geometry =
               rectangle(west = 36.94602, south = -0.41682, east = 36.94798, north = -0.41502),
           ),
@@ -111,7 +111,7 @@ object BackendStaticSubmissionsData {
             collectorName = "David Kamau",
             areaHectares = 0.05,
             vertexCount = 4,
-            colorHex = 0xFF2E7D32,
+            colorArgb = 0xFF2E7D32,
             geometry =
               rectangle(west = 36.94938, south = -0.42078, east = 36.95134, north = -0.41898),
           ),
@@ -128,7 +128,7 @@ object BackendStaticSubmissionsData {
             collectorName = "Grace Wanjiku",
             areaHectares = 0.05,
             vertexCount = 4,
-            colorHex = 0xFF0277BD,
+            colorArgb = 0xFF0277BD,
             geometry = rectangle(west = 36.95134, south = -0.4161, east = 36.9533, north = -0.4143),
           ),
         )
@@ -147,7 +147,7 @@ object BackendStaticSubmissionsData {
             collectorName = "Maya Lin",
             areaHectares = 0.13,
             vertexCount = 12,
-            colorHex = 0xFF00897B,
+            colorArgb = 0xFF00897B,
             geometry =
               rectangle(west = 36.94654, south = -0.41749, east = 36.94906, north = -0.41515),
           ),
@@ -164,7 +164,7 @@ object BackendStaticSubmissionsData {
             collectorName = "Samuel Kariuki",
             areaHectares = 0.13,
             vertexCount = 12,
-            colorHex = 0xFF00897B,
+            colorArgb = 0xFF00897B,
             geometry =
               rectangle(west = 36.95018, south = -0.41893, east = 36.9527, north = -0.41659),
           ),
@@ -181,7 +181,7 @@ object BackendStaticSubmissionsData {
             collectorName = "Maya Lin",
             areaHectares = 0.13,
             vertexCount = 12,
-            colorHex = 0xFF00897B,
+            colorArgb = 0xFF00897B,
             geometry =
               rectangle(west = 36.94598, south = -0.42253, east = 36.9485, north = -0.42019),
           ),
@@ -201,7 +201,7 @@ object BackendStaticSubmissionsData {
             collectorName = "Maya Lin",
             areaHectares = 1.42,
             vertexCount = 5,
-            colorHex = 0xFFD84315,
+            colorArgb = 0xFFD84315,
             geometry =
               rectangle(west = 36.94666, south = -0.41824, east = 36.95002, north = -0.41536),
           ),
@@ -218,7 +218,7 @@ object BackendStaticSubmissionsData {
             collectorName = "Samuel Kariuki",
             areaHectares = 0.95,
             vertexCount = 4,
-            colorHex = 0xFF2E7D32,
+            colorArgb = 0xFF2E7D32,
             geometry =
               rectangle(west = 36.95037, south = -0.42112, east = 36.95331, north = -0.4186),
           ),
@@ -235,7 +235,7 @@ object BackendStaticSubmissionsData {
             collectorName = "David Kamau",
             areaHectares = 2.18,
             vertexCount = 5,
-            colorHex = 0xFF6A1B9A,
+            colorArgb = 0xFF6A1B9A,
             geometry =
               rectangle(west = 36.95184, south = -0.41734, east = 36.95548, north = -0.4141),
           ),
@@ -255,7 +255,7 @@ object BackendStaticSubmissionsData {
             collectorName = "Grace Wanjiku",
             areaHectares = 0.08,
             vertexCount = 4,
-            colorHex = 0xFF0277BD,
+            colorArgb = 0xFF0277BD,
             geometry =
               rectangle(west = 36.94663, south = -0.41747, east = 36.94873, north = -0.41549),
           ),
@@ -272,7 +272,7 @@ object BackendStaticSubmissionsData {
             collectorName = "Maya Lin",
             areaHectares = 0.08,
             vertexCount = 4,
-            colorHex = 0xFF0277BD,
+            colorArgb = 0xFF0277BD,
             geometry =
               rectangle(west = 36.95027, south = -0.41963, east = 36.95237, north = -0.41765),
           ),
@@ -303,7 +303,7 @@ object BackendStaticSubmissionsData {
         collectorName = "Maya Lin",
         areaHectares = 1.81,
         vertexCount = 28,
-        colorHex = 0xFF66BB6A,
+        colorArgb = 0xFF66BB6A,
         geometry = rectangle(west = 36.94658, south = -0.41854, east = 36.95008, north = -0.41548),
       ),
       SubmissionGeometryPolygon(
@@ -319,7 +319,7 @@ object BackendStaticSubmissionsData {
         collectorName = "Samuel Kariuki",
         areaHectares = 2.41,
         vertexCount = 34,
-        colorHex = 0xFF66BB6A,
+        colorArgb = 0xFF66BB6A,
         geometry = rectangle(west = 36.94735, south = -0.4243, east = 36.95099, north = -0.42124),
       ),
       SubmissionGeometryPolygon(
@@ -335,7 +335,7 @@ object BackendStaticSubmissionsData {
         collectorName = "Maya Lin",
         areaHectares = 1.24,
         vertexCount = 19,
-        colorHex = 0xFF42A5F5,
+        colorArgb = 0xFF42A5F5,
         geometry = rectangle(west = 36.95197, south = -0.41791, east = 36.95533, north = -0.41503),
       ),
       SubmissionGeometryPolygon(
@@ -351,7 +351,7 @@ object BackendStaticSubmissionsData {
         collectorName = "Maya Lin",
         areaHectares = 0.48,
         vertexCount = 14,
-        colorHex = 0xFFFFCA28,
+        colorArgb = 0xFFFFCA28,
         geometry = rectangle(west = 36.95281, south = -0.42358, east = 36.95589, north = -0.42088),
       ),
       SubmissionGeometryPolygon(
@@ -367,7 +367,7 @@ object BackendStaticSubmissionsData {
         collectorName = "Maya Lin",
         areaHectares = 0.32,
         vertexCount = 11,
-        colorHex = 0xFFAB47BC,
+        colorArgb = 0xFFAB47BC,
         geometry = rectangle(west = 36.95022, south = -0.42025, east = 36.95274, north = -0.41791),
       ),
     )

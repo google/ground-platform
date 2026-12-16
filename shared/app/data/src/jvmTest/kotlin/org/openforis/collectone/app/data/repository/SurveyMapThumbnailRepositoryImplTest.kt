@@ -260,7 +260,7 @@ class SurveyMapThumbnailRepositoryImplTest {
     MapLayerItem(
       id = "layer-plots",
       label = "Plots",
-      colorHex = 0xFF00897BL,
+      colorArgb = 0xFF00897BL,
       geometryType = GeometryType.POINT,
       isVisible = true,
     )
@@ -281,7 +281,7 @@ class SurveyMapThumbnailRepositoryImplTest {
       geometry = Geometry.Point(latLng),
       areaHectares = 0.0,
       perimeterMeters = 0,
-      colorHex = 0xFF00897BL,
+      colorArgb = 0xFF00897BL,
       properties = emptyMap(),
       submissions = emptyList(),
     )

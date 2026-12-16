@@ -149,19 +149,19 @@ class MapboxStaticImagesTest {
             id = "poly-1",
             type = GeometryType.POLYGON,
             vertices = denseParaRing(),
-            colorHex = 0xFF2E7D32L,
+            colorArgb = 0xFF2E7D32L,
           ),
           SurveyThumbnailFeature(
             id = "line-1",
             type = GeometryType.LINE_STRING,
             vertices = lineVertices,
-            colorHex = 0xFF0277BDL,
+            colorArgb = 0xFF0277BDL,
           ),
           SurveyThumbnailFeature(
             id = "pt-1",
             type = GeometryType.POINT,
             vertices = listOf(LatLng(-3.46012345, -62.21567891)),
-            colorHex = 0xFFEF6C00L,
+            colorArgb = 0xFFEF6C00L,
           ),
         ),
     )
@@ -220,7 +220,7 @@ class MapboxStaticImagesTest {
                 longitude = baseLng + 0.00456 * cos(angle),
               )
             },
-          colorHex = 0xFF2E7D32L,
+          colorArgb = 0xFF2E7D32L,
         )
       }
     val hugeThumbnail =
@@ -254,7 +254,7 @@ class MapboxStaticImagesTest {
               id = "degenerate-poly",
               type = GeometryType.POLYGON,
               vertices = listOf(LatLng(-3.38, 36.68), LatLng(-3.38, 36.68)),
-              colorHex = 0xFF2E7D32L,
+              colorArgb = 0xFF2E7D32L,
             )
           ),
         bounds = LngLatBounds(west = 36.68, south = -3.38, east = 36.68, north = -3.38),
@@ -289,7 +289,7 @@ class MapboxStaticImagesTest {
                   LatLng(lat + d, lng + d),
                   LatLng(lat + d, lng - d),
                 ),
-              colorHex = 0xFFE65100L,
+              colorArgb = 0xFFE65100L,
             )
           )
         }

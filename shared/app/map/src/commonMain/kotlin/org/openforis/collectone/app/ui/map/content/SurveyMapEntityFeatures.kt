@@ -88,7 +88,7 @@ internal object SurveyMapEntityFeatures {
           pending -> SurveyMapContent.Variant.PENDING
           else -> SurveyMapContent.Variant.NORMAL
         }
-      val layerColor = entity.mapColorHex(layer)
+      val layerColor = entity.mapColorArgb(layer)
       val stroke = if (selected && satellite) colorKey(0xFFFFFF) else colorKey(layerColor)
       val common =
         mapOf(SurveyMapContent.PROP_VARIANT to variant, SurveyMapContent.PROP_STROKE to stroke)
@@ -194,7 +194,7 @@ internal object SurveyMapEntityFeatures {
       val label = entity.label.substringBefore(" •").ifBlank { entity.id }
       val status =
         if (entity.hasMarkerSymbol) {
-          SurveyMarker.StatusBadge(entity.markerSymbol, Color(entity.markerColorHex))
+          SurveyMarker.StatusBadge(entity.markerSymbol, Color(entity.markerColorArgb))
         } else {
           null
         }

@@ -173,8 +173,9 @@ imported by `map_config.proto`):
 
 ```protobuf
 message GeometryStyle {
-  // Hex color code (e.g., "#2e7d32") for markers and outlines.
-  string color = 1;
+  // Color of markers and outlines. Unset means no color is set; the client
+  // falls back to its default. An unset `alpha` means opaque.
+  google.type.Color color = 1;
 
   // Material Symbols icon identifier (e.g., "forest", "agriculture").
   string icon = 2;
@@ -236,7 +237,7 @@ map_config {
     visible_by_default: true
     entity_dataset_id: "plots"
     default_style {
-      color: "#34A853"
+      color { red: 0.20392157 green: 0.65882355 blue: 0.3254902 }  # #34A853
       stroke_width: 2.0
       fill_opacity: 0.25
     }
@@ -251,7 +252,7 @@ map_config {
       field_path: "plot/boundary"
     }
     default_style {
-      color: "#2e7d32"
+      color { red: 0.18039216 green: 0.49019608 blue: 0.19607843 }  # #2E7D32
       icon: "forest"
       stroke_width: 2.5
       fill_opacity: 0.35
@@ -267,7 +268,7 @@ map_config {
       field_path: "plot/access_path"
     }
     default_style {
-      color: "#FBBC04"
+      color { red: 0.9843137 green: 0.7372549 blue: 0.015686275 }  # #FBBC04
       stroke_width: 3.0
     }
   }

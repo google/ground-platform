@@ -35,7 +35,7 @@ class EntityLabelPositionTest {
       geometry = geometry,
       areaHectares = 0.0,
       perimeterMeters = 0,
-      colorHex = 0,
+      colorArgb = 0,
       properties = emptyMap(),
       submissions = emptyList(),
     )

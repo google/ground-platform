@@ -35,9 +35,11 @@ import org.openforis.collectone.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.derivation.SamplePlotDatasets
 import org.openforis.collectone.app.domain.model.editor.isoUtc
+import org.openforis.collectone.app.domain.model.editor.parseHexColor
 import org.openforis.collectone.app.domain.model.formatHexColorCss
 import org.openforis.collectone.app.domain.model.library.ConceptLink
-import org.openforis.collectone.app.domain.model.parseHexColorOrDefault
+import org.openforis.collectone.core.proto.ProtoColors.toArgb
+import org.openforis.collectone.core.proto.ProtoColors.toProtoColor
 import org.openforis.collectone.core.sampling.Allocation
 import org.openforis.collectone.core.sampling.PlotLayout
 import org.openforis.collectone.core.sampling.PlotShape
@@ -76,7 +78,7 @@ internal object SurveyDatasetMapper {
       visible_by_default = layer.isVisible,
       default_style =
         GeometryStyle(
-          color = formatHexColorCss(layer.colorHex),
+          color = (OPAQUE or (layer.colorArgb and RGB_MASK)).toProtoColor(),
           icon = layer.iconName.orEmpty(),
         ),
       entity_dataset_id = datasetId,
@@ -97,7 +99,7 @@ internal object SurveyDatasetMapper {
     MapLayerItem(
       id = proto.id,
       label = proto.label,
-      colorHex = parseHexColorOrDefault(proto.default_style?.color, 0xFF2E7D32L),
+      colorArgb = proto.default_style?.color?.toArgb() ?: DEFAULT_LAYER_COLOR_ARGB,
       geometryType =
         GeometryMapper.typeFromProto(proto.geometry_type) ?: LegacyEntityGeometry.typeOf(proto),
       isVisible = proto.visible_by_default,
@@ -138,6 +140,11 @@ internal object SurveyDatasetMapper {
       source = SurveyAreaSourceMapper.fromProto(proto),
     )
   }
+
+  /** The color of a layer whose style sets none. */
+  private const val DEFAULT_LAYER_COLOR_ARGB = 0xFF2E7D32L
+  private const val OPAQUE = 0xFF000000L
+  private const val RGB_MASK = 0xFFFFFFL
 
   fun entityDatasetToProto(ds: EntityDataset): EntityDatasetDef =
     EntityDatasetDef(
@@ -199,7 +206,7 @@ internal object SurveyDatasetMapper {
       linked_form_key = ds.linkedFormKey.orEmpty(),
       default_style =
         GeometryStyle(
-          color = ds.style.colorHex,
+          color = parseHexColor(ds.style.colorHex)?.toProtoColor(),
           icon = ds.style.iconName.orEmpty(),
           stroke_width = ds.style.strokeWidth,
           fill_opacity = ds.style.fillOpacity,
@@ -272,7 +279,7 @@ internal object SurveyDatasetMapper {
           proto.default_style?.let { s ->
             val defaults = LayerStyle()
             LayerStyle(
-              colorHex = s.color.ifBlank { "#2E7D32" },
+              colorHex = s.color?.let { formatHexColorCss(it.toArgb()) } ?: defaults.colorHex,
               strokeWidth = s.stroke_width ?: defaults.strokeWidth,
               fillOpacity = s.fill_opacity ?: defaults.fillOpacity,
               visibleByDefault = proto.visible_by_default,

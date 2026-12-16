@@ -70,7 +70,7 @@ message SubmissionGeometryPolygonDef {
   double area_hectares = 12;
   int32 vertex_count = 13;
   reserved 14 to 17;  // normalized_x, normalized_y, width_fraction, height_fraction
-  int64 color_hex = 18;
+  google.type.Color color = 18;
   openforis.collectone.v1.common.Geometry geometry = 19;
 }
 

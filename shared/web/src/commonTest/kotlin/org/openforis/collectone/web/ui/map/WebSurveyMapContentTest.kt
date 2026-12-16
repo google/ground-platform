@@ -55,7 +55,7 @@ class WebSurveyMapContentTest {
       state.viewModels.dashboard.uiState.value.survey.mapLayers.first {
         it.datasetId == "shade_monitoring_plots"
       }
-    assertEquals(0xFFAD1457, layer.colorHex)
+    assertEquals(0xFFAD1457, layer.colorArgb)
     assertEquals("flag", layer.iconName)
     val layerEntityIds =
       state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities

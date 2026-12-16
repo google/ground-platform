@@ -170,7 +170,7 @@ internal fun SelectedClusterBalloonDetailCard(
 
 @Composable
 private fun ClusterStatusChip(group: ClusterMarkerSymbolGroup) {
-  val groupColor = Color(group.colorHex)
+  val groupColor = Color(group.colorArgb)
   Surface(
     shape = RoundedCornerShape(10.dp),
     color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.10f),
@@ -189,7 +189,7 @@ private fun ClusterStatusChip(group: ClusterMarkerSymbolGroup) {
         Text(
           text = group.markerSymbol,
           style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
-          color = clusterContentColorOnArgb(group.colorHex),
+          color = clusterContentColorOnArgb(group.colorArgb),
           fontWeight = FontWeight.ExtraBold,
         )
       }

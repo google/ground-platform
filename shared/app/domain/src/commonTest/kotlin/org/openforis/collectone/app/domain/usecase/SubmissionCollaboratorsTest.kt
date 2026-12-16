@@ -414,7 +414,7 @@ class SubmissionCollaboratorsTest {
     assertEquals("gen-1", draft.entity.id)
     assertEquals("gen-2", draft.submission.id)
     assertEquals("layer-form-commodity-perimeter", draft.entity.layerId)
-    assertEquals(0xFF445566, draft.entity.colorHex)
+    assertEquals(0xFF445566, draft.entity.colorArgb)
     assertEquals(GeometryType.POLYGON, draft.entity.geometry?.type)
     // Fallback polygon was not surveyed -> zero measures.
     assertEquals(0.0, draft.entity.areaHectares)
@@ -577,7 +577,7 @@ class SubmissionCollaboratorsTest {
       geometry = null,
       areaHectares = 1.0,
       perimeterMeters = 400,
-      colorHex = 0xFF000000,
+      colorArgb = 0xFF000000,
       properties = mapOf("marker-symbol" to "○"),
       submissions = emptyList(),
       typeNoun = "Plot",

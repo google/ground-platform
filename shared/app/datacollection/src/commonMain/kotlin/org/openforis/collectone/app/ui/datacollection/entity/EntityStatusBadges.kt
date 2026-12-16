@@ -53,7 +53,7 @@ fun EntityStatusChip(
   compact: Boolean = false,
 ) {
   if (!entity.hasWorkflowStatus) return
-  val fill = Color(entity.markerColorHex)
+  val fill = Color(entity.markerColorArgb)
   val content = contentColorOnMarker(fill)
   val textStyle =
     if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelLarge
@@ -96,7 +96,7 @@ internal fun EntityStatusBalloon(
   size: Dp = 20.dp,
 ) {
   if (!entity.hasWorkflowStatus) return
-  val fill = Color(entity.markerColorHex)
+  val fill = Color(entity.markerColorArgb)
   Box(
     modifier = modifier.size(size).background(fill, CircleShape),
     contentAlignment = Alignment.Center,

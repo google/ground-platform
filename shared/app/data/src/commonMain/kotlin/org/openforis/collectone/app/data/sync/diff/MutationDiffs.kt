@@ -103,7 +103,7 @@ object MutationDiffs {
     builder.diffScalar(old.perimeter_meters, new.perimeter_meters, { it == 0 }) {
       copy(perimeter_meters = it)
     }
-    builder.diffScalar(old.color_hex, new.color_hex, { it == 0L }) { copy(color_hex = it) }
+    builder.diffScalar(old.color, new.color, { it == null }) { copy(color = it) }
     builder.diffScalar(old.singular_type_label, new.singular_type_label, String::isEmpty) {
       copy(singular_type_label = it)
     }
@@ -172,7 +172,7 @@ object MutationDiffs {
         geo_id = "",
         area_hectares = 0.0,
         perimeter_meters = 0,
-        color_hex = 0L,
+        color = null,
         singular_type_label = "",
         is_field_created = false,
         s2_cell_token = "",

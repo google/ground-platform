@@ -437,6 +437,6 @@ internal class SurveyServiceImpl(
     /** Maximum number of map features attached to a catalog `SurveyOverview`. */
     const val MAX_OVERVIEW_THUMBNAIL_FEATURES: Int = 150
 
-    internal const val DEFAULT_THUMBNAIL_COLOR_HEX: Long = 0xFF2E7D32L
+    internal const val DEFAULT_THUMBNAIL_COLOR_ARGB: Long = 0xFF2E7D32L
   }
 }

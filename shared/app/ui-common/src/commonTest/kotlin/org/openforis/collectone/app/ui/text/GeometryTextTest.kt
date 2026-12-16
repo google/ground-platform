@@ -37,7 +37,7 @@ class GeometryTextTest {
       geometry = geometry,
       areaHectares = 1.0,
       perimeterMeters = 400,
-      colorHex = 0xFF2E7D32L,
+      colorArgb = 0xFF2E7D32L,
       properties = emptyMap(),
       submissions = emptyList(),
     )

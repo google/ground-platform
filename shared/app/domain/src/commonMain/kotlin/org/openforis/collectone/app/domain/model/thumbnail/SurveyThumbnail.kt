@@ -25,7 +25,7 @@ data class SurveyThumbnailFeature(
   val id: String,
   val type: GeometryType,
   val vertices: List<LatLng>,
-  val colorHex: Long,
+  val colorArgb: Long,
 )
 
 /**

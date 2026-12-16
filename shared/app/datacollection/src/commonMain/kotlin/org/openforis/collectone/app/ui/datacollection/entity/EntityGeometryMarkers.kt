@@ -84,7 +84,7 @@ internal fun EntityLayerMarker(
   Icon(
     imageVector = icon?.vector ?: entity.geometryType.icon,
     contentDescription = icon?.label ?: entity.geometryType.displayLabel(),
-    tint = Color(entity.mapColorHex(layer)),
+    tint = Color(entity.mapColorArgb(layer)),
     modifier = modifier.size(size),
   )
 }

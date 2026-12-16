@@ -35,7 +35,7 @@ data class SubmissionGeometryPolygon(
   val collectorName: String,
   val areaHectares: Double,
   val vertexCount: Int,
-  val colorHex: Long,
+  val colorArgb: Long,
   /** The recorded geometry in WGS 84 (`SubmissionGeometryPolygonDef.geometry`). */
   val geometry: Geometry,
 )

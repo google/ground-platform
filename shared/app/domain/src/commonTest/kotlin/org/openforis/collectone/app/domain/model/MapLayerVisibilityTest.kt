@@ -19,7 +19,7 @@ import kotlin.test.assertEquals
 /** Showing and hiding Map layers in a survey's layer list. */
 class MapLayerVisibilityTest {
   private fun layer(id: String, isVisible: Boolean) =
-    MapLayerItem(id = id, label = id, colorHex = 0, geometryType = null, isVisible = isVisible)
+    MapLayerItem(id = id, label = id, colorArgb = 0, geometryType = null, isVisible = isVisible)
 
   private fun entity(layerId: String) =
     GeospatialEntityItem(

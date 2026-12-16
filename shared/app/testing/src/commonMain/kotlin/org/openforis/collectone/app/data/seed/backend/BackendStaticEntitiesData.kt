@@ -92,7 +92,7 @@ object BackendStaticEntitiesData {
         geometry = p1Geom,
         areaHectares = 1.0,
         perimeterMeters = 400,
-        colorHex = 0xFF00897B,
+        colorArgb = 0xFF00897B,
         properties =
           mapOf(
             "status" to "Completed",
@@ -179,7 +179,7 @@ object BackendStaticEntitiesData {
         geometry = p2Geom,
         areaHectares = 1.0,
         perimeterMeters = 400,
-        colorHex = 0xFF00897B,
+        colorArgb = 0xFF00897B,
         properties =
           mapOf(
             "status" to "Completed",
@@ -266,7 +266,7 @@ object BackendStaticEntitiesData {
         geometry = p3Geom,
         areaHectares = 1.0,
         perimeterMeters = 400,
-        colorHex = 0xFF00897B,
+        colorArgb = 0xFF00897B,
         properties =
           mapOf(
             "status" to "In progress",
@@ -353,7 +353,7 @@ object BackendStaticEntitiesData {
         geometry = p4Geom,
         areaHectares = 1.0,
         perimeterMeters = 400,
-        colorHex = 0xFF00897B,
+        colorArgb = 0xFF00897B,
         properties =
           mapOf(
             "status" to "Pending",
@@ -377,7 +377,7 @@ object BackendStaticEntitiesData {
         geometry = p5Geom,
         areaHectares = 1.0,
         perimeterMeters = 400,
-        colorHex = 0xFF00897B,
+        colorArgb = 0xFF00897B,
         properties =
           mapOf(
             "status" to "Pending",
@@ -408,7 +408,7 @@ object BackendStaticEntitiesData {
             geometry = SeedGeometry.point(-0.4182, 36.9491),
             areaHectares = 0.05,
             perimeterMeters = 25,
-            colorHex = 0xFF2E7D32,
+            colorArgb = 0xFF2E7D32,
             properties =
               mapOf(
                 "land_use" to "primary_forest",
@@ -461,7 +461,7 @@ object BackendStaticEntitiesData {
             geometry = SeedGeometry.point(-0.4209, 36.9524),
             areaHectares = 0.05,
             perimeterMeters = 25,
-            colorHex = 0xFF2E7D32,
+            colorArgb = 0xFF2E7D32,
             properties =
               mapOf(
                 "land_use" to "agroforestry_shade",
@@ -514,7 +514,7 @@ object BackendStaticEntitiesData {
             geometry = SeedGeometry.point(-0.4168, 36.9538),
             areaHectares = 0.05,
             perimeterMeters = 25,
-            colorHex = 0xFF2E7D32,
+            colorArgb = 0xFF2E7D32,
             properties =
               mapOf(
                 "land_use" to "wetland_riparian",
@@ -570,7 +570,7 @@ object BackendStaticEntitiesData {
             geometry = SeedGeometry.square(-0.4194, 36.9510, areaHectares = 1.42),
             areaHectares = 1.42,
             perimeterMeters = 512,
-            colorHex = 0xFFD84315,
+            colorArgb = 0xFFD84315,
             properties =
               mapOf(
                 "status" to "Completed",
@@ -647,7 +647,7 @@ object BackendStaticEntitiesData {
             geometry = SeedGeometry.square(-0.4211, 36.9487, areaHectares = 0.95),
             areaHectares = 0.95,
             perimeterMeters = 380,
-            colorHex = 0xFFD84315,
+            colorArgb = 0xFFD84315,
             properties =
               mapOf(
                 "status" to "Completed",
@@ -716,7 +716,7 @@ object BackendStaticEntitiesData {
             geometry = SeedGeometry.square(-0.4176, 36.9532, areaHectares = 2.18),
             areaHectares = 2.18,
             perimeterMeters = 640,
-            colorHex = 0xFFD84315,
+            colorArgb = 0xFFD84315,
             properties =
               mapOf(
                 "status" to "Completed",
@@ -783,7 +783,7 @@ object BackendStaticEntitiesData {
             geometry = SeedGeometry.square(-0.4182, 36.9491, areaHectares = 0.13),
             areaHectares = 0.13,
             perimeterMeters = 126,
-            colorHex = 0xFF1B5E20,
+            colorArgb = 0xFF1B5E20,
             properties =
               mapOf(
                 "status" to "Completed",
@@ -869,7 +869,7 @@ object BackendStaticEntitiesData {
             geometry = SeedGeometry.square(-0.4196, 36.9522, areaHectares = 0.13),
             areaHectares = 0.13,
             perimeterMeters = 126,
-            colorHex = 0xFF1B5E20,
+            colorArgb = 0xFF1B5E20,
             properties =
               mapOf(
                 "status" to "Completed",
@@ -945,7 +945,7 @@ object BackendStaticEntitiesData {
             geometry = SeedGeometry.square(-0.4214, 36.9484, areaHectares = 0.13),
             areaHectares = 0.13,
             perimeterMeters = 126,
-            colorHex = 0xFF1B5E20,
+            colorArgb = 0xFF1B5E20,
             properties =
               mapOf(
                 "status" to "In progress",
@@ -1016,7 +1016,7 @@ object BackendStaticEntitiesData {
             geometry = SeedGeometry.square(-0.4172, 36.9541, areaHectares = 0.13),
             areaHectares = 0.13,
             perimeterMeters = 126,
-            colorHex = 0xFF1B5E20,
+            colorArgb = 0xFF1B5E20,
             properties =
               mapOf(
                 "status" to "Pending",
@@ -1042,7 +1042,7 @@ object BackendStaticEntitiesData {
             geometry = SeedGeometry.square(-0.4228, 36.9535, areaHectares = 0.13),
             areaHectares = 0.13,
             perimeterMeters = 126,
-            colorHex = 0xFF1B5E20,
+            colorArgb = 0xFF1B5E20,
             properties =
               mapOf(
                 "status" to "Pending",
@@ -1071,7 +1071,7 @@ object BackendStaticEntitiesData {
             geometry = SeedGeometry.point(-0.4184, 36.9495),
             areaHectares = 0.0,
             perimeterMeters = 0,
-            colorHex = 0xFF6A1B9A,
+            colorArgb = 0xFF6A1B9A,
             properties =
               mapOf(
                 "status" to "Completed",
@@ -1143,7 +1143,7 @@ object BackendStaticEntitiesData {
             geometry = SeedGeometry.point(-0.4187, 36.9501),
             areaHectares = 0.0,
             perimeterMeters = 0,
-            colorHex = 0xFF6A1B9A,
+            colorArgb = 0xFF6A1B9A,
             properties =
               mapOf(
                 "status" to "Completed",
@@ -1205,7 +1205,7 @@ object BackendStaticEntitiesData {
             geometry = SeedGeometry.point(-0.4202, 36.9526),
             areaHectares = 0.0,
             perimeterMeters = 0,
-            colorHex = 0xFF6A1B9A,
+            colorArgb = 0xFF6A1B9A,
             properties =
               mapOf(
                 "status" to "Completed",
@@ -1267,7 +1267,7 @@ object BackendStaticEntitiesData {
             geometry = SeedGeometry.point(-0.4215, 36.9488),
             areaHectares = 0.0,
             perimeterMeters = 0,
-            colorHex = 0xFF6A1B9A,
+            colorArgb = 0xFF6A1B9A,
             properties =
               mapOf(
                 "status" to "In progress",
@@ -1329,7 +1329,7 @@ object BackendStaticEntitiesData {
             geometry = SeedGeometry.point(-0.4174, 36.9539),
             areaHectares = 0.0,
             perimeterMeters = 0,
-            colorHex = 0xFF6A1B9A,
+            colorArgb = 0xFF6A1B9A,
             properties =
               mapOf(
                 "status" to "Pending",
@@ -1356,7 +1356,7 @@ object BackendStaticEntitiesData {
             geometry = SeedGeometry.point(-0.4226, 36.9532),
             areaHectares = 0.0,
             perimeterMeters = 0,
-            colorHex = 0xFF6A1B9A,
+            colorArgb = 0xFF6A1B9A,
             properties =
               mapOf(
                 "status" to "Pending",
@@ -1402,7 +1402,7 @@ object BackendStaticEntitiesData {
         geometry = SeedGeometry.square(-0.4182, 36.9481, areaHectares = 1.84),
         areaHectares = 1.84,
         perimeterMeters = 542,
-        colorHex = 0xFF2E7D32,
+        colorArgb = 0xFF2E7D32,
         properties =
           mapOf(
             "status" to "Completed",
@@ -1482,7 +1482,7 @@ object BackendStaticEntitiesData {
         geometry = SeedGeometry.transect(-0.4245, 36.9560, lengthMeters = 738),
         areaHectares = 3.12,
         perimeterMeters = 738,
-        colorHex = 0xFF1565C0,
+        colorArgb = 0xFF1565C0,
         properties =
           mapOf(
             "status" to "Completed",
@@ -1614,7 +1614,7 @@ object BackendStaticEntitiesData {
         geometry = SeedGeometry.square(-0.4290, 36.9442, areaHectares = 2.45),
         areaHectares = 2.45,
         perimeterMeters = 615,
-        colorHex = 0xFF2E7D32,
+        colorArgb = 0xFF2E7D32,
         properties =
           mapOf(
             "status" to "In progress",
@@ -1686,7 +1686,7 @@ object BackendStaticEntitiesData {
         geometry = SeedGeometry.square(-0.4150, 36.9585, areaHectares = 1.56),
         areaHectares = 1.56,
         perimeterMeters = 498,
-        colorHex = 0xFF2E7D32,
+        colorArgb = 0xFF2E7D32,
         properties =
           mapOf(
             "status" to "Pending",
@@ -1719,7 +1719,7 @@ object BackendStaticEntitiesData {
         geometry = SeedGeometry.point(-0.4212, 36.9518),
         areaHectares = 0.15,
         perimeterMeters = 160,
-        colorHex = 0xFFEF6C00,
+        colorArgb = 0xFFEF6C00,
         properties =
           mapOf(
             "status" to "In progress",

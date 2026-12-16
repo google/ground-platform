@@ -437,7 +437,7 @@ class MobileSurveyMapTest {
             normalizedX = 0.5f,
             normalizedY = 0.5f,
             markerSymbol = rawUnmarkedEntity.rawMarkerSymbol,
-            colorHex = rawUnmarkedEntity.colorHex,
+            colorArgb = rawUnmarkedEntity.colorArgb,
             colorCss = rawUnmarkedEntity.markerColorCss,
           )
       )

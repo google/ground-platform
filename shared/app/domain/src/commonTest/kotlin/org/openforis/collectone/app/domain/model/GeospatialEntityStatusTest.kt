@@ -33,7 +33,7 @@ class GeospatialEntityStatusTest {
       geometry = Geometry.Point(LatLng(-0.4198, 36.9512)),
       areaHectares = 0.0,
       perimeterMeters = 0,
-      colorHex = 0xFF2E7D32L,
+      colorArgb = 0xFF2E7D32L,
       properties = properties,
       submissions = emptyList(),
     )
@@ -240,7 +240,7 @@ class GeospatialEntityStatusTest {
           datasetId = "trees",
         )
     val entities = listOf(greenCompletedPlot, blueCompletedTree, pendingTree)
-    assertNotEquals(greenCompletedPlot.markerColorHex, blueCompletedTree.markerColorHex)
+    assertNotEquals(greenCompletedPlot.markerColorArgb, blueCompletedTree.markerColorArgb)
 
     val chips = entities.surveyStatusFilterChips()
 

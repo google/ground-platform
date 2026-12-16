@@ -149,7 +149,7 @@ class ProtoRecordMapperRoundTripTest {
           ),
         areaHectares = 1.25,
         perimeterMeters = 460,
-        colorHex = 0xFF2E7D32L,
+        colorArgb = 0xFF2E7D32L,
         properties = mapOf("owner" to "Cooperative A", "slope" to "steep"),
         submissions = listOf(submission),
         typeNoun = "Monitoring plot",
@@ -218,7 +218,7 @@ class ProtoRecordMapperRoundTripTest {
         collectorName = "Amina Otieno",
         areaHectares = 0.08,
         vertexCount = 6,
-        colorHex = 0xFF1565C0L,
+        colorArgb = 0xFF1565C0L,
         geometry =
           Geometry.Polygon(
             listOf(

@@ -180,7 +180,7 @@ class SurveyMapContentTest {
               it.id == (ent).layerId
             }
           AppPin.iconId(
-            formatHexColorCss(ent.mapColorHex(layer)),
+            formatHexColorCss(ent.mapColorArgb(layer)),
             layer?.iconName,
             ent.id in state.viewModels.uploads.uiState.value.pendingUploadEntityIds,
           )
@@ -208,8 +208,8 @@ class SurveyMapContentTest {
     assertTrue(
       shapes.any { feature ->
         val entity = entitiesById.getValue(SurveyMapIds.entityIdOf(feature.id)!!)
-        entity.markerColorHex !=
-          entity.mapColorHex(
+        entity.markerColorArgb !=
+          entity.mapColorArgb(
             state.viewModels.dashboard.uiState.value.survey.mapLayers.firstOrNull {
               it.id == (entity).layerId
             }
@@ -225,7 +225,7 @@ class SurveyMapContentTest {
           },
           "no layer for ${entity.id}",
         )
-      val layerCss = formatHexColorCss(layer.colorHex)
+      val layerCss = formatHexColorCss(layer.colorArgb)
       assertEquals(layerCss, feature.properties["stroke"], entity.id)
       if (feature.properties[SurveyMapContent.PROP_KIND] == SurveyMapContent.KIND_POLYGON) {
         assertEquals(layerCss, feature.properties["fill"], entity.id)
@@ -263,7 +263,7 @@ class SurveyMapContentTest {
       val entity = SurveyMapIds.entityIdOf(id)?.let { entitiesById[it] } ?: return@forEach
       val expected =
         Color(
-          entity.mapColorHex(
+          entity.mapColorArgb(
             state.viewModels.dashboard.uiState.value.survey.mapLayers.firstOrNull {
               it.id == (entity).layerId
             }
@@ -272,7 +272,7 @@ class SurveyMapContentTest {
       val expectedLabel = entity.label.substringBefore(" •").ifBlank { entity.id }
       val expectedStatus =
         if (entity.hasMarkerSymbol) {
-          SurveyMarker.StatusBadge(entity.markerSymbol, Color(entity.markerColorHex))
+          SurveyMarker.StatusBadge(entity.markerSymbol, Color(entity.markerColorArgb))
         } else {
           null
         }
@@ -327,7 +327,7 @@ class SurveyMapContentTest {
         )
       )
     val pin = map.entityFeatures().single().properties.getValue("pin")
-    assertEquals(AppPin.iconId(formatHexColorCss(entity.colorHex), null, isPending = false), pin)
+    assertEquals(AppPin.iconId(formatHexColorCss(entity.colorArgb), null, isPending = false), pin)
   }
 
   @Test
