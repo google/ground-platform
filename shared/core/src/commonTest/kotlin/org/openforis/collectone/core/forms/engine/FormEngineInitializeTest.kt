@@ -22,6 +22,7 @@ import org.openforis.collectone.core.forms.buildRecordNode
 import org.openforis.collectone.core.forms.model.PlatformEffectRequest
 import org.openforis.collectone.proto.forms.ActionDef
 import org.openforis.collectone.proto.forms.ActionType
+import org.openforis.collectone.proto.forms.AuditConfig
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.proto.forms.EventType
 import org.openforis.collectone.proto.forms.FieldBinding
@@ -49,6 +50,26 @@ class FormEngineInitializeTest {
     val state = FormEngine.initialize(householdPreloadForm, environment = householdEnvironment())
 
     assertEquals("pixel-9-pro", state.recordInstance.metadata?.device_id)
+  }
+
+  @Test
+  fun initialize_newRecord_startsWithTheFormAuditConfig() {
+    val auditConfig = AuditConfig(enabled = true, location_priority = "high")
+    val form =
+      householdPreloadForm.copy(
+        model = householdPreloadForm.model?.copy(audit_config = auditConfig)
+      )
+
+    val state = FormEngine.initialize(form, environment = householdEnvironment())
+
+    assertEquals(auditConfig, state.recordInstance.metadata?.audit_config)
+  }
+
+  @Test
+  fun initialize_formWithoutAuditConfig_startsWithNone() {
+    val state = FormEngine.initialize(householdPreloadForm, environment = householdEnvironment())
+
+    assertNull(state.recordInstance.metadata?.audit_config)
   }
 
   @Test
