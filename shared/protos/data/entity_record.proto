@@ -64,10 +64,9 @@ message EntityRecord {
   // Soft deletion status flag.
   bool is_deleted = 11;
 
-  // S2 cell token (`S2CellId::ToToken`: hex cell ID with trailing zeros
-  // removed) of the level-13 cell containing the geometry's representative
-  // point.
-  string s2_cell_token = 12;
+  // S2 cell token for spatial viewport queries (held out of the MVP).
+  reserved 12;
+  reserved "s2_cell_token";
 
   // Survey identifier (`SurveyDef.survey_id`) owning this entity.
   string survey_id = 13;
