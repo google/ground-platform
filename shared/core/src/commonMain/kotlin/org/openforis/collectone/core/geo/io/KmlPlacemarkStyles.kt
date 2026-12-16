@@ -29,15 +29,15 @@ private const val FLAGGED_ICON_HREF = "https://maps.google.com/mapfiles/kml/padd
 
 private fun StringBuilder.appendStyle(
   styleId: String,
-  colorHex: Long,
+  colorArgb: Long,
   balloonHtml: String,
   iconHref: String = DEFAULT_ICON_HREF,
   iconScale: String = "1.1",
   polyAlpha: Int = 0x4D,
   lineWidth: String = "2.5",
 ) {
-  val lineColor = KmlBalloonWriter.kmlColor(colorHex, alpha = 0xFF)
-  val polyColor = KmlBalloonWriter.kmlColor(colorHex, alpha = polyAlpha)
+  val lineColor = KmlBalloonWriter.kmlColor(colorArgb, alpha = 0xFF)
+  val polyColor = KmlBalloonWriter.kmlColor(colorArgb, alpha = polyAlpha)
   val safeCdata = balloonHtml.replace("]]>", "]]]]><![CDATA[>")
   appendLine("""    <Style id="${KmlBalloonWriter.escapeXml(styleId)}">""")
   appendLine("      <IconStyle>")
@@ -96,7 +96,7 @@ internal fun StringBuilder.appendLayerStyles(
   val lineWidth = if (hasSubPlots) "2.0" else "2.5"
   appendStyle(
     styleId = baseStyleId,
-    colorHex = layer.colorHex,
+    colorArgb = layer.colorArgb,
     balloonHtml = balloonHtml,
     iconHref = DEFAULT_ICON_HREF,
     iconScale = "1.1",
@@ -105,7 +105,7 @@ internal fun StringBuilder.appendLayerStyles(
   )
   appendStyle(
     styleId = "$baseStyleId-in-progress",
-    colorHex = KmlBalloonWriter.STATUS_IN_PROGRESS_COLOR_HEX,
+    colorArgb = KmlBalloonWriter.STATUS_IN_PROGRESS_COLOR_ARGB,
     balloonHtml = balloonHtml,
     iconHref = IN_PROGRESS_ICON_HREF,
     iconScale = "1.15",
@@ -114,7 +114,7 @@ internal fun StringBuilder.appendLayerStyles(
   )
   appendStyle(
     styleId = "$baseStyleId-completed",
-    colorHex = KmlBalloonWriter.STATUS_COMPLETED_COLOR_HEX,
+    colorArgb = KmlBalloonWriter.STATUS_COMPLETED_COLOR_ARGB,
     balloonHtml = balloonHtml,
     iconHref = COMPLETED_ICON_HREF,
     iconScale = "1.2",
@@ -128,7 +128,7 @@ internal fun StringBuilder.appendLayerStyles(
   if ("$baseStyleId-needs-review" in usedStyles) {
     appendStyle(
       styleId = "$baseStyleId-needs-review",
-      colorHex = KmlBalloonWriter.STATUS_NEEDS_REVIEW_COLOR_HEX,
+      colorArgb = KmlBalloonWriter.STATUS_NEEDS_REVIEW_COLOR_ARGB,
       balloonHtml = balloonHtml,
       iconHref = NEEDS_REVIEW_ICON_HREF,
       iconScale = "1.15",
@@ -139,7 +139,7 @@ internal fun StringBuilder.appendLayerStyles(
   if ("$baseStyleId-flagged" in usedStyles) {
     appendStyle(
       styleId = "$baseStyleId-flagged",
-      colorHex = KmlBalloonWriter.STATUS_FLAGGED_COLOR_HEX,
+      colorArgb = KmlBalloonWriter.STATUS_FLAGGED_COLOR_ARGB,
       balloonHtml = balloonHtml,
       iconHref = FLAGGED_ICON_HREF,
       iconScale = "1.15",

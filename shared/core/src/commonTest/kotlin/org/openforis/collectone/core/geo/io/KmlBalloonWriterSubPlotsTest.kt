@@ -66,7 +66,7 @@ class KmlBalloonWriterSubPlotsTest {
               layerId = "layer-plots",
               datasetId = "sample_plots",
               name = "Sample plots",
-              colorHex = 0xFFF9A825L,
+              colorArgb = 0xFFF9A825L,
               sampleDesign = design,
               placemarks =
                 listOf(
@@ -382,7 +382,7 @@ class KmlBalloonWriterSubPlotsTest {
       layerId = "layer-plots",
       datasetId = "sample_plots",
       name = "Sample plots",
-      colorHex = 0xFFF9A825L,
+      colorArgb = 0xFFF9A825L,
       forms =
         listOf(
           KmlBalloonWriter.EmbeddedForm(

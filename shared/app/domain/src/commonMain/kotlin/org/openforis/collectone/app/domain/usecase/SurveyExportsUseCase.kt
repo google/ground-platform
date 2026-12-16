@@ -227,7 +227,7 @@ class SurveyExportsUseCase(
         dataset = dataset,
         entities = data.datasetEntities(dataset.id),
         forms = embeddedWebFormsFor(data, dataset),
-        defaultColorHex = layersByDatasetId[dataset.id]?.colorHex ?: 0xFF2E7D32L,
+        defaultColorArgb = layersByDatasetId[dataset.id]?.colorArgb ?: 0xFF2E7D32L,
       )
     }
     return exportSurveyData.surveyKml(

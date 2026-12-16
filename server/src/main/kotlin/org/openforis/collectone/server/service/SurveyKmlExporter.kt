@@ -13,10 +13,12 @@
  */
 package org.openforis.collectone.server.service
 
+import com.google.type.Color
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.io.GeoGeometry
 import org.openforis.collectone.core.geo.io.GeoJsonReader
 import org.openforis.collectone.core.geo.io.KmlBalloonWriter
+import org.openforis.collectone.core.proto.ProtoColors.toArgb
 import org.openforis.collectone.core.sampling.SamplingDesignProtos
 import org.openforis.collectone.proto.common.Geometry
 import org.openforis.collectone.proto.data.EntityRecord
@@ -197,12 +199,10 @@ internal class SurveyKmlExporter(private val store: CollectOneStore) {
       }
       layerEntities.forEach { claimedEntityIds += it.entity_id }
       val fallbackColor =
-        layerEntities.firstOrNull()?.color_hex?.takeIf { it != 0L }
-          ?: KmlBalloonWriter.parseCssHexColor(
-            extraDs?.default_style?.color,
-            KmlBalloonWriter.DEFAULT_LAYER_COLOR_HEX,
-          )
-      val colorHex = KmlBalloonWriter.parseCssHexColor(layer.default_style?.color, fallbackColor)
+        layerEntities.firstOrNull()?.color?.toArgb()
+          ?: extraDs?.default_style?.color?.toOpaqueArgb()
+          ?: KmlBalloonWriter.DEFAULT_LAYER_COLOR_ARGB
+      val colorArgb = layer.default_style?.color?.toOpaqueArgb() ?: fallbackColor
       val placemarks =
         if (layerEntities.isNotEmpty()) {
           layerEntities.map(::toPlacemarkSpec)
@@ -214,7 +214,7 @@ internal class SurveyKmlExporter(private val store: CollectOneStore) {
         datasetId = datasetId,
         name = layer.label.ifBlank { extraDs?.display_name?.ifBlank { null } ?: datasetId },
         description = extraDs?.description.orEmpty(),
-        colorHex = colorHex,
+        colorArgb = colorArgb,
         isVisible = layer.visible_by_default,
         forms = embeddedFormsFor(surveyDef, formsById, datasetId),
         placemarks = placemarks,
@@ -242,14 +242,15 @@ internal class SurveyKmlExporter(private val store: CollectOneStore) {
             extraDs?.display_name?.ifBlank { null } ?: datasetId.replace('_', ' ')
           }
         val color =
-          first.color_hex.takeIf { it != 0L }
-            ?: KmlBalloonWriter.parseCssHexColor(extraDs?.default_style?.color)
+          first.color?.toArgb()
+            ?: extraDs?.default_style?.color?.toOpaqueArgb()
+            ?: KmlBalloonWriter.DEFAULT_LAYER_COLOR_ARGB
         KmlBalloonWriter.LayerFolderSpec(
           layerId = first.layer_id.ifBlank { "layer-$datasetId" },
           datasetId = datasetId,
           name = name,
           description = extraDs?.description.orEmpty(),
-          colorHex = color,
+          colorArgb = color,
           isVisible = true,
           forms = embeddedFormsFor(surveyDef, formsById, datasetId),
           placemarks = group.map(::toPlacemarkSpec),
@@ -273,7 +274,8 @@ internal class SurveyKmlExporter(private val store: CollectOneStore) {
           datasetId = ds.id,
           name = ds.display_name.ifBlank { ds.id.replace('_', ' ') },
           description = ds.description,
-          colorHex = KmlBalloonWriter.parseCssHexColor(ds.default_style?.color),
+          colorArgb =
+            ds.default_style?.color?.toOpaqueArgb() ?: KmlBalloonWriter.DEFAULT_LAYER_COLOR_ARGB,
           isVisible = ds.visible_by_default || ds.default_style == null,
           forms = embeddedFormsFor(surveyDef, formsById, ds.id),
           placemarks = rowsToPlacemarkSpecs(ds),
@@ -425,7 +427,12 @@ internal class SurveyKmlExporter(private val store: CollectOneStore) {
     return "$base.kml"
   }
 
+  /** This style color as an opaque packed ARGB `Long`; the KML styles set their own alpha. */
+  private fun Color.toOpaqueArgb(): Long = OPAQUE or (toArgb() and RGB_MASK)
+
   private companion object {
     const val PRIMARY_FORM_PROTO_ID = "__primary_form__"
+    const val OPAQUE = 0xFF000000L
+    const val RGB_MASK = 0xFFFFFFL
   }
 }

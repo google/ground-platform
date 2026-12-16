@@ -375,7 +375,7 @@ class ComputeWayfindingNavigationUseCase {
       geometryId = null,
       targetTitle = entity.label,
       targetSubtitle = "${entity.datasetName} • GeoID: ${entity.geoId}",
-      colorHex = entity.colorHex,
+      colorArgb = entity.colorArgb,
       vector = vector,
     )
   }
@@ -432,7 +432,7 @@ class ComputeWayfindingNavigationUseCase {
       geometryId = geom?.id,
       targetTitle = targetTitle,
       targetSubtitle = targetSubtitle,
-      colorHex = geom?.colorHex ?: parentEntity?.colorHex ?: 0xFFAB47BC,
+      colorArgb = geom?.colorArgb ?: parentEntity?.colorArgb ?: 0xFFAB47BC,
       vector = vector,
     )
   }
@@ -461,7 +461,7 @@ class ComputeWayfindingNavigationUseCase {
       geometryId = null,
       targetTitle = place.name,
       targetSubtitle = "${place.categoryLabel} • ${place.regionSubtitle}",
-      colorHex = 0xFF0288D1,
+      colorArgb = 0xFF0288D1,
       vector = vector,
     )
   }

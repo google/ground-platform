@@ -59,6 +59,6 @@ data class StraightLineNavigationState(
   val geometryId: String?,
   val targetTitle: String,
   val targetSubtitle: String,
-  val colorHex: Long,
+  val colorArgb: Long,
   val vector: StraightLineVector,
 )

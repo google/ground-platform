@@ -53,7 +53,7 @@ data class KmlLayerExport(
   val dataset: EntityDataset,
   val entities: List<GeospatialEntityItem>,
   val forms: List<KmlEmbeddedForm> = emptyList(),
-  val defaultColorHex: Long = 0xFF2E7D32L,
+  val defaultColorArgb: Long = 0xFF2E7D32L,
 )
 
 /**
@@ -72,7 +72,7 @@ internal object KmlSurveyExporter {
     entities: List<GeospatialEntityItem>,
     forms: List<KmlEmbeddedForm>,
     session: KmlBalloonSession = KmlBalloonSession(),
-    defaultColorHex: Long = 0xFF2E7D32L,
+    defaultColorArgb: Long = 0xFF2E7D32L,
   ): ExportFile {
     val title = surveyTitle.ifBlank { "Collect One Survey" }
     val layerName = dataset.displayName.ifBlank { dataset.id }
@@ -92,7 +92,7 @@ internal object KmlSurveyExporter {
               dataset = dataset,
               entities = entities,
               forms = forms,
-              defaultColorHex = defaultColorHex,
+              defaultColorArgb = defaultColorArgb,
             )
           ),
         session = session.toWriterConfig(),
@@ -130,7 +130,7 @@ internal object KmlSurveyExporter {
               dataset = item.dataset,
               entities = item.entities,
               forms = item.forms,
-              defaultColorHex = item.defaultColorHex,
+              defaultColorArgb = item.defaultColorArgb,
             )
           },
         session = session.toWriterConfig(),
@@ -147,12 +147,12 @@ internal object KmlSurveyExporter {
     dataset: EntityDataset,
     entities: List<GeospatialEntityItem>,
     forms: List<KmlEmbeddedForm>,
-    defaultColorHex: Long,
+    defaultColorArgb: Long,
   ): KmlBalloonWriter.LayerFolderSpec {
     val datasetEntities = entities.filter { it.datasetId == dataset.id }
     val styleColor =
       KmlBalloonWriter.parseCssHexColor(dataset.style.colorHex, fallback = 0L).takeIf { it != 0L }
-    val layerColor = datasetEntities.firstOrNull()?.colorHex ?: styleColor ?: defaultColorHex
+    val layerColor = datasetEntities.firstOrNull()?.colorArgb ?: styleColor ?: defaultColorArgb
     val placemarks =
       if (datasetEntities.isNotEmpty()) {
         datasetEntities.map { entity ->
@@ -174,7 +174,7 @@ internal object KmlSurveyExporter {
       datasetId = dataset.id,
       name = dataset.displayName.ifBlank { dataset.id },
       description = dataset.description,
-      colorHex = layerColor,
+      colorArgb = layerColor,
       isVisible = dataset.style.visibleByDefault,
       forms =
         forms.map { f ->

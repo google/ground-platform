@@ -23219,7 +23219,11 @@
             "geometryType": "TYPE_GEOSHAPE",
             "editorKey": "layer-coffee-parcels",
             "defaultStyle": {
-              "color": "#6D4C41",
+              "color": {
+                "red": 0.42745098,
+                "green": 0.29803923,
+                "blue": 0.25490198
+              },
               "icon": "eco",
               "strokeWidth": 2.0,
               "fillOpacity": 0.3
@@ -27071,7 +27075,11 @@
             "geometryType": "TYPE_GEOSHAPE",
             "editorKey": "layer-coffee-parcels",
             "defaultStyle": {
-              "color": "#6D4C41",
+              "color": {
+                "red": 0.42745098,
+                "green": 0.29803923,
+                "blue": 0.25490198
+              },
               "icon": "eco",
               "strokeWidth": 2.0,
               "fillOpacity": 0.3
@@ -41443,7 +41451,11 @@
               "label": "Producer & farm registration",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#2E7D32"
+                "color": {
+                  "red": 0.18039216,
+                  "green": 0.49019608,
+                  "blue": 0.19607843
+                }
               },
               "entityDatasetId": "producer_farm_registration",
               "geometryType": "GEOMETRY_TYPE_POINT"
@@ -42771,7 +42783,11 @@
               "label": "Deforestation compliance plot check",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#2E7D32"
+                "color": {
+                  "red": 0.18039216,
+                  "green": 0.49019608,
+                  "blue": 0.19607843
+                }
               },
               "entityDatasetId": "deforestation_compliance_plot_check",
               "geometryType": "GEOMETRY_TYPE_POLYGON"
@@ -44375,7 +44391,11 @@
               "label": "UK forest risk commodity legality check",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#2E7D32"
+                "color": {
+                  "red": 0.18039216,
+                  "green": 0.49019608,
+                  "blue": 0.19607843
+                }
               },
               "entityDatasetId": "uk_forest_risk_commodity_legality_check",
               "geometryType": "GEOMETRY_TYPE_POLYGON"
@@ -45599,7 +45619,11 @@
               "label": "Ecosystem restoration site check",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#2E7D32"
+                "color": {
+                  "red": 0.18039216,
+                  "green": 0.49019608,
+                  "blue": 0.19607843
+                }
               },
               "entityDatasetId": "ecosystem_restoration_site_check",
               "geometryType": "GEOMETRY_TYPE_POINT"
@@ -47343,7 +47367,11 @@
               "label": "Protected area patrol & threat check",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#2E7D32"
+                "color": {
+                  "red": 0.18039216,
+                  "green": 0.49019608,
+                  "blue": 0.19607843
+                }
               },
               "entityDatasetId": "protected_area_patrol_threat_check",
               "geometryType": "GEOMETRY_TYPE_POINT"
@@ -49305,7 +49333,11 @@
               "label": "Community land & resource mapping",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#2E7D32"
+                "color": {
+                  "red": 0.18039216,
+                  "green": 0.49019608,
+                  "blue": 0.19607843
+                }
               },
               "entityDatasetId": "community_land_resource_mapping",
               "geometryType": "GEOMETRY_TYPE_POLYGON"
@@ -51143,7 +51175,11 @@
               "label": "Land cover & crop reference observation",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#2E7D32"
+                "color": {
+                  "red": 0.18039216,
+                  "green": 0.49019608,
+                  "blue": 0.19607843
+                }
               },
               "entityDatasetId": "land_cover_crop_reference_observation",
               "geometryType": "GEOMETRY_TYPE_POINT"
@@ -53039,7 +53075,11 @@
               "label": "Forest change & activity data plot",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#2E7D32"
+                "color": {
+                  "red": 0.18039216,
+                  "green": 0.49019608,
+                  "blue": 0.19607843
+                }
               },
               "entityDatasetId": "forest_change_activity_data_plot",
               "geometryType": "GEOMETRY_TYPE_POINT"
@@ -55577,7 +55617,11 @@
               "label": "Forest carbon & biomass inventory plot",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#2E7D32"
+                "color": {
+                  "red": 0.18039216,
+                  "green": 0.49019608,
+                  "blue": 0.19607843
+                }
               },
               "entityDatasetId": "forest_carbon_biomass_inventory_plot",
               "geometryType": "GEOMETRY_TYPE_POINT"
@@ -57439,7 +57483,11 @@
               "label": "Timber harvest & chain-of-custody check",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#2E7D32"
+                "color": {
+                  "red": 0.18039216,
+                  "green": 0.49019608,
+                  "blue": 0.19607843
+                }
               },
               "entityDatasetId": "timber_harvest_chain_of_custody_check",
               "geometryType": "GEOMETRY_TYPE_POINT"

@@ -66,7 +66,7 @@ class TimeSeriesViewModelTest {
       geometry = geometry,
       areaHectares = 4.82,
       perimeterMeters = 880,
-      colorHex = 0L,
+      colorArgb = 0L,
       properties = emptyMap(),
       submissions = emptyList(),
     )

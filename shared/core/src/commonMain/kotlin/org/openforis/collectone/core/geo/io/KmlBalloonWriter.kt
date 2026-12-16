@@ -38,15 +38,15 @@ public object KmlBalloonWriter {
 
   public const val DEFAULT_BALLOON_PATH: String = "/balloon/balloon-form.html"
 
-  public const val DEFAULT_LAYER_COLOR_HEX: Long = 0xFF2E7D32L
+  public const val DEFAULT_LAYER_COLOR_ARGB: Long = 0xFF2E7D32L
 
-  public const val STATUS_IN_PROGRESS_COLOR_HEX: Long = 0xFFF9AB00L
+  public const val STATUS_IN_PROGRESS_COLOR_ARGB: Long = 0xFFF9AB00L
 
-  public const val STATUS_COMPLETED_COLOR_HEX: Long = 0xFF00C853L
+  public const val STATUS_COMPLETED_COLOR_ARGB: Long = 0xFF00C853L
 
-  public const val STATUS_NEEDS_REVIEW_COLOR_HEX: Long = 0xFFF37C22L
+  public const val STATUS_NEEDS_REVIEW_COLOR_ARGB: Long = 0xFFF37C22L
 
-  public const val STATUS_FLAGGED_COLOR_HEX: Long = 0xFFD13135L
+  public const val STATUS_FLAGGED_COLOR_ARGB: Long = 0xFFD13135L
 
   public const val DEFAULT_DOCUMENT_NAME: String = "Collect One"
 
@@ -90,7 +90,7 @@ public object KmlBalloonWriter {
     val datasetId: String,
     val name: String,
     val description: String = "",
-    val colorHex: Long = DEFAULT_LAYER_COLOR_HEX,
+    val colorArgb: Long = DEFAULT_LAYER_COLOR_ARGB,
     val isVisible: Boolean = true,
     val forms: List<EmbeddedForm> = emptyList(),
     val placemarks: List<PlacemarkSpec> = emptyList(),
@@ -303,7 +303,7 @@ public object KmlBalloonWriter {
   }
 
   /** Parses `#RRGGBB` or `#AARRGGBB` CSS hex color into an ARGB `Long`. */
-  public fun parseCssHexColor(raw: String?, fallback: Long = DEFAULT_LAYER_COLOR_HEX): Long {
+  public fun parseCssHexColor(raw: String?, fallback: Long = DEFAULT_LAYER_COLOR_ARGB): Long {
     val hex = raw?.trim()?.removePrefix("#")?.takeIf { it.length == 6 || it.length == 8 }
     val parsed = hex?.toLongOrNull(16) ?: return fallback
     return 0xFF000000L or (parsed and 0xFFFFFFL)

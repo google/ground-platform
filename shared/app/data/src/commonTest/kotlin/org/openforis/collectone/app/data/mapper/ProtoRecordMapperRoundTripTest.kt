@@ -188,7 +188,7 @@ class ProtoRecordMapperRoundTripTest {
           ),
         areaHectares = 0.1,
         perimeterMeters = 126,
-        colorHex = 0xFF2E7D32L,
+        colorArgb = 0xFF2E7D32L,
         properties = emptyMap(),
         submissions = emptyList(),
         isGenerated = true,

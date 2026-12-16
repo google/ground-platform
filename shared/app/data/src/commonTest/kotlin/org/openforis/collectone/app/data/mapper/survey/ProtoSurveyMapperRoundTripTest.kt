@@ -242,7 +242,7 @@ class ProtoSurveyMapperRoundTripTest {
       MapLayerItem(
         id = "layer-sample-plots",
         label = "Sample plots",
-        colorHex = 0xFFF9A825L,
+        colorArgb = 0xFFF9A825L,
         geometryType = GeometryType.POLYGON,
         isVisible = true,
         datasetId = "sample_plots",

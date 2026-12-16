@@ -180,7 +180,7 @@ class SurveyThumbnailTest {
         geometry = Geometry.Point(LatLng(6.6910, -1.6190)),
         areaHectares = 0.1,
         perimeterMeters = 40,
-        colorHex = 0xFF2E7D32,
+        colorArgb = 0xFF2E7D32,
         properties = emptyMap(),
         submissions = emptyList(),
       )

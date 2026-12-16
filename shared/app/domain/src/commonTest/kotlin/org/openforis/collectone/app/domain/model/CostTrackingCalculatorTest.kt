@@ -291,7 +291,7 @@ class CostTrackingCalculatorTest {
       geometry = null,
       areaHectares = 0.0,
       perimeterMeters = 0,
-      colorHex = 0,
+      colorArgb = 0,
       properties = emptyMap(),
       submissions = submissions,
       isGenerated = isGenerated,

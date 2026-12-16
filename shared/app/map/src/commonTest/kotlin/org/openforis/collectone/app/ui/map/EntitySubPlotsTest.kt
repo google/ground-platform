@@ -80,7 +80,7 @@ class EntitySubPlotsTest {
       geometry = geometry,
       areaHectares = 0.09,
       perimeterMeters = 120,
-      colorHex = 0xFFF9A825L,
+      colorArgb = 0xFFF9A825L,
       properties = properties,
       submissions = emptyList(),
       isGenerated = true,
@@ -89,13 +89,13 @@ class EntitySubPlotsTest {
   private fun plotLayer(
     id: String = "layer-plots",
     datasetId: String = "sample_plots",
-    colorHex: Long = 0xFFF9A825L,
+    colorArgb: Long = 0xFFF9A825L,
     design: SampleDesign? = squareDesign,
   ) =
     MapLayerItem(
       id = id,
       label = "Sample plots",
-      colorHex = colorHex,
+      colorArgb = colorArgb,
       geometryType = GeometryType.POLYGON,
       isVisible = true,
       datasetId = datasetId,
@@ -223,7 +223,7 @@ class EntitySubPlotsTest {
         sceneOf(
           listOf(plot),
           selectedEntityId = "p1",
-          layers = listOf(plotLayer(colorHex = 0xFF00897BL)),
+          layers = listOf(plotLayer(colorArgb = 0xFF00897BL)),
           basemapType = BasemapType.SATELLITE,
         )
       )

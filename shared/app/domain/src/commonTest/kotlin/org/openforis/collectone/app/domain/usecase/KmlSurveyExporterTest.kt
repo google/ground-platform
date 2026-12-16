@@ -132,7 +132,7 @@ class KmlSurveyExporterTest {
       geometry = polygon,
       areaHectares = 1.85,
       perimeterMeters = 520,
-      colorHex = 0xFF2E7D32L,
+      colorArgb = 0xFF2E7D32L,
       properties =
         mapOf(
           "status" to "In progress",
@@ -168,7 +168,7 @@ class KmlSurveyExporterTest {
         geometry = Geometry.Point(LatLng(8.472, -83.579)),
         areaHectares = 1.0,
         perimeterMeters = 400,
-        colorHex = 0xFF2E7D32L,
+        colorArgb = 0xFF2E7D32L,
         properties = emptyMap(),
         submissions = emptyList(),
         syncStatus = SyncStatus.SYNCED,
@@ -184,7 +184,7 @@ class KmlSurveyExporterTest {
         geometry = Geometry.Point(LatLng(8.481, -83.571)),
         areaHectares = 0.0,
         perimeterMeters = 0,
-        colorHex = 0xFF1565C0L,
+        colorArgb = 0xFF1565C0L,
         properties = emptyMap(),
         submissions = emptyList(),
         syncStatus = SyncStatus.SYNCED,
@@ -231,7 +231,7 @@ class KmlSurveyExporterTest {
         geometry = Geometry.Point(LatLng(8.472, -83.579)),
         areaHectares = 1.0,
         perimeterMeters = 400,
-        colorHex = 0xFF2E7D32L,
+        colorArgb = 0xFF2E7D32L,
         properties = emptyMap(),
         submissions = emptyList(),
         syncStatus = SyncStatus.SYNCED,
@@ -306,7 +306,7 @@ class KmlSurveyExporterTest {
         geometry = Geometry.Point(LatLng(8.481, -83.571)),
         areaHectares = 0.0,
         perimeterMeters = 0,
-        colorHex = 0xFF1565C0L,
+        colorArgb = 0xFF1565C0L,
         properties = emptyMap(),
         submissions = emptyList(),
         syncStatus = SyncStatus.SYNCED,
@@ -374,7 +374,7 @@ class KmlSurveyExporterTest {
       geometry = plotPolygon,
       areaHectares = 0.09,
       perimeterMeters = 120,
-      colorHex = 0xFFF9A825L,
+      colorArgb = 0xFFF9A825L,
       properties =
         mapOf(
           SamplePlotProperties.PLOT_ID to "P000001",

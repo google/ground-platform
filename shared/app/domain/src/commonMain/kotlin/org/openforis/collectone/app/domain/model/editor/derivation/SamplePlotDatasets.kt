@@ -165,7 +165,7 @@ object SamplePlotDatasets {
         properties = SamplePlotProperties.schema + extraProperties,
         style =
           LayerStyle(
-            colorHex = formatHexColorCss(layer.colorHex),
+            colorHex = formatHexColorCss(layer.colorArgb),
             visibleByDefault = layer.isVisible,
             iconName = layer.iconName,
           ),

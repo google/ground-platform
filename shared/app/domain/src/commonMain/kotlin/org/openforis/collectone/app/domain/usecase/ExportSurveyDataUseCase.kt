@@ -248,7 +248,7 @@ class ExportSurveyDataUseCase(private val recordImpactEvent: RecordImpactEventUs
     entities: List<GeospatialEntityItem>,
     forms: List<KmlEmbeddedForm> = emptyList(),
     session: KmlBalloonSession = KmlBalloonSession(),
-    defaultColorHex: Long = 0xFF2E7D32L,
+    defaultColorArgb: Long = 0xFF2E7D32L,
   ): ExportFile =
     KmlSurveyExporter.export(
       surveyId = surveyId,
@@ -257,7 +257,7 @@ class ExportSurveyDataUseCase(private val recordImpactEvent: RecordImpactEventUs
       entities = entities,
       forms = forms,
       session = session,
-      defaultColorHex = defaultColorHex,
+      defaultColorArgb = defaultColorArgb,
     )
 
   /**
