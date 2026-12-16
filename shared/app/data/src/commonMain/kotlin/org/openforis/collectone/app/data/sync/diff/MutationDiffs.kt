@@ -99,7 +99,7 @@ object MutationDiffs {
     builder.diffScalar(old.area_hectares, new.area_hectares, { it == 0.0 }) {
       copy(area_hectares = it)
     }
-    builder.diffScalar(old.perimeter_meters, new.perimeter_meters, { it == 0 }) {
+    builder.diffScalar(old.perimeter_meters, new.perimeter_meters, { it == 0.0 }) {
       copy(perimeter_meters = it)
     }
     builder.diffScalar(old.color, new.color, { it == null }) { copy(color = it) }
@@ -162,7 +162,7 @@ object MutationDiffs {
         layer_id = "",
         geo_id = "",
         area_hectares = 0.0,
-        perimeter_meters = 0,
+        perimeter_meters = 0.0,
         color = null,
         singular_type_label = "",
         is_field_created = false,

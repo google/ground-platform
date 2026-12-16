@@ -132,7 +132,7 @@ class MutationDiffsTest {
         layer_id = "layer-plots",
         geo_id = "geo-123",
         area_hectares = 1.25,
-        perimeter_meters = 400,
+        perimeter_meters = 400.0,
         color = 0xFF2E7D32L.toProtoColor(),
         singular_type_label = "Sample plot",
       )
@@ -147,7 +147,7 @@ class MutationDiffsTest {
         layer_id = "layer-plots",
         geo_id = "geo-123",
         area_hectares = 1.25,
-        perimeter_meters = 400,
+        perimeter_meters = 400.0,
         color = 0xFF2E7D32L.toProtoColor(),
         singular_type_label = "Sample plot",
       ),

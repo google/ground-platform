@@ -78,7 +78,7 @@ message EntityRecord {
   string geo_id = 20;
   reserved 21;  // geometry_type_label
   double area_hectares = 22;
-  int32 perimeter_meters = 23;
+  double perimeter_meters = 23;
   reserved 24, 25, 26;  // coordinates_label, normalized_x, normalized_y
   google.type.Color color = 27;
   string singular_type_label = 28;

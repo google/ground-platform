@@ -274,7 +274,7 @@
           "layerId": "layer-land-use-observations",
           "geoId": "ENT-SPLU-01",
           "areaHectares": 0.05,
-          "perimeterMeters": 25,
+          "perimeterMeters": 25.0,
           "color": {
             "red": 0.18039216,
             "green": 0.49019608,
@@ -308,7 +308,7 @@
           "layerId": "layer-land-use-observations",
           "geoId": "ENT-SPLU-02",
           "areaHectares": 0.05,
-          "perimeterMeters": 25,
+          "perimeterMeters": 25.0,
           "color": {
             "red": 0.18039216,
             "green": 0.49019608,
@@ -342,7 +342,7 @@
           "layerId": "layer-land-use-observations",
           "geoId": "ENT-SPLU-03",
           "areaHectares": 0.05,
-          "perimeterMeters": 25,
+          "perimeterMeters": 25.0,
           "color": {
             "red": 0.18039216,
             "green": 0.49019608,
@@ -1285,7 +1285,7 @@
           "layerId": "layer-sample-plots",
           "geoId": "SP-01-MONTANE",
           "areaHectares": 0.13,
-          "perimeterMeters": 126,
+          "perimeterMeters": 126.0,
           "color": {
             "red": 0.105882354,
             "green": 0.36862746,
@@ -1364,7 +1364,7 @@
           "layerId": "layer-sample-plots",
           "geoId": "SP-02-RIPARIAN",
           "areaHectares": 0.13,
-          "perimeterMeters": 126,
+          "perimeterMeters": 126.0,
           "color": {
             "red": 0.105882354,
             "green": 0.36862746,
@@ -1443,7 +1443,7 @@
           "layerId": "layer-sample-plots",
           "geoId": "SP-03-AGROFOREST",
           "areaHectares": 0.13,
-          "perimeterMeters": 126,
+          "perimeterMeters": 126.0,
           "color": {
             "red": 0.105882354,
             "green": 0.36862746,
@@ -1522,7 +1522,7 @@
           "layerId": "layer-sample-plots",
           "geoId": "SP-04-EDGE",
           "areaHectares": 0.13,
-          "perimeterMeters": 126,
+          "perimeterMeters": 126.0,
           "color": {
             "red": 0.105882354,
             "green": 0.36862746,
@@ -1601,7 +1601,7 @@
           "layerId": "layer-sample-plots",
           "geoId": "SP-05-BENCHMARK",
           "areaHectares": 0.13,
-          "perimeterMeters": 126,
+          "perimeterMeters": 126.0,
           "color": {
             "red": 0.105882354,
             "green": 0.36862746,
@@ -2638,7 +2638,7 @@
           "layerId": "layer-commodity-plots",
           "geoId": "EUDR-GH-0419",
           "areaHectares": 1.42,
-          "perimeterMeters": 512,
+          "perimeterMeters": 512.0,
           "color": {
             "red": 0.84705883,
             "green": 0.2627451,
@@ -2717,7 +2717,7 @@
           "layerId": "layer-commodity-plots",
           "geoId": "EUDR-GH-0422",
           "areaHectares": 0.95,
-          "perimeterMeters": 380,
+          "perimeterMeters": 380.0,
           "color": {
             "red": 0.84705883,
             "green": 0.2627451,
@@ -2793,7 +2793,7 @@
           "layerId": "layer-commodity-plots",
           "geoId": "EUDR-GH-0428",
           "areaHectares": 2.18,
-          "perimeterMeters": 640,
+          "perimeterMeters": 640.0,
           "color": {
             "red": 0.84705883,
             "green": 0.2627451,
@@ -9036,7 +9036,7 @@
           "layerId": "layer-coffee-parcels",
           "geoId": "S2-10c4a89e2f",
           "areaHectares": 1.84,
-          "perimeterMeters": 542,
+          "perimeterMeters": 542.0,
           "color": {
             "red": 0.18039216,
             "green": 0.49019608,
@@ -9130,7 +9130,7 @@
           "layerId": "layer-shade-transects",
           "geoId": "S2-10c4b12d9a",
           "areaHectares": 3.12,
-          "perimeterMeters": 738,
+          "perimeterMeters": 738.0,
           "color": {
             "red": 0.08235294,
             "green": 0.39607844,
@@ -9196,7 +9196,7 @@
           "layerId": "layer-coffee-parcels",
           "geoId": "S2-10c4a91c04",
           "areaHectares": 2.45,
-          "perimeterMeters": 615,
+          "perimeterMeters": 615.0,
           "color": {
             "red": 0.18039216,
             "green": 0.49019608,
@@ -9290,7 +9290,7 @@
           "layerId": "layer-coffee-parcels",
           "geoId": "S2-10c4a98e7b",
           "areaHectares": 1.56,
-          "perimeterMeters": 498,
+          "perimeterMeters": 498.0,
           "color": {
             "red": 0.18039216,
             "green": 0.49019608,
@@ -9384,7 +9384,7 @@
           "layerId": "layer-water-points",
           "geoId": "S2-10c4a77f11",
           "areaHectares": 0.15,
-          "perimeterMeters": 160,
+          "perimeterMeters": 160.0,
           "color": {
             "red": 0.9372549,
             "green": 0.42352942
@@ -12984,7 +12984,7 @@
           "layerId": "layer-interpretation-plots",
           "geoId": "d67c0cc5273764e5b46eb4e6773654fdc1863f383ecb0ea711a9d65bbafcd71b",
           "areaHectares": 1.0,
-          "perimeterMeters": 400,
+          "perimeterMeters": 400.0,
           "color": {
             "green": 0.5372549,
             "blue": 0.48235294
@@ -13077,7 +13077,7 @@
           "layerId": "layer-interpretation-plots",
           "geoId": "56af30405c994cc1dd089787f69a6afa5f841409b1997e2f7ec0db39f98acd5a",
           "areaHectares": 1.0,
-          "perimeterMeters": 400,
+          "perimeterMeters": 400.0,
           "color": {
             "green": 0.5372549,
             "blue": 0.48235294
@@ -13170,7 +13170,7 @@
           "layerId": "layer-interpretation-plots",
           "geoId": "81eb57e5d4948cafc34062107a709edfb11271593a6422c1f70373be43177d57",
           "areaHectares": 1.0,
-          "perimeterMeters": 400,
+          "perimeterMeters": 400.0,
           "color": {
             "green": 0.5372549,
             "blue": 0.48235294
@@ -13263,7 +13263,7 @@
           "layerId": "layer-interpretation-plots",
           "geoId": "8d21cd9c8b0f17d04833de6afd406c045514309d9f3624355208f2fda5f6ea33",
           "areaHectares": 1.0,
-          "perimeterMeters": 400,
+          "perimeterMeters": 400.0,
           "color": {
             "green": 0.5372549,
             "blue": 0.48235294
@@ -13335,7 +13335,7 @@
           "layerId": "layer-interpretation-plots",
           "geoId": "4081eb2f12daebd85858f1d15a1521ef3269ec534ff57ffe9370e1f07d9e3c56",
           "areaHectares": 1.0,
-          "perimeterMeters": 400,
+          "perimeterMeters": 400.0,
           "color": {
             "green": 0.5372549,
             "blue": 0.48235294
@@ -17829,7 +17829,7 @@
           "layerId": "layer-coffee-parcels",
           "geoId": "S2-10c4a89e2f",
           "areaHectares": 1.84,
-          "perimeterMeters": 542,
+          "perimeterMeters": 542.0,
           "color": {
             "red": 0.18039216,
             "green": 0.49019608,
@@ -17923,7 +17923,7 @@
           "layerId": "layer-shade-transects",
           "geoId": "S2-10c4b12d9a",
           "areaHectares": 3.12,
-          "perimeterMeters": 738,
+          "perimeterMeters": 738.0,
           "color": {
             "red": 0.08235294,
             "green": 0.39607844,
@@ -17989,7 +17989,7 @@
           "layerId": "layer-coffee-parcels",
           "geoId": "S2-10c4a91c04",
           "areaHectares": 2.45,
-          "perimeterMeters": 615,
+          "perimeterMeters": 615.0,
           "color": {
             "red": 0.18039216,
             "green": 0.49019608,
@@ -18083,7 +18083,7 @@
           "layerId": "layer-coffee-parcels",
           "geoId": "S2-10c4a98e7b",
           "areaHectares": 1.56,
-          "perimeterMeters": 498,
+          "perimeterMeters": 498.0,
           "color": {
             "red": 0.18039216,
             "green": 0.49019608,
@@ -18177,7 +18177,7 @@
           "layerId": "layer-water-points",
           "geoId": "S2-10c4a77f11",
           "areaHectares": 0.15,
-          "perimeterMeters": 160,
+          "perimeterMeters": 160.0,
           "color": {
             "red": 0.9372549,
             "green": 0.42352942

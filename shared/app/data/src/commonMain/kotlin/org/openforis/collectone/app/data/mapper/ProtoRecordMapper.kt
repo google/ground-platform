@@ -15,6 +15,7 @@ package org.openforis.collectone.app.data.mapper
 
 import com.squareup.wire.Instant
 import com.squareup.wire.ofEpochSecond
+import kotlin.math.roundToInt
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MutationLogItem
 import org.openforis.collectone.app.domain.model.MutationOperationKind
@@ -70,7 +71,7 @@ object ProtoRecordMapper {
       geo_id = entity.geoId,
       geometry = entity.geometry?.let(GeometryMapper::toProto),
       area_hectares = entity.areaHectares,
-      perimeter_meters = entity.perimeterMeters,
+      perimeter_meters = entity.perimeterMeters.toDouble(),
       color = entity.colorArgb.toProtoColorOrNull(),
       singular_type_label = entity.typeNoun,
       sync_status_key = entity.syncStatus.name,
@@ -93,7 +94,7 @@ object ProtoRecordMapper {
       geometry =
         GeometryProtos.of(proto)?.let(GeometryMapper::fromProto) ?: LegacyEntityGeometry.of(proto),
       areaHectares = proto.area_hectares,
-      perimeterMeters = proto.perimeter_meters,
+      perimeterMeters = proto.perimeter_meters.roundToInt(),
       colorArgb = proto.color.toArgbOrNone(),
       properties = proto.properties.mapValues { (_, v) -> v.string_value.orEmpty() },
       submissions = submissions,
