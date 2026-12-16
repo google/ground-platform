@@ -204,14 +204,41 @@ class ProtoRecordMapperRoundTripTest {
         actorName = "Amina Otieno",
         state = MutationSyncState.RETRYING,
         stateDetail = "Retrying in 30 s",
-        operationTimestamp = "2026-04-02T09:15:00Z",
-        startedTimestamp = "2026-04-02T09:16:00Z",
-        completedTimestamp = "2026-04-02T09:17:00Z",
+        operationTimestamp = "2026-04-02 09:15:00 UTC",
+        startedTimestamp = "2026-04-02 09:16:00 UTC",
+        completedTimestamp = "2026-04-02 09:17:00 UTC",
         payloadSummary = "label, properties",
       )
 
     val proto = ProtoRecordMapper.mutationLogToProto(log)
 
+    assertEquals(Instant.parse("2026-04-02T09:15:00Z").toWireInstant(), proto.operation_timestamp)
+    assertEquals(Instant.parse("2026-04-02T09:16:00Z").toWireInstant(), proto.started_timestamp)
+    assertEquals(Instant.parse("2026-04-02T09:17:00Z").toWireInstant(), proto.completed_timestamp)
     assertEquals(log, ProtoRecordMapper.mutationLogFromProto(proto))
+  }
+
+  @Test
+  fun mutationLog_withoutUploadTimes_roundTripsThemAsUnset() {
+    val queued =
+      MutationLogItem(
+        id = "mut-2",
+        surveyId = "survey-1",
+        operationKind = MutationOperationKind.UPDATE_ENTITY,
+        title = "Map feature modified",
+        targetLabel = "Plot 7",
+        entityId = "plot-7",
+        actorName = "Amina Otieno",
+        state = MutationSyncState.QUEUED,
+        stateDetail = "",
+        operationTimestamp = "2026-04-02 09:15:00 UTC",
+        payloadSummary = "label",
+      )
+
+    val proto = ProtoRecordMapper.mutationLogToProto(queued)
+
+    assertNull(proto.started_timestamp)
+    assertNull(proto.completed_timestamp)
+    assertEquals(queued, ProtoRecordMapper.mutationLogFromProto(proto))
   }
 }

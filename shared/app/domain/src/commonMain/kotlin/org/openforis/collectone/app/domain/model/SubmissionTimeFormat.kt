@@ -18,6 +18,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.char
+import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
 private val SUBMISSION_TIME = LocalDateTime.Format {
@@ -51,6 +52,13 @@ fun formatSubmissionTime(instant: Instant): String =
  */
 fun formatMutationTime(instant: Instant): String =
   MUTATION_TIME.format(instant.toLocalDateTime(TimeZone.UTC)) + " UTC"
+
+/**
+ * The instant of a mutation log time written by [formatMutationTime], or `null` when [text] is not
+ * in that form.
+ */
+fun parseMutationTime(text: String): Instant? =
+  MUTATION_TIME.parseOrNull(text.removeSuffix(" UTC"))?.toInstant(TimeZone.UTC)
 
 /**
  * Display text of when this submission was last updated ([SubmissionPreviewItem.updatedAt]), or
