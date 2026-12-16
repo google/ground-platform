@@ -66,7 +66,7 @@ package convention with a 1:1 subpackage mapping.
     -   `concept_ref.proto`: Concept link reference (`ConceptRef`) attached to
         form questions and entity properties.
     -   `geometry.proto`: Canonical WGS 84 GeoJSON vector geometry (`Geometry`,
-        `GeometryType`, `Position`, and coordinate lists).
+        `Position`, and coordinate lists).
 -   **[`forms/`](forms/)** (`openforis.collectone.v1.forms`):
     -   `form_def.proto`: `FormDef`, the root form definition.
     -   `field_binding.proto`: The data schema and its bindings (`RecordSchema`,
@@ -95,7 +95,7 @@ package convention with a 1:1 subpackage mapping.
         Collect Earth Online institution) and its memberships
         (`OrganizationMember`, `OrganizationRole`, `MembershipStatus`).
         Surveys reference one via `SurveyDef.organization_id`; its Managers
-        inherit `SURVEY_ORGANIZER` access to every survey in it.
+        inherit `ROLE_SURVEY_ORGANIZER` access to every survey in it.
     -   `survey_service.proto`: `SurveyService` gRPC definition for survey
         discovery, offline definition retrieval, ACL queries, and idempotent
         batched survey mutations (`MutateSurvey`).
@@ -103,7 +103,8 @@ package convention with a 1:1 subpackage mapping.
         organization lifecycle, member management, and quotas.
 -   **[`data/`](data/)** (`openforis.collectone.v1.data`):
     -   `entity_record.proto`: Persistent, versioned geospatial/tabular entity
-        records (`EntityRecord`).
+        records (`EntityRecord`), and the `SyncStatus` of entity and submission
+        records.
     -   `submission_record.proto`: Finalized survey submission transactions
         (`SubmissionRecord`).
     -   `data_service.proto`: `DataService` gRPC definition for entity and
@@ -255,7 +256,7 @@ deletion and restoration are ordinary `upsert` and `delete` field mutations:
     trashed); setting `delete.trash_time` clears `trash_time` and restores it.
     Trashed surveys disappear from survey lists and stop syncing, and the server
     purges them 30 days after `trash_time`. Clients can't hard-delete surveys,
-    and `SurveyState.DELETED` is only a server tombstone marker on
+    and `SURVEY_STATE_DELETED` is only a server tombstone marker on
     `SurveyOverview`.
 -   **Organizations, libraries, entities, and submissions (`is_deleted`)**:
     Setting `upsert.is_deleted = true` soft-deletes the record into a tombstone

@@ -25,20 +25,6 @@ option java_package = "org.openforis.collectone.proto.common";
 // map layers, and the bundled sample data all store this message; see
 // `docs/technical/model/data/05-geometry.md`.
 
-// GeoJSON geometry types (RFC 7946 section 1.4), without GeometryCollection.
-// Names the kind of geometry where no coordinates are present, such as the
-// geometry type a map layer accepts. A `Geometry` doesn't carry it: its
-// `coordinates` case is its type.
-enum GeometryType {
-  GEOMETRY_TYPE_UNSPECIFIED = 0;
-  GEOMETRY_TYPE_POINT = 1;
-  GEOMETRY_TYPE_LINE_STRING = 2;
-  GEOMETRY_TYPE_POLYGON = 3;
-  GEOMETRY_TYPE_MULTI_POINT = 4;
-  GEOMETRY_TYPE_MULTI_LINE_STRING = 5;
-  GEOMETRY_TYPE_MULTI_POLYGON = 6;
-}
-
 // A WGS 84 position (RFC 7946 section 3.1.1), longitude first like GeoJSON.
 // This is the opposite of `openforis.collectone.v1.forms.GeoPoint`, which is
 // latitude first like ODK XForms; convert by field name, never by position.
@@ -80,32 +66,27 @@ message MultiPolygonCoordinates {
 // and can't disagree with the coordinates. A geometry with no case set is
 // empty; readers treat it like an absent geometry.
 message Geometry {
-  // Formerly the geometry type as `GeometryType`, which repeated the
-  // `coordinates` case.
-  reserved 1;
-  reserved "type";
-
   oneof coordinates {
     // GeoJSON `"Point"` (RFC 7946 section 3.1.2): a single position.
-    Position point = 2;
+    Position point = 1;
 
     // GeoJSON `"LineString"` (RFC 7946 section 3.1.4): two or more positions.
-    PositionList line_string = 3;
+    PositionList line_string = 2;
 
     // GeoJSON `"Polygon"` (RFC 7946 section 3.1.6): linear rings, the
     // exterior ring first, then any holes.
-    PolygonCoordinates polygon = 4;
+    PolygonCoordinates polygon = 3;
 
     // GeoJSON `"MultiPoint"` (RFC 7946 section 3.1.3): any number of
     // positions.
-    PositionList multi_point = 5;
+    PositionList multi_point = 4;
 
     // GeoJSON `"MultiLineString"` (RFC 7946 section 3.1.5): any number of
     // lines.
-    MultiLineStringCoordinates multi_line_string = 6;
+    MultiLineStringCoordinates multi_line_string = 5;
 
     // GeoJSON `"MultiPolygon"` (RFC 7946 section 3.1.7): any number of
     // polygons.
-    MultiPolygonCoordinates multi_polygon = 7;
+    MultiPolygonCoordinates multi_polygon = 6;
   }
 }
