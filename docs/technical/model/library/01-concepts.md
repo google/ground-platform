@@ -199,22 +199,24 @@ message EntityPropertyDefinition {
 
 // openforis.collectone.v1.forms (generic XForms round-trip fidelity)
 message ForeignAttribute {
+  // Stable identifier for sparse mutation addressing (defaults to
+  // `qualified_name` when unset).
+  string id = 4;
+
   string namespace_uri = 1;
   // Qualified name as written in the source document (e.g.,
   // "collectone:concept").
   string qualified_name = 2;
   string value = 3;
-  // Stable identifier for sparse mutation addressing (defaults to
-  // `qualified_name` when unset).
-  string id = 4;
 }
 
 message FieldBinding {
-  // ... fields 1–16 ...
-  repeated ForeignAttribute foreign_attributes = 17;
   // Stable identifier for sparse mutation addressing (defaults to `field_path`
   // when unset).
   string id = 18;
+
+  // ... fields 1–16 ...
+  repeated ForeignAttribute foreign_attributes = 17;
 }
 ```
 

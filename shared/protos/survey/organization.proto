@@ -222,6 +222,10 @@ enum MembershipStatus {
 // One person's membership in an organization. Mirrors `AclEntry`, with the
 // addition of join requests.
 message OrganizationMember {
+  // Stable identifier for sparse mutation addressing (defaults to `user_id` or
+  // normalized `email` when unset).
+  string id = 8;
+
   // Unique identifier of the user (e.g., Firebase Auth UID). Empty for invites
   // that have not been accepted yet; the invite is matched by email instead.
   string user_id = 1;
@@ -244,10 +248,6 @@ message OrganizationMember {
 
   // Cached display profile of the member once known.
   CachedProfile profile = 7;
-
-  // Stable identifier for sparse mutation addressing (defaults to `user_id` or
-  // normalized `email` when unset).
-  string id = 8;
 
   // Display order of this member in the organization roster (0-based).
   int32 sort_order = 9;

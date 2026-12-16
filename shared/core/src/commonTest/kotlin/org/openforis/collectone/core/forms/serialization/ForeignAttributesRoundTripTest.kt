@@ -104,8 +104,8 @@ class ForeignAttributesRoundTripTest {
     val notes = formDef.binding("notes")
     assertEquals(
       listOf(
-        ForeignAttribute(acmeNamespace, "acme:hint-style", "bold"),
-        ForeignAttribute(acmeNamespace, "acme:required", "true()"),
+        foreignAttribute(acmeNamespace, "acme:hint-style", "bold"),
+        foreignAttribute(acmeNamespace, "acme:required", "true()"),
       ),
       notes.foreign_attributes,
     )
@@ -145,7 +145,7 @@ class ForeignAttributesRoundTripTest {
     val commodity = formDef.binding("commodity")
     assertEquals(
       listOf(
-        ForeignAttribute(COLLECT_ONE_XFORMS_NAMESPACE, "collectone:concept", "eudr.commodity@1")
+        foreignAttribute(COLLECT_ONE_XFORMS_NAMESPACE, "collectone:concept", "eudr.commodity@1")
       ),
       commodity.foreign_attributes,
     )
@@ -176,13 +176,13 @@ class ForeignAttributesRoundTripTest {
     val formDef = XFormsXmlSerializer.deserializeFormDef(xml)
     assertEquals(
       listOf(
-        ForeignAttribute(COLLECT_ONE_XFORMS_NAMESPACE, "collectone:concept", "eudr.commodity@1")
+        foreignAttribute(COLLECT_ONE_XFORMS_NAMESPACE, "collectone:concept", "eudr.commodity@1")
       ),
       formDef.binding("commodity").foreign_attributes,
     )
     // The `xmlns:acme` declaration itself is not a foreign attribute.
     assertEquals(
-      listOf(ForeignAttribute(acmeNamespace, "acme:hint-style", "bold")),
+      listOf(foreignAttribute(acmeNamespace, "acme:hint-style", "bold")),
       formDef.binding("notes").foreign_attributes,
     )
 
@@ -240,19 +240,19 @@ class ForeignAttributesRoundTripTest {
 
     val formDef = XFormsXmlSerializer.deserializeFormDef(xml)
     assertEquals(
-      listOf(ForeignAttribute(acmeNamespace, "acme:a", "1")),
+      listOf(foreignAttribute(acmeNamespace, "acme:a", "1")),
       formDef.binding("commodity").foreign_attributes,
     )
     assertEquals(
       listOf(
-        ForeignAttribute(otherNamespace, "acme:b", "2"),
-        ForeignAttribute(otherNamespace, "acme:c", "3"),
+        foreignAttribute(otherNamespace, "acme:b", "2"),
+        foreignAttribute(otherNamespace, "acme:c", "3"),
       ),
       formDef.binding("notes").foreign_attributes,
     )
     // `jr` rebound to a non-JavaRosa URI is foreign.
     assertEquals(
-      listOf(ForeignAttribute(notJavaRosa, "jr:d", "4")),
+      listOf(foreignAttribute(notJavaRosa, "jr:d", "4")),
       formDef.binding("photo").foreign_attributes,
     )
 
@@ -272,13 +272,13 @@ class ForeignAttributesRoundTripTest {
     val reparsed = XFormsXmlSerializer.deserializeFormDef(xml1)
     assertEquals(
       listOf(
-        ForeignAttribute(otherNamespace, "acme2:b", "2"),
-        ForeignAttribute(otherNamespace, "acme2:c", "3"),
+        foreignAttribute(otherNamespace, "acme2:b", "2"),
+        foreignAttribute(otherNamespace, "acme2:c", "3"),
       ),
       reparsed.binding("notes").foreign_attributes,
     )
     assertEquals(
-      listOf(ForeignAttribute(notJavaRosa, "jr2:d", "4")),
+      listOf(foreignAttribute(notJavaRosa, "jr2:d", "4")),
       reparsed.binding("photo").foreign_attributes,
     )
     assertEquals(xml1, assertStableRoundTrip(reparsed))
@@ -300,9 +300,9 @@ class ForeignAttributesRoundTripTest {
                   foreign_attributes =
                     listOf(
                       // No prefix: one is generated.
-                      ForeignAttribute(acmeNamespace, "hint-style", "bold"),
+                      foreignAttribute(acmeNamespace, "hint-style", "bold"),
                       // No namespace (undeclared prefix in the source): emitted as written.
-                      ForeignAttribute("", "legacy:flag", "on"),
+                      foreignAttribute("", "legacy:flag", "on"),
                     ),
                 )
               ),
@@ -320,8 +320,8 @@ class ForeignAttributesRoundTripTest {
     val reparsed = XFormsXmlSerializer.deserializeFormDef(xml1)
     assertEquals(
       listOf(
-        ForeignAttribute(acmeNamespace, "ns1:hint-style", "bold"),
-        ForeignAttribute("", "legacy:flag", "on"),
+        foreignAttribute(acmeNamespace, "ns1:hint-style", "bold"),
+        foreignAttribute("", "legacy:flag", "on"),
       ),
       reparsed.binding("commodity").foreign_attributes,
     )
@@ -335,8 +335,8 @@ class ForeignAttributesRoundTripTest {
       required_expression = "true()",
       foreign_attributes =
         listOf(
-          ForeignAttribute(COLLECT_ONE_XFORMS_NAMESPACE, "collectone:concept", "eudr.commodity@1"),
-          ForeignAttribute(acmeNamespace, "acme:hint-style", ""),
+          foreignAttribute(COLLECT_ONE_XFORMS_NAMESPACE, "collectone:concept", "eudr.commodity@1"),
+          foreignAttribute(acmeNamespace, "acme:hint-style", ""),
         ),
     )
 
@@ -399,9 +399,9 @@ class ForeignAttributesRoundTripTest {
     assertEquals("true()", notes.required_expression)
     assertEquals(
       listOf(
-        ForeignAttribute("", "saveIncomplete", "true()"),
-        ForeignAttribute(acmeNamespace, "acme:hint-style", "bold"),
-        ForeignAttribute("", "customFlag", ""),
+        foreignAttribute("", "saveIncomplete", "true()"),
+        foreignAttribute(acmeNamespace, "acme:hint-style", "bold"),
+        foreignAttribute("", "customFlag", ""),
       ),
       notes.foreign_attributes,
     )
@@ -540,8 +540,8 @@ class ForeignAttributesRoundTripTest {
     assertEquals("2024.1.0", model.entities_version)
     assertEquals(
       listOf(
-        ForeignAttribute(acmeNamespace, "acme:schema-tag", "v2"),
-        ForeignAttribute("", "customModelAttr", "yes"),
+        foreignAttribute(acmeNamespace, "acme:schema-tag", "v2"),
+        foreignAttribute("", "customModelAttr", "yes"),
       ),
       model.foreign_attributes,
     )
@@ -550,24 +550,24 @@ class ForeignAttributesRoundTripTest {
     assertEquals("", noteControl.appearance)
     assertEquals(
       listOf(
-        ForeignAttribute("", "rows", "4"),
-        ForeignAttribute(acmeNamespace, "acme:appearance", "custom-only"),
-        ForeignAttribute(acmeNamespace, "acme:widget", "textarea"),
+        foreignAttribute("", "rows", "4"),
+        foreignAttribute(acmeNamespace, "acme:appearance", "custom-only"),
+        foreignAttribute(acmeNamespace, "acme:widget", "textarea"),
       ),
       noteControl.foreign_attributes,
     )
     val sectionGroup = view.components[1].group!!
     assertEquals(
       listOf(
-        ForeignAttribute(acmeNamespace, "acme:layout", "two-column"),
-        ForeignAttribute("", "data-section", "main"),
+        foreignAttribute(acmeNamespace, "acme:layout", "two-column"),
+        foreignAttribute("", "data-section", "main"),
       ),
       sectionGroup.foreign_attributes,
     )
     assertEquals(
       listOf(
-        ForeignAttribute(acmeNamespace, "acme:collapse", "true"),
-        ForeignAttribute("", "customRepeat", "1"),
+        foreignAttribute(acmeNamespace, "acme:collapse", "true"),
+        foreignAttribute("", "customRepeat", "1"),
       ),
       sectionGroup.components[0].repeat!!.foreign_attributes,
     )
@@ -633,3 +633,14 @@ class ForeignAttributesRoundTripTest {
     assertEquals(formDef, viaJson)
   }
 }
+
+/**
+ * A [ForeignAttribute] of [namespaceUri], [qualifiedName] and [value]. The arguments are named
+ * because `id` is the first parameter of the generated constructor.
+ */
+private fun foreignAttribute(
+  namespaceUri: String,
+  qualifiedName: String,
+  value: String,
+): ForeignAttribute =
+  ForeignAttribute(namespace_uri = namespaceUri, qualified_name = qualifiedName, value_ = value)
