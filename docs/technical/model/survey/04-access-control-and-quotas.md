@@ -130,9 +130,8 @@ plus a **Who can find this survey** dropdown when the survey is open to **Anyone
         contributors' submissions. The same server-side rule hides
         `collector_name` and `collector_email` (including
         `geometry_polygons[].collector_name`), `MutationLogRecord.actor_name`,
-        email addresses in `audit_info`, the device identifiers in a
-        submission's metadata (`device_id`, `subscriber_id`, `sim_serial`,
-        `phone_number`), the record of the contributor's session (the record's
+        email addresses in `audit_info`, the device identifier in a
+        submission's metadata (`device_id`), the record of the contributor's session (the record's
         `audit_log` and the `audit_file_uri` reference to an attached audit
         file), and the submission's `raw_payload`. The server preserves the
         stored values of hidden fields when such a caller updates a submission,

@@ -43,21 +43,6 @@ internal object RecordMetadataFields {
         metadata.device_id
           .takeIf { it.isNotEmpty() }
           ?.let { FieldValue(scalar_value = TypedValue(string_value = it)) }
-      "subscriberID",
-      "subscriber_id" ->
-        metadata.subscriber_id
-          .takeIf { it.isNotEmpty() }
-          ?.let { FieldValue(scalar_value = TypedValue(string_value = it)) }
-      "simSerial",
-      "sim_serial" ->
-        metadata.sim_serial
-          .takeIf { it.isNotEmpty() }
-          ?.let { FieldValue(scalar_value = TypedValue(string_value = it)) }
-      "phoneNumber",
-      "phone_number" ->
-        metadata.phone_number
-          .takeIf { it.isNotEmpty() }
-          ?.let { FieldValue(scalar_value = TypedValue(string_value = it)) }
       "audit" ->
         metadata.audit_file_uri
           .takeIf { it.isNotEmpty() }
@@ -95,12 +80,6 @@ internal object RecordMetadataFields {
       "today" -> meta.copy(today = dateVal)
       "deviceID",
       "device_id" -> meta.copy(device_id = strVal)
-      "subscriberID",
-      "subscriber_id" -> meta.copy(subscriber_id = strVal)
-      "simSerial",
-      "sim_serial" -> meta.copy(sim_serial = strVal)
-      "phoneNumber",
-      "phone_number" -> meta.copy(phone_number = strVal)
       "audit" -> meta.copy(audit_file_uri = strVal)
       else -> null
     }

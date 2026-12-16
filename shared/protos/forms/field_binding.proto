@@ -45,7 +45,8 @@ enum PreloadType {
   PRELOAD_UID = 4;
 
   // Client device or user environment properties (e.g., "deviceid", "email",
-  // "username", "phonenumber", "simserial", "subscriberid").
+  // "username"). The SIM and phone properties of ODK XForms ("subscriberid",
+  // "simserial", "phonenumber") are not supported and produce no value.
   PRELOAD_PROPERTY = 5;
 
   // Session context parameter provided by the launching application or

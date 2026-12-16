@@ -138,9 +138,6 @@ and `RecordInstance.metadata`):
 *   `end_time`: Timestamp when the form entry was completed and finalized.
 *   `today`: Calendar date (`google.type.Date`) when the form was completed.
 *   `device_id`: Unique device or install identifier.
-*   `subscriber_id`: SIM subscriber ID (IMSI), when available.
-*   `sim_serial`: SIM card serial number (ICCID), when available.
-*   `phone_number`: Client device phone number, when available.
 *   `audit_file_uri`: Relative filename or URI referencing the attached audit
     log file (e.g., `"audit.csv"`).
 *   `audit_config`: Telemetry configuration (`AuditConfig`) governing client

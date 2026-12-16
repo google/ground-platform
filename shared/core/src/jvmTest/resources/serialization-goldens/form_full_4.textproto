@@ -146,9 +146,6 @@ model {
       day: 7
     }
     device_id: "device_id-value"
-    subscriber_id: "subscriber_id-value"
-    sim_serial: "sim_serial-value"
-    phone_number: "phone_number-value"
     audit_file_uri: "audit_file_uri-value"
     audit_config {
       enabled: true

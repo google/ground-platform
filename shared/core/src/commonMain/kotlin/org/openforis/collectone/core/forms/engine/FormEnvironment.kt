@@ -48,7 +48,8 @@ public data class FormEnvironment(
   val uuidGenerator: () -> String = { generateRfc4122Uuid(randomSeed) },
   /**
    * Client device and user properties for `PRELOAD_PROPERTY` bindings (e.g., `"deviceid"`,
-   * `"email"`, `"username"`, `"phonenumber"`, `"simserial"`, `"subscriberid"`).
+   * `"email"`, `"username"`). The SIM and phone properties of ODK XForms (`"subscriberid"`,
+   * `"simserial"`, `"phonenumber"`) are not supported: [getDeviceProperty] has no value for them.
    */
   val deviceProperties: Map<String, String> = emptyMap(),
   /** Session context parameters for `PRELOAD_CONTEXT` bindings. */
@@ -78,9 +79,13 @@ public data class FormEnvironment(
   /** The local wall-clock time now: [clockEpochMillis] shifted by [utcOffsetMillis]. */
   public fun localClockEpochMillis(): Long = clockEpochMillis().let { it + utcOffsetMillis(it) }
 
-  /** Resolves a device property case-insensitively (supporting aliases like `device_id`). */
+  /**
+   * Resolves a device property case-insensitively (supporting aliases like `device_id`). The SIM
+   * and phone properties have no value, whatever [deviceProperties] holds.
+   */
   public fun getDeviceProperty(param: String): String? {
     val normalized = param.trim().lowercase().replace("_", "")
+    if (normalized in UNSUPPORTED_DEVICE_PROPERTIES) return null
     for ((k, v) in deviceProperties) {
       if (k.trim().lowercase().replace("_", "") == normalized) {
         return v
@@ -94,6 +99,12 @@ public data class FormEnvironment(
     public val DEFAULT: FormEnvironment = FormEnvironment()
 
     private val HEX_CHARS = "0123456789abcdef".toCharArray()
+
+    /**
+     * The ODK XForms SIM and phone properties, which are not supported: these identifiers are
+     * sensitive, and mobile platforms no longer expose them.
+     */
+    private val UNSUPPORTED_DEVICE_PROPERTIES = setOf("subscriberid", "simserial", "phonenumber")
 
     internal fun generateRfc4122Uuid(seed: Long? = null): String {
       val rng = if (seed != null) Random(seed) else Random.Default

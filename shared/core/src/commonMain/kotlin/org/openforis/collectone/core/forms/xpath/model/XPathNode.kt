@@ -293,15 +293,6 @@ public sealed interface XPathNode {
       if (metadata.device_id.isNotEmpty()) {
         fields.add("deviceID" to TypedValue(string_value = metadata.device_id))
       }
-      if (metadata.subscriber_id.isNotEmpty()) {
-        fields.add("subscriberID" to TypedValue(string_value = metadata.subscriber_id))
-      }
-      if (metadata.sim_serial.isNotEmpty()) {
-        fields.add("simSerial" to TypedValue(string_value = metadata.sim_serial))
-      }
-      if (metadata.phone_number.isNotEmpty()) {
-        fields.add("phoneNumber" to TypedValue(string_value = metadata.phone_number))
-      }
       return fields
         .filter { nameFilter == null || it.first.equals(nameFilter, ignoreCase = true) }
         .map { (fieldName, tv) ->
