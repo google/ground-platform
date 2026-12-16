@@ -12914,7 +12914,6 @@
             "name": "Arusha City, Arusha",
             "zoom": 12.5,
             "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
               "multiPolygon": {
                 "polygons": [
                   {
@@ -14012,7 +14011,6 @@
             "name": "Forest sample plots, Pará",
             "zoom": 12.5,
             "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
               "multiPolygon": {
                 "polygons": [
                   {
@@ -16076,7 +16074,6 @@
             "name": "Kumasi, Ashanti Region",
             "zoom": 12.5,
             "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
               "multiPolygon": {
                 "polygons": [
                   {
@@ -17696,7 +17693,6 @@
             "name": "Kakamega Central, Kakamega",
             "zoom": 12.5,
             "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
               "multiPolygon": {
                 "polygons": [
                   {
@@ -19817,7 +19813,6 @@
             "name": "Othaya Sub-County, Nyeri",
             "zoom": 12.5,
             "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
               "multiPolygon": {
                 "polygons": [
                   {
@@ -23180,7 +23175,6 @@
               {
                 "rowKey": "00000007-640e-5ed7-9874-4d6b6717f21d",
                 "geometry": {
-                  "type": "GEOMETRY_TYPE_POLYGON",
                   "polygon": {
                     "rings": [
                       {
@@ -23228,7 +23222,6 @@
               {
                 "rowKey": "00000008-15d0-51f2-84eb-a72dfea5a747",
                 "geometry": {
-                  "type": "GEOMETRY_TYPE_POLYGON",
                   "polygon": {
                     "rings": [
                       {
@@ -23276,7 +23269,6 @@
               {
                 "rowKey": "00000009-1699-51bb-b7a3-f90a60bedd4d",
                 "geometry": {
-                  "type": "GEOMETRY_TYPE_POLYGON",
                   "polygon": {
                     "rings": [
                       {
@@ -23653,7 +23645,6 @@
             "name": "Othaya Sub-County, Nyeri",
             "zoom": 12.5,
             "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
               "multiPolygon": {
                 "polygons": [
                   {
@@ -27016,7 +27007,6 @@
               {
                 "rowKey": "00000007-640e-5ed7-9874-4d6b6717f21d",
                 "geometry": {
-                  "type": "GEOMETRY_TYPE_POLYGON",
                   "polygon": {
                     "rings": [
                       {
@@ -27064,7 +27054,6 @@
               {
                 "rowKey": "00000008-15d0-51f2-84eb-a72dfea5a747",
                 "geometry": {
-                  "type": "GEOMETRY_TYPE_POLYGON",
                   "polygon": {
                     "rings": [
                       {
@@ -27112,7 +27101,6 @@
               {
                 "rowKey": "00000009-1699-51bb-b7a3-f90a60bedd4d",
                 "geometry": {
-                  "type": "GEOMETRY_TYPE_POLYGON",
                   "polygon": {
                     "rings": [
                       {
@@ -28417,7 +28405,6 @@
             "name": "Geneva Botanical Test Area, Switzerland",
             "zoom": 13.0,
             "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
               "multiPolygon": {
                 "polygons": [
                   {
@@ -31291,7 +31278,6 @@
             "name": "Sebangau Peat Dome, Central Kalimantan",
             "zoom": 13.0,
             "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
               "multiPolygon": {
                 "polygons": [
                   {
@@ -33391,7 +33377,6 @@
             "name": "Coastal mangroves, Mekong Delta",
             "zoom": 12.5,
             "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
               "multiPolygon": {
                 "polygons": [
                   {
@@ -36769,7 +36754,6 @@
             "name": "Coastal mangroves, Mekong Delta",
             "zoom": 12.5,
             "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
               "multiPolygon": {
                 "polygons": [
                   {
@@ -41123,7 +41107,6 @@
             "name": "Pitalito Valley, Huila",
             "zoom": 12.5,
             "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
               "multiPolygon": {
                 "polygons": [
                   {
@@ -42452,7 +42435,6 @@
             "name": "Soubré Cocoa Belt, Nawa",
             "zoom": 12.5,
             "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
               "multiPolygon": {
                 "polygons": [
                   {
@@ -44057,7 +44039,6 @@
             "name": "Sinop Transition Zone, Mato Grosso",
             "zoom": 12.5,
             "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
               "multiPolygon": {
                 "polygons": [
                   {
@@ -45282,7 +45263,6 @@
             "name": "Bale Highlands, Oromia",
             "zoom": 12.5,
             "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
               "multiPolygon": {
                 "polygons": [
                   {
@@ -47027,7 +47007,6 @@
             "name": "Corcovado Buffer Zone, Osa",
             "zoom": 12.5,
             "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
               "multiPolygon": {
                 "polygons": [
                   {
@@ -48990,7 +48969,6 @@
             "name": "Uaxactún Forest Concession, Petén",
             "zoom": 12.5,
             "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
               "multiPolygon": {
                 "polygons": [
                   {
@@ -50829,7 +50807,6 @@
             "name": "Mae Chaem Watershed, Chiang Mai",
             "zoom": 12.5,
             "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
               "multiPolygon": {
                 "polygons": [
                   {
@@ -52726,7 +52703,6 @@
             "name": "Tambopata Frontier, Madre de Dios",
             "zoom": 12.5,
             "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
               "multiPolygon": {
                 "polygons": [
                   {
@@ -55265,7 +55241,6 @@
             "name": "Yangambi Biosphere Reserve, Tshopo",
             "zoom": 12.5,
             "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
               "multiPolygon": {
                 "polygons": [
                   {
@@ -57128,7 +57103,6 @@
             "name": "Deramakot Forest Reserve, Sabah",
             "zoom": 12.5,
             "boundary": {
-              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
               "multiPolygon": {
                 "polygons": [
                   {
