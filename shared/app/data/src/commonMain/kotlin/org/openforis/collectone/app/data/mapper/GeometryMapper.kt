@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.app.data.mapper
 
+import org.openforis.collectone.core.geo.GeometryKind
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
@@ -20,9 +21,9 @@ import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
 import org.openforis.collectone.proto.common.BoundingBox
 import org.openforis.collectone.proto.common.Geometry as GeometryProto
-import org.openforis.collectone.proto.common.GeometryType as GeometryTypeProto
 import org.openforis.collectone.proto.common.Position
 import org.openforis.collectone.proto.common.PositionList
+import org.openforis.collectone.proto.forms.DataType
 
 /**
  * Maps the canonical proto geometry (`data.Geometry`, GeoJSON in WGS 84) to the app's [Geometry]
@@ -51,16 +52,14 @@ internal object GeometryMapper {
    */
   fun fromProto(proto: GeometryProto): Geometry? =
     when (GeometryProtos.typeOf(proto)) {
-      GeometryTypeProto.GEOMETRY_TYPE_POINT -> proto.point?.let(::point)
-      GeometryTypeProto.GEOMETRY_TYPE_LINE_STRING -> lineString(proto.line_string)
-      GeometryTypeProto.GEOMETRY_TYPE_POLYGON -> polygon(proto.polygon?.rings.orEmpty())
-      GeometryTypeProto.GEOMETRY_TYPE_MULTI_POINT ->
-        multi(proto.multi_point?.positions, ::point, Geometry::MultiPoint)
-      GeometryTypeProto.GEOMETRY_TYPE_MULTI_LINE_STRING ->
+      GeometryKind.POINT -> proto.point?.let(::point)
+      GeometryKind.LINE_STRING -> lineString(proto.line_string)
+      GeometryKind.POLYGON -> polygon(proto.polygon?.rings.orEmpty())
+      GeometryKind.MULTI_POINT -> multi(proto.multi_point?.positions, ::point, Geometry::MultiPoint)
+      GeometryKind.MULTI_LINE_STRING ->
         multi(proto.multi_line_string?.lines, ::lineString, Geometry::MultiLineString)
-      GeometryTypeProto.GEOMETRY_TYPE_MULTI_POLYGON ->
+      GeometryKind.MULTI_POLYGON ->
         multi(proto.multi_polygon?.polygons, { polygon(it.rings) }, Geometry::MultiPolygon)
-      GeometryTypeProto.GEOMETRY_TYPE_UNSPECIFIED,
       null -> null
     }
 
@@ -74,25 +73,22 @@ internal object GeometryMapper {
     return decoded.takeIf { it.isNotEmpty() }?.let(build)
   }
 
-  /** The proto name of an app geometry [type]. */
-  fun typeToProto(type: GeometryType?): GeometryTypeProto =
+  /** The proto data type that names an app geometry [type], as `LayerDef.geometry_type` does. */
+  fun typeToProto(type: GeometryType?): DataType =
     when (type) {
-      GeometryType.POINT -> GeometryTypeProto.GEOMETRY_TYPE_POINT
-      GeometryType.LINE_STRING -> GeometryTypeProto.GEOMETRY_TYPE_LINE_STRING
-      GeometryType.POLYGON -> GeometryTypeProto.GEOMETRY_TYPE_POLYGON
-      null -> GeometryTypeProto.GEOMETRY_TYPE_UNSPECIFIED
+      GeometryType.POINT -> DataType.TYPE_GEOPOINT
+      GeometryType.LINE_STRING -> DataType.TYPE_GEOTRACE
+      GeometryType.POLYGON -> DataType.TYPE_GEOSHAPE
+      null -> DataType.DATA_TYPE_UNSPECIFIED
     }
 
-  /** The app geometry type of a proto [type]; multi-part types map to their part's type. */
-  fun typeFromProto(type: GeometryTypeProto): GeometryType? =
+  /** The app geometry type that a proto data [type] names, or `null` when it names none. */
+  fun typeFromProto(type: DataType): GeometryType? =
     when (type) {
-      GeometryTypeProto.GEOMETRY_TYPE_POINT,
-      GeometryTypeProto.GEOMETRY_TYPE_MULTI_POINT -> GeometryType.POINT
-      GeometryTypeProto.GEOMETRY_TYPE_LINE_STRING,
-      GeometryTypeProto.GEOMETRY_TYPE_MULTI_LINE_STRING -> GeometryType.LINE_STRING
-      GeometryTypeProto.GEOMETRY_TYPE_POLYGON,
-      GeometryTypeProto.GEOMETRY_TYPE_MULTI_POLYGON -> GeometryType.POLYGON
-      GeometryTypeProto.GEOMETRY_TYPE_UNSPECIFIED -> null
+      DataType.TYPE_GEOPOINT -> GeometryType.POINT
+      DataType.TYPE_GEOTRACE -> GeometryType.LINE_STRING
+      DataType.TYPE_GEOSHAPE -> GeometryType.POLYGON
+      else -> null
     }
 
   /** [bounds] as the canonical bounding box: its southwest and northeast corners. */

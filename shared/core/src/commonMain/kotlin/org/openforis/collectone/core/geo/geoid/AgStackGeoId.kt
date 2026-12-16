@@ -14,6 +14,7 @@
 package org.openforis.collectone.core.geo.geoid
 
 import kotlin.math.max
+import org.openforis.collectone.core.geo.GeometryKind
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.s2.ENTITY_S2_CELL_LEVEL
 import org.openforis.collectone.core.geo.s2.S2
@@ -21,7 +22,6 @@ import org.openforis.collectone.core.geo.s2.S2FixedLevelCoverer
 import org.openforis.collectone.core.geo.s2.S2LatLngRect
 import org.openforis.collectone.core.geo.s2.s2CellToken as computeS2CellToken
 import org.openforis.collectone.proto.common.Geometry
-import org.openforis.collectone.proto.common.GeometryType
 import org.openforis.collectone.proto.common.Position
 import org.openforis.collectone.proto.forms.GeoPoint
 
@@ -123,10 +123,7 @@ public object AgStackGeoId {
   public fun forGeometry(geometry: Geometry): FieldGeoIdCandidates? {
     val vertices = extractBoundingVertices(geometry) ?: return null
     val distinctCoords = vertices.distinctBy { it.latitude to it.longitude }
-    if (
-      GeometryProtos.typeOf(geometry) == GeometryType.GEOMETRY_TYPE_POINT ||
-        distinctCoords.size == 1
-    ) {
+    if (GeometryProtos.typeOf(geometry) == GeometryKind.POINT || distinctCoords.size == 1) {
       val pointGeoId = forPoint(distinctCoords.first())
       return FieldGeoIdCandidates(primary = pointGeoId, fallback = pointGeoId)
     }
@@ -188,20 +185,18 @@ public object AgStackGeoId {
   private fun extractBoundingVertices(geometry: Geometry): List<GeoPoint>? {
     val positions: List<Position> =
       when (GeometryProtos.typeOf(geometry)) {
-        GeometryType.GEOMETRY_TYPE_POINT -> listOfNotNull(geometry.point)
-        GeometryType.GEOMETRY_TYPE_LINE_STRING -> geometry.line_string?.positions.orEmpty()
-        GeometryType.GEOMETRY_TYPE_POLYGON ->
-          geometry.polygon?.rings?.firstOrNull()?.positions.orEmpty()
-        GeometryType.GEOMETRY_TYPE_MULTI_POINT -> geometry.multi_point?.positions.orEmpty()
-        GeometryType.GEOMETRY_TYPE_MULTI_LINE_STRING ->
+        GeometryKind.POINT -> listOfNotNull(geometry.point)
+        GeometryKind.LINE_STRING -> geometry.line_string?.positions.orEmpty()
+        GeometryKind.POLYGON -> geometry.polygon?.rings?.firstOrNull()?.positions.orEmpty()
+        GeometryKind.MULTI_POINT -> geometry.multi_point?.positions.orEmpty()
+        GeometryKind.MULTI_LINE_STRING ->
           geometry.multi_line_string?.lines?.flatMap { it.positions }.orEmpty()
-        GeometryType.GEOMETRY_TYPE_MULTI_POLYGON ->
+        GeometryKind.MULTI_POLYGON ->
           geometry.multi_polygon
             ?.polygons
             ?.mapNotNull { it.rings.firstOrNull() }
             ?.flatMap { it.positions }
             .orEmpty()
-        GeometryType.GEOMETRY_TYPE_UNSPECIFIED,
         null -> emptyList()
       }
     if (positions.isEmpty() || !positions.all(::isValidPosition)) return null

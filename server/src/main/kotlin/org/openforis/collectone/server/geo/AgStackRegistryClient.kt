@@ -22,10 +22,10 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 import okio.Buffer
+import org.openforis.collectone.core.geo.GeometryKind
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.geoid.AgStackGeoId
 import org.openforis.collectone.proto.common.Geometry
-import org.openforis.collectone.proto.common.GeometryType
 import org.openforis.collectone.proto.common.PolygonCoordinates
 import org.openforis.collectone.proto.common.Position
 import org.slf4j.LoggerFactory
@@ -146,7 +146,7 @@ class HttpAgStackRegistryClient(
     private val logger = LoggerFactory.getLogger(HttpAgStackRegistryClient::class.java)
 
     internal fun isPointGeometry(geometry: Geometry): Boolean {
-      if (GeometryProtos.typeOf(geometry) == GeometryType.GEOMETRY_TYPE_POINT) return true
+      if (GeometryProtos.typeOf(geometry) == GeometryKind.POINT) return true
       val vertices = extractPositions(geometry)
       return vertices.isNotEmpty() && vertices.distinctBy { it.latitude to it.longitude }.size == 1
     }
@@ -188,14 +188,12 @@ class HttpAgStackRegistryClient(
      */
     internal fun fieldBoundaryToWkt(geometry: Geometry): String? =
       when (GeometryProtos.typeOf(geometry)) {
-        GeometryType.GEOMETRY_TYPE_POLYGON -> polygonToWkt(geometry.polygon)
-        GeometryType.GEOMETRY_TYPE_LINE_STRING,
-        GeometryType.GEOMETRY_TYPE_MULTI_POINT,
-        GeometryType.GEOMETRY_TYPE_MULTI_LINE_STRING,
-        GeometryType.GEOMETRY_TYPE_MULTI_POLYGON ->
-          boundingBoxPolygonWkt(extractPositions(geometry))
-        GeometryType.GEOMETRY_TYPE_POINT,
-        GeometryType.GEOMETRY_TYPE_UNSPECIFIED,
+        GeometryKind.POLYGON -> polygonToWkt(geometry.polygon)
+        GeometryKind.LINE_STRING,
+        GeometryKind.MULTI_POINT,
+        GeometryKind.MULTI_LINE_STRING,
+        GeometryKind.MULTI_POLYGON -> boundingBoxPolygonWkt(extractPositions(geometry))
+        GeometryKind.POINT,
         null -> null
       }
 
@@ -227,20 +225,18 @@ class HttpAgStackRegistryClient(
 
     private fun extractPositions(geometry: Geometry): List<Position> =
       when (GeometryProtos.typeOf(geometry)) {
-        GeometryType.GEOMETRY_TYPE_POINT -> listOfNotNull(geometry.point)
-        GeometryType.GEOMETRY_TYPE_LINE_STRING -> geometry.line_string?.positions.orEmpty()
-        GeometryType.GEOMETRY_TYPE_POLYGON ->
-          geometry.polygon?.rings?.firstOrNull()?.positions.orEmpty()
-        GeometryType.GEOMETRY_TYPE_MULTI_POINT -> geometry.multi_point?.positions.orEmpty()
-        GeometryType.GEOMETRY_TYPE_MULTI_LINE_STRING ->
+        GeometryKind.POINT -> listOfNotNull(geometry.point)
+        GeometryKind.LINE_STRING -> geometry.line_string?.positions.orEmpty()
+        GeometryKind.POLYGON -> geometry.polygon?.rings?.firstOrNull()?.positions.orEmpty()
+        GeometryKind.MULTI_POINT -> geometry.multi_point?.positions.orEmpty()
+        GeometryKind.MULTI_LINE_STRING ->
           geometry.multi_line_string?.lines?.flatMap { it.positions }.orEmpty()
-        GeometryType.GEOMETRY_TYPE_MULTI_POLYGON ->
+        GeometryKind.MULTI_POLYGON ->
           geometry.multi_polygon
             ?.polygons
             ?.mapNotNull { it.rings.firstOrNull() }
             ?.flatMap { it.positions }
             .orEmpty()
-        GeometryType.GEOMETRY_TYPE_UNSPECIFIED,
         null -> emptyList()
       }
 

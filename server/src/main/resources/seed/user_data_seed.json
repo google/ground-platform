@@ -12975,7 +12975,7 @@
               "entityDatasetId": "land_use_observations",
               "singularItemLabel": "land-use observation",
               "pluralItemLabel": "land-use observations",
-              "geometryType": "GEOMETRY_TYPE_POINT"
+              "geometryType": "TYPE_GEOPOINT"
             }
           ],
           "imagerySourceIds": [
@@ -14100,7 +14100,7 @@
               "entityDatasetId": "sample_plots",
               "singularItemLabel": "sample plot",
               "pluralItemLabel": "sample plots",
-              "geometryType": "GEOMETRY_TYPE_POLYGON"
+              "geometryType": "TYPE_GEOSHAPE"
             }
           ],
           "imagerySourceIds": [
@@ -16196,7 +16196,7 @@
               "entityDatasetId": "commodity_plots",
               "singularItemLabel": "commodity plot",
               "pluralItemLabel": "commodity plots",
-              "geometryType": "GEOMETRY_TYPE_POLYGON"
+              "geometryType": "TYPE_GEOSHAPE"
             }
           ],
           "imagerySourceIds": [
@@ -17843,7 +17843,7 @@
               "entityDatasetId": "past_individuals",
               "singularItemLabel": "past individual",
               "pluralItemLabel": "past individuals",
-              "geometryType": "GEOMETRY_TYPE_POINT"
+              "geometryType": "TYPE_GEOPOINT"
             }
           ],
           "imagerySourceIds": [
@@ -19999,7 +19999,7 @@
               "entityDatasetId": "coffee_parcels",
               "singularItemLabel": "coffee parcel",
               "pluralItemLabel": "coffee parcels",
-              "geometryType": "GEOMETRY_TYPE_POLYGON"
+              "geometryType": "TYPE_GEOSHAPE"
             },
             {
               "id": "layer-shade-transects",
@@ -20016,7 +20016,7 @@
               "entityDatasetId": "shade_monitoring_plots",
               "singularItemLabel": "monitoring plot",
               "pluralItemLabel": "monitoring plots",
-              "geometryType": "GEOMETRY_TYPE_LINE_STRING"
+              "geometryType": "TYPE_GEOTRACE"
             },
             {
               "id": "layer-water-points",
@@ -20033,7 +20033,7 @@
               "entityDatasetId": "washing_stations",
               "singularItemLabel": "washing station",
               "pluralItemLabel": "washing stations",
-              "geometryType": "GEOMETRY_TYPE_POINT"
+              "geometryType": "TYPE_GEOPOINT"
             }
           ],
           "imagerySourceIds": [
@@ -23855,7 +23855,7 @@
               "entityDatasetId": "coffee_parcels",
               "singularItemLabel": "coffee parcel",
               "pluralItemLabel": "coffee parcels",
-              "geometryType": "GEOMETRY_TYPE_POLYGON"
+              "geometryType": "TYPE_GEOSHAPE"
             },
             {
               "id": "layer-shade-transects",
@@ -23872,7 +23872,7 @@
               "entityDatasetId": "shade_monitoring_plots",
               "singularItemLabel": "monitoring plot",
               "pluralItemLabel": "monitoring plots",
-              "geometryType": "GEOMETRY_TYPE_LINE_STRING"
+              "geometryType": "TYPE_GEOTRACE"
             },
             {
               "id": "layer-water-points",
@@ -23889,7 +23889,7 @@
               "entityDatasetId": "washing_stations",
               "singularItemLabel": "washing station",
               "pluralItemLabel": "washing stations",
-              "geometryType": "GEOMETRY_TYPE_POINT"
+              "geometryType": "TYPE_GEOPOINT"
             }
           ],
           "imagerySourceIds": [
@@ -31550,7 +31550,7 @@
               "entityDatasetId": "interpretation_plots",
               "singularItemLabel": "interpretation plot",
               "pluralItemLabel": "interpretation plots",
-              "geometryType": "GEOMETRY_TYPE_POLYGON"
+              "geometryType": "TYPE_GEOSHAPE"
             }
           ],
           "imagerySourceIds": [
@@ -33668,7 +33668,7 @@
               "entityDatasetId": "coffee_parcels",
               "singularItemLabel": "coffee parcel",
               "pluralItemLabel": "coffee parcels",
-              "geometryType": "GEOMETRY_TYPE_POLYGON"
+              "geometryType": "TYPE_GEOSHAPE"
             },
             {
               "id": "layer-shade-transects",
@@ -33685,7 +33685,7 @@
               "entityDatasetId": "shade_monitoring_plots",
               "singularItemLabel": "monitoring plot",
               "pluralItemLabel": "monitoring plots",
-              "geometryType": "GEOMETRY_TYPE_LINE_STRING"
+              "geometryType": "TYPE_GEOTRACE"
             },
             {
               "id": "layer-water-points",
@@ -33702,7 +33702,7 @@
               "entityDatasetId": "washing_stations",
               "singularItemLabel": "washing station",
               "pluralItemLabel": "washing stations",
-              "geometryType": "GEOMETRY_TYPE_POINT"
+              "geometryType": "TYPE_GEOPOINT"
             }
           ],
           "imagerySourceIds": [
@@ -37057,7 +37057,7 @@
               "entityDatasetId": "coffee_parcels",
               "singularItemLabel": "coffee parcel",
               "pluralItemLabel": "coffee parcels",
-              "geometryType": "GEOMETRY_TYPE_POLYGON"
+              "geometryType": "TYPE_GEOSHAPE"
             },
             {
               "id": "layer-shade-transects",
@@ -37074,7 +37074,7 @@
               "entityDatasetId": "shade_monitoring_plots",
               "singularItemLabel": "monitoring plot",
               "pluralItemLabel": "monitoring plots",
-              "geometryType": "GEOMETRY_TYPE_LINE_STRING"
+              "geometryType": "TYPE_GEOTRACE"
             },
             {
               "id": "layer-water-points",
@@ -37091,7 +37091,7 @@
               "entityDatasetId": "washing_stations",
               "singularItemLabel": "washing station",
               "pluralItemLabel": "washing stations",
-              "geometryType": "GEOMETRY_TYPE_POINT"
+              "geometryType": "TYPE_GEOPOINT"
             }
           ],
           "imagerySourceIds": [

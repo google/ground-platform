@@ -16,12 +16,12 @@ package org.openforis.collectone.app.data.mapper
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import org.openforis.collectone.core.geo.GeometryKind
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.proto.common.Geometry as GeometryProto
-import org.openforis.collectone.proto.common.GeometryType as GeometryTypeProto
 import org.openforis.collectone.proto.common.MultiPolygonCoordinates
 import org.openforis.collectone.proto.common.PolygonCoordinates
 import org.openforis.collectone.proto.common.PositionList
@@ -43,7 +43,7 @@ class GeometryMapperTest {
     val proto = GeometryMapper.toProto(Geometry.Polygon(listOf(listOf(a, b, c))))
 
     assertEquals(4, proto.polygon?.rings?.single()?.positions?.size)
-    assertEquals(GeometryTypeProto.GEOMETRY_TYPE_POLYGON, GeometryProtos.typeOf(proto))
+    assertEquals(GeometryKind.POLYGON, GeometryProtos.typeOf(proto))
   }
 
   @Test

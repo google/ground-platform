@@ -17,7 +17,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import org.openforis.collectone.proto.common.Geometry
-import org.openforis.collectone.proto.common.GeometryType
 import org.openforis.collectone.proto.common.MultiPolygonCoordinates
 import org.openforis.collectone.proto.common.PolygonCoordinates
 import org.openforis.collectone.proto.common.Position
@@ -36,7 +35,7 @@ class GeometryProtosTest {
   fun point_storesLongitudeAndLatitude() {
     val point = GeometryProtos.point(latitude = -0.4182, longitude = 36.9491)
 
-    assertEquals(GeometryType.GEOMETRY_TYPE_POINT, GeometryProtos.typeOf(point))
+    assertEquals(GeometryKind.POINT, GeometryProtos.typeOf(point))
     assertEquals(Position(longitude = 36.9491, latitude = -0.4182), point.point)
   }
 
@@ -57,7 +56,7 @@ class GeometryProtosTest {
   @Test
   fun typeOf_isTheCoordinatesCase() {
     assertEquals(
-      GeometryType.GEOMETRY_TYPE_LINE_STRING,
+      GeometryKind.LINE_STRING,
       GeometryProtos.typeOf(GeometryProtos.lineString(listOf(a, b))),
     )
   }

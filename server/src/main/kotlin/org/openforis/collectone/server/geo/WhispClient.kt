@@ -22,9 +22,9 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 import okio.Buffer
+import org.openforis.collectone.core.geo.GeometryKind
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.proto.common.Geometry
-import org.openforis.collectone.proto.common.GeometryType
 import org.openforis.collectone.proto.common.PolygonCoordinates
 import org.openforis.collectone.proto.common.Position
 import org.slf4j.LoggerFactory
@@ -105,17 +105,13 @@ class HttpWhispClient(
      */
     internal fun geometryToWkt(geometry: Geometry): String? =
       when (GeometryProtos.typeOf(geometry)) {
-        GeometryType.GEOMETRY_TYPE_POINT -> pointToWkt(geometry.point)
-        GeometryType.GEOMETRY_TYPE_LINE_STRING ->
-          lineToWkt(geometry.line_string?.positions.orEmpty())
-        GeometryType.GEOMETRY_TYPE_POLYGON -> polygonToWkt(geometry.polygon)
-        GeometryType.GEOMETRY_TYPE_MULTI_POINT ->
-          multiPointToWkt(geometry.multi_point?.positions.orEmpty())
-        GeometryType.GEOMETRY_TYPE_MULTI_LINE_STRING ->
+        GeometryKind.POINT -> pointToWkt(geometry.point)
+        GeometryKind.LINE_STRING -> lineToWkt(geometry.line_string?.positions.orEmpty())
+        GeometryKind.POLYGON -> polygonToWkt(geometry.polygon)
+        GeometryKind.MULTI_POINT -> multiPointToWkt(geometry.multi_point?.positions.orEmpty())
+        GeometryKind.MULTI_LINE_STRING ->
           multiLineToWkt(geometry.multi_line_string?.lines.orEmpty().map { it.positions })
-        GeometryType.GEOMETRY_TYPE_MULTI_POLYGON ->
-          multiPolygonToWkt(geometry.multi_polygon?.polygons.orEmpty())
-        GeometryType.GEOMETRY_TYPE_UNSPECIFIED,
+        GeometryKind.MULTI_POLYGON -> multiPolygonToWkt(geometry.multi_polygon?.polygons.orEmpty())
         null -> null
       }
 
