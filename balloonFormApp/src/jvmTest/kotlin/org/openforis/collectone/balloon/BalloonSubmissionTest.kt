@@ -20,6 +20,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import org.openforis.collectone.core.forms.engine.FormSession
 import org.openforis.collectone.core.forms.model.FinalizationResult
+import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.model.EntityPropertyKeys
 import org.openforis.collectone.proto.common.GeometryType
 import org.openforis.collectone.proto.data.EntityRecord
@@ -60,7 +61,7 @@ class BalloonSubmissionTest {
     assertEquals(emptyList(), entity.properties.keys.filterNot(EntityPropertyKeys::isValid))
     assertEquals("agroforestry_shade", entity.properties["land_use"]?.string_value)
     val geometry = assertNotNull(entity.geometry)
-    assertEquals(GeometryType.GEOMETRY_TYPE_POINT, geometry.type)
+    assertEquals(GeometryType.GEOMETRY_TYPE_POINT, GeometryProtos.typeOf(geometry))
     assertEquals(-1.292066, geometry.point?.latitude)
     assertEquals(36.821946, geometry.point?.longitude)
   }

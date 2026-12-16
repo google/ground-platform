@@ -81,7 +81,10 @@ class SurveyGeometryMapperTest {
     val parts = listOf(listOf(a, b, c), listOf(c, b, a))
     val area = SurveyArea(boundary = SurveyGeometryMapper.areaBoundaryToProto(parts))
 
-    assertEquals(GeometryTypeProto.GEOMETRY_TYPE_MULTI_POLYGON, area.boundary?.type)
+    assertEquals(
+      GeometryTypeProto.GEOMETRY_TYPE_MULTI_POLYGON,
+      area.boundary?.let(GeometryProtos::typeOf),
+    )
     assertEquals(parts, SurveyGeometryMapper.areaParts(area))
   }
 
