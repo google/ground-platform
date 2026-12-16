@@ -98,7 +98,7 @@ public object FormEngine {
         defaultValues = defaultValues,
         existingNode = existingRecord?.data_,
       )
-    var metadata = existingRecord?.metadata ?: formDef.model?.metadata ?: RecordMetadata()
+    var metadata = existingRecord?.metadata ?: RecordMetadata()
     val pass = EvaluationPass(compiled, environment)
 
     // 1. Run preloads for initialization

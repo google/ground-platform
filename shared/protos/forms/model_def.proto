@@ -20,7 +20,6 @@ package openforis.collectone.v1.forms;
 
 import "google/protobuf/any.proto";
 import "shared/protos/forms/field_binding.proto";
-import "shared/protos/forms/record_instance.proto";
 import "shared/protos/forms/types.proto";
 
 option java_package = "org.openforis.collectone.proto.forms";
@@ -179,9 +178,9 @@ message ModelDef {
   // Top-level entity declarations for creating or updating dataset entities.
   repeated EntityDeclaration entities = 6;
 
-  // Standard form metadata header configuration, preloads, and audit
-  // parameters.
-  RecordMetadata metadata = 7;
+  // Audit logging configuration (held out of the MVP).
+  reserved 7;
+  reserved "audit_config";
 
   // Submission configuration (held out of the MVP; tracked in #2768).
   reserved 8;

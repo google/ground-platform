@@ -126,7 +126,6 @@ internal object FormDefMutations {
             )
         )
     }
-    if (del.metadata != null) m = m.copy(metadata = null)
     return m
   }
 
@@ -273,7 +272,6 @@ internal object FormDefMutations {
             )
         )
     }
-    if (up.metadata != null) m = m.copy(metadata = up.metadata)
     if (up.custom_extensions.isNotEmpty()) m = m.copy(custom_extensions = up.custom_extensions)
     return m
   }

@@ -63,8 +63,6 @@ model {
       string_value: ""
     }
   }
-  metadata {
-  }
 }
 view {
   components {

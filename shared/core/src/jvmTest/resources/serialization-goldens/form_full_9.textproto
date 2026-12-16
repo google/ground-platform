@@ -100,24 +100,6 @@ model {
       source_field_path: "source_field_path-value"
     }
   }
-  metadata {
-    instance_id: "instance_id-value"
-    start_time {
-      seconds: 1767225600
-      nanos: 125000000
-    }
-    end_time {
-      seconds: 1767225600
-      nanos: 125000000
-    }
-    today {
-      year: 7
-      month: 7
-      day: 7
-    }
-    device_id: "device_id-value"
-    audit_file_uri: "audit_file_uri-value"
-  }
 }
 view {
   components {

@@ -123,7 +123,6 @@ internal object SerializationGoldenFixtures {
                   ActionDef(literal_value = TypedValue(string_value = "2026-01-02")),
                   ActionDef(literal_value = TypedValue(string_value = "")),
                 ),
-              metadata = RecordMetadata(),
             ),
           view =
             ViewDef(

@@ -40,7 +40,6 @@ import org.openforis.collectone.proto.forms.LabelDef
 import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PreloadType
 import org.openforis.collectone.proto.forms.PrimaryInstance
-import org.openforis.collectone.proto.forms.RecordMetadata
 import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.RecordSchema
 import org.openforis.collectone.proto.forms.SecondaryInstance
@@ -93,7 +92,7 @@ class FormDefMutationsTest {
         title = "Plot Visit",
         version = "1",
         sort_order = 3,
-        model = ModelDef(metadata = RecordMetadata(instance_id = "uuid:1")),
+        model = ModelDef(actions = listOf(ActionDef(id = "a1"))),
         view = ViewDef(components = listOf(ctrl("q1"))),
       )
 
@@ -145,7 +144,7 @@ class FormDefMutationsTest {
         form_id = "f1",
         title = "Plot",
         version = "2",
-        model = ModelDef(metadata = RecordMetadata(device_id = "d1")),
+        model = ModelDef(actions = listOf(ActionDef(id = "a1"))),
         view = ViewDef(components = listOf(ctrl("q1"))),
       )
 
@@ -167,7 +166,7 @@ class FormDefMutationsTest {
       FormDefMutations.applyFormDelete(
         FormDef(form_id = "f1"),
         FormDef(
-          model = ModelDef(metadata = RecordMetadata()),
+          model = ModelDef(primary_instance = PrimaryInstance()),
           view = ViewDef(listOf(leafCtrl("q1"))),
         ),
       )
@@ -316,7 +315,7 @@ class FormDefMutationsTest {
   }
 
   @Test
-  fun applyModelDelete_actionsEntitiesAndMetadata() {
+  fun applyModelDelete_actionsAndEntities() {
     val aKeep = ActionDef(type = ActionType.ACTION_SET_VALUE, target_field = "/data/keep")
     val eTrees =
       EntityDeclaration(
@@ -342,7 +341,6 @@ class FormDefMutationsTest {
               aKeep,
             ),
           entities = listOf(EntityDeclaration(id = "e1", dataset = "plots"), eTrees),
-          metadata = RecordMetadata(instance_id = "uuid:1"),
         )
       )
 
@@ -367,7 +365,6 @@ class FormDefMutationsTest {
                   ),
               ),
             ),
-          metadata = RecordMetadata(),
         ),
       )
 
@@ -376,7 +373,6 @@ class FormDefMutationsTest {
       listOf("keep"),
       model.entities.single().property_mappings.map { it.entity_property },
     )
-    assertNull(model.metadata)
   }
 
   @Test
@@ -394,7 +390,6 @@ class FormDefMutationsTest {
             listOf(ActionDef(id = "act2", sort_order = 2), ActionDef(id = "act1", sort_order = 1)),
           entities =
             listOf(EntityDeclaration(id = "e1", dataset = "trees", create_condition = "true()")),
-          metadata = RecordMetadata(device_id = "old"),
           custom_extensions = listOf(ext("old")),
         )
       )
@@ -412,7 +407,6 @@ class FormDefMutationsTest {
             ActionDef(id = "act2", target_field = "/b2", sort_order = 3),
           ),
         entities = listOf(EntityDeclaration(id = "e1", dataset = "trees")),
-        metadata = RecordMetadata(device_id = "new"),
         custom_extensions = listOf(ext("new")),
       )
 
@@ -423,7 +417,6 @@ class FormDefMutationsTest {
     assertEquals(listOf("act3", "act1", "act2"), model.actions.map { it.id })
     assertEquals("/b2", model.actions.last().target_field)
     assertEquals("", model.entities.single().create_condition)
-    assertEquals("new", model.metadata?.device_id)
     assertEquals(listOf(ext("new")), model.custom_extensions)
   }
 }
