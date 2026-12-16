@@ -140,11 +140,11 @@ internal class ContributorIdentities(private val seesAll: Boolean, private val c
 }
 
 /**
- * [this] without the fields that identify the device, SIM, or phone line it was recorded on, and
- * without the reference to the audit file of the collector's session.
+ * [this] without the field that identifies the device it was recorded on, and without the reference
+ * to the audit file of the collector's session.
  */
 private fun RecordMetadata.withoutContributorFields(): RecordMetadata =
-  copy(device_id = "", subscriber_id = "", sim_serial = "", phone_number = "", audit_file_uri = "")
+  copy(device_id = "", audit_file_uri = "")
 
 /**
  * [this] with the fields [withoutContributorFields] drops as they are in [stored]; null when that
@@ -154,9 +154,6 @@ private fun RecordMetadata?.withContributorFieldsOf(stored: RecordMetadata?): Re
   (this ?: RecordMetadata())
     .copy(
       device_id = stored?.device_id.orEmpty(),
-      subscriber_id = stored?.subscriber_id.orEmpty(),
-      sim_serial = stored?.sim_serial.orEmpty(),
-      phone_number = stored?.phone_number.orEmpty(),
       audit_file_uri = stored?.audit_file_uri.orEmpty(),
     )
     .takeUnless { this == null && it == RecordMetadata() }

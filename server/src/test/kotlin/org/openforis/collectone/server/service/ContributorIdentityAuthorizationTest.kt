@@ -255,9 +255,6 @@ open class ContributorIdentityAuthorizationTest {
     assertTrue(submission.geometry_polygons.all { it.collector_name.isEmpty() }, id)
     for (metadata in listOfNotNull(submission.metadata, submission.record?.metadata)) {
       assertEquals("", metadata.device_id, id)
-      assertEquals("", metadata.subscriber_id, id)
-      assertEquals("", metadata.sim_serial, id)
-      assertEquals("", metadata.phone_number, id)
       assertEquals("", metadata.audit_file_uri, id)
     }
     assertNull(submission.raw_payload, id)
@@ -719,9 +716,6 @@ open class ContributorIdentityAuthorizationTest {
     fun deviceOf(caller: Caller) =
       RecordMetadata(
         device_id = "device of ${caller.userId}",
-        subscriber_id = "subscriber of ${caller.userId}",
-        sim_serial = "sim of ${caller.userId}",
-        phone_number = "phone of ${caller.userId}",
         audit_file_uri = "audit of ${caller.userId}.csv",
       )
 

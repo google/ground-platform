@@ -17,6 +17,7 @@ package org.openforis.collectone.core.forms.engine
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import org.openforis.collectone.core.forms.buildRecordNode
 import org.openforis.collectone.core.forms.model.PlatformEffectRequest
 import org.openforis.collectone.proto.forms.ActionDef
@@ -68,6 +69,15 @@ class FormEngineInitializeTest {
   }
 
   @Test
+  fun initialize_simAndPhonePropertyPreloads_produceNoValue() {
+    val state = FormEngine.initialize(householdPreloadForm, environment = householdEnvironment())
+
+    for (field in listOf("phone", "sim", "subscriber")) {
+      assertNull(state.findFieldState(field)?.value, field)
+    }
+  }
+
+  @Test
   fun initialize_appliesContextPreload() {
     val state = FormEngine.initialize(householdPreloadForm, environment = householdEnvironment())
 
@@ -112,6 +122,9 @@ class FormEngineInitializeTest {
                     listOf(
                       FieldDefinition(name = "country", type = DataType.TYPE_STRING),
                       FieldDefinition(name = "device_id", type = DataType.TYPE_STRING),
+                      FieldDefinition(name = "phone", type = DataType.TYPE_STRING),
+                      FieldDefinition(name = "sim", type = DataType.TYPE_STRING),
+                      FieldDefinition(name = "subscriber", type = DataType.TYPE_STRING),
                       FieldDefinition(name = "session_role", type = DataType.TYPE_STRING),
                       FieldDefinition(name = "initialized_flag", type = DataType.TYPE_STRING),
                       FieldDefinition(name = "initial_gps", type = DataType.TYPE_GEOPOINT),
@@ -126,6 +139,24 @@ class FormEngineInitializeTest {
                 type = DataType.TYPE_STRING,
                 preload = PreloadType.PRELOAD_PROPERTY,
                 preload_param = "deviceid",
+              ),
+              FieldBinding(
+                field_path = "phone",
+                type = DataType.TYPE_STRING,
+                preload = PreloadType.PRELOAD_PROPERTY,
+                preload_param = "phonenumber",
+              ),
+              FieldBinding(
+                field_path = "sim",
+                type = DataType.TYPE_STRING,
+                preload = PreloadType.PRELOAD_PROPERTY,
+                preload_param = "simserial",
+              ),
+              FieldBinding(
+                field_path = "subscriber",
+                type = DataType.TYPE_STRING,
+                preload = PreloadType.PRELOAD_PROPERTY,
+                preload_param = "subscriberid",
               ),
               FieldBinding(
                 field_path = "session_role",
@@ -155,7 +186,13 @@ class FormEngineInitializeTest {
     FormEnvironment(
       clockEpochMillis = { 1789689600000L },
       uuidGenerator = { "11111111-2222-4333-8444-555555555555" },
-      deviceProperties = mapOf("deviceid" to "pixel-9-pro"),
+      deviceProperties =
+        mapOf(
+          "deviceid" to "pixel-9-pro",
+          "phonenumber" to "+254700000000",
+          "simserial" to "8925400000000000000",
+          "subscriber_id" to "639020000000000",
+        ),
       contextParams = mapOf("role" to "supervisor"),
     )
 }

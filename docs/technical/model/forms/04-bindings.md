@@ -436,18 +436,6 @@ message RecordMetadata {
   // device.
   string device_id = 5;
 
-  // International Mobile Subscriber Identity (IMSI) of the client SIM.
-  // Note: Highly restricted or unavailable on modern mobile OSs (e.g., Android 10+, iOS).
-  string subscriber_id = 6;
-
-  // SIM card serial number (ICCID) of the client device.
-  // Note: Highly restricted or unavailable on modern mobile OSs (e.g., Android 10+, iOS).
-  string sim_serial = 7;
-
-  // Phone number of the client device.
-  // Note: Restricted or unavailable on modern mobile OSs without explicit user consent/permissions.
-  string phone_number = 8;
-
   // Relative filename or URI pointing to the attached audit log file (e.g.,
   // "audit.csv").
   string audit_file_uri = 9;
@@ -473,9 +461,7 @@ Preloaders populate metadata fields according to predetermined system hooks via
 | `PRELOAD_PROPERTY` | `"deviceid"` | Unique device install ID | `EVENT_INSTANCE_FIRST_LOAD` |
 | `PRELOAD_PROPERTY` | `"email"` | User email address | `EVENT_INSTANCE_FIRST_LOAD` |
 | `PRELOAD_PROPERTY` | `"username"` | Authenticated username | `EVENT_INSTANCE_FIRST_LOAD` |
-| `PRELOAD_PROPERTY` | `"phonenumber"` | Device phone number | `EVENT_INSTANCE_FIRST_LOAD` |
-| `PRELOAD_PROPERTY` | `"simserial"` | SIM card serial number (ICCID) | `EVENT_INSTANCE_FIRST_LOAD` |
-| `PRELOAD_PROPERTY` | `"subscriberid"` | SIM subscriber ID (IMSI) | `EVENT_INSTANCE_FIRST_LOAD` |
+| `PRELOAD_PROPERTY` | `"phonenumber"`, `"simserial"`, `"subscriberid"` | *(none: not supported)* | *(never)* |
 | `PRELOAD_CONTEXT` | *(context key)* | Session context parameter provided by the launching application or workflow | `EVENT_INSTANCE_FIRST_LOAD` |
 
 ### Audit Configuration

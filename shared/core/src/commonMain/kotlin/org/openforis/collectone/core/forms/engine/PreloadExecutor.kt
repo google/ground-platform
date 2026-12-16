@@ -127,12 +127,7 @@ internal class PreloadExecutor(private val pass: EvaluationPass) {
   }
 
   private fun applyDeviceProperties(metadata: RecordMetadata): RecordMetadata =
-    metadata.copy(
-      device_id = fillDeviceProperty(metadata.device_id, "deviceid"),
-      subscriber_id = fillDeviceProperty(metadata.subscriber_id, "subscriberid"),
-      sim_serial = fillDeviceProperty(metadata.sim_serial, "simserial"),
-      phone_number = fillDeviceProperty(metadata.phone_number, "phonenumber"),
-    )
+    metadata.copy(device_id = fillDeviceProperty(metadata.device_id, "deviceid"))
 
   private fun fillDeviceProperty(current: String, propertyName: String): String {
     val value = environment.getDeviceProperty(propertyName)
