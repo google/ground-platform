@@ -32,9 +32,12 @@ message AuditInfo {
   google.protobuf.Timestamp create_time = 2;
 
   // Unique user ID (e.g., Firebase Auth UID) of the user who last modified
-  // this resource.
+  // this resource. Creation counts as the first modification: for a newly
+  // created resource this equals `created_by`.
   string last_modified_by = 3;
 
-  // Timestamp when this resource was last modified.
+  // Timestamp when this resource was last modified. Creation counts as the
+  // first modification: for a newly created resource this equals
+  // `create_time`.
   google.protobuf.Timestamp last_modify_time = 4;
 }
