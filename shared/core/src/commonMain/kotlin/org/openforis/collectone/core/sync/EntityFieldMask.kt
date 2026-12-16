@@ -193,7 +193,7 @@ public object EntityFieldMask {
       layer_id = mask.keepOr("layer_id", record.layer_id, ""),
       geo_id = mask.keepOr("geo_id", record.geo_id, ""),
       area_hectares = mask.keepOr("area_hectares", record.area_hectares, 0.0),
-      perimeter_meters = mask.keepOr("perimeter_meters", record.perimeter_meters, 0),
+      perimeter_meters = mask.keepOr("perimeter_meters", record.perimeter_meters, 0.0),
       color = mask.keepOr("color", record.color, null),
       singular_type_label = mask.keepOr("singular_type_label", record.singular_type_label, ""),
       sync_status_key = mask.keepOr("sync_status_key", record.sync_status_key, ""),

@@ -135,7 +135,7 @@ message EntityRecord {
   double area_hectares = 22;
 
   // Computed or recorded perimeter in meters.
-  int32 perimeter_meters = 23;
+  double perimeter_meters = 23;
 
   // Formerly a stored coordinates label (e.g., "0.4182°S, 36.9481°E"). Clients
   // format the coordinates of `geometry` instead.

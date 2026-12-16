@@ -26,8 +26,8 @@ import org.openforis.collectone.map.LatLng
  *
  * @property areaHectares the area polygons enclose, in hectares to 4 decimal places (1 m²); 0 for
  *   points and lines.
- * @property perimeterMeters the length of a polygon's boundary or of a line, in whole meters; 0 for
- *   points.
+ * @property perimeterMeters the length of a polygon's boundary or of a line, in whole meters (the
+ *   record stores a `double`, which is rounded to the nearest meter when read); 0 for points.
  */
 data class GeometryMeasures(val areaHectares: Double, val perimeterMeters: Int) {
   companion object {

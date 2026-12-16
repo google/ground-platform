@@ -32,6 +32,7 @@ import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
+import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.forms.GeoPoint
 
 class ProtoRecordMapperRoundTripTest {
@@ -253,6 +254,16 @@ class ProtoRecordMapperRoundTripTest {
     val proto = ProtoRecordMapper.placeToProto(place)
 
     assertEquals(place, ProtoRecordMapper.placeFromProto(proto))
+  }
+
+  @Test
+  fun entity_readsAFractionalPerimeterRoundedToTheNearestMeter() {
+    val proto = EntityRecord(entity_id = "plot-7", perimeter_meters = 459.6)
+
+    assertEquals(
+      460,
+      ProtoRecordMapper.entityFromProto(proto, emptyList(), isGenerated = false).perimeterMeters,
+    )
   }
 
   @Test
