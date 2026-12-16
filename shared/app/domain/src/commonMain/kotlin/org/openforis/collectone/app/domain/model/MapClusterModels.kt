@@ -28,7 +28,7 @@ data class MapClusterFeatureItem(
   val kind: MapFeatureKind,
   val label: String,
   val markerSymbol: String,
-  val colorHex: Long,
+  val colorArgb: Long,
   val colorCss: String,
   val normalizedX: Float,
   val normalizedY: Float,
@@ -61,7 +61,7 @@ enum class ClusterMarkerStatus {
 data class ClusterMarkerSymbolGroup(
   val markerSymbol: String,
   val count: Int,
-  val colorHex: Long,
+  val colorArgb: Long,
   val colorCss: String,
   val status: ClusterMarkerStatus,
   val features: List<MapClusterFeatureItem>,
@@ -90,20 +90,21 @@ fun groupClusterFeaturesByMarkerSymbol(
 
   return orderedKeys.map { symbol ->
     val members = grouped[symbol].orEmpty()
-    val (defaultColorHex, status) =
+    val (defaultColorArgb, status) =
       when (symbol) {
         "✓" -> 0xFF1E8E3EL to ClusterMarkerStatus.COMPLETED
         "◐" -> 0xFFF9AB00L to ClusterMarkerStatus.IN_PROGRESS
         "○" -> 0xFFE65100L to ClusterMarkerStatus.PENDING
         "" ->
-          (members.firstOrNull()?.colorHex ?: 0xFF66BB6AL) to ClusterMarkerStatus.NO_MARKER_SYMBOL
-        else -> (members.firstOrNull()?.colorHex ?: 0xFF2E7D32L) to ClusterMarkerStatus.OTHER_SYMBOL
+          (members.firstOrNull()?.colorArgb ?: 0xFF66BB6AL) to ClusterMarkerStatus.NO_MARKER_SYMBOL
+        else ->
+          (members.firstOrNull()?.colorArgb ?: 0xFF2E7D32L) to ClusterMarkerStatus.OTHER_SYMBOL
       }
     ClusterMarkerSymbolGroup(
       markerSymbol = symbol,
       count = members.size,
-      colorHex = defaultColorHex,
-      colorCss = formatHexColorCss(defaultColorHex),
+      colorArgb = defaultColorArgb,
+      colorCss = formatHexColorCss(defaultColorArgb),
       status = status,
       features = members,
     )
@@ -227,7 +228,7 @@ fun List<GeospatialEntityItem>.toClusterFeatures(
     kind = MapFeatureKind.ENTITY,
     label = ent.label.substringBefore(" •"),
     markerSymbol = ent.rawMarkerSymbol,
-    colorHex = ent.markerColorHex,
+    colorArgb = ent.markerColorArgb,
     colorCss = ent.markerColorCss,
     normalizedX = x,
     normalizedY = y,

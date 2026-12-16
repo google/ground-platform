@@ -119,7 +119,7 @@ object SurveyEditorProjection {
         val layer =
           existing?.copy(
             label = dataset.displayName,
-            colorHex = color ?: existing.colorHex,
+            colorArgb = color ?: existing.colorArgb,
             iconName = dataset.style.iconName,
             datasetId = dataset.id,
             geometryType = dataset.geometryType,
@@ -127,7 +127,7 @@ object SurveyEditorProjection {
             ?: MapLayerItem(
               id = newLayerId(dataset, takenIds),
               label = dataset.displayName,
-              colorHex = color ?: DEFAULT_LAYER_COLOR,
+              colorArgb = color ?: DEFAULT_LAYER_COLOR,
               geometryType = dataset.geometryType,
               isVisible = dataset.style.visibleByDefault,
               sourceType = LayerSourceType.ENTITY_DATASET,
@@ -259,7 +259,7 @@ object SurveyEditorProjection {
         geometry = geometry,
         areaHectares = measures.areaHectares,
         perimeterMeters = measures.perimeterMeters,
-        colorHex = ctx.layer.colorHex,
+        colorArgb = ctx.layer.colorArgb,
         properties = properties,
         submissions = emptyList(),
       )

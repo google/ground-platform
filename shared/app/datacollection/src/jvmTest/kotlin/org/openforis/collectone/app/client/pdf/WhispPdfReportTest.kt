@@ -36,7 +36,7 @@ class WhispPdfReportTest {
         geometry = null,
         areaHectares = 4.2,
         perimeterMeters = 800,
-        colorHex = 0xFF2E7D32,
+        colorArgb = 0xFF2E7D32,
         submissions = emptyList(),
         properties =
           linkedMapOf(

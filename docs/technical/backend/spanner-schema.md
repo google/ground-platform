@@ -180,7 +180,7 @@ Each record's canonical proto is stored in a typed column (for example,
   `Organization.members` and `SurveyAcl.entries` are cleared because they live
   in `OrganizationMembers` and `SurveyAclEntries`. Legacy presentation-only
   fields (`coordinates_label`, `normalized_x`, `normalized_y`) were removed
-  (`reserved`) from `EntityRecord` altogether. Other fields (`color_hex`,
+  (`reserved`) from `EntityRecord` altogether. Other fields (`color`,
   `singular_type_label`, `target_type_label`, `sync_status_key`,
   `area_hectares`) are currently stored as written rather than stripped.
 

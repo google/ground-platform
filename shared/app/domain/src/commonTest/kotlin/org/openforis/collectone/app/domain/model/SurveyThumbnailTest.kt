@@ -137,7 +137,7 @@ class SurveyThumbnailTest {
         geometry = Geometry.Point(LatLng(-13.5310, -71.9680)),
         areaHectares = 0.01,
         perimeterMeters = 10,
-        colorHex = 0xFF1565C0,
+        colorArgb = 0xFF1565C0,
         properties = emptyMap(),
         submissions = emptyList(),
       )
@@ -268,7 +268,7 @@ class SurveyThumbnailTest {
         label = "Sample plots",
         geometryType = GeometryType.POLYGON,
         isVisible = true,
-        colorHex = 0xFFE65100L,
+        colorArgb = 0xFFE65100L,
       )
 
     val thumbnail =

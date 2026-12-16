@@ -38,7 +38,7 @@ internal object DataPatchCoalescer {
     if (record.geo_id.isNotEmpty()) out += "geo_id"
     if (record.area_hectares != 0.0) out += "area_hectares"
     if (record.perimeter_meters != 0) out += "perimeter_meters"
-    if (record.color_hex != 0L) out += "color_hex"
+    if (record.color != null) out += "color"
     if (record.singular_type_label.isNotEmpty()) out += "singular_type_label"
   }
 
@@ -68,7 +68,7 @@ internal object DataPatchCoalescer {
       geo_id = clearString(record.geo_id, "geo_id", superseded),
       area_hectares = if (superseded("area_hectares")) 0.0 else record.area_hectares,
       perimeter_meters = if (superseded("perimeter_meters")) 0 else record.perimeter_meters,
-      color_hex = if (superseded("color_hex")) 0L else record.color_hex,
+      color = if (superseded("color")) null else record.color,
       singular_type_label =
         clearString(record.singular_type_label, "singular_type_label", superseded),
     )

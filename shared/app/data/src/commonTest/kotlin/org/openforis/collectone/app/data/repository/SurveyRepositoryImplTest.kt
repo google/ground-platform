@@ -68,7 +68,7 @@ class SurveyRepositoryImplTest {
       geometry = null,
       areaHectares = 0.0,
       perimeterMeters = 0,
-      colorHex = 0xFF2E7D32L,
+      colorArgb = 0xFF2E7D32L,
       properties = emptyMap(),
       submissions = submissions.toList(),
     )
@@ -77,7 +77,7 @@ class SurveyRepositoryImplTest {
     MapLayerItem(
       id = id,
       label = id,
-      colorHex = 0xFF2E7D32L,
+      colorArgb = 0xFF2E7D32L,
       geometryType = null,
       isVisible = visible,
     )

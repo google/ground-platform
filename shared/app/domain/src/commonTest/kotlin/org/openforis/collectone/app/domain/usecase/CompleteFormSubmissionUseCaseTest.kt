@@ -349,7 +349,7 @@ class CompleteFormSubmissionUseCaseTest {
   @Test
   fun entityCreateDeclaration_createsAMapFeatureFromTheSaveToProperties() {
     surveys.forms = listOf(form(targetDatasetId = "plots", requiresEntity = false))
-    surveys.mapLayers = listOf(layer(id = "layer-plots", colorHex = 0xFF112233))
+    surveys.mapLayers = listOf(layer(id = "layer-plots", colorArgb = 0xFF112233))
     val create =
       EntityState(
         dataset = "plots",
@@ -384,7 +384,7 @@ class CompleteFormSubmissionUseCaseTest {
       entity.geoId,
     )
     assertEquals("layer-plots", entity.layerId)
-    assertEquals(0xFF112233, entity.colorHex)
+    assertEquals(0xFF112233, entity.colorArgb)
     assertEquals(GeometryType.POINT, entity.geometry?.type)
     // A point has no area or perimeter.
     assertEquals(0.0, entity.areaHectares)
@@ -754,8 +754,8 @@ class CompleteFormSubmissionUseCaseTest {
       requiresEntity = requiresEntity,
     )
 
-  private fun layer(id: String, colorHex: Long) =
-    MapLayerItem(id = id, label = id, colorHex = colorHex, geometryType = null, isVisible = true)
+  private fun layer(id: String, colorArgb: Long) =
+    MapLayerItem(id = id, label = id, colorArgb = colorArgb, geometryType = null, isVisible = true)
 
   private fun entity(id: String, markerSymbol: String) =
     GeospatialEntityItem(
@@ -768,7 +768,7 @@ class CompleteFormSubmissionUseCaseTest {
       geometry = null,
       areaHectares = 1.0,
       perimeterMeters = 400,
-      colorHex = 0xFF000000,
+      colorArgb = 0xFF000000,
       properties = mapOf("marker-symbol" to markerSymbol),
       submissions = emptyList(),
       typeNoun = "Plot",

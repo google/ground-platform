@@ -42,7 +42,7 @@ internal object MapboxStaticGeoJson {
     val smallPolygonsByColor = LinkedHashMap<String, MutableList<List<Pair<String, String>>>>()
 
     for (feature in features) {
-      val colorCss = formatColorCss(feature.colorHex)
+      val colorCss = formatColorCss(feature.colorArgb)
       val isSmallPolygon =
         feature.type == GeometryType.POLYGON &&
           stripClosingVertex(feature.vertices).size in
@@ -73,7 +73,7 @@ internal object MapboxStaticGeoJson {
     feature: SurveyThumbnailFeature,
     bounds: LngLatBounds? = null,
   ): String? {
-    val colorCss = formatColorCss(feature.colorHex)
+    val colorCss = formatColorCss(feature.colorArgb)
     return when (feature.type) {
       GeometryType.POLYGON ->
         buildPolygonFeatureOrNull(ensureMinGeographicSpan(feature.vertices, bounds), colorCss)
@@ -237,8 +237,8 @@ internal object MapboxStaticGeoJson {
     }
   }
 
-  private fun formatColorCss(colorHex: Long): String {
-    val rgb = (colorHex and 0xFFFFFFL).toString(16).padStart(6, '0').lowercase()
+  private fun formatColorCss(colorArgb: Long): String {
+    val rgb = (colorArgb and 0xFFFFFFL).toString(16).padStart(6, '0').lowercase()
     return "#$rgb"
   }
 

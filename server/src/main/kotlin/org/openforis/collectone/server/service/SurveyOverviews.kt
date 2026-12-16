@@ -18,6 +18,8 @@ import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.io.GeoGeometry
 import org.openforis.collectone.core.geo.io.GeoJsonReader
 import org.openforis.collectone.core.mutation.SurveyMutations
+import org.openforis.collectone.core.proto.ProtoColors.toArgb
+import org.openforis.collectone.core.proto.ProtoColors.toProtoColor
 import org.openforis.collectone.proto.common.Geometry
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.survey.EntityType
@@ -146,13 +148,13 @@ private fun thumbnailFeaturesOf(
       val geometry = GeometryProtos.of(entity) ?: return@mapNotNull null
       val layer = layersById[entity.layer_id] ?: layersByDatasetId[entity.dataset_id]
       val resolvedColor =
-        parseCssHexColor(layer?.default_style?.color)
-          ?: entity.color_hex.takeIf { it != 0L }
-          ?: SurveyServiceImpl.DEFAULT_THUMBNAIL_COLOR_HEX
+        layer?.default_style?.color?.toArgb()
+          ?: entity.color?.toArgb()
+          ?: SurveyServiceImpl.DEFAULT_THUMBNAIL_COLOR_ARGB
       SurveyThumbnailFeature(
         entity_id = entity.entity_id,
         geometry = geometry,
-        color_hex = 0xFF000000L or (resolvedColor and 0xFFFFFFL),
+        color = (0xFF000000L or (resolvedColor and 0xFFFFFFL)).toProtoColor(),
       )
     }
     .sampleEvenly(SurveyServiceImpl.MAX_OVERVIEW_THUMBNAIL_FEATURES)
@@ -181,10 +183,10 @@ private fun thumbnailFeaturesFromDatasets(
   val candidateRows = sourceDatasets.flatMap { dataset ->
     val layer = layersByDatasetId[dataset.id] ?: layersById[dataset.id]
     val resolvedColor =
-      parseCssHexColor(layer?.default_style?.color)
-        ?: parseCssHexColor(dataset.default_style?.color)
-        ?: SurveyServiceImpl.DEFAULT_THUMBNAIL_COLOR_HEX
-    val opaqueColor = 0xFF000000L or (resolvedColor and 0xFFFFFFL)
+      layer?.default_style?.color?.toArgb()
+        ?: dataset.default_style?.color?.toArgb()
+        ?: SurveyServiceImpl.DEFAULT_THUMBNAIL_COLOR_ARGB
+    val opaqueColor = (0xFF000000L or (resolvedColor and 0xFFFFFFL)).toProtoColor()
     dataset.rows.mapIndexedNotNull { index, row ->
       val entityId = row.row_key.ifBlank { "${dataset.id}_$index" }
       val rowGeom = row.geometry?.takeIf { GeometryProtos.typeOf(it) != null }
@@ -192,7 +194,7 @@ private fun thumbnailFeaturesFromDatasets(
         SurveyThumbnailFeature(
           entity_id = entityId,
           geometry = rowGeom,
-          color_hex = opaqueColor,
+          color = opaqueColor,
         )
       } else {
         val geoJson =
@@ -203,7 +205,7 @@ private fun thumbnailFeaturesFromDatasets(
         SurveyThumbnailFeature(
           entity_id = entityId,
           geometry = parsed.toProtoGeometry(),
-          color_hex = opaqueColor,
+          color = opaqueColor,
         )
       }
     }
@@ -228,10 +230,4 @@ private fun <T> List<T>.sampleEvenly(maxCount: Int): List<T> {
     val sourceIndex = ((index.toLong() * (size - 1)) / (maxCount - 1)).toInt()
     this[sourceIndex]
   }
-}
-
-private fun parseCssHexColor(raw: String?): Long? {
-  val hex = raw?.trim()?.removePrefix("#")?.takeIf { it.length == 6 || it.length == 8 }
-  val parsed = hex?.toLongOrNull(16) ?: return null
-  return 0xFF000000L or (parsed and 0xFFFFFFL)
 }

@@ -47,7 +47,7 @@ class RecordPdfUnitsLanguageTest {
         ),
       areaHectares = 1.42,
       perimeterMeters = 480,
-      colorHex = 0xFF2E7D32L,
+      colorArgb = 0xFF2E7D32L,
       properties = emptyMap(),
       submissions = emptyList(),
     )

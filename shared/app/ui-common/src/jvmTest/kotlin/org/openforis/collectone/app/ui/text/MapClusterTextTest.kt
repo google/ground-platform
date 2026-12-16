@@ -29,7 +29,7 @@ class MapClusterTextTest {
       kind = MapFeatureKind.ENTITY,
       label = id,
       markerSymbol = symbol,
-      colorHex = 0xFF2E7D32L,
+      colorArgb = 0xFF2E7D32L,
       colorCss = "#2E7D32",
       normalizedX = 0.5f,
       normalizedY = 0.5f,

@@ -50,7 +50,7 @@ class ProtoSurveyEditorRoundTripTest {
       MapLayerItem(
         id = "layer-plots",
         label = "Monitoring plots",
-        colorHex = 0xFF1565C0L,
+        colorArgb = 0xFF1565C0L,
         geometryType = GeometryType.POLYGON,
         isVisible = true,
         singularNoun = "plot",

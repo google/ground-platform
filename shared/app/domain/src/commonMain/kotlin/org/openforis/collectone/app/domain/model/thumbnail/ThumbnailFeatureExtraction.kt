@@ -31,7 +31,7 @@ import org.openforis.collectone.map.LatLng
  * features.
  */
 internal object ThumbnailFeatureExtraction {
-  private const val DEFAULT_LAYER_COLOR_HEX: Long = 0xFF2E7D32L
+  private const val DEFAULT_LAYER_COLOR_ARGB: Long = 0xFF2E7D32L
 
   internal fun extractFeaturesFromDraft(draft: SurveyEditorDraft): List<SurveyThumbnailFeature> {
     val allMapDatasets = draft.datasets.filter { it.kind == DatasetKind.MAP_LAYER }
@@ -39,15 +39,15 @@ internal object ThumbnailFeatureExtraction {
       allMapDatasets.filter { it.style.visibleByDefault }.ifEmpty { allMapDatasets }
     return datasetsToUse
       .flatMap { dataset ->
-        val layerColor = resolveLayerColorHex(dataset)
+        val layerColor = resolveLayerColorArgb(dataset)
         dataset.rows.mapNotNull { row -> draftRowFeature(dataset, row, layerColor) }
       }
       .sampleEvenly(SurveyThumbnailGenerator.MAX_THUMBNAIL_FEATURES)
   }
 
-  private fun resolveLayerColorHex(dataset: EntityDataset): Long =
+  private fun resolveLayerColorArgb(dataset: EntityDataset): Long =
     0xFF000000L or
-      ((parseHexColor(dataset.style.colorHex) ?: DEFAULT_LAYER_COLOR_HEX) and 0xFFFFFFL)
+      ((parseHexColor(dataset.style.colorHex) ?: DEFAULT_LAYER_COLOR_ARGB) and 0xFFFFFFL)
 
   private fun draftRowFeature(
     dataset: EntityDataset,
@@ -64,7 +64,7 @@ internal object ThumbnailFeatureExtraction {
       id = RuntimeEntityRows.entityIdOf(dataset, row),
       type = dataset.geometryType,
       vertices = validVertices,
-      colorHex = layerColor,
+      colorArgb = layerColor,
     )
   }
 
@@ -94,13 +94,13 @@ internal object ThumbnailFeatureExtraction {
     val outlines =
       customGeometriesById[entity.id]?.takeIf { it.isNotEmpty() }?.let(::listOf)
         ?: geometry.parts.map { it.outline }
-    val colorHex = entity.mapColorHex(layersById[entity.layerId])
+    val colorArgb = entity.mapColorArgb(layersById[entity.layerId])
     return outlines.asSequence().map { vertices ->
       SurveyThumbnailFeature(
         id = entity.id,
         type = geometry.type,
         vertices = vertices,
-        colorHex = colorHex,
+        colorArgb = colorArgb,
       )
     }
   }

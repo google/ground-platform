@@ -137,7 +137,7 @@ class SurveyEditorRepositoryTest {
       store.transaction { mapLayers(surveyId) }
     }
       .first { it.datasetId == dataset.id }
-    assertEquals(0xFFAD1457, layer.colorHex)
+    assertEquals(0xFFAD1457, layer.colorArgb)
     assertEquals("flag", layer.iconName)
     val entitiesAfter = runNow { store.transaction { entities(surveyId) } }
     val renamedAfter = entitiesAfter.first { it.id == renamed.key }

@@ -27,6 +27,7 @@ import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailGenerator
+import org.openforis.collectone.core.proto.ProtoColors.toProtoColor
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
@@ -37,7 +38,7 @@ class ProtoSurveyMapperRoundTripTest {
       MapLayerItem(
         id = "layer-plots",
         label = "Monitoring plots",
-        colorHex = 0xFF1565C0L,
+        colorArgb = 0xFF1565C0L,
         geometryType = GeometryType.POLYGON,
         isVisible = false,
         singularNoun = "plot",
@@ -49,7 +50,7 @@ class ProtoSurveyMapperRoundTripTest {
       MapLayerItem(
         id = "layer-boundaries",
         label = "Plot boundaries",
-        colorHex = 0xFFF9A825L,
+        colorArgb = 0xFFF9A825L,
         geometryType = GeometryType.POLYGON,
         isVisible = true,
         formId = "plot-boundary",
@@ -159,7 +160,7 @@ class ProtoSurveyMapperRoundTripTest {
       MapLayerItem(
         id = "layer-mangrove-plots",
         label = "Mangrove plots",
-        colorHex = 0xFF00897BL,
+        colorArgb = 0xFF00897BL,
         geometryType = GeometryType.POLYGON,
         isVisible = true,
         datasetId = "mangrove_plots",
@@ -188,7 +189,7 @@ class ProtoSurveyMapperRoundTripTest {
             ),
           areaHectares = 0.25,
           perimeterMeters = 200,
-          colorHex = 0xFF2E7D32L,
+          colorArgb = 0xFF2E7D32L,
           properties = emptyMap(),
           submissions = emptyList(),
         )
@@ -213,7 +214,7 @@ class ProtoSurveyMapperRoundTripTest {
       SurveyThumbnailGenerator.MAX_THUMBNAIL_FEATURES,
       overview.thumbnail_features.size,
     )
-    assertTrue(overview.thumbnail_features.all { it.color_hex == 0xFF00897BL })
+    assertTrue(overview.thumbnail_features.all { it.color == 0xFF00897BL.toProtoColor() })
 
     // Non-downloaded catalog preview builds map features directly from overview.thumbnail_features.
     val catalogPreview = SurveyOverviewMapper.surveyPreviewFromOverviewProto(overview)

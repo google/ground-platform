@@ -219,7 +219,7 @@ object SurveyMapContent {
               cluster.entityFeatureSymbolGroups.map { group ->
                 SurveyMarker.ClusterChip(
                   symbol = if (group.isNoSymbolGroup) "" else group.markerSymbol,
-                  color = Color(0xFF000000 or (group.colorHex and 0xFFFFFF)),
+                  color = Color(0xFF000000 or (group.colorArgb and 0xFFFFFF)),
                   count = group.count,
                 )
               },

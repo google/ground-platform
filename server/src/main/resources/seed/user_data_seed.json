@@ -15,7 +15,11 @@
               "label": "Land Use Observations",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#2E7D32",
+                "color": {
+                  "red": 0.18039216,
+                  "green": 0.49019608,
+                  "blue": 0.19607843
+                },
                 "icon": "landscape"
               },
               "entityDatasetId": "land_use_observations",
@@ -271,7 +275,11 @@
           "geoId": "ENT-SPLU-01",
           "areaHectares": 0.05,
           "perimeterMeters": 25,
-          "colorHex": "4281236786",
+          "color": {
+            "red": 0.18039216,
+            "green": 0.49019608,
+            "blue": 0.19607843
+          },
           "singularTypeLabel": "Land Use Observation",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -301,7 +309,11 @@
           "geoId": "ENT-SPLU-02",
           "areaHectares": 0.05,
           "perimeterMeters": 25,
-          "colorHex": "4281236786",
+          "color": {
+            "red": 0.18039216,
+            "green": 0.49019608,
+            "blue": 0.19607843
+          },
           "singularTypeLabel": "Land Use Observation",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -331,7 +343,11 @@
           "geoId": "ENT-SPLU-03",
           "areaHectares": 0.05,
           "perimeterMeters": 25,
-          "colorHex": "4281236786",
+          "color": {
+            "red": 0.18039216,
+            "green": 0.49019608,
+            "blue": 0.19607843
+          },
           "singularTypeLabel": "Land Use Observation",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -404,7 +420,11 @@
               "collectorName": "Maya Lin",
               "areaHectares": 0.05,
               "vertexCount": 4,
-              "colorHex": "4281236786",
+              "color": {
+                "red": 0.18039216,
+                "green": 0.49019608,
+                "blue": 0.19607843
+              },
               "geometry": {
                 "polygon": {
                   "rings": [
@@ -491,7 +511,11 @@
               "collectorName": "David Kamau",
               "areaHectares": 0.05,
               "vertexCount": 4,
-              "colorHex": "4281236786",
+              "color": {
+                "red": 0.18039216,
+                "green": 0.49019608,
+                "blue": 0.19607843
+              },
               "geometry": {
                 "polygon": {
                   "rings": [
@@ -578,7 +602,11 @@
               "collectorName": "Grace Wanjiku",
               "areaHectares": 0.05,
               "vertexCount": 4,
-              "colorHex": "4278351805",
+              "color": {
+                "red": 0.007843138,
+                "green": 0.46666667,
+                "blue": 0.7411765
+              },
               "geometry": {
                 "polygon": {
                   "rings": [
@@ -629,7 +657,11 @@
               "label": "Permanent Forest Sample Plots",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#1B5E20",
+                "color": {
+                  "red": 0.105882354,
+                  "green": 0.36862746,
+                  "blue": 0.1254902
+                },
                 "icon": "forest"
               },
               "entityDatasetId": "sample_plots",
@@ -1254,7 +1286,11 @@
           "geoId": "SP-01-MONTANE",
           "areaHectares": 0.13,
           "perimeterMeters": 126,
-          "colorHex": "4279983648",
+          "color": {
+            "red": 0.105882354,
+            "green": 0.36862746,
+            "blue": 0.1254902
+          },
           "singularTypeLabel": "Permanent Forest Sample Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -1329,7 +1365,11 @@
           "geoId": "SP-02-RIPARIAN",
           "areaHectares": 0.13,
           "perimeterMeters": 126,
-          "colorHex": "4279983648",
+          "color": {
+            "red": 0.105882354,
+            "green": 0.36862746,
+            "blue": 0.1254902
+          },
           "singularTypeLabel": "Permanent Forest Sample Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -1404,7 +1444,11 @@
           "geoId": "SP-03-AGROFOREST",
           "areaHectares": 0.13,
           "perimeterMeters": 126,
-          "colorHex": "4279983648",
+          "color": {
+            "red": 0.105882354,
+            "green": 0.36862746,
+            "blue": 0.1254902
+          },
           "singularTypeLabel": "Permanent Forest Sample Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -1479,7 +1523,11 @@
           "geoId": "SP-04-EDGE",
           "areaHectares": 0.13,
           "perimeterMeters": 126,
-          "colorHex": "4279983648",
+          "color": {
+            "red": 0.105882354,
+            "green": 0.36862746,
+            "blue": 0.1254902
+          },
           "singularTypeLabel": "Permanent Forest Sample Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -1554,7 +1602,11 @@
           "geoId": "SP-05-BENCHMARK",
           "areaHectares": 0.13,
           "perimeterMeters": 126,
-          "colorHex": "4279983648",
+          "color": {
+            "red": 0.105882354,
+            "green": 0.36862746,
+            "blue": 0.1254902
+          },
           "singularTypeLabel": "Permanent Forest Sample Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -1698,7 +1750,10 @@
               "collectorName": "Maya Lin",
               "areaHectares": 0.13,
               "vertexCount": 12,
-              "colorHex": "4278225275",
+              "color": {
+                "green": 0.5372549,
+                "blue": 0.48235294
+              },
               "geometry": {
                 "polygon": {
                   "rings": [
@@ -1801,7 +1856,10 @@
               "collectorName": "Samuel Kariuki",
               "areaHectares": 0.13,
               "vertexCount": 12,
-              "colorHex": "4278225275",
+              "color": {
+                "green": 0.5372549,
+                "blue": 0.48235294
+              },
               "geometry": {
                 "polygon": {
                   "rings": [
@@ -1899,7 +1957,10 @@
               "collectorName": "Maya Lin",
               "areaHectares": 0.13,
               "vertexCount": 12,
-              "colorHex": "4278225275",
+              "color": {
+                "green": 0.5372549,
+                "blue": 0.48235294
+              },
               "geometry": {
                 "polygon": {
                   "rings": [
@@ -1950,7 +2011,11 @@
               "label": "Commodity Plots (EUDR)",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#D84315",
+                "color": {
+                  "red": 0.84705883,
+                  "green": 0.2627451,
+                  "blue": 0.08235294
+                },
                 "icon": "agriculture"
               },
               "entityDatasetId": "commodity_plots",
@@ -2574,7 +2639,11 @@
           "geoId": "EUDR-GH-0419",
           "areaHectares": 1.42,
           "perimeterMeters": 512,
-          "colorHex": "4292363029",
+          "color": {
+            "red": 0.84705883,
+            "green": 0.2627451,
+            "blue": 0.08235294
+          },
           "singularTypeLabel": "Commodity Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -2649,7 +2718,11 @@
           "geoId": "EUDR-GH-0422",
           "areaHectares": 0.95,
           "perimeterMeters": 380,
-          "colorHex": "4292363029",
+          "color": {
+            "red": 0.84705883,
+            "green": 0.2627451,
+            "blue": 0.08235294
+          },
           "singularTypeLabel": "Commodity Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -2721,7 +2794,11 @@
           "geoId": "EUDR-GH-0428",
           "areaHectares": 2.18,
           "perimeterMeters": 640,
-          "colorHex": "4292363029",
+          "color": {
+            "red": 0.84705883,
+            "green": 0.2627451,
+            "blue": 0.08235294
+          },
           "singularTypeLabel": "Commodity Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -2848,7 +2925,11 @@
               "collectorName": "Maya Lin",
               "areaHectares": 1.42,
               "vertexCount": 5,
-              "colorHex": "4292363029",
+              "color": {
+                "red": 0.84705883,
+                "green": 0.2627451,
+                "blue": 0.08235294
+              },
               "geometry": {
                 "polygon": {
                   "rings": [
@@ -2945,7 +3026,11 @@
               "collectorName": "Samuel Kariuki",
               "areaHectares": 0.95,
               "vertexCount": 4,
-              "colorHex": "4281236786",
+              "color": {
+                "red": 0.18039216,
+                "green": 0.49019608,
+                "blue": 0.19607843
+              },
               "geometry": {
                 "polygon": {
                   "rings": [
@@ -3037,7 +3122,11 @@
               "collectorName": "David Kamau",
               "areaHectares": 2.18,
               "vertexCount": 5,
-              "colorHex": "4285143962",
+              "color": {
+                "red": 0.41568628,
+                "green": 0.105882354,
+                "blue": 0.6039216
+              },
               "geometry": {
                 "polygon": {
                   "rings": [
@@ -3088,7 +3177,11 @@
               "label": "Preloaded Past Household Individuals",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#6A1B9A",
+                "color": {
+                  "red": 0.41568628,
+                  "green": 0.105882354,
+                  "blue": 0.6039216
+                },
                 "icon": "person"
               },
               "entityDatasetId": "past_individuals",
@@ -3712,7 +3805,11 @@
           "datasetName": "Preloaded Past Household Individuals",
           "layerId": "layer-past-individuals",
           "geoId": "IND-101-KAK014",
-          "colorHex": "4285143962",
+          "color": {
+            "red": 0.41568628,
+            "green": 0.105882354,
+            "blue": 0.6039216
+          },
           "singularTypeLabel": "Preloaded Past Household Individual",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -3764,7 +3861,11 @@
           "datasetName": "Preloaded Past Household Individuals",
           "layerId": "layer-past-individuals",
           "geoId": "IND-102-KAK014",
-          "colorHex": "4285143962",
+          "color": {
+            "red": 0.41568628,
+            "green": 0.105882354,
+            "blue": 0.6039216
+          },
           "singularTypeLabel": "Preloaded Past Household Individual",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -3816,7 +3917,11 @@
           "datasetName": "Preloaded Past Household Individuals",
           "layerId": "layer-past-individuals",
           "geoId": "IND-103-KAK022",
-          "colorHex": "4285143962",
+          "color": {
+            "red": 0.41568628,
+            "green": 0.105882354,
+            "blue": 0.6039216
+          },
           "singularTypeLabel": "Preloaded Past Household Individual",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -3868,7 +3973,11 @@
           "datasetName": "Preloaded Past Household Individuals",
           "layerId": "layer-past-individuals",
           "geoId": "IND-104-KAK014",
-          "colorHex": "4285143962",
+          "color": {
+            "red": 0.41568628,
+            "green": 0.105882354,
+            "blue": 0.6039216
+          },
           "singularTypeLabel": "Preloaded Past Household Individual",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -3920,7 +4029,11 @@
           "datasetName": "Preloaded Past Household Individuals",
           "layerId": "layer-past-individuals",
           "geoId": "IND-105-KAK031",
-          "colorHex": "4285143962",
+          "color": {
+            "red": 0.41568628,
+            "green": 0.105882354,
+            "blue": 0.6039216
+          },
           "singularTypeLabel": "Preloaded Past Household Individual",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -3972,7 +4085,11 @@
           "datasetName": "Preloaded Past Household Individuals",
           "layerId": "layer-past-individuals",
           "geoId": "IND-106-KAK039",
-          "colorHex": "4285143962",
+          "color": {
+            "red": 0.41568628,
+            "green": 0.105882354,
+            "blue": 0.6039216
+          },
           "singularTypeLabel": "Preloaded Past Household Individual",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -4080,7 +4197,11 @@
               "collectorName": "Grace Wanjiku",
               "areaHectares": 0.08,
               "vertexCount": 4,
-              "colorHex": "4278351805",
+              "color": {
+                "red": 0.007843138,
+                "green": 0.46666667,
+                "blue": 0.7411765
+              },
               "geometry": {
                 "polygon": {
                   "rings": [
@@ -4209,7 +4330,11 @@
               "collectorName": "Maya Lin",
               "areaHectares": 0.08,
               "vertexCount": 4,
-              "colorHex": "4278351805",
+              "color": {
+                "red": 0.007843138,
+                "green": 0.46666667,
+                "blue": 0.7411765
+              },
               "geometry": {
                 "polygon": {
                   "rings": [
@@ -4301,7 +4426,11 @@
               "label": "Smallholder Coffee Parcels",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#6D4C41",
+                "color": {
+                  "red": 0.42745098,
+                  "green": 0.29803923,
+                  "blue": 0.25490198
+                },
                 "icon": "eco"
               },
               "entityDatasetId": "coffee_parcels",
@@ -4314,7 +4443,11 @@
               "label": "Shade Tree Monitoring Plots",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#2E7D32",
+                "color": {
+                  "red": 0.18039216,
+                  "green": 0.49019608,
+                  "blue": 0.19607843
+                },
                 "icon": "park"
               },
               "entityDatasetId": "shade_monitoring_plots",
@@ -4327,7 +4460,11 @@
               "label": "Cooperative Washing Stations",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#0277BD",
+                "color": {
+                  "red": 0.007843138,
+                  "green": 0.46666667,
+                  "blue": 0.7411765
+                },
                 "icon": "water_drop"
               },
               "entityDatasetId": "washing_stations",
@@ -6308,7 +6445,11 @@
             "geometryType": "TYPE_GEOPOINT",
             "editorKey": "d3",
             "defaultStyle": {
-              "color": "#2E7D32",
+              "color": {
+                "red": 0.18039216,
+                "green": 0.49019608,
+                "blue": 0.19607843
+              },
               "strokeWidth": 2.0,
               "fillOpacity": 0.3
             },
@@ -6385,7 +6526,11 @@
             "geometryType": "TYPE_GEOPOINT",
             "editorKey": "d4",
             "defaultStyle": {
-              "color": "#2E7D32",
+              "color": {
+                "red": 0.18039216,
+                "green": 0.49019608,
+                "blue": 0.19607843
+              },
               "strokeWidth": 2.0,
               "fillOpacity": 0.3
             },
@@ -6623,7 +6768,11 @@
               "label": "Smallholder Coffee Parcels",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#6D4C41",
+                "color": {
+                  "red": 0.42745098,
+                  "green": 0.29803923,
+                  "blue": 0.25490198
+                },
                 "icon": "eco"
               },
               "entityDatasetId": "coffee_parcels",
@@ -6636,7 +6785,11 @@
               "label": "Shade Tree Monitoring Plots",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#2E7D32",
+                "color": {
+                  "red": 0.18039216,
+                  "green": 0.49019608,
+                  "blue": 0.19607843
+                },
                 "icon": "park"
               },
               "entityDatasetId": "shade_monitoring_plots",
@@ -6649,7 +6802,11 @@
               "label": "Cooperative Washing Stations",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#0277BD",
+                "color": {
+                  "red": 0.007843138,
+                  "green": 0.46666667,
+                  "blue": 0.7411765
+                },
                 "icon": "water_drop"
               },
               "entityDatasetId": "washing_stations",
@@ -8630,7 +8787,11 @@
             "geometryType": "TYPE_GEOPOINT",
             "editorKey": "d3",
             "defaultStyle": {
-              "color": "#2E7D32",
+              "color": {
+                "red": 0.18039216,
+                "green": 0.49019608,
+                "blue": 0.19607843
+              },
               "strokeWidth": 2.0,
               "fillOpacity": 0.3
             },
@@ -8707,7 +8868,11 @@
             "geometryType": "TYPE_GEOPOINT",
             "editorKey": "d4",
             "defaultStyle": {
-              "color": "#2E7D32",
+              "color": {
+                "red": 0.18039216,
+                "green": 0.49019608,
+                "blue": 0.19607843
+              },
               "strokeWidth": 2.0,
               "fillOpacity": 0.3
             },
@@ -8872,7 +9037,11 @@
           "geoId": "S2-10c4a89e2f",
           "areaHectares": 1.84,
           "perimeterMeters": 542,
-          "colorHex": "4281236786",
+          "color": {
+            "red": 0.18039216,
+            "green": 0.49019608,
+            "blue": 0.19607843
+          },
           "singularTypeLabel": "Coffee Parcel",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -8962,7 +9131,11 @@
           "geoId": "S2-10c4b12d9a",
           "areaHectares": 3.12,
           "perimeterMeters": 738,
-          "colorHex": "4279592384",
+          "color": {
+            "red": 0.08235294,
+            "green": 0.39607844,
+            "blue": 0.7529412
+          },
           "singularTypeLabel": "Shade Tree Monitoring Plot",
           "syncStatusKey": "UPLOADING",
           "geometry": {
@@ -9024,7 +9197,11 @@
           "geoId": "S2-10c4a91c04",
           "areaHectares": 2.45,
           "perimeterMeters": 615,
-          "colorHex": "4281236786",
+          "color": {
+            "red": 0.18039216,
+            "green": 0.49019608,
+            "blue": 0.19607843
+          },
           "singularTypeLabel": "Coffee Parcel",
           "syncStatusKey": "UPLOADING",
           "geometry": {
@@ -9114,7 +9291,11 @@
           "geoId": "S2-10c4a98e7b",
           "areaHectares": 1.56,
           "perimeterMeters": 498,
-          "colorHex": "4281236786",
+          "color": {
+            "red": 0.18039216,
+            "green": 0.49019608,
+            "blue": 0.19607843
+          },
           "singularTypeLabel": "Coffee Parcel",
           "syncStatusKey": "FAILED",
           "geometry": {
@@ -9204,7 +9385,10 @@
           "geoId": "S2-10c4a77f11",
           "areaHectares": 0.15,
           "perimeterMeters": 160,
-          "colorHex": "4293880832",
+          "color": {
+            "red": 0.9372549,
+            "green": 0.42352942
+          },
           "singularTypeLabel": "Cooperative Washing Station",
           "syncStatusKey": "FAILED",
           "geometry": {
@@ -9307,7 +9491,11 @@
               "collectorName": "Maya Lin",
               "areaHectares": 1.81,
               "vertexCount": 28,
-              "colorHex": "4284922730",
+              "color": {
+                "red": 0.4,
+                "green": 0.73333335,
+                "blue": 0.41568628
+              },
               "geometry": {
                 "polygon": {
                   "rings": [
@@ -9401,7 +9589,11 @@
               "collectorName": "Maya Lin",
               "areaHectares": 1.24,
               "vertexCount": 19,
-              "colorHex": "4282557941",
+              "color": {
+                "red": 0.25882354,
+                "green": 0.64705884,
+                "blue": 0.9607843
+              },
               "geometry": {
                 "polygon": {
                   "rings": [
@@ -9559,7 +9751,11 @@
               "collectorName": "Samuel Kariuki",
               "areaHectares": 2.41,
               "vertexCount": 34,
-              "colorHex": "4284922730",
+              "color": {
+                "red": 0.4,
+                "green": 0.73333335,
+                "blue": 0.41568628
+              },
               "geometry": {
                 "polygon": {
                   "rings": [
@@ -9643,7 +9839,11 @@
               "collectorName": "Maya Lin",
               "areaHectares": 0.48,
               "vertexCount": 14,
-              "colorHex": "4294953512",
+              "color": {
+                "red": 1.0,
+                "green": 0.7921569,
+                "blue": 0.15686275
+              },
               "geometry": {
                 "polygon": {
                   "rings": [
@@ -9769,7 +9969,11 @@
               "collectorName": "Maya Lin",
               "areaHectares": 0.32,
               "vertexCount": 11,
-              "colorHex": "4289415100",
+              "color": {
+                "red": 0.67058825,
+                "green": 0.2784314,
+                "blue": 0.7372549
+              },
               "geometry": {
                 "polygon": {
                   "rings": [
@@ -12153,7 +12357,10 @@
               "label": "Satellite Interpretation Sample Plots",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#00897B",
+                "color": {
+                  "green": 0.5372549,
+                  "blue": 0.48235294
+                },
                 "icon": "forest"
               },
               "entityDatasetId": "interpretation_plots",
@@ -12778,7 +12985,10 @@
           "geoId": "d67c0cc5273764e5b46eb4e6773654fdc1863f383ecb0ea711a9d65bbafcd71b",
           "areaHectares": 1.0,
           "perimeterMeters": 400,
-          "colorHex": "4278225275",
+          "color": {
+            "green": 0.5372549,
+            "blue": 0.48235294
+          },
           "singularTypeLabel": "Satellite Interpretation Sample Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -12868,7 +13078,10 @@
           "geoId": "56af30405c994cc1dd089787f69a6afa5f841409b1997e2f7ec0db39f98acd5a",
           "areaHectares": 1.0,
           "perimeterMeters": 400,
-          "colorHex": "4278225275",
+          "color": {
+            "green": 0.5372549,
+            "blue": 0.48235294
+          },
           "singularTypeLabel": "Satellite Interpretation Sample Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -12958,7 +13171,10 @@
           "geoId": "81eb57e5d4948cafc34062107a709edfb11271593a6422c1f70373be43177d57",
           "areaHectares": 1.0,
           "perimeterMeters": 400,
-          "colorHex": "4278225275",
+          "color": {
+            "green": 0.5372549,
+            "blue": 0.48235294
+          },
           "singularTypeLabel": "Satellite Interpretation Sample Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -13048,7 +13264,10 @@
           "geoId": "8d21cd9c8b0f17d04833de6afd406c045514309d9f3624355208f2fda5f6ea33",
           "areaHectares": 1.0,
           "perimeterMeters": 400,
-          "colorHex": "4278225275",
+          "color": {
+            "green": 0.5372549,
+            "blue": 0.48235294
+          },
           "singularTypeLabel": "Satellite Interpretation Sample Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -13117,7 +13336,10 @@
           "geoId": "4081eb2f12daebd85858f1d15a1521ef3269ec534ff57ffe9370e1f07d9e3c56",
           "areaHectares": 1.0,
           "perimeterMeters": 400,
-          "colorHex": "4278225275",
+          "color": {
+            "green": 0.5372549,
+            "blue": 0.48235294
+          },
           "singularTypeLabel": "Satellite Interpretation Sample Plot",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -13376,7 +13598,11 @@
               "label": "Smallholder Coffee Parcels",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#6D4C41",
+                "color": {
+                  "red": 0.42745098,
+                  "green": 0.29803923,
+                  "blue": 0.25490198
+                },
                 "icon": "eco"
               },
               "entityDatasetId": "coffee_parcels",
@@ -13389,7 +13615,11 @@
               "label": "Shade Tree Monitoring Plots",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#2E7D32",
+                "color": {
+                  "red": 0.18039216,
+                  "green": 0.49019608,
+                  "blue": 0.19607843
+                },
                 "icon": "park"
               },
               "entityDatasetId": "shade_monitoring_plots",
@@ -13402,7 +13632,11 @@
               "label": "Cooperative Washing Stations",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#0277BD",
+                "color": {
+                  "red": 0.007843138,
+                  "green": 0.46666667,
+                  "blue": 0.7411765
+                },
                 "icon": "water_drop"
               },
               "entityDatasetId": "washing_stations",
@@ -15494,7 +15728,11 @@
               "label": "Smallholder Coffee Parcels",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#6D4C41",
+                "color": {
+                  "red": 0.42745098,
+                  "green": 0.29803923,
+                  "blue": 0.25490198
+                },
                 "icon": "eco"
               },
               "entityDatasetId": "coffee_parcels",
@@ -15507,7 +15745,11 @@
               "label": "Shade Tree Monitoring Plots",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#2E7D32",
+                "color": {
+                  "red": 0.18039216,
+                  "green": 0.49019608,
+                  "blue": 0.19607843
+                },
                 "icon": "park"
               },
               "entityDatasetId": "shade_monitoring_plots",
@@ -15520,7 +15762,11 @@
               "label": "Cooperative Washing Stations",
               "visibleByDefault": true,
               "defaultStyle": {
-                "color": "#0277BD",
+                "color": {
+                  "red": 0.007843138,
+                  "green": 0.46666667,
+                  "blue": 0.7411765
+                },
                 "icon": "water_drop"
               },
               "entityDatasetId": "washing_stations",
@@ -17584,7 +17830,11 @@
           "geoId": "S2-10c4a89e2f",
           "areaHectares": 1.84,
           "perimeterMeters": 542,
-          "colorHex": "4281236786",
+          "color": {
+            "red": 0.18039216,
+            "green": 0.49019608,
+            "blue": 0.19607843
+          },
           "singularTypeLabel": "Coffee Parcel",
           "syncStatusKey": "SYNCED",
           "geometry": {
@@ -17674,7 +17924,11 @@
           "geoId": "S2-10c4b12d9a",
           "areaHectares": 3.12,
           "perimeterMeters": 738,
-          "colorHex": "4279592384",
+          "color": {
+            "red": 0.08235294,
+            "green": 0.39607844,
+            "blue": 0.7529412
+          },
           "singularTypeLabel": "Shade Tree Monitoring Plot",
           "syncStatusKey": "UPLOADING",
           "geometry": {
@@ -17736,7 +17990,11 @@
           "geoId": "S2-10c4a91c04",
           "areaHectares": 2.45,
           "perimeterMeters": 615,
-          "colorHex": "4281236786",
+          "color": {
+            "red": 0.18039216,
+            "green": 0.49019608,
+            "blue": 0.19607843
+          },
           "singularTypeLabel": "Coffee Parcel",
           "syncStatusKey": "UPLOADING",
           "geometry": {
@@ -17826,7 +18084,11 @@
           "geoId": "S2-10c4a98e7b",
           "areaHectares": 1.56,
           "perimeterMeters": 498,
-          "colorHex": "4281236786",
+          "color": {
+            "red": 0.18039216,
+            "green": 0.49019608,
+            "blue": 0.19607843
+          },
           "singularTypeLabel": "Coffee Parcel",
           "syncStatusKey": "FAILED",
           "geometry": {
@@ -17916,7 +18178,10 @@
           "geoId": "S2-10c4a77f11",
           "areaHectares": 0.15,
           "perimeterMeters": 160,
-          "colorHex": "4293880832",
+          "color": {
+            "red": 0.9372549,
+            "green": 0.42352942
+          },
           "singularTypeLabel": "Cooperative Washing Station",
           "syncStatusKey": "FAILED",
           "geometry": {
@@ -18019,7 +18284,11 @@
               "collectorName": "Maya Lin",
               "areaHectares": 1.81,
               "vertexCount": 28,
-              "colorHex": "4284922730",
+              "color": {
+                "red": 0.4,
+                "green": 0.73333335,
+                "blue": 0.41568628
+              },
               "geometry": {
                 "polygon": {
                   "rings": [
@@ -18113,7 +18382,11 @@
               "collectorName": "Maya Lin",
               "areaHectares": 1.24,
               "vertexCount": 19,
-              "colorHex": "4282557941",
+              "color": {
+                "red": 0.25882354,
+                "green": 0.64705884,
+                "blue": 0.9607843
+              },
               "geometry": {
                 "polygon": {
                   "rings": [
@@ -18271,7 +18544,11 @@
               "collectorName": "Samuel Kariuki",
               "areaHectares": 2.41,
               "vertexCount": 34,
-              "colorHex": "4284922730",
+              "color": {
+                "red": 0.4,
+                "green": 0.73333335,
+                "blue": 0.41568628
+              },
               "geometry": {
                 "polygon": {
                   "rings": [
@@ -18355,7 +18632,11 @@
               "collectorName": "Maya Lin",
               "areaHectares": 0.48,
               "vertexCount": 14,
-              "colorHex": "4294953512",
+              "color": {
+                "red": 1.0,
+                "green": 0.7921569,
+                "blue": 0.15686275
+              },
               "geometry": {
                 "polygon": {
                   "rings": [
@@ -18481,7 +18762,11 @@
               "collectorName": "Maya Lin",
               "areaHectares": 0.32,
               "vertexCount": 11,
-              "colorHex": "4289415100",
+              "color": {
+                "red": 0.67058825,
+                "green": 0.2784314,
+                "blue": 0.7372549
+              },
               "geometry": {
                 "polygon": {
                   "rings": [

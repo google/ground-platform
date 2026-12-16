@@ -36,7 +36,7 @@ class DashboardDataTablesWhispTest {
       geometry = Geometry.Point(LatLng(0.0, 0.0)),
       areaHectares = 1.0,
       perimeterMeters = 400,
-      colorHex = 0xFF2E7D32,
+      colorArgb = 0xFF2E7D32,
       submissions = emptyList(),
       properties =
         linkedMapOf(

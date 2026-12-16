@@ -80,7 +80,7 @@ message EntityRecord {
   double area_hectares = 22;
   int32 perimeter_meters = 23;
   reserved 24, 25, 26;  // coordinates_label, normalized_x, normalized_y
-  int64 color_hex = 27;
+  google.type.Color color = 27;
   string singular_type_label = 28;
   string sync_status_key = 29;
 
@@ -122,7 +122,7 @@ bookkeeping and workflow state:
     client-supplied values.
 *   **Sync & Display Metadata**: `survey_id = 13`, `commit_timestamp = 14`,
     `dataset_name = 18`, `layer_id = 19`, `area_hectares = 22`,
-    `perimeter_meters = 23`, `color_hex = 27`, `singular_type_label = 28`, and
+    `perimeter_meters = 23`, `color = 27`, `singular_type_label = 28`, and
     `sync_status_key = 29` (fields `21`, `24`, `25`, and `26` are reserved legacy
     display/normalized fields).
 

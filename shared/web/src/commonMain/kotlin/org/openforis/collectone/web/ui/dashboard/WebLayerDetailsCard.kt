@@ -119,7 +119,7 @@ internal fun buildDashboardLayerSummary(
  */
 @Composable
 private fun LayerSwatch(layer: MapLayerItem?, size: Int) {
-  val color = layer?.colorHex?.let { Color(it) } ?: MaterialTheme.colorScheme.primary
+  val color = layer?.colorArgb?.let { Color(it) } ?: MaterialTheme.colorScheme.primary
   val icon = LayerIcons.forName(layer?.pinIconName)
   if (icon != null) {
     Box(

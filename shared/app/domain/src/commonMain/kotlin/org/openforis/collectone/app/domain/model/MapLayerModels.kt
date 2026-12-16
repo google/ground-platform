@@ -45,9 +45,9 @@ enum class BasemapType {
 /**
  * Represents a toggleable map layer (`LayerDef` in `SurveyDef.map_config.layers`).
  *
- * The layer's style ([colorHex], [iconName]) is how its map features are drawn: pins are filled
- * with [colorHex] and show [iconName] inside, and lines and polygons are stroked and filled with
- * [colorHex]. A feature's workflow status is shown in its status chip, not on the map.
+ * The layer's style ([colorArgb], [iconName]) is how its map features are drawn: pins are filled
+ * with [colorArgb] and show [iconName] inside, and lines and polygons are stroked and filled with
+ * [colorArgb]. A feature's workflow status is shown in its status chip, not on the map.
  */
 data class MapLayerItem(
   val id: String,
@@ -55,7 +55,7 @@ data class MapLayerItem(
   /**
    * Layer color (`GeometryStyle.color`) as an ARGB `Long`, used for all of the layer's features.
    */
-  val colorHex: Long,
+  val colorArgb: Long,
   /** Type of the geometries this layer draws (`LayerDef.geometry_type`), if known. */
   val geometryType: GeometryType?,
   val isVisible: Boolean,
@@ -102,8 +102,8 @@ fun parseHexColorOrDefault(cssColor: String?, fallbackHex: Long): Long {
 }
 
 /** Formats an ARGB `Long` color (`0xFFRRGGBB`) into a 6-digit CSS hex string (`"#RRGGBB"`). */
-fun formatHexColorCss(colorHex: Long): String =
-  "#" + (colorHex and 0xFFFFFFL).toString(16).padStart(6, '0').uppercase()
+fun formatHexColorCss(colorArgb: Long): String =
+  "#" + (colorArgb and 0xFFFFFFL).toString(16).padStart(6, '0').uppercase()
 
 /** These layers with the layer [layerId] shown or hidden ([visible]); the others are unchanged. */
 fun List<MapLayerItem>.withLayerVisible(layerId: String, visible: Boolean): List<MapLayerItem> =

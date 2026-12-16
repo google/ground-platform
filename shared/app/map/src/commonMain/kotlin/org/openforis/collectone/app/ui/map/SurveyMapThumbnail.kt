@@ -401,7 +401,7 @@ private fun DrawScope.drawPolygonFeatures(
   for (feature in features) {
     if (feature.type != GeometryType.POLYGON || feature.vertices.size < 3) continue
     val pts = ensureMinSpan(feature.vertices.map(projection::toOffset), minSpanPx)
-    val featureColor = opaqueFeatureColor(feature.colorHex)
+    val featureColor = opaqueFeatureColor(feature.colorArgb)
     val path = buildClosedPath(pts)
     drawPath(path = path, color = featureColor.copy(alpha = 0.36f))
     drawPath(
@@ -430,7 +430,7 @@ private fun DrawScope.drawLineFeatures(
   for (feature in features) {
     if (feature.type != GeometryType.LINE_STRING || feature.vertices.size < 2) continue
     val pts = ensureMinSpan(feature.vertices.map(projection::toOffset), minSpanPx)
-    val featureColor = opaqueFeatureColor(feature.colorHex)
+    val featureColor = opaqueFeatureColor(feature.colorArgb)
     val path =
       Path().apply {
         moveTo(pts.first().x, pts.first().y)
@@ -463,7 +463,7 @@ private fun DrawScope.drawPointFeatures(
   for (feature in features) {
     if (feature.type != GeometryType.POINT || feature.vertices.isEmpty()) continue
     val pt = projection.toOffset(feature.vertices.first())
-    val featureColor = opaqueFeatureColor(feature.colorHex)
+    val featureColor = opaqueFeatureColor(feature.colorArgb)
     drawCircle(
       color = Color.Black.copy(alpha = 0.50f),
       radius = 5.2.dp.toPx(),
@@ -526,8 +526,8 @@ private fun DrawScope.drawFallbackLabels(
   }
 }
 
-private fun opaqueFeatureColor(colorHex: Long): Color =
-  Color(0xFF000000L or (colorHex and 0xFFFFFFL))
+private fun opaqueFeatureColor(colorArgb: Long): Color =
+  Color(0xFF000000L or (colorArgb and 0xFFFFFFL))
 
 private fun buildClosedPath(points: List<Offset>): Path =
   Path().apply {

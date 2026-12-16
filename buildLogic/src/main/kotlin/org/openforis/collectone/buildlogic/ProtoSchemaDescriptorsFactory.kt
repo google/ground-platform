@@ -300,6 +300,8 @@ private class ProtoSchemaDescriptorsSource(
             FieldLine("seconds", 1, "INT64", "IMPLICIT"),
             FieldLine("nanos", 2, "INT32", "IMPLICIT"),
           ),
+        // The wrapper of `google.type.Color.alpha`.
+        "google.protobuf.FloatValue" to listOf(FieldLine("value", 1, "FLOAT", "IMPLICIT")),
         "google.protobuf.Timestamp" to
           listOf(
             FieldLine("seconds", 1, "INT64", "IMPLICIT"),

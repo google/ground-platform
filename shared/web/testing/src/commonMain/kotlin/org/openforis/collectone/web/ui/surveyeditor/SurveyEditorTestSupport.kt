@@ -199,7 +199,7 @@ fun fakeEntityWithSubmissions(
     geometry = Geometry.Point(LatLng(-0.4198, 36.9512)),
     areaHectares = 0.0,
     perimeterMeters = 0,
-    colorHex = 0xFF000000,
+    colorArgb = 0xFF000000,
     properties = emptyMap(),
     submissions =
       List(submissionCount) { i ->

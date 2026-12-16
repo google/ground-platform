@@ -279,7 +279,7 @@ object SurveyEditorDerivation {
         properties = properties,
         style =
           LayerStyle(
-            colorHex = formatHexColorCss(layer.colorHex),
+            colorHex = formatHexColorCss(layer.colorArgb),
             visibleByDefault = layer.isVisible,
             iconName = layer.iconName,
           ),

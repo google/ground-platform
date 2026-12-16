@@ -53,6 +53,7 @@ ad-hoc schema URLs:
 
 *   `google/protobuf/any.proto` for typed extension payloads (`custom_extensions`).
 *   `google/protobuf/timestamp.proto` for UTC timestamps and date-times.
+*   `google/type/color.proto` for colors (entity, submission, and layer styling).
 *   `google/type/date.proto` for calendar dates.
 *   `google/type/timeofday.proto` for time values without dates.
 

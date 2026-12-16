@@ -18,6 +18,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.core.geo.GeometryProtos
+import org.openforis.collectone.core.proto.ProtoColors.toProtoColor
 import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
@@ -182,7 +183,7 @@ open class SurveyServiceImplTest {
         it.survey_id == surveyId
       }
     assertEquals(150, listed.thumbnail_features.size)
-    assertTrue(listed.thumbnail_features.all { it.color_hex == 0xFF00897BL })
+    assertTrue(listed.thumbnail_features.all { it.color == 0xFF00897BL.toProtoColor() })
     assertTrue(listed.thumbnail_features.none { it.entity_id == testId("hidden-1") })
     assertTrue(listed.thumbnail_features.none { it.entity_id == testId("row-no-geo") })
 
@@ -227,7 +228,7 @@ open class SurveyServiceImplTest {
                       EntityDatasetDef(
                         id = "sample-plots",
                         type = EntityType.GEOSPATIAL,
-                        default_style = GeometryStyle(color = "#00897B"),
+                        default_style = GeometryStyle(color = 0xFF00897BL.toProtoColor()),
                         rows =
                           listOf(
                             DataTableRow(
@@ -263,7 +264,7 @@ open class SurveyServiceImplTest {
       }
     assertEquals(2, overview.entity_count)
     assertEquals(listOf("plot-1", "plot-2"), overview.thumbnail_features.map { it.entity_id })
-    assertTrue(overview.thumbnail_features.all { it.color_hex == 0xFF00897BL })
+    assertTrue(overview.thumbnail_features.all { it.color == 0xFF00897BL.toProtoColor() })
   }
 
   private suspend fun seedMangroveThumbnailSurvey(surveyId: String) {
@@ -279,13 +280,13 @@ open class SurveyServiceImplTest {
                   id = "layer-plots",
                   entity_dataset_id = "plots",
                   visible_by_default = true,
-                  default_style = GeometryStyle(color = "#00897B"),
+                  default_style = GeometryStyle(color = 0xFF00897BL.toProtoColor()),
                 ),
                 LayerDef(
                   id = "layer-hidden",
                   entity_dataset_id = "hidden",
                   visible_by_default = false,
-                  default_style = GeometryStyle(color = "#AD1457"),
+                  default_style = GeometryStyle(color = 0xFFAD1457L.toProtoColor()),
                 ),
               )
           ),
