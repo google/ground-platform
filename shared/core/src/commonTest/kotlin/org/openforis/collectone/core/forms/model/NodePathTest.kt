@@ -194,14 +194,15 @@ class NodePathTest {
               record_schema =
                 RecordSchema(
                   name = "data",
-                  fields = listOf(FieldDefinition(name = "title", type = DataType.TYPE_STRING)),
+                  fields =
+                    listOf(FieldDefinition(name = "title", type = DataType.DATA_TYPE_STRING)),
                 )
             ),
           bindings =
             listOf(
               FieldBinding(
                 field_path = "/data/title",
-                type = DataType.TYPE_STRING,
+                type = DataType.DATA_TYPE_STRING,
                 required_expression = "true()",
               )
             ),

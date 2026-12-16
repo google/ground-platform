@@ -47,25 +47,25 @@ class FormRunnerViewModelTest {
         record_schema {
           name: "data"
           title: "Baobab Tree Survey"
-          fields { name: "species" type: TYPE_STRING }
-          fields { name: "height_m" type: TYPE_DOUBLE }
-          fields { name: "giant_notes" type: TYPE_STRING }
-          fields { name: "branch_length_m" type: TYPE_DOUBLE }
+          fields { name: "species" type: DATA_TYPE_STRING }
+          fields { name: "height_m" type: DATA_TYPE_DOUBLE }
+          fields { name: "giant_notes" type: DATA_TYPE_STRING }
+          fields { name: "branch_length_m" type: DATA_TYPE_DOUBLE }
         }
       }
-      bindings { field_path: "species" type: TYPE_STRING required_expression: "true()" }
+      bindings { field_path: "species" type: DATA_TYPE_STRING required_expression: "true()" }
       bindings {
         field_path: "height_m"
-        type: TYPE_DOUBLE
+        type: DATA_TYPE_DOUBLE
         constraint_expression: ". > 0"
         constraint_message: "Height must be positive"
       }
       bindings {
         field_path: "giant_notes"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         relevant_expression: "/data/height_m >= 20"
       }
-      bindings { field_path: "branch_length_m" type: TYPE_DOUBLE }
+      bindings { field_path: "branch_length_m" type: DATA_TYPE_DOUBLE }
     }
     view {
       components {
@@ -202,16 +202,16 @@ class FormRunnerViewModelTest {
           record_schema {
             name: "data"
             title: "Plot Survey"
-            fields { name: "plot_location" type: TYPE_GEOPOINT }
-            fields { name: "optional_notes" type: TYPE_STRING }
+            fields { name: "plot_location" type: DATA_TYPE_GEOPOINT }
+            fields { name: "optional_notes" type: DATA_TYPE_STRING }
           }
         }
         bindings {
           field_path: "plot_location"
-          type: TYPE_GEOPOINT
+          type: DATA_TYPE_GEOPOINT
           required_expression: "$requiredExpression"
         }
-        bindings { field_path: "optional_notes" type: TYPE_STRING }
+        bindings { field_path: "optional_notes" type: DATA_TYPE_STRING }
       }
       view {
         components {
@@ -385,14 +385,14 @@ class FormRunnerViewModelTest {
           record_schema {
             name: "data"
             title: "Geometry Survey"
-            fields { name: "trail_path" type: TYPE_GEOTRACE }
-            fields { name: "field_boundary" type: TYPE_GEOSHAPE }
-            fields { name: "notes" type: TYPE_STRING }
+            fields { name: "trail_path" type: DATA_TYPE_GEOTRACE }
+            fields { name: "field_boundary" type: DATA_TYPE_GEOSHAPE }
+            fields { name: "notes" type: DATA_TYPE_STRING }
           }
         }
-        bindings { field_path: "trail_path" type: TYPE_GEOTRACE required_expression: "true()" }
-        bindings { field_path: "field_boundary" type: TYPE_GEOSHAPE }
-        bindings { field_path: "notes" type: TYPE_STRING }
+        bindings { field_path: "trail_path" type: DATA_TYPE_GEOTRACE required_expression: "true()" }
+        bindings { field_path: "field_boundary" type: DATA_TYPE_GEOSHAPE }
+        bindings { field_path: "notes" type: DATA_TYPE_STRING }
       }
       view {
         components {
@@ -427,17 +427,17 @@ class FormRunnerViewModelTest {
       "Yes",
       formatFieldValueForDisplay(
         FieldValue(scalar_value = TypedValue(bool_value = true)),
-        DataType.TYPE_BOOLEAN,
+        DataType.DATA_TYPE_BOOLEAN,
       ),
     )
     assertEquals(
       "No",
       formatFieldValueForDisplay(
         FieldValue(scalar_value = TypedValue(bool_value = false)),
-        DataType.TYPE_BOOLEAN,
+        DataType.DATA_TYPE_BOOLEAN,
       ),
     )
-    assertEquals("(Unanswered)", formatFieldValueForDisplay(null, DataType.TYPE_BOOLEAN))
+    assertEquals("(Unanswered)", formatFieldValueForDisplay(null, DataType.DATA_TYPE_BOOLEAN))
   }
 
   @Test
@@ -555,12 +555,12 @@ class FormRunnerViewModelTest {
           record_schema {
             name: "data"
             title: "Cascade Test"
-            fields { name: "country" type: TYPE_SELECT_ONE }
-            fields { name: "region" type: TYPE_SELECT_ONE }
+            fields { name: "country" type: DATA_TYPE_SELECT_ONE }
+            fields { name: "region" type: DATA_TYPE_SELECT_ONE }
           }
         }
-        bindings { field_path: "country" type: TYPE_SELECT_ONE }
-        bindings { field_path: "region" type: TYPE_SELECT_ONE }
+        bindings { field_path: "country" type: DATA_TYPE_SELECT_ONE }
+        bindings { field_path: "region" type: DATA_TYPE_SELECT_ONE }
       }
       view {
         components {

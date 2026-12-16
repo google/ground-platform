@@ -246,8 +246,8 @@ class CascadingSelectsEditorTest {
         record_schema {
           name: "data"
           title: "External"
-          fields { name: "country" type: TYPE_$countrySelect }
-          fields { name: "city" type: TYPE_SELECT_ONE }
+          fields { name: "country" type: DATA_TYPE_$countrySelect }
+          fields { name: "city" type: DATA_TYPE_SELECT_ONE }
         }
       }
       secondary_instances {
@@ -263,8 +263,8 @@ class CascadingSelectsEditorTest {
           fields { key: "country" value { scalar_value { string_value: "uganda" } } }
         }
       }
-      bindings { field_path: "country" type: TYPE_$countrySelect }
-      bindings { field_path: "city" type: TYPE_SELECT_ONE }
+      bindings { field_path: "country" type: DATA_TYPE_$countrySelect }
+      bindings { field_path: "city" type: DATA_TYPE_SELECT_ONE }
     }
     view {
       components {

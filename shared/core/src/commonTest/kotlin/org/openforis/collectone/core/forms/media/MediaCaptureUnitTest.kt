@@ -49,27 +49,27 @@ class MediaCaptureUnitTest {
         record_schema {
           name: "data"
           title: "Media capture"
-          fields { name: "include_extras" type: TYPE_STRING }
-          fields { name: "leaf_photo" type: TYPE_BINARY }
-          fields { name: "selfie" type: TYPE_BINARY }
-          fields { name: "site_photo" type: TYPE_BINARY }
-          fields { name: "interview_audio" type: TYPE_BINARY }
-          fields { name: "extra_photo" type: TYPE_BINARY }
+          fields { name: "include_extras" type: DATA_TYPE_STRING }
+          fields { name: "leaf_photo" type: DATA_TYPE_BINARY }
+          fields { name: "selfie" type: DATA_TYPE_BINARY }
+          fields { name: "site_photo" type: DATA_TYPE_BINARY }
+          fields { name: "interview_audio" type: DATA_TYPE_BINARY }
+          fields { name: "extra_photo" type: DATA_TYPE_BINARY }
         }
       }
-      bindings { field_path: "include_extras" type: TYPE_STRING }
+      bindings { field_path: "include_extras" type: DATA_TYPE_STRING }
       bindings {
         field_path: "leaf_photo"
-        type: TYPE_BINARY
+        type: DATA_TYPE_BINARY
         required_expression: "true()"
         max_pixels: 1024
       }
-      bindings { field_path: "selfie" type: TYPE_BINARY }
-      bindings { field_path: "site_photo" type: TYPE_BINARY }
-      bindings { field_path: "interview_audio" type: TYPE_BINARY }
+      bindings { field_path: "selfie" type: DATA_TYPE_BINARY }
+      bindings { field_path: "site_photo" type: DATA_TYPE_BINARY }
+      bindings { field_path: "interview_audio" type: DATA_TYPE_BINARY }
       bindings {
         field_path: "extra_photo"
-        type: TYPE_BINARY
+        type: DATA_TYPE_BINARY
         relevant_expression: "/data/include_extras = 'yes'"
       }
     }

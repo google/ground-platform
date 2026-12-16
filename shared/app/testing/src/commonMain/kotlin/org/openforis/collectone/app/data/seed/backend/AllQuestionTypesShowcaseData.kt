@@ -82,28 +82,28 @@ object AllQuestionTypesShowcaseData {
         record_schema {
           name: "data"
           title: "All Question Types (Skippable)"
-          fields { name: "intro_note" type: TYPE_STRING }
-          fields { name: "short_text" type: TYPE_STRING }
-          fields { name: "long_text" type: TYPE_STRING }
-          fields { name: "integer_count" type: TYPE_INT32 }
-          fields { name: "decimal_measurement" type: TYPE_DOUBLE }
-          fields { name: "boolean_toggle" type: TYPE_BOOLEAN }
-          fields { name: "calendar_date" type: TYPE_DATE }
-          fields { name: "local_time" type: TYPE_TIME }
-          fields { name: "date_and_time" type: TYPE_DATETIME }
-          fields { name: "single_select_radio" type: TYPE_SELECT_ONE }
-          fields { name: "single_select_dropdown" type: TYPE_SELECT_ONE }
-          fields { name: "likert_rating" type: TYPE_SELECT_ONE }
-          fields { name: "multi_select_checkboxes" type: TYPE_SELECT_MULTIPLE }
-          fields { name: "location_point" type: TYPE_GEOPOINT }
-          fields { name: "trace_line" type: TYPE_GEOTRACE }
-          fields { name: "area_polygon" type: TYPE_GEOSHAPE }
-          fields { name: "photo_upload" type: TYPE_BINARY }
-          fields { name: "ack_trigger" type: TYPE_STRING }
-          fields { name: "calculated_summary" type: TYPE_STRING }
-          fields { name: "taxon_genus" type: TYPE_SELECT_MULTIPLE }
-          fields { name: "taxon_genus_other" type: TYPE_STRING }
-          fields { name: "taxon_species" type: TYPE_SELECT_MULTIPLE }
+          fields { name: "intro_note" type: DATA_TYPE_STRING }
+          fields { name: "short_text" type: DATA_TYPE_STRING }
+          fields { name: "long_text" type: DATA_TYPE_STRING }
+          fields { name: "integer_count" type: DATA_TYPE_INT32 }
+          fields { name: "decimal_measurement" type: DATA_TYPE_DOUBLE }
+          fields { name: "boolean_toggle" type: DATA_TYPE_BOOLEAN }
+          fields { name: "calendar_date" type: DATA_TYPE_DATE }
+          fields { name: "local_time" type: DATA_TYPE_TIME }
+          fields { name: "date_and_time" type: DATA_TYPE_DATETIME }
+          fields { name: "single_select_radio" type: DATA_TYPE_SELECT_ONE }
+          fields { name: "single_select_dropdown" type: DATA_TYPE_SELECT_ONE }
+          fields { name: "likert_rating" type: DATA_TYPE_SELECT_ONE }
+          fields { name: "multi_select_checkboxes" type: DATA_TYPE_SELECT_MULTIPLE }
+          fields { name: "location_point" type: DATA_TYPE_GEOPOINT }
+          fields { name: "trace_line" type: DATA_TYPE_GEOTRACE }
+          fields { name: "area_polygon" type: DATA_TYPE_GEOSHAPE }
+          fields { name: "photo_upload" type: DATA_TYPE_BINARY }
+          fields { name: "ack_trigger" type: DATA_TYPE_STRING }
+          fields { name: "calculated_summary" type: DATA_TYPE_STRING }
+          fields { name: "taxon_genus" type: DATA_TYPE_SELECT_MULTIPLE }
+          fields { name: "taxon_genus_other" type: DATA_TYPE_STRING }
+          fields { name: "taxon_species" type: DATA_TYPE_SELECT_MULTIPLE }
         }
       }
       secondary_instances {
@@ -225,39 +225,39 @@ object AllQuestionTypesShowcaseData {
           fields { key: "parent_value" value { scalar_value { string_value: "" } } }
         }
       }
-      bindings { field_path: "intro_note" type: TYPE_STRING read_only: true }
-      bindings { field_path: "short_text" type: TYPE_STRING }
-      bindings { field_path: "long_text" type: TYPE_STRING }
-      bindings { field_path: "integer_count" type: TYPE_INT32 }
-      bindings { field_path: "decimal_measurement" type: TYPE_DOUBLE }
-      bindings { field_path: "boolean_toggle" type: TYPE_BOOLEAN }
-      bindings { field_path: "calendar_date" type: TYPE_DATE }
-      bindings { field_path: "local_time" type: TYPE_TIME }
-      bindings { field_path: "date_and_time" type: TYPE_DATETIME }
-      bindings { field_path: "single_select_radio" type: TYPE_SELECT_ONE }
-      bindings { field_path: "single_select_dropdown" type: TYPE_SELECT_ONE }
-      bindings { field_path: "likert_rating" type: TYPE_SELECT_ONE }
-      bindings { field_path: "multi_select_checkboxes" type: TYPE_SELECT_MULTIPLE }
-      bindings { field_path: "location_point" type: TYPE_GEOPOINT }
-      bindings { field_path: "trace_line" type: TYPE_GEOTRACE }
-      bindings { field_path: "area_polygon" type: TYPE_GEOSHAPE }
-      bindings { field_path: "photo_upload" type: TYPE_BINARY max_pixels: 1600 }
-      bindings { field_path: "ack_trigger" type: TYPE_STRING }
+      bindings { field_path: "intro_note" type: DATA_TYPE_STRING read_only: true }
+      bindings { field_path: "short_text" type: DATA_TYPE_STRING }
+      bindings { field_path: "long_text" type: DATA_TYPE_STRING }
+      bindings { field_path: "integer_count" type: DATA_TYPE_INT32 }
+      bindings { field_path: "decimal_measurement" type: DATA_TYPE_DOUBLE }
+      bindings { field_path: "boolean_toggle" type: DATA_TYPE_BOOLEAN }
+      bindings { field_path: "calendar_date" type: DATA_TYPE_DATE }
+      bindings { field_path: "local_time" type: DATA_TYPE_TIME }
+      bindings { field_path: "date_and_time" type: DATA_TYPE_DATETIME }
+      bindings { field_path: "single_select_radio" type: DATA_TYPE_SELECT_ONE }
+      bindings { field_path: "single_select_dropdown" type: DATA_TYPE_SELECT_ONE }
+      bindings { field_path: "likert_rating" type: DATA_TYPE_SELECT_ONE }
+      bindings { field_path: "multi_select_checkboxes" type: DATA_TYPE_SELECT_MULTIPLE }
+      bindings { field_path: "location_point" type: DATA_TYPE_GEOPOINT }
+      bindings { field_path: "trace_line" type: DATA_TYPE_GEOTRACE }
+      bindings { field_path: "area_polygon" type: DATA_TYPE_GEOSHAPE }
+      bindings { field_path: "photo_upload" type: DATA_TYPE_BINARY max_pixels: 1600 }
+      bindings { field_path: "ack_trigger" type: DATA_TYPE_STRING }
       bindings {
         field_path: "calculated_summary"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         read_only: true
         calculate_expression: "concat('Text: ', /data/short_text, ' | Count: ', /data/integer_count)"
       }
-      bindings { field_path: "taxon_genus" type: TYPE_SELECT_MULTIPLE }
+      bindings { field_path: "taxon_genus" type: DATA_TYPE_SELECT_MULTIPLE }
       bindings {
         field_path: "taxon_genus_other"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         relevant_expression: "selected(/data/taxon_genus, 'other')"
       }
       bindings {
         field_path: "taxon_species"
-        type: TYPE_SELECT_MULTIPLE
+        type: DATA_TYPE_SELECT_MULTIPLE
         relevant_expression: "string-length(/data/taxon_genus) > 0"
       }
     }
@@ -472,121 +472,121 @@ object AllQuestionTypesShowcaseData {
         record_schema {
           name: "data"
           title: "Validation Checks Showcase"
-          fields { name: "intro_note" type: TYPE_STRING }
-          fields { name: "site_code" type: TYPE_STRING }
-          fields { name: "plot_tag" type: TYPE_STRING }
-          fields { name: "contact_email" type: TYPE_STRING }
-          fields { name: "tree_count" type: TYPE_INT32 }
-          fields { name: "soil_ph" type: TYPE_DOUBLE }
-          fields { name: "min_height_m" type: TYPE_DOUBLE }
-          fields { name: "max_height_m" type: TYPE_DOUBLE }
-          fields { name: "forest_share_pct" type: TYPE_INT32 }
-          fields { name: "cropland_share_pct" type: TYPE_INT32 }
-          fields { name: "start_date" type: TYPE_DATE }
-          fields { name: "end_date" type: TYPE_DATE }
-          fields { name: "observed_threats" type: TYPE_SELECT_MULTIPLE }
-          fields { name: "disturbance_flags" type: TYPE_SELECT_MULTIPLE }
-          fields { name: "parcel_polygon" type: TYPE_GEOSHAPE }
-          fields { name: "transect_line" type: TYPE_GEOTRACE }
-          fields { name: "has_permit" type: TYPE_SELECT_ONE }
-          fields { name: "permit_number" type: TYPE_STRING }
+          fields { name: "intro_note" type: DATA_TYPE_STRING }
+          fields { name: "site_code" type: DATA_TYPE_STRING }
+          fields { name: "plot_tag" type: DATA_TYPE_STRING }
+          fields { name: "contact_email" type: DATA_TYPE_STRING }
+          fields { name: "tree_count" type: DATA_TYPE_INT32 }
+          fields { name: "soil_ph" type: DATA_TYPE_DOUBLE }
+          fields { name: "min_height_m" type: DATA_TYPE_DOUBLE }
+          fields { name: "max_height_m" type: DATA_TYPE_DOUBLE }
+          fields { name: "forest_share_pct" type: DATA_TYPE_INT32 }
+          fields { name: "cropland_share_pct" type: DATA_TYPE_INT32 }
+          fields { name: "start_date" type: DATA_TYPE_DATE }
+          fields { name: "end_date" type: DATA_TYPE_DATE }
+          fields { name: "observed_threats" type: DATA_TYPE_SELECT_MULTIPLE }
+          fields { name: "disturbance_flags" type: DATA_TYPE_SELECT_MULTIPLE }
+          fields { name: "parcel_polygon" type: DATA_TYPE_GEOSHAPE }
+          fields { name: "transect_line" type: DATA_TYPE_GEOTRACE }
+          fields { name: "has_permit" type: DATA_TYPE_SELECT_ONE }
+          fields { name: "permit_number" type: DATA_TYPE_STRING }
         }
       }
-      bindings { field_path: "intro_note" type: TYPE_STRING read_only: true }
+      bindings { field_path: "intro_note" type: DATA_TYPE_STRING read_only: true }
       bindings {
         field_path: "site_code"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         constraint_expression: "string-length(.) >= 3 and string-length(.) <= 12"
         constraint_message: "Site code must be between 3 and 12 characters long."
       }
       bindings {
         field_path: "plot_tag"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         constraint_expression: "regex(., '^[A-Z]{2,3}-[0-9]{3,4}$')"
         constraint_message: "Plot tag must match 2–3 uppercase letters, a hyphen, and 3–4 digits (e.g., KE-1042)."
       }
       bindings {
         field_path: "contact_email"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         constraint_expression: "regex(., '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')"
         constraint_message: "Enter a valid email address (e.g., collector@example.org)."
       }
       bindings {
         field_path: "tree_count"
-        type: TYPE_INT32
+        type: DATA_TYPE_INT32
         constraint_expression: ". >= 1 and . <= 500"
         constraint_message: "Tree count must be between 1 and 500."
       }
       bindings {
         field_path: "soil_ph"
-        type: TYPE_DOUBLE
+        type: DATA_TYPE_DOUBLE
         constraint_expression: ". >= 3.5 and . <= 9.5"
         constraint_message: "Soil pH must be between 3.5 and 9.5."
       }
       bindings {
         field_path: "min_height_m"
-        type: TYPE_DOUBLE
+        type: DATA_TYPE_DOUBLE
         constraint_expression: ". > 0"
         constraint_message: "Minimum height must be greater than 0 m."
       }
       bindings {
         field_path: "max_height_m"
-        type: TYPE_DOUBLE
+        type: DATA_TYPE_DOUBLE
         constraint_expression: "string-length(/data/min_height_m) = 0 or . >= /data/min_height_m"
         constraint_message: "Maximum height must be greater than or equal to minimum height."
       }
       bindings {
         field_path: "forest_share_pct"
-        type: TYPE_INT32
+        type: DATA_TYPE_INT32
         constraint_expression: ". >= 0 and . <= 100"
         constraint_message: "Forest share must be between 0% and 100%."
       }
       bindings {
         field_path: "cropland_share_pct"
-        type: TYPE_INT32
+        type: DATA_TYPE_INT32
         constraint_expression: ". >= 0 and . <= 100 and (string-length(/data/forest_share_pct) = 0 or . + /data/forest_share_pct <= 100)"
         constraint_message: "Cropland share must be 0–100% and Forest % + Cropland % cannot exceed 100%."
       }
       bindings {
         field_path: "start_date"
-        type: TYPE_DATE
+        type: DATA_TYPE_DATE
         constraint_expression: ". <= today()"
         constraint_message: "Start date cannot be in the future."
       }
       bindings {
         field_path: "end_date"
-        type: TYPE_DATE
+        type: DATA_TYPE_DATE
         constraint_expression: "string-length(/data/start_date) = 0 or . >= /data/start_date"
         constraint_message: "End date must be on or after the start date."
       }
       bindings {
         field_path: "observed_threats"
-        type: TYPE_SELECT_MULTIPLE
+        type: DATA_TYPE_SELECT_MULTIPLE
         constraint_expression: "count-selected(.) >= 2 and count-selected(.) <= 3"
         constraint_message: "Select between 2 and 3 threats."
       }
       bindings {
         field_path: "disturbance_flags"
-        type: TYPE_SELECT_MULTIPLE
+        type: DATA_TYPE_SELECT_MULTIPLE
         constraint_expression: "not(selected(., 'none')) or count-selected(.) = 1"
         constraint_message: "'None observed' cannot be combined with other disturbance types."
       }
       bindings {
         field_path: "parcel_polygon"
-        type: TYPE_GEOSHAPE
+        type: DATA_TYPE_GEOSHAPE
         constraint_expression: "not(intersects(.)) and area(.) >= 100 and area(.) <= 10000000"
         constraint_message: "Polygon must not self-intersect and must have an area between 100 m² and 1,000 ha."
       }
       bindings {
         field_path: "transect_line"
-        type: TYPE_GEOTRACE
+        type: DATA_TYPE_GEOTRACE
         constraint_expression: "distance(.) >= 10"
         constraint_message: "Transect line must be at least 10 meters long."
       }
-      bindings { field_path: "has_permit" type: TYPE_SELECT_ONE }
+      bindings { field_path: "has_permit" type: DATA_TYPE_SELECT_ONE }
       bindings {
         field_path: "permit_number"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         relevant_expression: "/data/has_permit = 'yes'"
         constraint_expression: "regex(., '^PRM-[0-9]{4}$')"
         constraint_message: "Permit number must match PRM-1234."

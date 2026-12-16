@@ -62,10 +62,10 @@ class LikertScaleWidgetTest {
           primary_instance {
             record_schema {
               name: "data"
-              fields { name: "canopy_health_rating" type: TYPE_SELECT_ONE }
+              fields { name: "canopy_health_rating" type: DATA_TYPE_SELECT_ONE }
             }
           }
-          bindings { field_path: "/data/canopy_health_rating" type: TYPE_SELECT_ONE }
+          bindings { field_path: "/data/canopy_health_rating" type: DATA_TYPE_SELECT_ONE }
         }
         view {
           components {
@@ -125,12 +125,12 @@ class LikertScaleWidgetTest {
           record_schema {
             name: "data"
             title: "Likert Form"
-            fields { name: "rating" type: TYPE_SELECT_ONE }
-            fields { name: "follow_up" type: TYPE_STRING }
+            fields { name: "rating" type: DATA_TYPE_SELECT_ONE }
+            fields { name: "follow_up" type: DATA_TYPE_STRING }
           }
         }
-        bindings { field_path: "rating" type: TYPE_SELECT_ONE }
-        bindings { field_path: "follow_up" type: TYPE_STRING }
+        bindings { field_path: "rating" type: DATA_TYPE_SELECT_ONE }
+        bindings { field_path: "follow_up" type: DATA_TYPE_STRING }
       }
       view {
         components {

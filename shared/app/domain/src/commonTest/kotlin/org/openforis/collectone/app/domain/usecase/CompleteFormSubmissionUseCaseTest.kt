@@ -798,12 +798,12 @@ class CompleteFormSubmissionUseCaseTest {
           record_schema {
             name: "data"
             title: "Plot visit"
-            fields { name: "land_use" type: TYPE_STRING }
-            fields { name: "notes" type: TYPE_STRING }
+            fields { name: "land_use" type: DATA_TYPE_STRING }
+            fields { name: "notes" type: DATA_TYPE_STRING }
           }
         }
-        bindings { field_path: "land_use" type: TYPE_STRING }
-        bindings { field_path: "notes" type: TYPE_STRING }
+        bindings { field_path: "land_use" type: DATA_TYPE_STRING }
+        bindings { field_path: "notes" type: DATA_TYPE_STRING }
       }
       view {
         components {

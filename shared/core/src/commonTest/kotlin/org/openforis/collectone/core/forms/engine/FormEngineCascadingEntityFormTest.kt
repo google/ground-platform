@@ -148,10 +148,10 @@ class FormEngineCascadingEntityFormTest {
                   name = "data",
                   fields =
                     listOf(
-                      FieldDefinition(name = "country", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "city", type = DataType.TYPE_SELECT_ONE),
-                      FieldDefinition(name = "tree_id", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "species", type = DataType.TYPE_STRING),
+                      FieldDefinition(name = "country", type = DataType.DATA_TYPE_STRING),
+                      FieldDefinition(name = "city", type = DataType.DATA_TYPE_SELECT_ONE),
+                      FieldDefinition(name = "tree_id", type = DataType.DATA_TYPE_STRING),
+                      FieldDefinition(name = "species", type = DataType.DATA_TYPE_STRING),
                     ),
                 ),
               default_values =
@@ -187,11 +187,11 @@ class FormEngineCascadingEntityFormTest {
             ),
           bindings =
             listOf(
-              FieldBinding(field_path = "country", type = DataType.TYPE_STRING),
-              FieldBinding(field_path = "city", type = DataType.TYPE_SELECT_ONE),
+              FieldBinding(field_path = "country", type = DataType.DATA_TYPE_STRING),
+              FieldBinding(field_path = "city", type = DataType.DATA_TYPE_SELECT_ONE),
               FieldBinding(
                 field_path = "species",
-                type = DataType.TYPE_STRING,
+                type = DataType.DATA_TYPE_STRING,
                 entity_saveto = "species_name",
               ),
             ),

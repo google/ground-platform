@@ -142,27 +142,29 @@ class LegacyGroupFormTest {
                   name = "data",
                   fields =
                     listOf(
-                      FieldDefinition(name = "name", type = DataType.TYPE_STRING),
+                      FieldDefinition(name = "name", type = DataType.DATA_TYPE_STRING),
                       FieldDefinition(
                         name = "site",
-                        type = DataType.TYPE_MESSAGE,
+                        type = DataType.DATA_TYPE_MESSAGE,
                         fields =
-                          listOf(FieldDefinition(name = "slope", type = DataType.TYPE_STRING)),
+                          listOf(FieldDefinition(name = "slope", type = DataType.DATA_TYPE_STRING)),
                       ),
                       FieldDefinition(
                         name = "trees",
-                        type = DataType.TYPE_MESSAGE,
+                        type = DataType.DATA_TYPE_MESSAGE,
                         fields =
-                          listOf(FieldDefinition(name = "species", type = DataType.TYPE_STRING)),
+                          listOf(
+                            FieldDefinition(name = "species", type = DataType.DATA_TYPE_STRING)
+                          ),
                       ),
                     ),
                 )
             ),
           bindings =
             listOf(
-              FieldBinding(field_path = "/data/name", type = DataType.TYPE_STRING),
-              FieldBinding(field_path = "/data/site/slope", type = DataType.TYPE_STRING),
-              FieldBinding(field_path = "/data/trees/species", type = DataType.TYPE_STRING),
+              FieldBinding(field_path = "/data/name", type = DataType.DATA_TYPE_STRING),
+              FieldBinding(field_path = "/data/site/slope", type = DataType.DATA_TYPE_STRING),
+              FieldBinding(field_path = "/data/trees/species", type = DataType.DATA_TYPE_STRING),
             ),
         ),
       view =

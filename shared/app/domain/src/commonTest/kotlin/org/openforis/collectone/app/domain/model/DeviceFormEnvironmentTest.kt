@@ -78,14 +78,15 @@ class DeviceFormEnvironmentTest {
               record_schema =
                 RecordSchema(
                   name = "visit",
-                  fields = listOf(FieldDefinition(name = "visit_date", type = DataType.TYPE_DATE)),
+                  fields =
+                    listOf(FieldDefinition(name = "visit_date", type = DataType.DATA_TYPE_DATE)),
                 )
             ),
           bindings =
             listOf(
               FieldBinding(
                 field_path = "visit_date",
-                type = DataType.TYPE_DATE,
+                type = DataType.DATA_TYPE_DATE,
                 preload = PreloadType.PRELOAD_DATE,
                 preload_param = "today",
               )

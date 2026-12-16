@@ -77,12 +77,12 @@ class ProtoJsonUnitTest {
           record_schema {
             name: "data"
             title: "Tree Survey"
-            fields { name: "species" type: TYPE_STRING }
-            fields { name: "height_m" type: TYPE_DOUBLE }
+            fields { name: "species" type: DATA_TYPE_STRING }
+            fields { name: "height_m" type: DATA_TYPE_DOUBLE }
           }
         }
-        bindings { field_path: "species" type: TYPE_STRING required_expression: "true()" }
-        bindings { field_path: "height_m" type: TYPE_DOUBLE }
+        bindings { field_path: "species" type: DATA_TYPE_STRING required_expression: "true()" }
+        bindings { field_path: "height_m" type: DATA_TYPE_DOUBLE }
       }
       view {
         components {

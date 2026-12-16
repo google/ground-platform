@@ -176,7 +176,7 @@ public sealed interface XPathNode {
   ) : XPathNode {
     override val siblingIndex: Int = 1
     override val siblingCount: Int = 1
-    override val schemaType: DataType = DataType.TYPE_MESSAGE
+    override val schemaType: DataType = DataType.DATA_TYPE_MESSAGE
 
     public fun matchesName(candidate: String): Boolean =
       candidate == name || aliases.contains(candidate)
@@ -215,7 +215,7 @@ public sealed interface XPathNode {
     }
   }
 
-  /** Nested container node wrapping a [RecordNode] (a `TYPE_MESSAGE` field). */
+  /** Nested container node wrapping a [RecordNode] (a `DATA_TYPE_MESSAGE` field). */
   public class NestedNode(
     override val name: String,
     override val parent: XPathNode,
@@ -224,7 +224,7 @@ public sealed interface XPathNode {
   ) : XPathNode {
     override val siblingIndex: Int = 1
     override val siblingCount: Int = 1
-    override val schemaType: DataType = DataType.TYPE_MESSAGE
+    override val schemaType: DataType = DataType.DATA_TYPE_MESSAGE
 
     private val schemaMap: Map<String, FieldDefinition> by lazy {
       schemaFields.associateBy { it.name }
@@ -277,7 +277,7 @@ public sealed interface XPathNode {
     override val name: String = "meta"
     override val siblingIndex: Int = 1
     override val siblingCount: Int = 1
-    override val schemaType: DataType = DataType.TYPE_MESSAGE
+    override val schemaType: DataType = DataType.DATA_TYPE_MESSAGE
 
     override fun children(nameFilter: String?): List<XPathNode> {
       val fields = mutableListOf<Pair<String, TypedValue>>()
@@ -361,7 +361,7 @@ public sealed interface XPathNode {
       fieldDef: FieldDefinition?,
     ): List<XPathNode> =
       when {
-        fieldDef?.type == DataType.TYPE_MESSAGE ->
+        fieldDef?.type == DataType.DATA_TYPE_MESSAGE ->
           listOf(
             NestedNode(
               name = name,

@@ -127,7 +127,7 @@ internal constructor(
       ),
     )
 
-  /** Updates a geospatial point (`TYPE_GEOPOINT`) field at [path]. */
+  /** Updates a geospatial point (`DATA_TYPE_GEOPOINT`) field at [path]. */
   public fun updateGeoPoint(
     path: String,
     latitude: Double,

@@ -57,10 +57,10 @@ class TimeInputTest {
             record_schema {
               name: "data"
               title: "Arrival"
-              fields { name: "arrival_time" type: TYPE_TIME }
+              fields { name: "arrival_time" type: DATA_TYPE_TIME }
             }
           }
-          bindings { field_path: "arrival_time" type: TYPE_TIME }
+          bindings { field_path: "arrival_time" type: DATA_TYPE_TIME }
         }
         view {
           components {

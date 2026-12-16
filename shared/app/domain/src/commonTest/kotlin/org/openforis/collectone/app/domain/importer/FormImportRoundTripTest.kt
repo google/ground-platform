@@ -115,14 +115,14 @@ class FormImportRoundTripTest {
           record_schema {
             name: "data"
             title: "Old media"
-            fields { name: "clip" type: TYPE_BINARY }
-            fields { name: "note" type: TYPE_BINARY }
-            fields { name: "leaf" type: TYPE_BINARY }
+            fields { name: "clip" type: DATA_TYPE_BINARY }
+            fields { name: "note" type: DATA_TYPE_BINARY }
+            fields { name: "leaf" type: DATA_TYPE_BINARY }
           }
         }
-        bindings { field_path: "clip" type: TYPE_BINARY }
-        bindings { field_path: "note" type: TYPE_BINARY }
-        bindings { field_path: "leaf" type: TYPE_BINARY }
+        bindings { field_path: "clip" type: DATA_TYPE_BINARY }
+        bindings { field_path: "note" type: DATA_TYPE_BINARY }
+        bindings { field_path: "leaf" type: DATA_TYPE_BINARY }
       }
       view {
         components {
@@ -245,49 +245,49 @@ class FormImportRoundTripTest {
         record_schema {
           name: "Data"
           title: "Forest Structure Form"
-          fields { name: "Habitat" type: TYPE_SELECT_ONE }
-          fields { name: "OtherHabitatDescription" type: TYPE_STRING }
-          fields { name: "EvidenceOfLogging" type: TYPE_SELECT_ONE }
-          fields { name: "EvidenceOfLoggingDescription" type: TYPE_STRING }
-          fields { name: "EvidenceOfFire" type: TYPE_SELECT_ONE }
-          fields { name: "EvidenceOfFireDescription" type: TYPE_STRING }
-          fields { name: "EvidenceOfGrazing" type: TYPE_SELECT_ONE }
-          fields { name: "EvidenceOfGrazingDescription" type: TYPE_STRING }
+          fields { name: "Habitat" type: DATA_TYPE_SELECT_ONE }
+          fields { name: "OtherHabitatDescription" type: DATA_TYPE_STRING }
+          fields { name: "EvidenceOfLogging" type: DATA_TYPE_SELECT_ONE }
+          fields { name: "EvidenceOfLoggingDescription" type: DATA_TYPE_STRING }
+          fields { name: "EvidenceOfFire" type: DATA_TYPE_SELECT_ONE }
+          fields { name: "EvidenceOfFireDescription" type: DATA_TYPE_STRING }
+          fields { name: "EvidenceOfGrazing" type: DATA_TYPE_SELECT_ONE }
+          fields { name: "EvidenceOfGrazingDescription" type: DATA_TYPE_STRING }
         }
       }
-      bindings { field_path: "Habitat" type: TYPE_SELECT_ONE required_expression: "false()" }
+      bindings { field_path: "Habitat" type: DATA_TYPE_SELECT_ONE required_expression: "false()" }
       bindings {
         field_path: "OtherHabitatDescription"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         relevant_expression: "selected(../Habitat, 'OTR')"
         required_expression: "false()"
       }
       bindings {
         field_path: "EvidenceOfLogging"
-        type: TYPE_SELECT_ONE
+        type: DATA_TYPE_SELECT_ONE
         required_expression: "false()"
       }
       bindings {
         field_path: "EvidenceOfLoggingDescription"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         relevant_expression: "selected(../EvidenceOfLogging, 'Y')"
         required_expression: "false()"
       }
-      bindings { field_path: "EvidenceOfFire" type: TYPE_SELECT_ONE required_expression: "false()" }
+      bindings { field_path: "EvidenceOfFire" type: DATA_TYPE_SELECT_ONE required_expression: "false()" }
       bindings {
         field_path: "EvidenceOfFireDescription"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         relevant_expression: "selected(../EvidenceOfFire, 'Y')"
         required_expression: "false()"
       }
       bindings {
         field_path: "EvidenceOfGrazing"
-        type: TYPE_SELECT_ONE
+        type: DATA_TYPE_SELECT_ONE
         required_expression: "false()"
       }
       bindings {
         field_path: "EvidenceOfGrazingDescription"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         relevant_expression: "selected(../EvidenceOfGrazing, 'Y')"
         required_expression: "false()"
       }
@@ -437,46 +437,46 @@ private val validationAndCustomRootRelevanceForm =
       record_schema {
         name: "HouseholdSurvey"
         title: "Household Survey"
-        fields { name: "SurveyorCode" type: TYPE_STRING }
-        fields { name: "SurveyorID" type: TYPE_STRING }
-        fields { name: "HeadOfHouseholdAge" type: TYPE_INT32 }
-        fields { name: "ChildBirthdate" type: TYPE_DATE }
-        fields { name: "ChildColors" type: TYPE_SELECT_MULTIPLE }
-        fields { name: "Email" type: TYPE_STRING }
+        fields { name: "SurveyorCode" type: DATA_TYPE_STRING }
+        fields { name: "SurveyorID" type: DATA_TYPE_STRING }
+        fields { name: "HeadOfHouseholdAge" type: DATA_TYPE_INT32 }
+        fields { name: "ChildBirthdate" type: DATA_TYPE_DATE }
+        fields { name: "ChildColors" type: DATA_TYPE_SELECT_MULTIPLE }
+        fields { name: "Email" type: DATA_TYPE_STRING }
       }
     }
     bindings {
       field_path: "SurveyorCode"
-      type: TYPE_STRING
+      type: DATA_TYPE_STRING
       constraint_expression: "string-length(.) >= 2 and string-length(.) <= 8 and regex(., '[A-Za-z]{2}[0-9]{2}')"
       constraint_message: "Invalid code"
     }
     bindings {
       field_path: "SurveyorID"
-      type: TYPE_STRING
+      type: DATA_TYPE_STRING
       relevant_expression: "selected(/HouseholdSurvey/SurveyorCode, '')"
     }
     bindings {
       field_path: "HeadOfHouseholdAge"
-      type: TYPE_INT32
+      type: DATA_TYPE_INT32
       constraint_expression: ". >= 0 and . < 120"
       constraint_message: "Age must be between 0 and 120."
     }
     bindings {
       field_path: "ChildBirthdate"
-      type: TYPE_DATE
+      type: DATA_TYPE_DATE
       constraint_expression: ". <= today()"
       constraint_message: "No future dates"
     }
     bindings {
       field_path: "ChildColors"
-      type: TYPE_SELECT_MULTIPLE
+      type: DATA_TYPE_SELECT_MULTIPLE
       constraint_expression: "count-selected(.) = 2"
       constraint_message: "Pick 2 colors"
     }
     bindings {
       field_path: "Email"
-      type: TYPE_STRING
+      type: DATA_TYPE_STRING
       constraint_expression: "regex(., '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')"
     }
   }

@@ -61,7 +61,7 @@ message RecordMetadata {
 }
 
 // A list of scalar/composite typed values, used for multi-select questions
-// (TYPE_SELECT_MULTIPLE).
+// (DATA_TYPE_SELECT_MULTIPLE).
 message TypedValueList {
   // Ordered list of typed literal values.
   repeated TypedValue values = 1;
@@ -80,10 +80,10 @@ message FieldValue {
     // Single scalar, date/time, geospatial, or binary value.
     TypedValue scalar_value = 1;
 
-    // List of values (e.g., for TYPE_SELECT_MULTIPLE).
+    // List of values (e.g., for DATA_TYPE_SELECT_MULTIPLE).
     TypedValueList list_value = 2;
 
-    // Nested structured node (for TYPE_MESSAGE fields such as `meta`).
+    // Nested structured node (for DATA_TYPE_MESSAGE fields such as `meta`).
     RecordNode node_value = 3;
   }
 }

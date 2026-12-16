@@ -126,7 +126,7 @@ As the organizer edits the form in the Survey Designer, Collect One keeps `Entit
 
 | Designer Action on Form | Automatic `FormDef` (`entity_saveto`) Update | Automatic `EntityDatasetDef` Schema Update |
 | :--- | :--- | :--- |
-| **Add top-level question** (`text`, `int`, `decimal`, `date`, `select_*`, `image`, `video`, `audio`) | Sets `FieldBinding.entity_saveto = sanitize(field_name)` | Appends matching `EntityPropertyDefinition(name, type, label, required)` (with photo, video, and audio synced as `MEDIA` / `TYPE_BINARY` entity attributes) |
+| **Add top-level question** (`text`, `int`, `decimal`, `date`, `select_*`, `image`, `video`, `audio`) | Sets `FieldBinding.entity_saveto = sanitize(field_name)` | Appends matching `EntityPropertyDefinition(name, type, label, required)` (with photo, video, and audio synced as `MEDIA` / `DATA_TYPE_BINARY` entity attributes) |
 | **Add first spatial question** (`geopoint`, `geotrace`, `geoshape`) | Sets `FieldBinding.entity_saveto = "geometry"` | Sets `EntityDatasetDef.type = GEOSPATIAL` and `geometry_type = field.type` |
 | **Rename question / update label** | Preserves stable `entity_saveto` property identifier | Updates `EntityPropertyDefinition.label` to match the new question label |
 | **Delete question** | Removes field and `entity_saveto` from the new `FormDef` version | **Soft-deprecates** the property in `EntityDatasetDef` (retains existing values on previously created entities) |
@@ -152,7 +152,7 @@ While automatic `1:1` form-to-entity syncing handles simple surveys effortlessly
 *   **Scenario**: A single form captures both a **Plot Boundary** (`geoshape`) and a **Farmhouse Entrance Point** (`geopoint`). An ODK Entity (`EntityRecord`) has a single primary `geometry` field used for map rendering.
 *   **Resolution**:
     *   The **first spatial question** in the form is designated as the **Primary Map Geometry** (`entity_saveto: "geometry"`), which drives the map pin/polygon on the main layer.
-    *   Any additional spatial questions in the same form are saved as standard entity properties (`entity_saveto: "farmhouse_entrance"` with `TYPE_GEOPOINT`) and rendered inside the Entity's detail view when the map feature is selected—or can optionally be toggled as the Primary Map Geometry in the Question settings card.
+    *   Any additional spatial questions in the same form are saved as standard entity properties (`entity_saveto: "farmhouse_entrance"` with `DATA_TYPE_GEOPOINT`) and rendered inside the Entity's detail view when the map feature is selected—or can optionally be toggled as the Primary Map Geometry in the Question settings card.
 
 ### Repeat Groups (`<repeat>`), Notes, and Reserved Identifiers
 

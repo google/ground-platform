@@ -55,18 +55,18 @@ class FormWizardAndMapsTest {
         record_schema {
           name: "data"
           title: "Field Log"
-          fields { name: "target_entity" type: TYPE_STRING }
-          fields { name: "sample_plot_entity" type: TYPE_STRING }
-          fields { name: "location" type: TYPE_GEOPOINT }
-          fields { name: "observer" type: TYPE_STRING }
-          fields { name: "unlabeled" type: TYPE_INT32 }
+          fields { name: "target_entity" type: DATA_TYPE_STRING }
+          fields { name: "sample_plot_entity" type: DATA_TYPE_STRING }
+          fields { name: "location" type: DATA_TYPE_GEOPOINT }
+          fields { name: "observer" type: DATA_TYPE_STRING }
+          fields { name: "unlabeled" type: DATA_TYPE_INT32 }
         }
       }
-      bindings { field_path: "target_entity" type: TYPE_STRING }
-      bindings { field_path: "sample_plot_entity" type: TYPE_STRING }
-      bindings { field_path: "location" type: TYPE_GEOPOINT }
-      bindings { field_path: "observer" type: TYPE_STRING }
-      bindings { field_path: "unlabeled" type: TYPE_INT32 }
+      bindings { field_path: "target_entity" type: DATA_TYPE_STRING }
+      bindings { field_path: "sample_plot_entity" type: DATA_TYPE_STRING }
+      bindings { field_path: "location" type: DATA_TYPE_GEOPOINT }
+      bindings { field_path: "observer" type: DATA_TYPE_STRING }
+      bindings { field_path: "unlabeled" type: DATA_TYPE_INT32 }
     }
     view {
       components {
@@ -183,9 +183,9 @@ class FormWizardAndMapsTest {
       version: "1"
       model {
         primary_instance {
-          record_schema { name: "data" title: "Notes" fields { name: "note" type: TYPE_STRING } }
+          record_schema { name: "data" title: "Notes" fields { name: "note" type: DATA_TYPE_STRING } }
         }
-        bindings { field_path: "note" type: TYPE_STRING }
+        bindings { field_path: "note" type: DATA_TYPE_STRING }
       }
       view {
         components { control { field_ref: "note" type: CONTROL_INPUT label { text: "Note" } } }
@@ -229,7 +229,7 @@ class FormWizardAndMapsTest {
       "Ada",
       WizardAnswerDisplay.displayValue(
         runner.formState.fieldStates["/data/observer"]?.value,
-        DataType.TYPE_STRING,
+        DataType.DATA_TYPE_STRING,
       ),
     )
   }

@@ -87,10 +87,10 @@ class DateInputParsingTest {
           record_schema {
             name: "data"
             title: "Date Survey"
-            fields { name: "visit_date" type: TYPE_DATE }
+            fields { name: "visit_date" type: DATA_TYPE_DATE }
           }
         }
-        bindings { field_path: "visit_date" type: TYPE_DATE required_expression: "true()" }
+        bindings { field_path: "visit_date" type: DATA_TYPE_DATE required_expression: "true()" }
       }
       view {
         components {
@@ -112,7 +112,7 @@ class DateInputParsingTest {
     assertEquals(15, dateProto?.day)
     assertEquals(
       "2026-10-15",
-      formatFieldValueForDisplay(step.control.fieldState.value, DataType.TYPE_DATE),
+      formatFieldValueForDisplay(step.control.fieldState.value, DataType.DATA_TYPE_DATE),
     )
 
     controller.clearField("/data/visit_date")

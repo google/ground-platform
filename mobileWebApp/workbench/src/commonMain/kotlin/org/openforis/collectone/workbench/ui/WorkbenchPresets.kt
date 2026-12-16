@@ -43,10 +43,11 @@ val DEFAULT_WORKBENCH_FORM_DEF: FormDef =
               RecordSchema(
                 name = "data",
                 title = "Workbench Default Form",
-                fields = listOf(FieldDefinition(name = "notes", type = DataType.TYPE_STRING)),
+                fields = listOf(FieldDefinition(name = "notes", type = DataType.DATA_TYPE_STRING)),
               )
           ),
-        bindings = listOf(FieldBinding(field_path = "/data/notes", type = DataType.TYPE_STRING)),
+        bindings =
+          listOf(FieldBinding(field_path = "/data/notes", type = DataType.DATA_TYPE_STRING)),
       ),
     view =
       ViewDef(

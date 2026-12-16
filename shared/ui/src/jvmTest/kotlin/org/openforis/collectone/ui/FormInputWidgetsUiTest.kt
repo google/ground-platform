@@ -72,10 +72,10 @@ class FormInputWidgetsUiTest {
           record_schema {
             name: "data"
             title: "Arrival"
-            fields { name: "arrival_time" type: TYPE_TIME }
+            fields { name: "arrival_time" type: DATA_TYPE_TIME }
           }
         }
-        bindings { field_path: "arrival_time" type: TYPE_TIME }
+        bindings { field_path: "arrival_time" type: DATA_TYPE_TIME }
       }
       view {
         components {
@@ -155,11 +155,11 @@ class FormInputWidgetsUiTest {
       version: "1"
       model {
         primary_instance {
-          record_schema { name: "data" title: "Notes" fields { name: "notes" type: TYPE_STRING } }
+          record_schema { name: "data" title: "Notes" fields { name: "notes" type: DATA_TYPE_STRING } }
         }
         bindings {
           field_path: "notes"
-          type: TYPE_STRING
+          type: DATA_TYPE_STRING
           constraint_expression: "${constraint.orEmpty()}"
         }
       }
@@ -256,10 +256,10 @@ class FormInputWidgetsUiTest {
           record_schema {
             name: "data"
             title: "Voucher"
-            fields { name: "leaf_photo" type: TYPE_BINARY }
+            fields { name: "leaf_photo" type: DATA_TYPE_BINARY }
           }
         }
-        bindings { field_path: "leaf_photo" type: TYPE_BINARY }
+        bindings { field_path: "leaf_photo" type: DATA_TYPE_BINARY }
       }
       view {
         components {
@@ -327,8 +327,8 @@ private val selectedOptionsForm =
       record_schema {
         name: "data"
         title: "Canopy"
-        fields { name: "health" type: TYPE_SELECT_ONE }
-        fields { name: "drivers" type: TYPE_SELECT_MULTIPLE }
+        fields { name: "health" type: DATA_TYPE_SELECT_ONE }
+        fields { name: "drivers" type: DATA_TYPE_SELECT_MULTIPLE }
       }
     }
     secondary_instances {
@@ -360,8 +360,8 @@ private val selectedOptionsForm =
         fields { key: "label" value { scalar_value { string_value: "Grazing" } } }
       }
     }
-    bindings { field_path: "health" type: TYPE_SELECT_ONE }
-    bindings { field_path: "drivers" type: TYPE_SELECT_MULTIPLE }
+    bindings { field_path: "health" type: DATA_TYPE_SELECT_ONE }
+    bindings { field_path: "drivers" type: DATA_TYPE_SELECT_MULTIPLE }
   }
   view {
     components {

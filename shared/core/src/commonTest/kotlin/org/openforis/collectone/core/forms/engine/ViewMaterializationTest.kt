@@ -115,12 +115,13 @@ class ViewMaterializationTest {
                   name = "data",
                   fields =
                     listOf(
-                      FieldDefinition(name = "show_zone", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "zone", type = DataType.TYPE_STRING),
+                      FieldDefinition(name = "show_zone", type = DataType.DATA_TYPE_STRING),
+                      FieldDefinition(name = "zone", type = DataType.DATA_TYPE_STRING),
                       FieldDefinition(
                         name = "zone_details",
-                        type = DataType.TYPE_MESSAGE,
-                        fields = listOf(FieldDefinition(name = "area", type = DataType.TYPE_INT32)),
+                        type = DataType.DATA_TYPE_MESSAGE,
+                        fields =
+                          listOf(FieldDefinition(name = "area", type = DataType.DATA_TYPE_INT32)),
                       ),
                     ),
                 ),
@@ -130,12 +131,12 @@ class ViewMaterializationTest {
             listOf(
               FieldBinding(
                 field_path = "zone",
-                type = DataType.TYPE_STRING,
+                type = DataType.DATA_TYPE_STRING,
                 relevant_expression = "/data/show_zone = 'yes'",
               ),
               FieldBinding(
                 field_path = "zone_details",
-                type = DataType.TYPE_MESSAGE,
+                type = DataType.DATA_TYPE_MESSAGE,
                 relevant_expression = "/data/show_zone = 'yes'",
               ),
             ),

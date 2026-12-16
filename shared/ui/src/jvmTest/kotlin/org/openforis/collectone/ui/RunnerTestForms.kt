@@ -28,17 +28,17 @@ internal object RunnerTestForms {
           record_schema {
             name: "data"
             title: "Tree Survey"
-            fields { name: "species" type: TYPE_STRING }
-            fields { name: "notes" type: TYPE_STRING }
+            fields { name: "species" type: DATA_TYPE_STRING }
+            fields { name: "notes" type: DATA_TYPE_STRING }
           }
         }
         bindings {
           field_path: "species"
-          type: TYPE_STRING
+          type: DATA_TYPE_STRING
           required_expression: "true()"
           required_message: "Species is required"
         }
-        bindings { field_path: "notes" type: TYPE_STRING }
+        bindings { field_path: "notes" type: DATA_TYPE_STRING }
       }
       view {
         components {
@@ -66,8 +66,8 @@ internal object RunnerTestForms {
             record_schema {
               name: "data"
               title: "Location Survey"
-              fields { name: "country" type: TYPE_SELECT_ONE }
-              fields { name: "region" type: TYPE_SELECT_ONE }
+              fields { name: "country" type: DATA_TYPE_SELECT_ONE }
+              fields { name: "region" type: DATA_TYPE_SELECT_ONE }
             }
           }
           secondary_instances {
@@ -87,8 +87,8 @@ internal object RunnerTestForms {
               fields { key: "label" value { scalar_value { string_value: "Other" } } }
             }
           }
-          bindings { field_path: "country" type: TYPE_SELECT_ONE }
-          bindings { field_path: "region" type: TYPE_SELECT_ONE }
+          bindings { field_path: "country" type: DATA_TYPE_SELECT_ONE }
+          bindings { field_path: "region" type: DATA_TYPE_SELECT_ONE }
         }
         view {
           components {

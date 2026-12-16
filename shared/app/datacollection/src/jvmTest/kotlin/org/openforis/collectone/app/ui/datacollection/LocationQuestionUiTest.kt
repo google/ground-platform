@@ -49,10 +49,10 @@ class LocationQuestionUiTest {
         record_schema {
           name: "data"
           title: "Plot Survey"
-          fields { name: "plot_location" type: TYPE_GEOPOINT }
+          fields { name: "plot_location" type: DATA_TYPE_GEOPOINT }
         }
       }
-      bindings { field_path: "plot_location" type: TYPE_GEOPOINT }
+      bindings { field_path: "plot_location" type: DATA_TYPE_GEOPOINT }
     }
     view {
       components {
@@ -110,7 +110,7 @@ class LocationQuestionUiTest {
       FormRunnerViewModel(
         formDef =
           TextProtoSerializer.deserializeFormDef(
-            geoPointForm.replace("TYPE_GEOPOINT", "TYPE_GEOSHAPE")
+            geoPointForm.replace("DATA_TYPE_GEOPOINT", "DATA_TYPE_GEOSHAPE")
           )
       )
     val step = controller.currentStep as FormWizardStep.QuestionStep

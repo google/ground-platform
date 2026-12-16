@@ -8,15 +8,15 @@
         "fields": [
           {
             "name": "height",
-            "type": "TYPE_DOUBLE"
+            "type": "DATA_TYPE_DOUBLE"
           },
           {
             "name": "trees",
-            "type": "TYPE_MESSAGE",
+            "type": "DATA_TYPE_MESSAGE",
             "fields": [
               {
                 "name": "dbh",
-                "type": "TYPE_INT64"
+                "type": "DATA_TYPE_INT64"
               }
             ]
           }
@@ -36,7 +36,7 @@
     "bindings": [
       {
         "fieldPath": "/data/height",
-        "type": "TYPE_DOUBLE",
+        "type": "DATA_TYPE_DOUBLE",
         "maxPixels": -5,
         "preload": "PRELOAD_UID"
       },

@@ -9,11 +9,11 @@ model {
       fields {
         id: "id-value"
         name: "name-value"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         fields {
           id: "id-value"
           name: "name-value"
-          type: TYPE_STRING
+          type: DATA_TYPE_STRING
           sort_order: 7
         }
         sort_order: 7
@@ -78,7 +78,7 @@ model {
   bindings {
     id: "id-value"
     field_path: "field_path-value"
-    type: TYPE_STRING
+    type: DATA_TYPE_STRING
     read_only: true
     relevant_expression: "relevant_expression-value"
     calculate_expression: "calculate_expression-value"

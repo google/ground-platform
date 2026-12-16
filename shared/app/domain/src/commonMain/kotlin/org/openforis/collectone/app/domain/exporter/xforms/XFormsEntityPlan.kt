@@ -99,7 +99,7 @@ internal class XFormsEntityPlan(val form: EditorForm, val target: EditorDataset)
       add(
         FieldBinding(
           field_path = SaveToRules.STATUS_FIELD,
-          type = DataType.TYPE_STRING,
+          type = DataType.DATA_TYPE_STRING,
           read_only = true,
           calculate_expression = statusCalc,
           entity_saveto = SaveToRules.STATUS_PROPERTY,
@@ -108,7 +108,7 @@ internal class XFormsEntityPlan(val form: EditorForm, val target: EditorDataset)
       add(
         FieldBinding(
           field_path = SaveToRules.MARKER_SYMBOL_FIELD,
-          type = DataType.TYPE_STRING,
+          type = DataType.DATA_TYPE_STRING,
           read_only = true,
           calculate_expression = symbolCalc,
           entity_saveto = SaveToRules.MARKER_SYMBOL_PROPERTY,
@@ -117,7 +117,7 @@ internal class XFormsEntityPlan(val form: EditorForm, val target: EditorDataset)
       add(
         FieldBinding(
           field_path = SaveToRules.MARKER_COLOR_FIELD,
-          type = DataType.TYPE_STRING,
+          type = DataType.DATA_TYPE_STRING,
           read_only = true,
           calculate_expression = colorCalc,
           entity_saveto = SaveToRules.MARKER_COLOR_PROPERTY,
@@ -129,7 +129,7 @@ internal class XFormsEntityPlan(val form: EditorForm, val target: EditorDataset)
       add(
         FieldBinding(
           field_path = "$path/@id",
-          type = DataType.TYPE_STRING,
+          type = DataType.DATA_TYPE_STRING,
           read_only = true,
           calculate_expression = idExpression,
         )
@@ -137,18 +137,20 @@ internal class XFormsEntityPlan(val form: EditorForm, val target: EditorDataset)
       add(
         FieldBinding(
           field_path = "$path/@baseVersion",
-          type = DataType.TYPE_STRING,
+          type = DataType.DATA_TYPE_STRING,
           read_only = true,
           calculate_expression = baseVersionExpression,
         )
       )
     } else {
-      add(FieldBinding(field_path = "$path/@id", type = DataType.TYPE_STRING, read_only = true))
+      add(
+        FieldBinding(field_path = "$path/@id", type = DataType.DATA_TYPE_STRING, read_only = true)
+      )
       labelExpression?.let { labelExpr ->
         add(
           FieldBinding(
             field_path = "$path/entities:label",
-            type = DataType.TYPE_STRING,
+            type = DataType.DATA_TYPE_STRING,
             read_only = true,
             calculate_expression = labelExpr,
           )

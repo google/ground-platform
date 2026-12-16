@@ -69,9 +69,9 @@ data class FormRunnerUiState(
       }
 
   /**
-   * Whether the [currentStep] contains a geometry (`TYPE_GEOPOINT`, `TYPE_GEOTRACE`, or
-   * `TYPE_GEOSHAPE`) question waiting for coordinates / vertices to be captured before advancing
-   * via "Next".
+   * Whether the [currentStep] contains a geometry (`DATA_TYPE_GEOPOINT`, `DATA_TYPE_GEOTRACE`, or
+   * `DATA_TYPE_GEOSHAPE`) question waiting for coordinates / vertices to be captured before
+   * advancing via "Next".
    */
   val isCurrentStepWaitingForLocationCapture: Boolean
     get() = isWaitingForGeometryCapture(currentStep, variant)

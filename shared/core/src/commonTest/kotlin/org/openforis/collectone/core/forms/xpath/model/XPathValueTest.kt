@@ -37,17 +37,17 @@ class XPathValueTest {
 
   @Test
   fun emptyResults_storeNothingExceptForStringTargets() {
-    assertNull(Str("").toTypedValue(DataType.TYPE_INT32))
-    assertNull(Number(Double.NaN).toTypedValue(DataType.TYPE_DOUBLE))
-    assertEquals(TypedValue(string_value = ""), Str("").toTypedValue(DataType.TYPE_STRING))
+    assertNull(Str("").toTypedValue(DataType.DATA_TYPE_INT32))
+    assertNull(Number(Double.NaN).toTypedValue(DataType.DATA_TYPE_DOUBLE))
+    assertEquals(TypedValue(string_value = ""), Str("").toTypedValue(DataType.DATA_TYPE_STRING))
   }
 
   @Test
   fun integerTargets_roundHalfUp() {
-    assertEquals(TypedValue(int32_value = 3), Number(2.5).toTypedValue(DataType.TYPE_INT32))
-    assertEquals(TypedValue(int64_value = -2L), Number(-2.5).toTypedValue(DataType.TYPE_INT64))
+    assertEquals(TypedValue(int32_value = 3), Number(2.5).toTypedValue(DataType.DATA_TYPE_INT32))
+    assertEquals(TypedValue(int64_value = -2L), Number(-2.5).toTypedValue(DataType.DATA_TYPE_INT64))
     // A non-numeric string is NaN, which stores nothing.
-    assertNull(Str("abc").toTypedValue(DataType.TYPE_INT32))
+    assertNull(Str("abc").toTypedValue(DataType.DATA_TYPE_INT32))
   }
 
   @Test
@@ -56,33 +56,37 @@ class XPathValueTest {
 
     assertEquals(
       TypedValue(date_value = date),
-      XPathValue.DateVal(date).toTypedValue(DataType.TYPE_DATE),
+      XPathValue.DateVal(date).toTypedValue(DataType.DATA_TYPE_DATE),
     )
-    assertEquals(TypedValue(date_value = date), Str("2024-02-29").toTypedValue(DataType.TYPE_DATE))
+    assertEquals(
+      TypedValue(date_value = date),
+      Str("2024-02-29").toTypedValue(DataType.DATA_TYPE_DATE),
+    )
     // XForms dates are days since the Unix epoch when used as numbers.
     assertEquals(
       TypedValue(date_value = Date(year = 1970, month = 1, day = 2)),
-      Number(1.0).toTypedValue(DataType.TYPE_DATE),
+      Number(1.0).toTypedValue(DataType.DATA_TYPE_DATE),
     )
-    assertNull(Str("not a date").toTypedValue(DataType.TYPE_DATE))
+    assertNull(Str("not a date").toTypedValue(DataType.DATA_TYPE_DATE))
   }
 
   @Test
   fun dateTimeTargets_convertDatesToMidnightUtc() {
     val fromDate =
-      XPathValue.DateVal(Date(year = 1970, month = 1, day = 2)).toTypedValue(DataType.TYPE_DATETIME)
+      XPathValue.DateVal(Date(year = 1970, month = 1, day = 2))
+        .toTypedValue(DataType.DATA_TYPE_DATETIME)
 
     assertEquals(86_400L, fromDate?.timestamp_value?.getEpochSecond())
-    assertNull(Str("garbage").toTypedValue(DataType.TYPE_DATETIME))
+    assertNull(Str("garbage").toTypedValue(DataType.DATA_TYPE_DATETIME))
   }
 
   @Test
   fun timeTargets_parseStrings() {
     assertEquals(
       TypedValue(time_value = TimeOfDay(hours = 13, minutes = 45, seconds = 0)),
-      Str("13:45:00").toTypedValue(DataType.TYPE_TIME),
+      Str("13:45:00").toTypedValue(DataType.DATA_TYPE_TIME),
     )
-    assertNull(Str("later").toTypedValue(DataType.TYPE_TIME))
+    assertNull(Str("later").toTypedValue(DataType.DATA_TYPE_TIME))
   }
 
   @Test
@@ -92,25 +96,25 @@ class XPathValueTest {
 
     assertEquals(
       TypedValue(geopoint_value = point),
-      Str("1.5 2.5").toTypedValue(DataType.TYPE_GEOPOINT),
+      Str("1.5 2.5").toTypedValue(DataType.DATA_TYPE_GEOPOINT),
     )
     assertEquals(
       TypedValue(geotrace_value = GeoTrace(points = listOf(point, point))),
-      Str("1.5 2.5 0 0; 1.5 2.5").toTypedValue(DataType.TYPE_GEOTRACE),
+      Str("1.5 2.5 0 0; 1.5 2.5").toTypedValue(DataType.DATA_TYPE_GEOTRACE),
     )
     assertEquals(
       TypedValue(geoshape_value = GeoShape(points = listOf(point))),
-      Str("1.5 2.5;bad").toTypedValue(DataType.TYPE_GEOSHAPE),
+      Str("1.5 2.5;bad").toTypedValue(DataType.DATA_TYPE_GEOSHAPE),
     )
-    assertNull(Str("1.5").toTypedValue(DataType.TYPE_GEOPOINT))
-    assertNull(Str("x y").toTypedValue(DataType.TYPE_GEOTRACE))
+    assertNull(Str("1.5").toTypedValue(DataType.DATA_TYPE_GEOPOINT))
+    assertNull(Str("x y").toTypedValue(DataType.DATA_TYPE_GEOTRACE))
   }
 
   @Test
   fun binaryTargets_encodeTextAsUtf8() {
     assertEquals(
       TypedValue(binary_value = "photo.jpg".encodeUtf8()),
-      Str("photo.jpg").toTypedValue(DataType.TYPE_BINARY),
+      Str("photo.jpg").toTypedValue(DataType.DATA_TYPE_BINARY),
     )
   }
 
@@ -136,7 +140,7 @@ class XPathValueTest {
             values = listOf(TypedValue(string_value = "a"), TypedValue(string_value = "b"))
           )
       ),
-      Str("  a\tb ").toFieldValue(DataType.TYPE_SELECT_MULTIPLE),
+      Str("  a\tb ").toFieldValue(DataType.DATA_TYPE_SELECT_MULTIPLE),
     )
   }
 

@@ -50,12 +50,12 @@ class MediaCaptureWidgetsTest {
             primary_instance {
               record_schema {
                 name: "data"
-                fields { name: "leaf_voucher_photo" type: TYPE_BINARY }
+                fields { name: "leaf_voucher_photo" type: DATA_TYPE_BINARY }
               }
             }
             bindings {
               field_path: "/data/leaf_voucher_photo"
-              type: TYPE_BINARY
+              type: DATA_TYPE_BINARY
               max_pixels: 1600
             }
           }
@@ -120,7 +120,7 @@ class MediaCaptureWidgetsTest {
     val photoField = controller.formState.findFieldState("/data/leaf_voucher_photo")!!
     assertEquals(
       "leaf_voucher_photo_42.jpg",
-      formatFieldValueForDisplay(photoField.value, DataType.TYPE_BINARY),
+      formatFieldValueForDisplay(photoField.value, DataType.DATA_TYPE_BINARY),
     )
 
     val result = controller.finalizeForm()

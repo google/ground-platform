@@ -25,19 +25,19 @@ import org.openforis.collectone.proto.forms.FieldBinding
 
 internal fun FormDefImporter.deletedTypeOf(binding: FieldBinding): EditorQuestionType =
   when (binding.type) {
-    DataType.TYPE_INT32,
-    DataType.TYPE_INT64,
-    DataType.TYPE_DOUBLE -> EditorQuestionType.NUMBER
-    DataType.TYPE_DATE,
-    DataType.TYPE_TIME,
-    DataType.TYPE_DATETIME -> EditorQuestionType.DATE
-    DataType.TYPE_GEOPOINT -> EditorQuestionType.LOCATION
-    DataType.TYPE_GEOTRACE -> EditorQuestionType.LINE
-    DataType.TYPE_GEOSHAPE -> EditorQuestionType.POLYGON
-    DataType.TYPE_BINARY -> EditorQuestionType.PHOTO
-    DataType.TYPE_SELECT_ONE,
-    DataType.TYPE_BOOLEAN -> EditorQuestionType.SELECT_ONE
-    DataType.TYPE_SELECT_MULTIPLE -> EditorQuestionType.SELECT_MULTIPLE
+    DataType.DATA_TYPE_INT32,
+    DataType.DATA_TYPE_INT64,
+    DataType.DATA_TYPE_DOUBLE -> EditorQuestionType.NUMBER
+    DataType.DATA_TYPE_DATE,
+    DataType.DATA_TYPE_TIME,
+    DataType.DATA_TYPE_DATETIME -> EditorQuestionType.DATE
+    DataType.DATA_TYPE_GEOPOINT -> EditorQuestionType.LOCATION
+    DataType.DATA_TYPE_GEOTRACE -> EditorQuestionType.LINE
+    DataType.DATA_TYPE_GEOSHAPE -> EditorQuestionType.POLYGON
+    DataType.DATA_TYPE_BINARY -> EditorQuestionType.PHOTO
+    DataType.DATA_TYPE_SELECT_ONE,
+    DataType.DATA_TYPE_BOOLEAN -> EditorQuestionType.SELECT_ONE
+    DataType.DATA_TYPE_SELECT_MULTIPLE -> EditorQuestionType.SELECT_MULTIPLE
     else -> if (binding.read_only) EditorQuestionType.NOTE else EditorQuestionType.TEXT
   }
 
@@ -61,25 +61,25 @@ internal fun FormDefImporter.typeOf(
     }
     else ->
       when (dataType) {
-        DataType.TYPE_INT32,
-        DataType.TYPE_INT64,
-        DataType.TYPE_DOUBLE -> EditorQuestionType.NUMBER
-        DataType.TYPE_DATE -> EditorQuestionType.DATE
-        DataType.TYPE_TIME,
-        DataType.TYPE_DATETIME -> {
+        DataType.DATA_TYPE_INT32,
+        DataType.DATA_TYPE_INT64,
+        DataType.DATA_TYPE_DOUBLE -> EditorQuestionType.NUMBER
+        DataType.DATA_TYPE_DATE -> EditorQuestionType.DATE
+        DataType.DATA_TYPE_TIME,
+        DataType.DATA_TYPE_DATETIME -> {
           notes += "\"$label\" asks for a time; imported as Date."
           EditorQuestionType.DATE
         }
-        DataType.TYPE_GEOPOINT -> EditorQuestionType.LOCATION
-        DataType.TYPE_GEOTRACE -> EditorQuestionType.LINE
-        DataType.TYPE_GEOSHAPE -> EditorQuestionType.POLYGON
-        DataType.TYPE_BINARY -> EditorQuestionType.PHOTO
-        DataType.TYPE_BOOLEAN -> {
+        DataType.DATA_TYPE_GEOPOINT -> EditorQuestionType.LOCATION
+        DataType.DATA_TYPE_GEOTRACE -> EditorQuestionType.LINE
+        DataType.DATA_TYPE_GEOSHAPE -> EditorQuestionType.POLYGON
+        DataType.DATA_TYPE_BINARY -> EditorQuestionType.PHOTO
+        DataType.DATA_TYPE_BOOLEAN -> {
           notes += "\"$label\" is a yes / no value; imported as Select one."
           EditorQuestionType.SELECT_ONE
         }
-        DataType.TYPE_SELECT_ONE -> EditorQuestionType.SELECT_ONE
-        DataType.TYPE_SELECT_MULTIPLE -> EditorQuestionType.SELECT_MULTIPLE
+        DataType.DATA_TYPE_SELECT_ONE -> EditorQuestionType.SELECT_ONE
+        DataType.DATA_TYPE_SELECT_MULTIPLE -> EditorQuestionType.SELECT_MULTIPLE
         else ->
           when {
             binding?.read_only == true -> EditorQuestionType.NOTE

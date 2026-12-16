@@ -103,38 +103,38 @@ embedded inside web previews and the mobile workbench.
 :                           :                        : `CALC` / `READ-ONLY`    :
 :                           :                        : badges                  :
 | `CONTROL_INPUT` +         | `StringInputWidget`    | Single-line and         |
-: `TYPE_STRING`             :                        : `multiline` text entry  :
+: `DATA_TYPE_STRING`             :                        : `multiline` text entry  :
 :                           :                        : with a character count  :
 :                           :                        : against the limit and   :
 :                           :                        : quick clear             :
 | `CONTROL_INPUT` +         | `IntegerInputWidget`   | Numeric validation with |
-: `TYPE_INT32` /            :                        : `-1` / `+1` stepper     :
-: `TYPE_INT64`              :                        : buttons                 :
+: `DATA_TYPE_INT32` /            :                        : `-1` / `+1` stepper     :
+: `DATA_TYPE_INT64`              :                        : buttons                 :
 | `CONTROL_INPUT` +         | `DecimalInputWidget`   | Floating-point          |
-: `TYPE_DOUBLE`             :                        : validation with `-0.5`  :
+: `DATA_TYPE_DOUBLE`             :                        : validation with `-0.5`  :
 :                           :                        : / `+0.5` stepper        :
 :                           :                        : buttons                 :
 | `CONTROL_INPUT` +         | `BooleanInputWidget`   | Two-card toggle (`Yes`  |
-: `TYPE_BOOLEAN`            :                        : / `No`)                 :
+: `DATA_TYPE_BOOLEAN`            :                        : / `No`)                 :
 | `CONTROL_INPUT` +         | `DateInputWidget`      | `YYYY-MM-DD` input with |
-: `TYPE_DATE`               :                        : Material 3              :
+: `DATA_TYPE_DATE`               :                        : Material 3              :
 :                           :                        : `DatePickerDialog`      :
 :                           :                        : calendar widget         :
 | `CONTROL_INPUT` +         | `TimeInputWidget`      | Material 3 time picker  |
-: `TYPE_TIME`               :                        : (hours and minutes)     :
+: `DATA_TYPE_TIME`               :                        : (hours and minutes)     :
 :                           :                        : with `Now` shortcut     :
 | `CONTROL_INPUT` +         | `TimestampInputWidget` | ISO/Epoch timestamp     |
-: `TYPE_DATETIME`           :                        : display with `Capture   :
+: `DATA_TYPE_DATETIME`           :                        : display with `Capture   :
 :                           :                        : Timestamp` button       :
 | `CONTROL_INPUT` +         | `GeoPointInputWidget`  | Interactive map         |
-: `TYPE_GEOPOINT`           :                        : viewport, coordinates + :
+: `DATA_TYPE_GEOPOINT`           :                        : viewport, coordinates + :
 :                           :                        : accuracy display, and   :
 :                           :                        : `Capture location` /    :
 :                           :                        : `Drop pin` trigger with :
 :                           :                        : undo                    :
 | `CONTROL_INPUT` +         | `GeoVertexListWidget`  | Vertex list editor for  |
-: `TYPE_GEOTRACE` /         :                        : polylines (`GEOTRACE`)  :
-: `TYPE_GEOSHAPE`           :                        : and closed polygons     :
+: `DATA_TYPE_GEOTRACE` /         :                        : polylines (`GEOTRACE`)  :
+: `DATA_TYPE_GEOSHAPE`           :                        : and closed polygons     :
 :                           :                        : (`GEOSHAPE`)            :
 | `CONTROL_SELECT_ONE`      | `SelectOneWidget`      | Single-choice radio     |
 :                           :                        : cards, `likert`         :

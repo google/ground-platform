@@ -44,17 +44,17 @@ class QuestionControlCardUiTest {
           record_schema {
             name: "data"
             title: "Tree Survey"
-            fields { name: "height_m" type: TYPE_DOUBLE }
-            fields { name: "notes" type: TYPE_STRING }
+            fields { name: "height_m" type: DATA_TYPE_DOUBLE }
+            fields { name: "notes" type: DATA_TYPE_STRING }
           }
         }
         bindings {
           field_path: "height_m"
-          type: TYPE_DOUBLE
+          type: DATA_TYPE_DOUBLE
           constraint_expression: ". > 0"
           constraint_message: "Height must be positive"
         }
-        bindings { field_path: "notes" type: TYPE_STRING }
+        bindings { field_path: "notes" type: DATA_TYPE_STRING }
       }
       view {
         components {
@@ -140,10 +140,10 @@ class QuestionControlCardUiTest {
               record_schema {
                 name: "data"
                 title: "Tree GPS"
-                fields { name: "tree_gps" type: TYPE_GEOPOINT }
+                fields { name: "tree_gps" type: DATA_TYPE_GEOPOINT }
               }
             }
-            bindings { field_path: "tree_gps" type: TYPE_GEOPOINT required_expression: "true()" }
+            bindings { field_path: "tree_gps" type: DATA_TYPE_GEOPOINT required_expression: "true()" }
           }
           view {
             components {

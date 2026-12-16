@@ -69,26 +69,26 @@ public sealed interface XPathValue {
   @Suppress("CyclomaticComplexMethod", "LongMethod")
   public fun toTypedValue(targetType: DataType? = null): TypedValue? {
     val unwrapped = unwrapNodeSet()
-    if (unwrapped.isEmptyValue() && targetType != DataType.TYPE_STRING) {
+    if (unwrapped.isEmptyValue() && targetType != DataType.DATA_TYPE_STRING) {
       return null
     }
     return when (targetType) {
-      DataType.TYPE_STRING,
-      DataType.TYPE_SELECT_ONE -> TypedValue(string_value = unwrapped.toXPathString())
-      DataType.TYPE_INT32 -> {
+      DataType.DATA_TYPE_STRING,
+      DataType.DATA_TYPE_SELECT_ONE -> TypedValue(string_value = unwrapped.toXPathString())
+      DataType.DATA_TYPE_INT32 -> {
         val num = unwrapped.toNumber()
         if (num.isNaN()) null else TypedValue(int32_value = num.roundToInt())
       }
-      DataType.TYPE_INT64 -> {
+      DataType.DATA_TYPE_INT64 -> {
         val num = unwrapped.toNumber()
         if (num.isNaN()) null else TypedValue(int64_value = num.roundToLong())
       }
-      DataType.TYPE_DOUBLE -> {
+      DataType.DATA_TYPE_DOUBLE -> {
         val num = unwrapped.toNumber()
         if (num.isNaN()) null else TypedValue(double_value = num)
       }
-      DataType.TYPE_BOOLEAN -> TypedValue(bool_value = unwrapped.toBoolean())
-      DataType.TYPE_DATE -> {
+      DataType.DATA_TYPE_BOOLEAN -> TypedValue(bool_value = unwrapped.toBoolean())
+      DataType.DATA_TYPE_DATE -> {
         when (unwrapped) {
           is DateVal -> TypedValue(date_value = unwrapped.value)
           is TimestampVal ->
@@ -104,7 +104,7 @@ public sealed interface XPathValue {
           }
         }
       }
-      DataType.TYPE_TIME -> {
+      DataType.DATA_TYPE_TIME -> {
         when (unwrapped) {
           is TimeVal -> TypedValue(time_value = unwrapped.value)
           else ->
@@ -113,7 +113,7 @@ public sealed interface XPathValue {
             }
         }
       }
-      DataType.TYPE_DATETIME -> {
+      DataType.DATA_TYPE_DATETIME -> {
         when (unwrapped) {
           is TimestampVal -> TypedValue(timestamp_value = unwrapped.value)
           is DateVal ->
@@ -126,28 +126,28 @@ public sealed interface XPathValue {
           }
         }
       }
-      DataType.TYPE_GEOPOINT -> {
+      DataType.DATA_TYPE_GEOPOINT -> {
         when (unwrapped) {
           is GeoPointVal -> TypedValue(geopoint_value = unwrapped.value)
           else ->
             parseGeoPointString(unwrapped.toXPathString())?.let { TypedValue(geopoint_value = it) }
         }
       }
-      DataType.TYPE_GEOTRACE -> {
+      DataType.DATA_TYPE_GEOTRACE -> {
         when (unwrapped) {
           is GeoTraceVal -> TypedValue(geotrace_value = unwrapped.value)
           else ->
             parseGeoTraceString(unwrapped.toXPathString())?.let { TypedValue(geotrace_value = it) }
         }
       }
-      DataType.TYPE_GEOSHAPE -> {
+      DataType.DATA_TYPE_GEOSHAPE -> {
         when (unwrapped) {
           is GeoShapeVal -> TypedValue(geoshape_value = unwrapped.value)
           else ->
             parseGeoShapeString(unwrapped.toXPathString())?.let { TypedValue(geoshape_value = it) }
         }
       }
-      DataType.TYPE_BINARY -> {
+      DataType.DATA_TYPE_BINARY -> {
         when (unwrapped) {
           is BinaryVal -> TypedValue(binary_value = unwrapped.value)
           else -> TypedValue(binary_value = unwrapped.toXPathString().encodeUtf8())
@@ -186,10 +186,10 @@ public sealed interface XPathValue {
    */
   public fun toFieldValue(targetType: DataType? = null): FieldValue? {
     val unwrapped = unwrapNodeSet()
-    if (targetType == DataType.TYPE_SELECT_MULTIPLE || unwrapped is ValueList) {
+    if (targetType == DataType.DATA_TYPE_SELECT_MULTIPLE || unwrapped is ValueList) {
       val items =
         when (unwrapped) {
-          is ValueList -> unwrapped.values.mapNotNull { it.toTypedValue(DataType.TYPE_STRING) }
+          is ValueList -> unwrapped.values.mapNotNull { it.toTypedValue(DataType.DATA_TYPE_STRING) }
           else ->
             unwrapped
               .toXPathString()

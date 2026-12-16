@@ -123,20 +123,20 @@ internal object SurveyDatasetMapper {
             required = p.required,
             type =
               when (p.type) {
-                PropertyType.TEXT -> DataType.TYPE_STRING
-                PropertyType.INTEGER -> DataType.TYPE_INT32
-                PropertyType.DECIMAL -> DataType.TYPE_DOUBLE
-                PropertyType.BOOLEAN -> DataType.TYPE_BOOLEAN
-                PropertyType.DATE -> DataType.TYPE_DATE
-                PropertyType.MEDIA -> DataType.TYPE_BINARY
+                PropertyType.TEXT -> DataType.DATA_TYPE_STRING
+                PropertyType.INTEGER -> DataType.DATA_TYPE_INT32
+                PropertyType.DECIMAL -> DataType.DATA_TYPE_DOUBLE
+                PropertyType.BOOLEAN -> DataType.DATA_TYPE_BOOLEAN
+                PropertyType.DATE -> DataType.DATA_TYPE_DATE
+                PropertyType.MEDIA -> DataType.DATA_TYPE_BINARY
               },
           )
         },
       geometry_type =
         when (ds.geometryType) {
-          GeometryType.POINT -> DataType.TYPE_GEOPOINT
-          GeometryType.LINE_STRING -> DataType.TYPE_GEOTRACE
-          GeometryType.POLYGON -> DataType.TYPE_GEOSHAPE
+          GeometryType.POINT -> DataType.DATA_TYPE_GEOPOINT
+          GeometryType.LINE_STRING -> DataType.DATA_TYPE_GEOTRACE
+          GeometryType.POLYGON -> DataType.DATA_TYPE_GEOSHAPE
         },
       editor_key = ds.key,
       linked_form_key = ds.linkedFormKey.orEmpty(),
@@ -171,8 +171,8 @@ internal object SurveyDatasetMapper {
       description = proto.description,
       geometryType =
         when (proto.geometry_type) {
-          DataType.TYPE_GEOTRACE -> GeometryType.LINE_STRING
-          DataType.TYPE_GEOSHAPE -> GeometryType.POLYGON
+          DataType.DATA_TYPE_GEOTRACE -> GeometryType.LINE_STRING
+          DataType.DATA_TYPE_GEOSHAPE -> GeometryType.POLYGON
           else -> GeometryType.POINT
         },
       keyProperty = proto.key_property,
@@ -186,12 +186,12 @@ internal object SurveyDatasetMapper {
             label = p.label,
             type =
               when (p.type) {
-                DataType.TYPE_INT32,
-                DataType.TYPE_INT64 -> PropertyType.INTEGER
-                DataType.TYPE_DOUBLE -> PropertyType.DECIMAL
-                DataType.TYPE_BOOLEAN -> PropertyType.BOOLEAN
-                DataType.TYPE_DATE -> PropertyType.DATE
-                DataType.TYPE_BINARY -> PropertyType.MEDIA
+                DataType.DATA_TYPE_INT32,
+                DataType.DATA_TYPE_INT64 -> PropertyType.INTEGER
+                DataType.DATA_TYPE_DOUBLE -> PropertyType.DECIMAL
+                DataType.DATA_TYPE_BOOLEAN -> PropertyType.BOOLEAN
+                DataType.DATA_TYPE_DATE -> PropertyType.DATE
+                DataType.DATA_TYPE_BINARY -> PropertyType.MEDIA
                 else -> PropertyType.TEXT
               },
             required = p.required,

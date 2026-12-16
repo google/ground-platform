@@ -262,10 +262,10 @@ class SubmissionCompletionOutcomeTest {
           record_schema {
             name: "data"
             title: "Plot visit"
-            fields { name: "notes" type: TYPE_STRING }
+            fields { name: "notes" type: DATA_TYPE_STRING }
           }
         }
-        bindings { field_path: "notes" type: TYPE_STRING }
+        bindings { field_path: "notes" type: DATA_TYPE_STRING }
       }
       view {
         components { control { field_ref: "notes" type: CONTROL_INPUT label { text: "Notes" } } }

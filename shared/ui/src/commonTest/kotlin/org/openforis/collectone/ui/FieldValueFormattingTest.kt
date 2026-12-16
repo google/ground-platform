@@ -34,13 +34,13 @@ class FieldValueFormattingTest {
 
   @Test
   fun missingOrEmptyValues_areUnanswered() {
-    assertEquals("(Unanswered)", format(null, DataType.TYPE_STRING))
-    assertEquals("(Unanswered)", format(FieldValue(), DataType.TYPE_STRING))
+    assertEquals("(Unanswered)", format(null, DataType.DATA_TYPE_STRING))
+    assertEquals("(Unanswered)", format(FieldValue(), DataType.DATA_TYPE_STRING))
     assertEquals(
       "(Unanswered)",
-      format(FieldValue(list_value = TypedValueList()), DataType.TYPE_STRING),
+      format(FieldValue(list_value = TypedValueList()), DataType.DATA_TYPE_STRING),
     )
-    assertEquals("(Unanswered)", format(scalar(TypedValue()), DataType.TYPE_BOOLEAN))
+    assertEquals("(Unanswered)", format(scalar(TypedValue()), DataType.DATA_TYPE_BOOLEAN))
   }
 
   @Test
@@ -53,13 +53,13 @@ class FieldValueFormattingTest {
           )
       )
 
-    assertEquals("oak, pine", format(value, DataType.TYPE_STRING))
+    assertEquals("oak, pine", format(value, DataType.DATA_TYPE_STRING))
   }
 
   @Test
   fun integers_acceptEitherWidth() {
-    assertEquals("7", format(scalar(TypedValue(int64_value = 7L)), DataType.TYPE_INT32))
-    assertEquals("9", format(scalar(TypedValue(int32_value = 9)), DataType.TYPE_INT64))
+    assertEquals("7", format(scalar(TypedValue(int64_value = 7L)), DataType.DATA_TYPE_INT32))
+    assertEquals("9", format(scalar(TypedValue(int32_value = 9)), DataType.DATA_TYPE_INT64))
   }
 
   @Test
@@ -68,14 +68,14 @@ class FieldValueFormattingTest {
       "0987-03-05",
       format(
         scalar(TypedValue(date_value = Date(year = 987, month = 3, day = 5))),
-        DataType.TYPE_DATE,
+        DataType.DATA_TYPE_DATE,
       ),
     )
     assertEquals(
       "(Unanswered)",
       format(
         scalar(TypedValue(date_value = Date(year = 0, month = 1, day = 1))),
-        DataType.TYPE_DATE,
+        DataType.DATA_TYPE_DATE,
       ),
     )
   }
@@ -86,7 +86,7 @@ class FieldValueFormattingTest {
       "07:05:09",
       format(
         scalar(TypedValue(time_value = TimeOfDay(hours = 7, minutes = 5, seconds = 9))),
-        DataType.TYPE_TIME,
+        DataType.DATA_TYPE_TIME,
       ),
     )
   }
@@ -97,7 +97,7 @@ class FieldValueFormattingTest {
       "07:05",
       format(
         scalar(TypedValue(time_value = TimeOfDay(hours = 7, minutes = 5))),
-        DataType.TYPE_TIME,
+        DataType.DATA_TYPE_TIME,
       ),
     )
     assertEquals("23:59", formatTimeOfDay(hours = 23, minutes = 59))
@@ -111,35 +111,35 @@ class FieldValueFormattingTest {
       "2026-11-09T16:32:00Z",
       format(
         scalar(TypedValue(timestamp_value = ofEpochSecond(1_794_241_920L, 0L))),
-        DataType.TYPE_DATETIME,
+        DataType.DATA_TYPE_DATETIME,
       ),
     )
     assertEquals(
       "2026-11-09T16:32:00.250Z",
       format(
         scalar(TypedValue(timestamp_value = ofEpochSecond(1_794_241_920L, 250_000_000L))),
-        DataType.TYPE_DATETIME,
+        DataType.DATA_TYPE_DATETIME,
       ),
     )
   }
 
   @Test
   fun booleansAndGeometry_useWords() {
-    assertEquals("Yes", format(scalar(TypedValue(bool_value = true)), DataType.TYPE_BOOLEAN))
-    assertEquals("No", format(scalar(TypedValue(bool_value = false)), DataType.TYPE_BOOLEAN))
+    assertEquals("Yes", format(scalar(TypedValue(bool_value = true)), DataType.DATA_TYPE_BOOLEAN))
+    assertEquals("No", format(scalar(TypedValue(bool_value = false)), DataType.DATA_TYPE_BOOLEAN))
     val points = List(3) { GeoPoint(latitude = it.toDouble(), longitude = 0.0) }
     assertEquals(
       "3 trace points",
       format(
         scalar(TypedValue(geotrace_value = GeoTrace(points = points))),
-        DataType.TYPE_GEOTRACE,
+        DataType.DATA_TYPE_GEOTRACE,
       ),
     )
     assertEquals(
       "3 polygon vertices",
       format(
         scalar(TypedValue(geoshape_value = GeoShape(points = points))),
-        DataType.TYPE_GEOSHAPE,
+        DataType.DATA_TYPE_GEOSHAPE,
       ),
     )
     assertEquals(
@@ -150,19 +150,19 @@ class FieldValueFormattingTest {
             geopoint_value = GeoPoint(latitude = 1.5, longitude = 2.5, accuracy_meters = 4.0)
           )
         ),
-        DataType.TYPE_GEOPOINT,
+        DataType.DATA_TYPE_GEOPOINT,
       ),
     )
   }
 
   @Test
   fun otherTypes_showWhicheverValueIsSet() {
-    assertEquals("abc", format(scalar(TypedValue(string_value = "abc")), DataType.TYPE_STRING))
-    assertEquals("12", format(scalar(TypedValue(int64_value = 12L)), DataType.TYPE_STRING))
+    assertEquals("abc", format(scalar(TypedValue(string_value = "abc")), DataType.DATA_TYPE_STRING))
+    assertEquals("12", format(scalar(TypedValue(int64_value = 12L)), DataType.DATA_TYPE_STRING))
     assertEquals(
       "(Unanswered)",
-      format(scalar(TypedValue(string_value = "")), DataType.TYPE_STRING),
+      format(scalar(TypedValue(string_value = "")), DataType.DATA_TYPE_STRING),
     )
-    assertEquals("Yes", format(scalar(TypedValue(bool_value = true)), DataType.TYPE_STRING))
+    assertEquals("Yes", format(scalar(TypedValue(bool_value = true)), DataType.DATA_TYPE_STRING))
   }
 }

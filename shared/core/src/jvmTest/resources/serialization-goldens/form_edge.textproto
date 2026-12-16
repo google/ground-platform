@@ -6,14 +6,14 @@ model {
       name: "data"
       fields {
         name: "height"
-        type: TYPE_DOUBLE
+        type: DATA_TYPE_DOUBLE
       }
       fields {
         name: "trees"
-        type: TYPE_MESSAGE
+        type: DATA_TYPE_MESSAGE
         fields {
           name: "dbh"
-          type: TYPE_INT64
+          type: DATA_TYPE_INT64
         }
       }
     }
@@ -35,7 +35,7 @@ model {
   }
   bindings {
     field_path: "/data/height"
-    type: TYPE_DOUBLE
+    type: DATA_TYPE_DOUBLE
     max_pixels: -5
     preload: PRELOAD_UID
   }

@@ -69,12 +69,12 @@ class WebHintUiTest {
           record_schema {
             name: "data"
             title: "Plots"
-            fields { name: "boundary_note" type: TYPE_STRING }
+            fields { name: "boundary_note" type: DATA_TYPE_STRING }
           }
         }
         bindings {
           field_path: "boundary_note"
-          type: TYPE_STRING
+          type: DATA_TYPE_STRING
           $webHintAttribute
         }
       }

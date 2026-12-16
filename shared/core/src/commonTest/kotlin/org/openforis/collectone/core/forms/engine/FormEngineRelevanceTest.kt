@@ -91,14 +91,14 @@ class FormEngineRelevanceTest {
                   name = "data",
                   fields =
                     listOf(
-                      FieldDefinition(name = "has_farm", type = DataType.TYPE_STRING),
+                      FieldDefinition(name = "has_farm", type = DataType.DATA_TYPE_STRING),
                       FieldDefinition(
                         name = "farm_details",
-                        type = DataType.TYPE_MESSAGE,
+                        type = DataType.DATA_TYPE_MESSAGE,
                         fields =
                           listOf(
-                            FieldDefinition(name = "acres", type = DataType.TYPE_DOUBLE),
-                            FieldDefinition(name = "crop", type = DataType.TYPE_STRING),
+                            FieldDefinition(name = "acres", type = DataType.DATA_TYPE_DOUBLE),
+                            FieldDefinition(name = "crop", type = DataType.DATA_TYPE_STRING),
                           ),
                       ),
                     ),
@@ -116,11 +116,11 @@ class FormEngineRelevanceTest {
             listOf(
               FieldBinding(
                 field_path = "farm_details",
-                type = DataType.TYPE_MESSAGE,
+                type = DataType.DATA_TYPE_MESSAGE,
                 relevant_expression = "/data/has_farm = 'yes'",
               ),
-              FieldBinding(field_path = "farm_details/acres", type = DataType.TYPE_DOUBLE),
-              FieldBinding(field_path = "farm_details/crop", type = DataType.TYPE_STRING),
+              FieldBinding(field_path = "farm_details/acres", type = DataType.DATA_TYPE_DOUBLE),
+              FieldBinding(field_path = "farm_details/crop", type = DataType.DATA_TYPE_STRING),
             ),
         ),
       view =

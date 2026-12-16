@@ -174,19 +174,22 @@ class LegacyControlTypeFormTest {
                   name = "data",
                   fields =
                     listOf(
-                      FieldDefinition(name = "name", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "cover", type = DataType.TYPE_INT32),
-                      FieldDefinition(name = "priorities", type = DataType.TYPE_SELECT_MULTIPLE),
-                      FieldDefinition(name = "report", type = DataType.TYPE_BINARY),
+                      FieldDefinition(name = "name", type = DataType.DATA_TYPE_STRING),
+                      FieldDefinition(name = "cover", type = DataType.DATA_TYPE_INT32),
+                      FieldDefinition(
+                        name = "priorities",
+                        type = DataType.DATA_TYPE_SELECT_MULTIPLE,
+                      ),
+                      FieldDefinition(name = "report", type = DataType.DATA_TYPE_BINARY),
                     ),
                 )
             ),
           bindings =
             listOf(
-              required("name", DataType.TYPE_STRING),
-              required("cover", DataType.TYPE_INT32, constraint = ". >= 0 and . <= 100"),
-              required("priorities", DataType.TYPE_SELECT_MULTIPLE),
-              required("report", DataType.TYPE_BINARY),
+              required("name", DataType.DATA_TYPE_STRING),
+              required("cover", DataType.DATA_TYPE_INT32, constraint = ". >= 0 and . <= 100"),
+              required("priorities", DataType.DATA_TYPE_SELECT_MULTIPLE),
+              required("report", DataType.DATA_TYPE_BINARY),
             ),
         ),
       view =

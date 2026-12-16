@@ -48,7 +48,7 @@ internal object RecordTemplates {
 
     for (fieldDef in schemaFields) {
       val defaultVal = defaults?.fields?.get(fieldDef.name)
-      if (fieldDef.type == DataType.TYPE_MESSAGE) {
+      if (fieldDef.type == DataType.DATA_TYPE_MESSAGE) {
         val childNode = buildTemplateNode(fieldDef.fields, defaultVal?.node_value)
         map[fieldDef.name] = FieldValue(node_value = childNode)
       } else if (defaultVal != null) {

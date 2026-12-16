@@ -50,9 +50,9 @@ fun isImmersiveQuestionStep(
       control.controlDef.type == ControlType.CONTROL_TYPE_UNSPECIFIED
   val isGeometry =
     when (control.fieldState.dataType) {
-      DataType.TYPE_GEOPOINT,
-      DataType.TYPE_GEOTRACE,
-      DataType.TYPE_GEOSHAPE -> true
+      DataType.DATA_TYPE_GEOPOINT,
+      DataType.DATA_TYPE_GEOTRACE,
+      DataType.DATA_TYPE_GEOSHAPE -> true
       else -> false
     }
   return isInput &&

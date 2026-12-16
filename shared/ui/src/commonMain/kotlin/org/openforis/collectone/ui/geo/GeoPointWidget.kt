@@ -373,7 +373,8 @@ private fun GeoPointStatusHint(point: GeoPoint?, isPanned: Boolean, triggerLabel
 }
 
 /**
- * Interactive map viewport rendered inside [GeoPointInputWidget] for `TYPE_GEOPOINT` questions.
+ * Interactive map viewport rendered inside [GeoPointInputWidget] for `DATA_TYPE_GEOPOINT`
+ * questions.
  *
  * Delegates basemap rendering to [LocalGeoPointMapViewport] when provided by the host (e.g., live
  * Mapbox GL JS basemap in the mobile app and the web console), or renders a built-in interactive

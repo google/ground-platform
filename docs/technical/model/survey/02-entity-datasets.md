@@ -86,8 +86,8 @@ message DataTableRow {
 }
 ```
 
-Media questions (`PHOTO`, `VIDEO`, `AUDIO`) can save attachments to `TYPE_BINARY`
-(`PropertyType.MEDIA` in the Survey Editor) or `TYPE_STRING` entity properties.
+Media questions (`PHOTO`, `VIDEO`, `AUDIO`) can save attachments to `DATA_TYPE_BINARY`
+(`PropertyType.MEDIA` in the Survey Editor) or `DATA_TYPE_STRING` entity properties.
 
 ### Reserved System Properties
 
@@ -295,9 +295,9 @@ plot-level questions) and sample-level answers in
     walks the controls inside `RepeatDef`:
     *   `CONTROL_SELECT_ONE` / `CONTROL_SELECT_MULTIPLE`: emits
         `<question>:<option>` columns with `100 × matchCount ÷ sampleCount`.
-    *   Numeric inputs (`TYPE_INT32`, `TYPE_DOUBLE`): emits plot summary
+    *   Numeric inputs (`DATA_TYPE_INT32`, `DATA_TYPE_DOUBLE`): emits plot summary
         statistics (`mean`, `sum`, `min`, `max`).
-    *   Text inputs (`TYPE_STRING`): joins distinct non-empty answers with `;`.
+    *   Text inputs (`DATA_TYPE_STRING`): joins distinct non-empty answers with `;`.
 *   **Multi-Interpreter Consensus (`K > 1` submissions per plot, planned)**:
     groups repeat nodes across non-quarantined `SubmissionRecord`s for the plot
     by `sample_id`, computes the modal answer per sample question (or `null` on
@@ -362,23 +362,23 @@ entity_datasets {
   type: GEOSPATIAL
   key_property: "plot_id"
   label_property: "farmer_name"
-  geometry_type: TYPE_GEOSHAPE
+  geometry_type: DATA_TYPE_GEOSHAPE
   field_creation_enabled: true
   properties {
     name: "plot_id"
-    type: TYPE_STRING
+    type: DATA_TYPE_STRING
     label: "Plot ID"
     required: true
   }
   properties {
     name: "farmer_name"
-    type: TYPE_STRING
+    type: DATA_TYPE_STRING
     label: "Farmer Name"
     required: true
   }
   properties {
     name: "area_hectares"
-    type: TYPE_DOUBLE
+    type: DATA_TYPE_DOUBLE
     label: "Area (ha)"
     required: false
   }

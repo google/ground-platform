@@ -77,8 +77,8 @@ message LayerDef {
 
   int32 sort_order = 12;
 
-  // Type of the geometries the layer draws (TYPE_GEOPOINT, TYPE_GEOTRACE, or
-  // TYPE_GEOSHAPE); clients name it in the user's language (see
+  // Type of the geometries the layer draws (DATA_TYPE_GEOPOINT, DATA_TYPE_GEOTRACE, or
+  // DATA_TYPE_GEOSHAPE); clients name it in the user's language (see
   // ../data/05-geometry.md).
   openforis.collectone.v1.forms.DataType geometry_type = 13;
 }

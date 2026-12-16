@@ -53,7 +53,7 @@ class LegacyQuestionTypeImportTest {
             listOf(
               FieldBinding(
                 field_path = "cover",
-                type = DataType.TYPE_INT32,
+                type = DataType.DATA_TYPE_INT32,
                 constraint_expression = ". >= 0 and . <= 100",
               )
             ),
@@ -82,7 +82,9 @@ class LegacyQuestionTypeImportTest {
             choices = listOf("soil" to "Soil", "water" to "Water"),
           ),
           bindings =
-            listOf(FieldBinding(field_path = "priorities", type = DataType.TYPE_SELECT_MULTIPLE)),
+            listOf(
+              FieldBinding(field_path = "priorities", type = DataType.DATA_TYPE_SELECT_MULTIPLE)
+            ),
         )
       )
 
@@ -110,7 +112,7 @@ class LegacyQuestionTypeImportTest {
           *uploads.toTypedArray(),
           bindings =
             uploads.indices.map {
-              FieldBinding(field_path = "upload_$it", type = DataType.TYPE_BINARY)
+              FieldBinding(field_path = "upload_$it", type = DataType.DATA_TYPE_BINARY)
             },
         )
       )
@@ -133,7 +135,7 @@ class LegacyQuestionTypeImportTest {
       import(
         storedForm(
           upload("leaf", "image/*"),
-          bindings = listOf(FieldBinding(field_path = "leaf", type = DataType.TYPE_BINARY)),
+          bindings = listOf(FieldBinding(field_path = "leaf", type = DataType.DATA_TYPE_BINARY)),
         )
       )
 
@@ -151,9 +153,9 @@ class LegacyQuestionTypeImportTest {
           upload("report", "application/pdf"),
           bindings =
             listOf(
-              FieldBinding(field_path = "cover", type = DataType.TYPE_INT32),
-              FieldBinding(field_path = "priorities", type = DataType.TYPE_SELECT_MULTIPLE),
-              FieldBinding(field_path = "report", type = DataType.TYPE_BINARY),
+              FieldBinding(field_path = "cover", type = DataType.DATA_TYPE_INT32),
+              FieldBinding(field_path = "priorities", type = DataType.DATA_TYPE_SELECT_MULTIPLE),
+              FieldBinding(field_path = "report", type = DataType.DATA_TYPE_BINARY),
             ),
         )
       )

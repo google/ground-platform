@@ -77,14 +77,14 @@ class WebHintTest {
           record_schema {
             name: "data"
             title: "Plots"
-            fields { name: "boundary" type: TYPE_GEOSHAPE }
-            fields { name: "centre" type: TYPE_GEOPOINT }
-            fields { name: "notes" type: TYPE_STRING }
+            fields { name: "boundary" type: DATA_TYPE_GEOSHAPE }
+            fields { name: "centre" type: DATA_TYPE_GEOPOINT }
+            fields { name: "notes" type: DATA_TYPE_STRING }
           }
         }
         bindings {
           field_path: "boundary"
-          type: TYPE_GEOSHAPE
+          type: DATA_TYPE_GEOSHAPE
           foreign_attributes {
             namespace_uri: "http://openforis.org/collect-one/xforms"
             qualified_name: "collectone:webHint"
@@ -93,14 +93,14 @@ class WebHintTest {
         }
         bindings {
           field_path: "centre"
-          type: TYPE_GEOPOINT
+          type: DATA_TYPE_GEOPOINT
           foreign_attributes {
             namespace_uri: "http://openforis.org/collect-one/xforms"
             qualified_name: "collectone:webHint"
             value: "Click the plot centre."
           }
         }
-        bindings { field_path: "notes" type: TYPE_STRING }
+        bindings { field_path: "notes" type: DATA_TYPE_STRING }
       }
       view {
         components {

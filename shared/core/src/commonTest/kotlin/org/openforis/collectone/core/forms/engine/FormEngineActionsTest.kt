@@ -109,18 +109,18 @@ class FormEngineActionsTest {
                   name = "data",
                   fields =
                     listOf(
-                      FieldDefinition(name = "note", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "note_status", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "edit_gps", type = DataType.TYPE_GEOPOINT),
-                      FieldDefinition(name = "pulse_rate", type = DataType.TYPE_INT32),
+                      FieldDefinition(name = "note", type = DataType.DATA_TYPE_STRING),
+                      FieldDefinition(name = "note_status", type = DataType.DATA_TYPE_STRING),
+                      FieldDefinition(name = "edit_gps", type = DataType.DATA_TYPE_GEOPOINT),
+                      FieldDefinition(name = "pulse_rate", type = DataType.DATA_TYPE_INT32),
                     ),
                 )
             ),
           bindings =
             listOf(
-              FieldBinding(field_path = "note", type = DataType.TYPE_STRING),
-              FieldBinding(field_path = "note_status", type = DataType.TYPE_STRING),
-              FieldBinding(field_path = "pulse_rate", type = DataType.TYPE_INT32),
+              FieldBinding(field_path = "note", type = DataType.DATA_TYPE_STRING),
+              FieldBinding(field_path = "note_status", type = DataType.DATA_TYPE_STRING),
+              FieldBinding(field_path = "pulse_rate", type = DataType.DATA_TYPE_INT32),
             ),
         ),
       view =

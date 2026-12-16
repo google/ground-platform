@@ -71,12 +71,14 @@ internal object SerializationGoldenFixtures {
                       name = "data",
                       fields =
                         listOf(
-                          FieldDefinition(name = "height", type = DataType.TYPE_DOUBLE),
+                          FieldDefinition(name = "height", type = DataType.DATA_TYPE_DOUBLE),
                           FieldDefinition(
                             name = "trees",
-                            type = DataType.TYPE_MESSAGE,
+                            type = DataType.DATA_TYPE_MESSAGE,
                             fields =
-                              listOf(FieldDefinition(name = "dbh", type = DataType.TYPE_INT64)),
+                              listOf(
+                                FieldDefinition(name = "dbh", type = DataType.DATA_TYPE_INT64)
+                              ),
                           ),
                         ),
                     ),
@@ -101,7 +103,7 @@ internal object SerializationGoldenFixtures {
                 listOf(
                   FieldBinding(
                     field_path = "/data/height",
-                    type = DataType.TYPE_DOUBLE,
+                    type = DataType.DATA_TYPE_DOUBLE,
                     preload = PreloadType.PRELOAD_UID,
                     max_pixels = -5,
                   ),
@@ -257,21 +259,21 @@ internal object SerializationGoldenFixtures {
                 RecordSchema(
                   fields =
                     listOf(
-                      FieldDefinition(name = "height", type = DataType.TYPE_DOUBLE),
-                      FieldDefinition(name = "count", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "big", type = DataType.TYPE_INT64),
-                      FieldDefinition(name = "when", type = DataType.TYPE_DATE),
-                      FieldDefinition(name = "tags", type = DataType.TYPE_SELECT_MULTIPLE),
-                      FieldDefinition(name = "emptyArr", type = DataType.TYPE_MESSAGE),
-                      FieldDefinition(name = "loc", type = DataType.TYPE_GEOPOINT),
-                      FieldDefinition(name = "trace", type = DataType.TYPE_GEOSHAPE),
+                      FieldDefinition(name = "height", type = DataType.DATA_TYPE_DOUBLE),
+                      FieldDefinition(name = "count", type = DataType.DATA_TYPE_STRING),
+                      FieldDefinition(name = "big", type = DataType.DATA_TYPE_INT64),
+                      FieldDefinition(name = "when", type = DataType.DATA_TYPE_DATE),
+                      FieldDefinition(name = "tags", type = DataType.DATA_TYPE_SELECT_MULTIPLE),
+                      FieldDefinition(name = "emptyArr", type = DataType.DATA_TYPE_MESSAGE),
+                      FieldDefinition(name = "loc", type = DataType.DATA_TYPE_GEOPOINT),
+                      FieldDefinition(name = "trace", type = DataType.DATA_TYPE_GEOSHAPE),
                     )
                 )
             ),
           bindings =
             listOf(
-              FieldBinding(field_path = "/data/t", type = DataType.TYPE_TIME),
-              FieldBinding(field_path = "/data/flag", type = DataType.TYPE_STRING),
+              FieldBinding(field_path = "/data/t", type = DataType.DATA_TYPE_TIME),
+              FieldBinding(field_path = "/data/flag", type = DataType.DATA_TYPE_STRING),
             ),
         )
     )
@@ -283,7 +285,7 @@ internal object SerializationGoldenFixtures {
         {"formId": "f", "form_id": "ignored", "sortOrder": "7", "title": null, "version": 5,
          "model": {
            "bindings": [
-             {"fieldPath": "p", "type": "type_double", "readOnly": "true", "maxPixels": "12",
+             {"fieldPath": "p", "type": "data_type_double", "readOnly": "true", "maxPixels": "12",
               "preload": "nonsense", "foreign_attributes": [{"value": "v"}]},
              5, "x"],
            "actions": [
@@ -303,8 +305,8 @@ internal object SerializationGoldenFixtures {
         """
         {"model": {"primaryInstance": {
           "defaultValues": {"height": "12.5", "when": "2026-01-02", "loc": [1, 2]},
-          "recordSchema": {"fields": [{"name": "height", "type": "TYPE_DOUBLE"},
-            {"name": "when", "type": "TYPE_STRING"}]}}}}
+          "recordSchema": {"fields": [{"name": "height", "type": "DATA_TYPE_DOUBLE"},
+            {"name": "when", "type": "DATA_TYPE_STRING"}]}}}}
         """,
       "json_oneof_conflict" to
         """{"model": {"secondaryInstances": [{"rows": [{"fields": {"a": {"scalarValue": {}, "nodeValue": {}}}}]}]}}""",
@@ -345,7 +347,7 @@ internal object SerializationGoldenFixtures {
         title: 'single'
         sort_order: "5"
         model {
-          bindings { type: type_double preload: BOGUS read_only: t max_pixels: 16 }
+          bindings { type: data_type_double preload: BOGUS read_only: t max_pixels: 16 }
           actions {
             events: [EVENT_VALUE_CHANGED, event_instance_load]
             value_expression: "v"

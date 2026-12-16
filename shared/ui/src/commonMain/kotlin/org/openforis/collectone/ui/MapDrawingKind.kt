@@ -30,9 +30,9 @@ enum class MapDrawingKind(val minVertices: Int) {
 /** Returns the [MapDrawingKind] for [dataType], or `null` when it isn't a geometry type. */
 fun mapDrawingKindOf(dataType: DataType): MapDrawingKind? =
   when (dataType) {
-    DataType.TYPE_GEOPOINT -> MapDrawingKind.POINT
-    DataType.TYPE_GEOTRACE -> MapDrawingKind.LINE
-    DataType.TYPE_GEOSHAPE -> MapDrawingKind.POLYGON
+    DataType.DATA_TYPE_GEOPOINT -> MapDrawingKind.POINT
+    DataType.DATA_TYPE_GEOTRACE -> MapDrawingKind.LINE
+    DataType.DATA_TYPE_GEOSHAPE -> MapDrawingKind.POLYGON
     else -> null
   }
 

@@ -98,9 +98,9 @@ class FormEngineValidationTest {
                   name = "data",
                   fields =
                     listOf(
-                      FieldDefinition(name = "name", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "age", type = DataType.TYPE_INT32),
-                      FieldDefinition(name = "score", type = DataType.TYPE_DOUBLE),
+                      FieldDefinition(name = "name", type = DataType.DATA_TYPE_STRING),
+                      FieldDefinition(name = "age", type = DataType.DATA_TYPE_INT32),
+                      FieldDefinition(name = "score", type = DataType.DATA_TYPE_DOUBLE),
                     ),
                 )
             ),
@@ -108,17 +108,17 @@ class FormEngineValidationTest {
             listOf(
               FieldBinding(
                 field_path = "name",
-                type = DataType.TYPE_STRING,
+                type = DataType.DATA_TYPE_STRING,
                 required_expression = "true()",
                 required_message = "Respondent name is mandatory",
               ),
               FieldBinding(
                 field_path = "age",
-                type = DataType.TYPE_INT32,
+                type = DataType.DATA_TYPE_INT32,
                 constraint_expression = ". >= 18 and . <= 120",
                 constraint_message = "Age must be at least 18",
               ),
-              FieldBinding(field_path = "score", type = DataType.TYPE_DOUBLE),
+              FieldBinding(field_path = "score", type = DataType.DATA_TYPE_DOUBLE),
             ),
         ),
       view =
@@ -160,8 +160,8 @@ class FormEngineValidationTest {
                   name = "data",
                   fields =
                     listOf(
-                      FieldDefinition(name = "age", type = DataType.TYPE_INT32),
-                      FieldDefinition(name = "species", type = DataType.TYPE_SELECT_ONE),
+                      FieldDefinition(name = "age", type = DataType.DATA_TYPE_INT32),
+                      FieldDefinition(name = "species", type = DataType.DATA_TYPE_SELECT_ONE),
                     ),
                 )
             ),
@@ -186,13 +186,13 @@ class FormEngineValidationTest {
             listOf(
               FieldBinding(
                 field_path = "age",
-                type = DataType.TYPE_INT32,
+                type = DataType.DATA_TYPE_INT32,
                 required_expression = "true()",
                 constraint_expression = ". >= 18",
                 required_message = "Age is mandatory",
                 constraint_message = "Must be 18 or older",
               ),
-              FieldBinding(field_path = "species", type = DataType.TYPE_SELECT_ONE),
+              FieldBinding(field_path = "species", type = DataType.DATA_TYPE_SELECT_ONE),
             ),
         ),
       view =

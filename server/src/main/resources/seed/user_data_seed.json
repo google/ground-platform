@@ -25,7 +25,7 @@
               "entityDatasetId": "land_use_observations",
               "singularItemLabel": "land-use observation",
               "pluralItemLabel": "land-use observations",
-              "geometryType": "TYPE_GEOPOINT"
+              "geometryType": "DATA_TYPE_GEOPOINT"
             }
           ]
         },
@@ -50,15 +50,15 @@
                   "fields": [
                     {
                       "name": "sample_point",
-                      "type": "TYPE_GEOPOINT"
+                      "type": "DATA_TYPE_GEOPOINT"
                     },
                     {
                       "name": "land_use",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "observer_note",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     }
                   ]
                 }
@@ -66,19 +66,19 @@
               "bindings": [
                 {
                   "fieldPath": "/data/sample_point",
-                  "type": "TYPE_GEOPOINT",
+                  "type": "DATA_TYPE_GEOPOINT",
                   "requiredExpression": "true()",
                   "entitySaveto": "geometry"
                 },
                 {
                   "fieldPath": "/data/land_use",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()",
                   "entitySaveto": "land_use"
                 },
                 {
                   "fieldPath": "/data/observer_note",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "entitySaveto": "observer_note"
                 }
               ],
@@ -149,15 +149,15 @@
                   "fields": [
                     {
                       "name": "sample_point",
-                      "type": "TYPE_GEOPOINT"
+                      "type": "DATA_TYPE_GEOPOINT"
                     },
                     {
                       "name": "land_use",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "observer_note",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     }
                   ]
                 }
@@ -165,19 +165,19 @@
               "bindings": [
                 {
                   "fieldPath": "/data/sample_point",
-                  "type": "TYPE_GEOPOINT",
+                  "type": "DATA_TYPE_GEOPOINT",
                   "requiredExpression": "true()",
                   "entitySaveto": "geometry"
                 },
                 {
                   "fieldPath": "/data/land_use",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()",
                   "entitySaveto": "land_use"
                 },
                 {
                   "fieldPath": "/data/observer_note",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "entitySaveto": "observer_note"
                 }
               ],
@@ -667,7 +667,7 @@
               "entityDatasetId": "sample_plots",
               "singularItemLabel": "sample plot",
               "pluralItemLabel": "sample plots",
-              "geometryType": "TYPE_GEOSHAPE"
+              "geometryType": "DATA_TYPE_GEOSHAPE"
             }
           ]
         },
@@ -692,33 +692,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "pest_or_disease",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "land_use",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -867,31 +867,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/pest_or_disease",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/land_use",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -975,33 +975,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "pest_or_disease",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "land_use",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -1150,31 +1150,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/pest_or_disease",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/land_use",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -2021,7 +2021,7 @@
               "entityDatasetId": "commodity_plots",
               "singularItemLabel": "commodity plot",
               "pluralItemLabel": "commodity plots",
-              "geometryType": "TYPE_GEOSHAPE"
+              "geometryType": "DATA_TYPE_GEOSHAPE"
             }
           ]
         },
@@ -2046,33 +2046,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "pest_or_disease",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "land_use",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -2221,31 +2221,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/pest_or_disease",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/land_use",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -2329,33 +2329,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "pest_or_disease",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "land_use",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -2504,31 +2504,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/pest_or_disease",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/land_use",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -3187,7 +3187,7 @@
               "entityDatasetId": "past_individuals",
               "singularItemLabel": "past individual",
               "pluralItemLabel": "past individuals",
-              "geometryType": "TYPE_GEOPOINT"
+              "geometryType": "DATA_TYPE_GEOPOINT"
             }
           ]
         },
@@ -3213,33 +3213,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "pest_or_disease",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "land_use",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -3388,31 +3388,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/pest_or_disease",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/land_use",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -3496,33 +3496,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "pest_or_disease",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "land_use",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -3671,31 +3671,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/pest_or_disease",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/land_use",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -4436,7 +4436,7 @@
               "entityDatasetId": "coffee_parcels",
               "singularItemLabel": "coffee parcel",
               "pluralItemLabel": "coffee parcels",
-              "geometryType": "TYPE_GEOSHAPE"
+              "geometryType": "DATA_TYPE_GEOSHAPE"
             },
             {
               "id": "layer-shade-transects",
@@ -4453,7 +4453,7 @@
               "entityDatasetId": "shade_monitoring_plots",
               "singularItemLabel": "monitoring plot",
               "pluralItemLabel": "monitoring plots",
-              "geometryType": "TYPE_GEOTRACE"
+              "geometryType": "DATA_TYPE_GEOTRACE"
             },
             {
               "id": "layer-water-points",
@@ -4470,7 +4470,7 @@
               "entityDatasetId": "washing_stations",
               "singularItemLabel": "washing station",
               "pluralItemLabel": "washing stations",
-              "geometryType": "TYPE_GEOPOINT"
+              "geometryType": "DATA_TYPE_GEOPOINT"
             }
           ]
         },
@@ -4495,33 +4495,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "commodity_type",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "certification_schemes",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -4689,31 +4689,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/commodity_type",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/certification_schemes",
-                  "type": "TYPE_SELECT_MULTIPLE",
+                  "type": "DATA_TYPE_SELECT_MULTIPLE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -4797,33 +4797,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "commodity_type",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "certification_schemes",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -4991,31 +4991,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/commodity_type",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/certification_schemes",
-                  "type": "TYPE_SELECT_MULTIPLE",
+                  "type": "DATA_TYPE_SELECT_MULTIPLE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -5099,33 +5099,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "clean_cooking_energy",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "primary_livelihood_sources",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -5293,31 +5293,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/clean_cooking_energy",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/primary_livelihood_sources",
-                  "type": "TYPE_SELECT_MULTIPLE",
+                  "type": "DATA_TYPE_SELECT_MULTIPLE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -5401,33 +5401,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_stratum",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "soil_moisture_class",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -5576,31 +5576,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/canopy_stratum",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/soil_moisture_class",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -5684,33 +5684,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "alert_cause",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "disturbance_indicators",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -5859,31 +5859,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/alert_cause",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/disturbance_indicators",
-                  "type": "TYPE_SELECT_MULTIPLE",
+                  "type": "DATA_TYPE_SELECT_MULTIPLE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -5967,29 +5967,29 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "effluent_treatment",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -6076,26 +6076,26 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/effluent_treatment",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -6161,33 +6161,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "pest_or_disease",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "land_use",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -6336,31 +6336,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/pest_or_disease",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/land_use",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -6442,7 +6442,7 @@
             "keyProperty": "farmer_id",
             "labelProperty": "name",
             "fieldCreationEnabled": true,
-            "geometryType": "TYPE_GEOPOINT",
+            "geometryType": "DATA_TYPE_GEOPOINT",
             "editorKey": "d3",
             "defaultStyle": {
               "color": {
@@ -6457,29 +6457,29 @@
             "properties": [
               {
                 "name": "farmer_id",
-                "type": "TYPE_STRING",
+                "type": "DATA_TYPE_STRING",
                 "label": "Farmer ID",
                 "required": true
               },
               {
                 "name": "name",
-                "type": "TYPE_STRING",
+                "type": "DATA_TYPE_STRING",
                 "label": "Name",
                 "required": true
               },
               {
                 "name": "cooperative",
-                "type": "TYPE_STRING",
+                "type": "DATA_TYPE_STRING",
                 "label": "Cooperative"
               },
               {
                 "name": "member_since",
-                "type": "TYPE_DATE",
+                "type": "DATA_TYPE_DATE",
                 "label": "Member since"
               },
               {
                 "name": "certified",
-                "type": "TYPE_BOOLEAN",
+                "type": "DATA_TYPE_BOOLEAN",
                 "label": "Certified"
               }
             ],
@@ -6523,7 +6523,7 @@
             "type": "TABULAR",
             "keyProperty": "code",
             "labelProperty": "common_name",
-            "geometryType": "TYPE_GEOPOINT",
+            "geometryType": "DATA_TYPE_GEOPOINT",
             "editorKey": "d4",
             "defaultStyle": {
               "color": {
@@ -6538,24 +6538,24 @@
             "properties": [
               {
                 "name": "code",
-                "type": "TYPE_STRING",
+                "type": "DATA_TYPE_STRING",
                 "label": "Code",
                 "required": true
               },
               {
                 "name": "scientific_name",
-                "type": "TYPE_STRING",
+                "type": "DATA_TYPE_STRING",
                 "label": "Scientific name",
                 "required": true
               },
               {
                 "name": "common_name",
-                "type": "TYPE_STRING",
+                "type": "DATA_TYPE_STRING",
                 "label": "Common name"
               },
               {
                 "name": "native",
-                "type": "TYPE_BOOLEAN",
+                "type": "DATA_TYPE_BOOLEAN",
                 "label": "Native"
               }
             ],
@@ -6778,7 +6778,7 @@
               "entityDatasetId": "coffee_parcels",
               "singularItemLabel": "coffee parcel",
               "pluralItemLabel": "coffee parcels",
-              "geometryType": "TYPE_GEOSHAPE"
+              "geometryType": "DATA_TYPE_GEOSHAPE"
             },
             {
               "id": "layer-shade-transects",
@@ -6795,7 +6795,7 @@
               "entityDatasetId": "shade_monitoring_plots",
               "singularItemLabel": "monitoring plot",
               "pluralItemLabel": "monitoring plots",
-              "geometryType": "TYPE_GEOTRACE"
+              "geometryType": "DATA_TYPE_GEOTRACE"
             },
             {
               "id": "layer-water-points",
@@ -6812,7 +6812,7 @@
               "entityDatasetId": "washing_stations",
               "singularItemLabel": "washing station",
               "pluralItemLabel": "washing stations",
-              "geometryType": "TYPE_GEOPOINT"
+              "geometryType": "DATA_TYPE_GEOPOINT"
             }
           ]
         },
@@ -6837,33 +6837,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "commodity_type",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "certification_schemes",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -7031,31 +7031,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/commodity_type",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/certification_schemes",
-                  "type": "TYPE_SELECT_MULTIPLE",
+                  "type": "DATA_TYPE_SELECT_MULTIPLE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -7139,33 +7139,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "commodity_type",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "certification_schemes",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -7333,31 +7333,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/commodity_type",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/certification_schemes",
-                  "type": "TYPE_SELECT_MULTIPLE",
+                  "type": "DATA_TYPE_SELECT_MULTIPLE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -7441,33 +7441,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "clean_cooking_energy",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "primary_livelihood_sources",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -7635,31 +7635,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/clean_cooking_energy",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/primary_livelihood_sources",
-                  "type": "TYPE_SELECT_MULTIPLE",
+                  "type": "DATA_TYPE_SELECT_MULTIPLE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -7743,33 +7743,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_stratum",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "soil_moisture_class",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -7918,31 +7918,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/canopy_stratum",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/soil_moisture_class",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -8026,33 +8026,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "alert_cause",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "disturbance_indicators",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -8201,31 +8201,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/alert_cause",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/disturbance_indicators",
-                  "type": "TYPE_SELECT_MULTIPLE",
+                  "type": "DATA_TYPE_SELECT_MULTIPLE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -8309,29 +8309,29 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "effluent_treatment",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -8418,26 +8418,26 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/effluent_treatment",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -8503,33 +8503,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "pest_or_disease",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "land_use",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -8678,31 +8678,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/pest_or_disease",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/land_use",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -8784,7 +8784,7 @@
             "keyProperty": "farmer_id",
             "labelProperty": "name",
             "fieldCreationEnabled": true,
-            "geometryType": "TYPE_GEOPOINT",
+            "geometryType": "DATA_TYPE_GEOPOINT",
             "editorKey": "d3",
             "defaultStyle": {
               "color": {
@@ -8799,29 +8799,29 @@
             "properties": [
               {
                 "name": "farmer_id",
-                "type": "TYPE_STRING",
+                "type": "DATA_TYPE_STRING",
                 "label": "Farmer ID",
                 "required": true
               },
               {
                 "name": "name",
-                "type": "TYPE_STRING",
+                "type": "DATA_TYPE_STRING",
                 "label": "Name",
                 "required": true
               },
               {
                 "name": "cooperative",
-                "type": "TYPE_STRING",
+                "type": "DATA_TYPE_STRING",
                 "label": "Cooperative"
               },
               {
                 "name": "member_since",
-                "type": "TYPE_DATE",
+                "type": "DATA_TYPE_DATE",
                 "label": "Member since"
               },
               {
                 "name": "certified",
-                "type": "TYPE_BOOLEAN",
+                "type": "DATA_TYPE_BOOLEAN",
                 "label": "Certified"
               }
             ],
@@ -8865,7 +8865,7 @@
             "type": "TABULAR",
             "keyProperty": "code",
             "labelProperty": "common_name",
-            "geometryType": "TYPE_GEOPOINT",
+            "geometryType": "DATA_TYPE_GEOPOINT",
             "editorKey": "d4",
             "defaultStyle": {
               "color": {
@@ -8880,24 +8880,24 @@
             "properties": [
               {
                 "name": "code",
-                "type": "TYPE_STRING",
+                "type": "DATA_TYPE_STRING",
                 "label": "Code",
                 "required": true
               },
               {
                 "name": "scientific_name",
-                "type": "TYPE_STRING",
+                "type": "DATA_TYPE_STRING",
                 "label": "Scientific name",
                 "required": true
               },
               {
                 "name": "common_name",
-                "type": "TYPE_STRING",
+                "type": "DATA_TYPE_STRING",
                 "label": "Common name"
               },
               {
                 "name": "native",
-                "type": "TYPE_BOOLEAN",
+                "type": "DATA_TYPE_BOOLEAN",
                 "label": "Native"
               }
             ],
@@ -10081,91 +10081,91 @@
                   "fields": [
                     {
                       "name": "intro_note",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "short_text",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "long_text",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "integer_count",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     },
                     {
                       "name": "decimal_measurement",
-                      "type": "TYPE_DOUBLE"
+                      "type": "DATA_TYPE_DOUBLE"
                     },
                     {
                       "name": "boolean_toggle",
-                      "type": "TYPE_BOOLEAN"
+                      "type": "DATA_TYPE_BOOLEAN"
                     },
                     {
                       "name": "calendar_date",
-                      "type": "TYPE_DATE"
+                      "type": "DATA_TYPE_DATE"
                     },
                     {
                       "name": "local_time",
-                      "type": "TYPE_TIME"
+                      "type": "DATA_TYPE_TIME"
                     },
                     {
                       "name": "date_and_time",
-                      "type": "TYPE_DATETIME"
+                      "type": "DATA_TYPE_DATETIME"
                     },
                     {
                       "name": "single_select_radio",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "single_select_dropdown",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "likert_rating",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "multi_select_checkboxes",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "location_point",
-                      "type": "TYPE_GEOPOINT"
+                      "type": "DATA_TYPE_GEOPOINT"
                     },
                     {
                       "name": "trace_line",
-                      "type": "TYPE_GEOTRACE"
+                      "type": "DATA_TYPE_GEOTRACE"
                     },
                     {
                       "name": "area_polygon",
-                      "type": "TYPE_GEOSHAPE"
+                      "type": "DATA_TYPE_GEOSHAPE"
                     },
                     {
                       "name": "photo_upload",
-                      "type": "TYPE_BINARY"
+                      "type": "DATA_TYPE_BINARY"
                     },
                     {
                       "name": "ack_trigger",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "calculated_summary",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "taxon_genus",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "taxon_genus_other",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "taxon_species",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     }
                   ]
                 }
@@ -10525,96 +10525,96 @@
               "bindings": [
                 {
                   "fieldPath": "intro_note",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "readOnly": true
                 },
                 {
                   "fieldPath": "short_text",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "long_text",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "integer_count",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 },
                 {
                   "fieldPath": "decimal_measurement",
-                  "type": "TYPE_DOUBLE"
+                  "type": "DATA_TYPE_DOUBLE"
                 },
                 {
                   "fieldPath": "boolean_toggle",
-                  "type": "TYPE_BOOLEAN"
+                  "type": "DATA_TYPE_BOOLEAN"
                 },
                 {
                   "fieldPath": "calendar_date",
-                  "type": "TYPE_DATE"
+                  "type": "DATA_TYPE_DATE"
                 },
                 {
                   "fieldPath": "local_time",
-                  "type": "TYPE_TIME"
+                  "type": "DATA_TYPE_TIME"
                 },
                 {
                   "fieldPath": "date_and_time",
-                  "type": "TYPE_DATETIME"
+                  "type": "DATA_TYPE_DATETIME"
                 },
                 {
                   "fieldPath": "single_select_radio",
-                  "type": "TYPE_SELECT_ONE"
+                  "type": "DATA_TYPE_SELECT_ONE"
                 },
                 {
                   "fieldPath": "single_select_dropdown",
-                  "type": "TYPE_SELECT_ONE"
+                  "type": "DATA_TYPE_SELECT_ONE"
                 },
                 {
                   "fieldPath": "likert_rating",
-                  "type": "TYPE_SELECT_ONE"
+                  "type": "DATA_TYPE_SELECT_ONE"
                 },
                 {
                   "fieldPath": "multi_select_checkboxes",
-                  "type": "TYPE_SELECT_MULTIPLE"
+                  "type": "DATA_TYPE_SELECT_MULTIPLE"
                 },
                 {
                   "fieldPath": "location_point",
-                  "type": "TYPE_GEOPOINT"
+                  "type": "DATA_TYPE_GEOPOINT"
                 },
                 {
                   "fieldPath": "trace_line",
-                  "type": "TYPE_GEOTRACE"
+                  "type": "DATA_TYPE_GEOTRACE"
                 },
                 {
                   "fieldPath": "area_polygon",
-                  "type": "TYPE_GEOSHAPE"
+                  "type": "DATA_TYPE_GEOSHAPE"
                 },
                 {
                   "fieldPath": "photo_upload",
-                  "type": "TYPE_BINARY",
+                  "type": "DATA_TYPE_BINARY",
                   "maxPixels": 1600
                 },
                 {
                   "fieldPath": "ack_trigger",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "calculated_summary",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "readOnly": true,
                   "calculateExpression": "concat('Text: ', /data/short_text, ' | Count: ', /data/integer_count)"
                 },
                 {
                   "fieldPath": "taxon_genus",
-                  "type": "TYPE_SELECT_MULTIPLE"
+                  "type": "DATA_TYPE_SELECT_MULTIPLE"
                 },
                 {
                   "fieldPath": "taxon_genus_other",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "relevantExpression": "selected(/data/taxon_genus, 'other')"
                 },
                 {
                   "fieldPath": "taxon_species",
-                  "type": "TYPE_SELECT_MULTIPLE",
+                  "type": "DATA_TYPE_SELECT_MULTIPLE",
                   "relevantExpression": "string-length(/data/taxon_genus) > 0"
                 }
               ]
@@ -10956,91 +10956,91 @@
                   "fields": [
                     {
                       "name": "intro_note",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "short_text",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "long_text",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "integer_count",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     },
                     {
                       "name": "decimal_measurement",
-                      "type": "TYPE_DOUBLE"
+                      "type": "DATA_TYPE_DOUBLE"
                     },
                     {
                       "name": "boolean_toggle",
-                      "type": "TYPE_BOOLEAN"
+                      "type": "DATA_TYPE_BOOLEAN"
                     },
                     {
                       "name": "calendar_date",
-                      "type": "TYPE_DATE"
+                      "type": "DATA_TYPE_DATE"
                     },
                     {
                       "name": "local_time",
-                      "type": "TYPE_TIME"
+                      "type": "DATA_TYPE_TIME"
                     },
                     {
                       "name": "date_and_time",
-                      "type": "TYPE_DATETIME"
+                      "type": "DATA_TYPE_DATETIME"
                     },
                     {
                       "name": "single_select_radio",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "single_select_dropdown",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "likert_rating",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "multi_select_checkboxes",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "location_point",
-                      "type": "TYPE_GEOPOINT"
+                      "type": "DATA_TYPE_GEOPOINT"
                     },
                     {
                       "name": "trace_line",
-                      "type": "TYPE_GEOTRACE"
+                      "type": "DATA_TYPE_GEOTRACE"
                     },
                     {
                       "name": "area_polygon",
-                      "type": "TYPE_GEOSHAPE"
+                      "type": "DATA_TYPE_GEOSHAPE"
                     },
                     {
                       "name": "photo_upload",
-                      "type": "TYPE_BINARY"
+                      "type": "DATA_TYPE_BINARY"
                     },
                     {
                       "name": "ack_trigger",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "calculated_summary",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "taxon_genus",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "taxon_genus_other",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "taxon_species",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     }
                   ]
                 }
@@ -11400,96 +11400,96 @@
               "bindings": [
                 {
                   "fieldPath": "intro_note",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "readOnly": true
                 },
                 {
                   "fieldPath": "short_text",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "long_text",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "integer_count",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 },
                 {
                   "fieldPath": "decimal_measurement",
-                  "type": "TYPE_DOUBLE"
+                  "type": "DATA_TYPE_DOUBLE"
                 },
                 {
                   "fieldPath": "boolean_toggle",
-                  "type": "TYPE_BOOLEAN"
+                  "type": "DATA_TYPE_BOOLEAN"
                 },
                 {
                   "fieldPath": "calendar_date",
-                  "type": "TYPE_DATE"
+                  "type": "DATA_TYPE_DATE"
                 },
                 {
                   "fieldPath": "local_time",
-                  "type": "TYPE_TIME"
+                  "type": "DATA_TYPE_TIME"
                 },
                 {
                   "fieldPath": "date_and_time",
-                  "type": "TYPE_DATETIME"
+                  "type": "DATA_TYPE_DATETIME"
                 },
                 {
                   "fieldPath": "single_select_radio",
-                  "type": "TYPE_SELECT_ONE"
+                  "type": "DATA_TYPE_SELECT_ONE"
                 },
                 {
                   "fieldPath": "single_select_dropdown",
-                  "type": "TYPE_SELECT_ONE"
+                  "type": "DATA_TYPE_SELECT_ONE"
                 },
                 {
                   "fieldPath": "likert_rating",
-                  "type": "TYPE_SELECT_ONE"
+                  "type": "DATA_TYPE_SELECT_ONE"
                 },
                 {
                   "fieldPath": "multi_select_checkboxes",
-                  "type": "TYPE_SELECT_MULTIPLE"
+                  "type": "DATA_TYPE_SELECT_MULTIPLE"
                 },
                 {
                   "fieldPath": "location_point",
-                  "type": "TYPE_GEOPOINT"
+                  "type": "DATA_TYPE_GEOPOINT"
                 },
                 {
                   "fieldPath": "trace_line",
-                  "type": "TYPE_GEOTRACE"
+                  "type": "DATA_TYPE_GEOTRACE"
                 },
                 {
                   "fieldPath": "area_polygon",
-                  "type": "TYPE_GEOSHAPE"
+                  "type": "DATA_TYPE_GEOSHAPE"
                 },
                 {
                   "fieldPath": "photo_upload",
-                  "type": "TYPE_BINARY",
+                  "type": "DATA_TYPE_BINARY",
                   "maxPixels": 1600
                 },
                 {
                   "fieldPath": "ack_trigger",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "calculated_summary",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "readOnly": true,
                   "calculateExpression": "concat('Text: ', /data/short_text, ' | Count: ', /data/integer_count)"
                 },
                 {
                   "fieldPath": "taxon_genus",
-                  "type": "TYPE_SELECT_MULTIPLE"
+                  "type": "DATA_TYPE_SELECT_MULTIPLE"
                 },
                 {
                   "fieldPath": "taxon_genus_other",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "relevantExpression": "selected(/data/taxon_genus, 'other')"
                 },
                 {
                   "fieldPath": "taxon_species",
-                  "type": "TYPE_SELECT_MULTIPLE",
+                  "type": "DATA_TYPE_SELECT_MULTIPLE",
                   "relevantExpression": "string-length(/data/taxon_genus) > 0"
                 }
               ]
@@ -11831,75 +11831,75 @@
                   "fields": [
                     {
                       "name": "intro_note",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "site_code",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "plot_tag",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "contact_email",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "tree_count",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     },
                     {
                       "name": "soil_ph",
-                      "type": "TYPE_DOUBLE"
+                      "type": "DATA_TYPE_DOUBLE"
                     },
                     {
                       "name": "min_height_m",
-                      "type": "TYPE_DOUBLE"
+                      "type": "DATA_TYPE_DOUBLE"
                     },
                     {
                       "name": "max_height_m",
-                      "type": "TYPE_DOUBLE"
+                      "type": "DATA_TYPE_DOUBLE"
                     },
                     {
                       "name": "forest_share_pct",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     },
                     {
                       "name": "cropland_share_pct",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     },
                     {
                       "name": "start_date",
-                      "type": "TYPE_DATE"
+                      "type": "DATA_TYPE_DATE"
                     },
                     {
                       "name": "end_date",
-                      "type": "TYPE_DATE"
+                      "type": "DATA_TYPE_DATE"
                     },
                     {
                       "name": "observed_threats",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "disturbance_flags",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "parcel_polygon",
-                      "type": "TYPE_GEOSHAPE"
+                      "type": "DATA_TYPE_GEOSHAPE"
                     },
                     {
                       "name": "transect_line",
-                      "type": "TYPE_GEOTRACE"
+                      "type": "DATA_TYPE_GEOTRACE"
                     },
                     {
                       "name": "has_permit",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "permit_number",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     }
                   ]
                 }
@@ -11907,106 +11907,106 @@
               "bindings": [
                 {
                   "fieldPath": "intro_note",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "readOnly": true
                 },
                 {
                   "fieldPath": "site_code",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "constraintExpression": "string-length(.) >= 3 and string-length(.) <= 12",
                   "constraintMessage": "Site code must be between 3 and 12 characters long."
                 },
                 {
                   "fieldPath": "plot_tag",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "constraintExpression": "regex(., '^[A-Z]{2,3}-[0-9]{3,4}$')",
                   "constraintMessage": "Plot tag must match 2–3 uppercase letters, a hyphen, and 3–4 digits (e.g., KE-1042)."
                 },
                 {
                   "fieldPath": "contact_email",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "constraintExpression": "regex(., '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')",
                   "constraintMessage": "Enter a valid email address (e.g., collector@example.org)."
                 },
                 {
                   "fieldPath": "tree_count",
-                  "type": "TYPE_INT32",
+                  "type": "DATA_TYPE_INT32",
                   "constraintExpression": ". >= 1 and . <= 500",
                   "constraintMessage": "Tree count must be between 1 and 500."
                 },
                 {
                   "fieldPath": "soil_ph",
-                  "type": "TYPE_DOUBLE",
+                  "type": "DATA_TYPE_DOUBLE",
                   "constraintExpression": ". >= 3.5 and . <= 9.5",
                   "constraintMessage": "Soil pH must be between 3.5 and 9.5."
                 },
                 {
                   "fieldPath": "min_height_m",
-                  "type": "TYPE_DOUBLE",
+                  "type": "DATA_TYPE_DOUBLE",
                   "constraintExpression": ". > 0",
                   "constraintMessage": "Minimum height must be greater than 0 m."
                 },
                 {
                   "fieldPath": "max_height_m",
-                  "type": "TYPE_DOUBLE",
+                  "type": "DATA_TYPE_DOUBLE",
                   "constraintExpression": "string-length(/data/min_height_m) = 0 or . >= /data/min_height_m",
                   "constraintMessage": "Maximum height must be greater than or equal to minimum height."
                 },
                 {
                   "fieldPath": "forest_share_pct",
-                  "type": "TYPE_INT32",
+                  "type": "DATA_TYPE_INT32",
                   "constraintExpression": ". >= 0 and . <= 100",
                   "constraintMessage": "Forest share must be between 0% and 100%."
                 },
                 {
                   "fieldPath": "cropland_share_pct",
-                  "type": "TYPE_INT32",
+                  "type": "DATA_TYPE_INT32",
                   "constraintExpression": ". >= 0 and . <= 100 and (string-length(/data/forest_share_pct) = 0 or . + /data/forest_share_pct <= 100)",
                   "constraintMessage": "Cropland share must be 0–100% and Forest % + Cropland % cannot exceed 100%."
                 },
                 {
                   "fieldPath": "start_date",
-                  "type": "TYPE_DATE",
+                  "type": "DATA_TYPE_DATE",
                   "constraintExpression": ". <= today()",
                   "constraintMessage": "Start date cannot be in the future."
                 },
                 {
                   "fieldPath": "end_date",
-                  "type": "TYPE_DATE",
+                  "type": "DATA_TYPE_DATE",
                   "constraintExpression": "string-length(/data/start_date) = 0 or . >= /data/start_date",
                   "constraintMessage": "End date must be on or after the start date."
                 },
                 {
                   "fieldPath": "observed_threats",
-                  "type": "TYPE_SELECT_MULTIPLE",
+                  "type": "DATA_TYPE_SELECT_MULTIPLE",
                   "constraintExpression": "count-selected(.) >= 2 and count-selected(.) <= 3",
                   "constraintMessage": "Select between 2 and 3 threats."
                 },
                 {
                   "fieldPath": "disturbance_flags",
-                  "type": "TYPE_SELECT_MULTIPLE",
+                  "type": "DATA_TYPE_SELECT_MULTIPLE",
                   "constraintExpression": "not(selected(., 'none')) or count-selected(.) = 1",
                   "constraintMessage": "'None observed' cannot be combined with other disturbance types."
                 },
                 {
                   "fieldPath": "parcel_polygon",
-                  "type": "TYPE_GEOSHAPE",
+                  "type": "DATA_TYPE_GEOSHAPE",
                   "constraintExpression": "not(intersects(.)) and area(.) >= 100 and area(.) <= 10000000",
                   "constraintMessage": "Polygon must not self-intersect and must have an area between 100 m² and 1,000 ha."
                 },
                 {
                   "fieldPath": "transect_line",
-                  "type": "TYPE_GEOTRACE",
+                  "type": "DATA_TYPE_GEOTRACE",
                   "constraintExpression": "distance(.) >= 10",
                   "constraintMessage": "Transect line must be at least 10 meters long."
                 },
                 {
                   "fieldPath": "has_permit",
-                  "type": "TYPE_SELECT_ONE"
+                  "type": "DATA_TYPE_SELECT_ONE"
                 },
                 {
                   "fieldPath": "permit_number",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "relevantExpression": "/data/has_permit = 'yes'",
                   "constraintExpression": "regex(., '^PRM-[0-9]{4}$')",
                   "constraintMessage": "Permit number must match PRM-1234."
@@ -12366,7 +12366,7 @@
               "entityDatasetId": "interpretation_plots",
               "singularItemLabel": "interpretation plot",
               "pluralItemLabel": "interpretation plots",
-              "geometryType": "TYPE_GEOSHAPE"
+              "geometryType": "DATA_TYPE_GEOSHAPE"
             }
           ]
         },
@@ -12391,33 +12391,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "pest_or_disease",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "land_use",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -12566,31 +12566,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/pest_or_disease",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/land_use",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -12674,33 +12674,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "pest_or_disease",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "land_use",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -12849,31 +12849,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/pest_or_disease",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/land_use",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -13608,7 +13608,7 @@
               "entityDatasetId": "coffee_parcels",
               "singularItemLabel": "coffee parcel",
               "pluralItemLabel": "coffee parcels",
-              "geometryType": "TYPE_GEOSHAPE"
+              "geometryType": "DATA_TYPE_GEOSHAPE"
             },
             {
               "id": "layer-shade-transects",
@@ -13625,7 +13625,7 @@
               "entityDatasetId": "shade_monitoring_plots",
               "singularItemLabel": "monitoring plot",
               "pluralItemLabel": "monitoring plots",
-              "geometryType": "TYPE_GEOTRACE"
+              "geometryType": "DATA_TYPE_GEOTRACE"
             },
             {
               "id": "layer-water-points",
@@ -13642,7 +13642,7 @@
               "entityDatasetId": "washing_stations",
               "singularItemLabel": "washing station",
               "pluralItemLabel": "washing stations",
-              "geometryType": "TYPE_GEOPOINT"
+              "geometryType": "DATA_TYPE_GEOPOINT"
             }
           ]
         },
@@ -13666,33 +13666,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "commodity_type",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "certification_schemes",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -13860,31 +13860,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/commodity_type",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/certification_schemes",
-                  "type": "TYPE_SELECT_MULTIPLE",
+                  "type": "DATA_TYPE_SELECT_MULTIPLE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -13968,33 +13968,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "commodity_type",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "certification_schemes",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -14162,31 +14162,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/commodity_type",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/certification_schemes",
-                  "type": "TYPE_SELECT_MULTIPLE",
+                  "type": "DATA_TYPE_SELECT_MULTIPLE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -14270,33 +14270,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "clean_cooking_energy",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "primary_livelihood_sources",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -14464,31 +14464,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/clean_cooking_energy",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/primary_livelihood_sources",
-                  "type": "TYPE_SELECT_MULTIPLE",
+                  "type": "DATA_TYPE_SELECT_MULTIPLE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -14572,33 +14572,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_stratum",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "soil_moisture_class",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -14747,31 +14747,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/canopy_stratum",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/soil_moisture_class",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -14855,33 +14855,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "alert_cause",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "disturbance_indicators",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -15030,31 +15030,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/alert_cause",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/disturbance_indicators",
-                  "type": "TYPE_SELECT_MULTIPLE",
+                  "type": "DATA_TYPE_SELECT_MULTIPLE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -15138,29 +15138,29 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "effluent_treatment",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -15247,26 +15247,26 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/effluent_treatment",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -15332,33 +15332,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "pest_or_disease",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "land_use",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -15507,31 +15507,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/pest_or_disease",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/land_use",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -15738,7 +15738,7 @@
               "entityDatasetId": "coffee_parcels",
               "singularItemLabel": "coffee parcel",
               "pluralItemLabel": "coffee parcels",
-              "geometryType": "TYPE_GEOSHAPE"
+              "geometryType": "DATA_TYPE_GEOSHAPE"
             },
             {
               "id": "layer-shade-transects",
@@ -15755,7 +15755,7 @@
               "entityDatasetId": "shade_monitoring_plots",
               "singularItemLabel": "monitoring plot",
               "pluralItemLabel": "monitoring plots",
-              "geometryType": "TYPE_GEOTRACE"
+              "geometryType": "DATA_TYPE_GEOTRACE"
             },
             {
               "id": "layer-water-points",
@@ -15772,7 +15772,7 @@
               "entityDatasetId": "washing_stations",
               "singularItemLabel": "washing station",
               "pluralItemLabel": "washing stations",
-              "geometryType": "TYPE_GEOPOINT"
+              "geometryType": "DATA_TYPE_GEOPOINT"
             }
           ]
         },
@@ -15796,33 +15796,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "commodity_type",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "certification_schemes",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -15990,31 +15990,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/commodity_type",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/certification_schemes",
-                  "type": "TYPE_SELECT_MULTIPLE",
+                  "type": "DATA_TYPE_SELECT_MULTIPLE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -16098,33 +16098,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "commodity_type",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "certification_schemes",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -16292,31 +16292,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/commodity_type",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/certification_schemes",
-                  "type": "TYPE_SELECT_MULTIPLE",
+                  "type": "DATA_TYPE_SELECT_MULTIPLE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -16400,33 +16400,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "clean_cooking_energy",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "primary_livelihood_sources",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -16594,31 +16594,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/clean_cooking_energy",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/primary_livelihood_sources",
-                  "type": "TYPE_SELECT_MULTIPLE",
+                  "type": "DATA_TYPE_SELECT_MULTIPLE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -16702,33 +16702,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_stratum",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "soil_moisture_class",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -16877,31 +16877,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/canopy_stratum",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/soil_moisture_class",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -16985,33 +16985,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "alert_cause",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "disturbance_indicators",
-                      "type": "TYPE_SELECT_MULTIPLE"
+                      "type": "DATA_TYPE_SELECT_MULTIPLE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -17160,31 +17160,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/alert_cause",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/disturbance_indicators",
-                  "type": "TYPE_SELECT_MULTIPLE",
+                  "type": "DATA_TYPE_SELECT_MULTIPLE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -17268,29 +17268,29 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "effluent_treatment",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -17377,26 +17377,26 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/effluent_treatment",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },
@@ -17462,33 +17462,33 @@
                   "fields": [
                     {
                       "name": "meta",
-                      "type": "TYPE_MESSAGE",
+                      "type": "DATA_TYPE_MESSAGE",
                       "fields": [
                         {
                           "name": "instanceID",
-                          "type": "TYPE_STRING"
+                          "type": "DATA_TYPE_STRING"
                         }
                       ]
                     },
                     {
                       "name": "organizer_action_cta",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "pest_or_disease",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "land_use",
-                      "type": "TYPE_SELECT_ONE"
+                      "type": "DATA_TYPE_SELECT_ONE"
                     },
                     {
                       "name": "collector_observation",
-                      "type": "TYPE_STRING"
+                      "type": "DATA_TYPE_STRING"
                     },
                     {
                       "name": "canopy_or_parcel_metric",
-                      "type": "TYPE_INT32"
+                      "type": "DATA_TYPE_INT32"
                     }
                   ]
                 },
@@ -17637,31 +17637,31 @@
               "bindings": [
                 {
                   "fieldPath": "/data/meta/instanceID",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "preload": "PRELOAD_UID"
                 },
                 {
                   "fieldPath": "/data/organizer_action_cta",
-                  "type": "TYPE_STRING",
+                  "type": "DATA_TYPE_STRING",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/pest_or_disease",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/land_use",
-                  "type": "TYPE_SELECT_ONE",
+                  "type": "DATA_TYPE_SELECT_ONE",
                   "requiredExpression": "true()"
                 },
                 {
                   "fieldPath": "/data/collector_observation",
-                  "type": "TYPE_STRING"
+                  "type": "DATA_TYPE_STRING"
                 },
                 {
                   "fieldPath": "/data/canopy_or_parcel_metric",
-                  "type": "TYPE_INT32"
+                  "type": "DATA_TYPE_INT32"
                 }
               ]
             },

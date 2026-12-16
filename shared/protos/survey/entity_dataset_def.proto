@@ -102,8 +102,8 @@ message EntityDatasetDef {
   // Schema definitions for entity properties.
   repeated EntityPropertyDefinition properties = 8;
 
-  // Expected spatial geometry type for GEOSPATIAL datasets (TYPE_GEOPOINT,
-  // TYPE_GEOTRACE, or TYPE_GEOSHAPE). Exposed to XPath/ProtoForms under the
+  // Expected spatial geometry type for GEOSPATIAL datasets (DATA_TYPE_GEOPOINT,
+  // DATA_TYPE_GEOTRACE, or DATA_TYPE_GEOSHAPE). Exposed to XPath/ProtoForms under the
   // reserved "geometry" property.
   openforis.collectone.v1.forms.DataType geometry_type = 9;
 

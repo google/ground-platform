@@ -31,12 +31,12 @@ class FormRunnerViewModelGeoEditStateTest {
         record_schema {
           name: "data"
           title: "Trees"
-          fields { name: "plot" type: TYPE_GEOSHAPE }
-          fields { name: "location" type: TYPE_GEOPOINT }
+          fields { name: "plot" type: DATA_TYPE_GEOSHAPE }
+          fields { name: "location" type: DATA_TYPE_GEOPOINT }
         }
       }
-      bindings { field_path: "plot" type: TYPE_GEOSHAPE }
-      bindings { field_path: "location" type: TYPE_GEOPOINT }
+      bindings { field_path: "plot" type: DATA_TYPE_GEOSHAPE }
+      bindings { field_path: "location" type: DATA_TYPE_GEOPOINT }
     }
     view {
       components { control { field_ref: "plot" type: CONTROL_INPUT label { text: "Plot" } } }

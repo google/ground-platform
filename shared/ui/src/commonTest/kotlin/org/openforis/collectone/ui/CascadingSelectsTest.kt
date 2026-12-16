@@ -41,14 +41,14 @@ class CascadingSelectsTest {
           record_schema {
             name: "data"
             title: "Cascade"
-            fields { name: "country" type: TYPE_SELECT_ONE }
-            fields { name: "regions" type: TYPE_SELECT_MULTIPLE }
-            fields { name: "district" type: TYPE_SELECT_ONE }
+            fields { name: "country" type: DATA_TYPE_SELECT_ONE }
+            fields { name: "regions" type: DATA_TYPE_SELECT_MULTIPLE }
+            fields { name: "district" type: DATA_TYPE_SELECT_ONE }
           }
         }
-        bindings { field_path: "country" type: TYPE_SELECT_ONE }
-        bindings { field_path: "regions" type: TYPE_SELECT_MULTIPLE }
-        bindings { field_path: "district" type: TYPE_SELECT_ONE }
+        bindings { field_path: "country" type: DATA_TYPE_SELECT_ONE }
+        bindings { field_path: "regions" type: DATA_TYPE_SELECT_MULTIPLE }
+        bindings { field_path: "district" type: DATA_TYPE_SELECT_ONE }
       }
       view {
         components {
@@ -341,9 +341,9 @@ private val itemsetBackedEditorChildForm =
       record_schema {
         name: "data"
         title: "Published Cascade"
-        fields { name: "country" type: TYPE_SELECT_ONE }
-        fields { name: "regions" type: TYPE_SELECT_MULTIPLE }
-        fields { name: "district" type: TYPE_SELECT_ONE }
+        fields { name: "country" type: DATA_TYPE_SELECT_ONE }
+        fields { name: "regions" type: DATA_TYPE_SELECT_MULTIPLE }
+        fields { name: "district" type: DATA_TYPE_SELECT_ONE }
       }
     }
     secondary_instances {
@@ -376,9 +376,9 @@ private val itemsetBackedEditorChildForm =
         fields { key: "parent_value" value { scalar_value { string_value: "central" } } }
       }
     }
-    bindings { field_path: "country" type: TYPE_SELECT_ONE }
-    bindings { field_path: "regions" type: TYPE_SELECT_MULTIPLE }
-    bindings { field_path: "district" type: TYPE_SELECT_ONE }
+    bindings { field_path: "country" type: DATA_TYPE_SELECT_ONE }
+    bindings { field_path: "regions" type: DATA_TYPE_SELECT_MULTIPLE }
+    bindings { field_path: "district" type: DATA_TYPE_SELECT_ONE }
   }
   view {
     components {
@@ -430,9 +430,9 @@ private const val CHOICE_FILTER_FORM =
         record_schema {
           name: "data"
           title: "Choice filter"
-          fields { name: "country" type: TYPE_SELECT_ONE }
-          fields { name: "city" type: TYPE_SELECT_ONE }
-          fields { name: "street" type: TYPE_SELECT_ONE }
+          fields { name: "country" type: DATA_TYPE_SELECT_ONE }
+          fields { name: "city" type: DATA_TYPE_SELECT_ONE }
+          fields { name: "street" type: DATA_TYPE_SELECT_ONE }
         }
       }
       secondary_instances {
@@ -471,9 +471,9 @@ private const val CHOICE_FILTER_FORM =
           fields { key: "city" value { scalar_value { string_value: "kampala" } } }
         }
       }
-      bindings { field_path: "country" type: TYPE_SELECT_ONE }
-      bindings { field_path: "city" type: TYPE_SELECT_ONE }
-      bindings { field_path: "street" type: TYPE_SELECT_ONE }
+      bindings { field_path: "country" type: DATA_TYPE_SELECT_ONE }
+      bindings { field_path: "city" type: DATA_TYPE_SELECT_ONE }
+      bindings { field_path: "street" type: DATA_TYPE_SELECT_ONE }
     }
     view {
       components {

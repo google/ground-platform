@@ -27,83 +27,83 @@ text format:
 ```textproto
 bindings {
   field_path: "intro_banner"
-  type: TYPE_STRING
+  type: DATA_TYPE_STRING
   read_only_expression: "true()"
 }
 bindings {
   field_path: "text_fields/short_note"
-  type: TYPE_STRING
+  type: DATA_TYPE_STRING
 }
 bindings {
   field_path: "text_fields/detailed_notes"
-  type: TYPE_STRING
+  type: DATA_TYPE_STRING
 }
 bindings {
   field_path: "numeric_fields/quantity"
-  type: TYPE_INT32
+  type: DATA_TYPE_INT32
   constraint_expression: ". < 100"
   constraint_message: "Quantity must be under 100"
 }
 bindings {
   field_path: "numeric_fields/measurement"
-  type: TYPE_DOUBLE
+  type: DATA_TYPE_DOUBLE
   constraint_expression: ". > 1.50 and . < 9.50"
   constraint_message: "Measurement must fall between 1.50 and 9.50"
 }
 bindings {
   field_path: "schedule/appointment_date"
-  type: TYPE_DATE
+  type: DATA_TYPE_DATE
   constraint_expression: ". >= today()"
   constraint_message: "Appointment date cannot be in the past"
 }
 bindings {
   field_path: "schedule/appointment_time"
-  type: TYPE_TIME
+  type: DATA_TYPE_TIME
 }
 bindings {
   field_path: "schedule/timestamp"
-  type: TYPE_DATETIME
+  type: DATA_TYPE_DATETIME
 }
 bindings {
   field_path: "choices/category"
-  type: TYPE_SELECT_MULTIPLE
+  type: DATA_TYPE_SELECT_MULTIPLE
   constraint_expression: "not(selected(., 'opt_a') and selected(., 'opt_b'))"
   constraint_message: "Options A and B are mutually exclusive"
 }
 bindings {
   field_path: "geo/station_point"
-  type: TYPE_GEOPOINT
+  type: DATA_TYPE_GEOPOINT
   constraint_expression: "selected-at(., 3) <= 5.0 and distance(., /data/target_plot) <= 15.0"
   constraint_message: "GPS precision must be within 5 meters and 15 meters of the plot"
 }
 bindings {
   field_path: "geo/route_path"
-  type: TYPE_GEOTRACE
+  type: DATA_TYPE_GEOTRACE
 }
 bindings {
   field_path: "geo/parcel_boundary"
-  type: TYPE_GEOSHAPE
+  type: DATA_TYPE_GEOSHAPE
 }
 bindings {
   field_path: "media/photo_attachment"
-  type: TYPE_BINARY
+  type: DATA_TYPE_BINARY
   max_pixels: 1024
 }
 bindings {
   field_path: "media/voice_memo"
-  type: TYPE_BINARY
+  type: DATA_TYPE_BINARY
 }
 bindings {
   field_path: "media/clip_video"
-  type: TYPE_BINARY
+  type: DATA_TYPE_BINARY
 }
 bindings {
   field_path: "media/scanned_code"
-  type: TYPE_STRING
+  type: DATA_TYPE_STRING
 }
 bindings {
   field_path: "display/confirm_ack"
-  type: TYPE_STRING
+  type: DATA_TYPE_STRING
   required_expression: "true()"
 }
 ```
@@ -173,7 +173,7 @@ defaulting to `qualified_name` when unset).
 ```textproto
 bindings {
   field_path: "commodity"
-  type: TYPE_STRING
+  type: DATA_TYPE_STRING
   foreign_attributes {
     namespace_uri: "http://openforis.org/collect-one/xforms"
     qualified_name: "collectone:concept"
@@ -216,21 +216,21 @@ zero value):
 
 | ProtoForms `DataType` | Protocol Buffer Representation | Description |
 | --------------------- | ------------------------------ | ----------- |
-| `TYPE_STRING` | `string` (`TypedValue.string_value`) | UTF-8 encoded text (XForms `type="barcode"` also maps to `TYPE_STRING` on import). |
-| `TYPE_INT32` | `int32` (`TypedValue.int32_value`) | 32-bit signed integer. |
-| `TYPE_INT64` | `int64` (`TypedValue.int64_value`) | 64-bit signed integer. |
-| `TYPE_DOUBLE` | `double` (`TypedValue.double_value`) | Double-precision 64-bit floating point number. |
-| `TYPE_BOOLEAN` | `bool` (`TypedValue.bool_value`) | Native boolean (`true` / `false`). |
-| `TYPE_DATE` | `google.type.Date` (`TypedValue.date_value`) | Calendar date (year, month, day) without timezone. |
-| `TYPE_TIME` | `google.type.TimeOfDay` (`TypedValue.time_value`) | Time of day (hours, minutes, seconds, nanos). |
-| `TYPE_DATETIME` | `google.protobuf.Timestamp` (`TypedValue.timestamp_value`) | Point in time as a UTC instant (seconds and nanos since Unix epoch; no timezone offset field). |
-| `TYPE_GEOPOINT` | `GeoPoint` (`TypedValue.geopoint_value`) | Latitude, longitude, optional altitude (meters), and optional accuracy (meters). |
-| `TYPE_GEOTRACE` | `GeoTrace` (`TypedValue.geotrace_value`) | Sequence of 2 or more `GeoPoint`s forming an open polyline. |
-| `TYPE_GEOSHAPE` | `GeoShape` (`TypedValue.geoshape_value`) | Closed polygon of 3 or more `GeoPoint`s where the first point equals the last point. |
-| `TYPE_BINARY` | `bytes` (`TypedValue.binary_value`) | Binary media payload or UTF-8 attachment filename/URI bytes (image, audio, video, document). |
-| `TYPE_MESSAGE` | `RecordNode` (`FieldValue.node_value` / `repeat_value`) | Nested structured group or repeat item message. |
-| `TYPE_SELECT_ONE` | `string` (`TypedValue.string_value`) | Single choice selection from a discrete list of options. |
-| `TYPE_SELECT_MULTIPLE` | `TypedValueList` (`FieldValue.list_value`) | Multiple choice selection from a discrete list of options. |
+| `DATA_TYPE_STRING` | `string` (`TypedValue.string_value`) | UTF-8 encoded text (XForms `type="barcode"` also maps to `DATA_TYPE_STRING` on import). |
+| `DATA_TYPE_INT32` | `int32` (`TypedValue.int32_value`) | 32-bit signed integer. |
+| `DATA_TYPE_INT64` | `int64` (`TypedValue.int64_value`) | 64-bit signed integer. |
+| `DATA_TYPE_DOUBLE` | `double` (`TypedValue.double_value`) | Double-precision 64-bit floating point number. |
+| `DATA_TYPE_BOOLEAN` | `bool` (`TypedValue.bool_value`) | Native boolean (`true` / `false`). |
+| `DATA_TYPE_DATE` | `google.type.Date` (`TypedValue.date_value`) | Calendar date (year, month, day) without timezone. |
+| `DATA_TYPE_TIME` | `google.type.TimeOfDay` (`TypedValue.time_value`) | Time of day (hours, minutes, seconds, nanos). |
+| `DATA_TYPE_DATETIME` | `google.protobuf.Timestamp` (`TypedValue.timestamp_value`) | Point in time as a UTC instant (seconds and nanos since Unix epoch; no timezone offset field). |
+| `DATA_TYPE_GEOPOINT` | `GeoPoint` (`TypedValue.geopoint_value`) | Latitude, longitude, optional altitude (meters), and optional accuracy (meters). |
+| `DATA_TYPE_GEOTRACE` | `GeoTrace` (`TypedValue.geotrace_value`) | Sequence of 2 or more `GeoPoint`s forming an open polyline. |
+| `DATA_TYPE_GEOSHAPE` | `GeoShape` (`TypedValue.geoshape_value`) | Closed polygon of 3 or more `GeoPoint`s where the first point equals the last point. |
+| `DATA_TYPE_BINARY` | `bytes` (`TypedValue.binary_value`) | Binary media payload or UTF-8 attachment filename/URI bytes (image, audio, video, document). |
+| `DATA_TYPE_MESSAGE` | `RecordNode` (`FieldValue.node_value` / `repeat_value`) | Nested structured group or repeat item message. |
+| `DATA_TYPE_SELECT_ONE` | `string` (`TypedValue.string_value`) | Single choice selection from a discrete list of options. |
+| `DATA_TYPE_SELECT_MULTIPLE` | `TypedValueList` (`FieldValue.list_value`) | Multiple choice selection from a discrete list of options. |
 
 External application intents are not represented as a `DataType`; instead, they
 are configured via `IntentConfig` on `ControlDef.intent` or `GroupDef.intent`.

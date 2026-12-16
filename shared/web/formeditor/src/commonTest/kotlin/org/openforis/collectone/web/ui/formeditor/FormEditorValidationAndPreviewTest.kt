@@ -151,12 +151,15 @@ class FormEditorValidationAndPreviewTest {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
     // 0 decimal places -> integer (XForms `int`)
     assertEquals(0, state.ui.form.find("q4")!!.decimalPlaces)
-    assertEquals(DataType.TYPE_INT32, state.ui.compiledForm().binding("shade_tree_count").type)
+    assertEquals(DataType.DATA_TYPE_INT32, state.ui.compiledForm().binding("shade_tree_count").type)
 
     // > 0 decimal places -> decimal (XForms `decimal`)
     state.questions.updateDecimalPlaces("q4", 3)
     assertEquals(3, state.ui.form.find("q4")!!.decimalPlaces)
-    assertEquals(DataType.TYPE_DOUBLE, state.ui.compiledForm().binding("shade_tree_count").type)
+    assertEquals(
+      DataType.DATA_TYPE_DOUBLE,
+      state.ui.compiledForm().binding("shade_tree_count").type,
+    )
 
     // Newly added NUMBER question defaults to MAX_DECIMAL_PLACES (9).
     state.questions.addQuestion(EditorQuestionType.NUMBER)

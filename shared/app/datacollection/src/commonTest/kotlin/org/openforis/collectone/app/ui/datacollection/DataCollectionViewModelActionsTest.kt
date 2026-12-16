@@ -410,8 +410,8 @@ class DataCollectionViewModelActionsTest {
         title: "Custom Form"
         version: "1"
         model {
-          primary_instance { record_schema { name: "data" fields { name: "location" type: TYPE_GEOPOINT } } }
-          bindings { field_path: "/data/location" type: TYPE_GEOPOINT }
+          primary_instance { record_schema { name: "data" fields { name: "location" type: DATA_TYPE_GEOPOINT } } }
+          bindings { field_path: "/data/location" type: DATA_TYPE_GEOPOINT }
         }
         view { components { control { field_ref: "/data/location" type: CONTROL_INPUT label { text: "Location" } } } }
         """
@@ -423,7 +423,7 @@ class DataCollectionViewModelActionsTest {
     val ctrl = assertNotNull(f.viewModel.activeFormRunner.value)
     val geoPath =
       ctrl.formState.fieldStates.values
-        .first { it.dataType == DataType.TYPE_GEOPOINT }
+        .first { it.dataType == DataType.DATA_TYPE_GEOPOINT }
         .canonicalPath
     ctrl.updateGeoPoint(geoPath, -0.41, 36.95)
     assertTrue(f.uiState.openForm.formGeometryOverlays.any { it.path == geoPath })
@@ -472,8 +472,8 @@ class DataCollectionViewModelActionsTest {
         title: "Custom Form"
         version: "1"
         model {
-          primary_instance { record_schema { name: "data" fields { name: "location" type: TYPE_GEOPOINT } } }
-          bindings { field_path: "/data/location" type: TYPE_GEOPOINT }
+          primary_instance { record_schema { name: "data" fields { name: "location" type: DATA_TYPE_GEOPOINT } } }
+          bindings { field_path: "/data/location" type: DATA_TYPE_GEOPOINT }
         }
         view { components { control { field_ref: "/data/location" type: CONTROL_INPUT label { text: "Location" } } } }
         """

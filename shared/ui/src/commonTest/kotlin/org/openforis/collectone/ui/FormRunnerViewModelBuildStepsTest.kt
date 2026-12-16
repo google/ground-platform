@@ -31,22 +31,22 @@ class FormRunnerViewModelBuildStepsTest {
         record_schema {
           name: "data"
           title: "Plot"
-          fields { name: "slope" type: TYPE_DOUBLE }
-          fields { name: "aspect" type: TYPE_STRING }
-          fields { name: "species" type: TYPE_SELECT_ONE }
-          fields { name: "dbh" type: TYPE_DOUBLE }
-          fields { name: "alive" type: TYPE_BOOLEAN }
-          fields { name: "notes" type: TYPE_STRING }
+          fields { name: "slope" type: DATA_TYPE_DOUBLE }
+          fields { name: "aspect" type: DATA_TYPE_STRING }
+          fields { name: "species" type: DATA_TYPE_SELECT_ONE }
+          fields { name: "dbh" type: DATA_TYPE_DOUBLE }
+          fields { name: "alive" type: DATA_TYPE_BOOLEAN }
+          fields { name: "notes" type: DATA_TYPE_STRING }
         }
       }
-      bindings { field_path: "slope" type: TYPE_DOUBLE }
-      bindings { field_path: "aspect" type: TYPE_STRING }
-      bindings { field_path: "species" type: TYPE_SELECT_ONE }
-      bindings { field_path: "dbh" type: TYPE_DOUBLE }
-      bindings { field_path: "alive" type: TYPE_BOOLEAN }
+      bindings { field_path: "slope" type: DATA_TYPE_DOUBLE }
+      bindings { field_path: "aspect" type: DATA_TYPE_STRING }
+      bindings { field_path: "species" type: DATA_TYPE_SELECT_ONE }
+      bindings { field_path: "dbh" type: DATA_TYPE_DOUBLE }
+      bindings { field_path: "alive" type: DATA_TYPE_BOOLEAN }
       bindings {
         field_path: "notes"
-        type: TYPE_STRING
+        type: DATA_TYPE_STRING
         relevant_expression: "/data/alive = 'false'"
       }
     }

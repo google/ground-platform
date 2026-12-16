@@ -178,7 +178,7 @@ internal fun IntegerInputWidget(
         }
         is IntegerInput.Valid -> {
           parseError = null
-          if (fieldState.dataType == DataType.TYPE_INT64) {
+          if (fieldState.dataType == DataType.DATA_TYPE_INT64) {
             controller.updateLong(path, parsed.value)
           } else {
             controller.updateInt(path, parsed.value.toInt())

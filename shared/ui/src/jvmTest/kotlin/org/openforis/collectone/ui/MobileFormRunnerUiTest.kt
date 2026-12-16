@@ -231,16 +231,16 @@ class MobileFormRunnerUiTest {
           record_schema {
             name: "data"
             title: "Plot Survey"
-            fields { name: "plot" type: TYPE_GEOPOINT }
-            fields { name: "notes" type: TYPE_STRING }
+            fields { name: "plot" type: DATA_TYPE_GEOPOINT }
+            fields { name: "notes" type: DATA_TYPE_STRING }
           }
         }
         bindings {
           field_path: "plot"
-          type: TYPE_GEOPOINT
+          type: DATA_TYPE_GEOPOINT
           required_expression: "${if (locationRequired) "true()" else ""}"
         }
-        bindings { field_path: "notes" type: TYPE_STRING }
+        bindings { field_path: "notes" type: DATA_TYPE_STRING }
       }
       view {
         components {

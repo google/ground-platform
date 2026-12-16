@@ -24,7 +24,7 @@ class SubmissionFieldsTest {
   private fun field(
     canonicalPath: String = "/data/tree_height",
     relativePath: String = "tree_height",
-    dataType: DataType = DataType.TYPE_STRING,
+    dataType: DataType = DataType.DATA_TYPE_STRING,
     isEmpty: Boolean = false,
     isRelevant: Boolean = true,
   ) =
@@ -60,7 +60,7 @@ class SubmissionFieldsTest {
 
   @Test
   fun containerNode_isNotListed() {
-    assertFalse(field(dataType = DataType.TYPE_MESSAGE).isAnsweredQuestion)
+    assertFalse(field(dataType = DataType.DATA_TYPE_MESSAGE).isAnsweredQuestion)
   }
 
   @Test

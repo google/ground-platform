@@ -72,7 +72,7 @@ message FieldDefinition {
   reserved 3;
   reserved "is_repeated";
 
-  // Child field definitions when type is TYPE_MESSAGE.
+  // Child field definitions when type is DATA_TYPE_MESSAGE.
   repeated FieldDefinition fields = 4;
 
   // Custom compiled message type name (held out of the MVP).

@@ -36,7 +36,7 @@ class ImmersiveQuestionLayoutTest {
                 name: "data"
                 title: "Plot Survey"
                 fields { name: "a" type: $type }
-                fields { name: "b" type: TYPE_STRING }
+                fields { name: "b" type: DATA_TYPE_STRING }
               }
             }
             bindings { field_path: "a" type: $type read_only: $isReadOnly }
@@ -49,26 +49,26 @@ class ImmersiveQuestionLayoutTest {
 
   @Test
   fun geometryQuestions_areImmersive() {
-    listOf("TYPE_GEOPOINT", "TYPE_GEOTRACE", "TYPE_GEOSHAPE").forEach { type ->
+    listOf("DATA_TYPE_GEOPOINT", "DATA_TYPE_GEOTRACE", "DATA_TYPE_GEOSHAPE").forEach { type ->
       assertTrue(isImmersiveQuestionStep(singleQuestion(type).currentStep), type)
     }
   }
 
   @Test
   fun otherQuestions_areNot() {
-    assertFalse(isImmersiveQuestionStep(singleQuestion("TYPE_STRING").currentStep))
+    assertFalse(isImmersiveQuestionStep(singleQuestion("DATA_TYPE_STRING").currentStep))
   }
 
   @Test
   fun readOnlyGeometryQuestion_showsNoMap_soItIsNot() {
-    val step = singleQuestion("TYPE_GEOPOINT", isReadOnly = true).currentStep
+    val step = singleQuestion("DATA_TYPE_GEOPOINT", isReadOnly = true).currentStep
 
     assertFalse(isImmersiveQuestionStep(step))
   }
 
   @Test
   fun geometryQuestionTheVariantCannotCollect_isNot() {
-    val step = singleQuestion("TYPE_GEOPOINT").currentStep
+    val step = singleQuestion("DATA_TYPE_GEOPOINT").currentStep
     val incompatibleVariant =
       FormVariant.entries.firstOrNull {
         incompatibleQuestionTypeForVariant((step as FormWizardStep.QuestionStep).control, it) !=
@@ -80,7 +80,7 @@ class ImmersiveQuestionLayoutTest {
 
   @Test
   fun summaryStep_isNot() {
-    val controller = singleQuestion("TYPE_GEOPOINT")
+    val controller = singleQuestion("DATA_TYPE_GEOPOINT")
 
     assertFalse(isImmersiveQuestionStep(controller.steps.last()))
   }

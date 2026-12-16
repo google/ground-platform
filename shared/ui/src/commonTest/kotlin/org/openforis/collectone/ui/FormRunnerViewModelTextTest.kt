@@ -34,16 +34,16 @@ class FormRunnerViewModelTextTest {
         record_schema {
           name: "data"
           title: "Site Visit"
-          fields { name: "species" type: TYPE_STRING }
-          fields { name: "unlabeled_note" type: TYPE_STRING }
-          fields { name: "soil" type: TYPE_STRING }
-          fields { name: "slope" type: TYPE_STRING }
+          fields { name: "species" type: DATA_TYPE_STRING }
+          fields { name: "unlabeled_note" type: DATA_TYPE_STRING }
+          fields { name: "soil" type: DATA_TYPE_STRING }
+          fields { name: "slope" type: DATA_TYPE_STRING }
         }
       }
-      bindings { field_path: "species" type: TYPE_STRING }
-      bindings { field_path: "unlabeled_note" type: TYPE_STRING }
-      bindings { field_path: "soil" type: TYPE_STRING }
-      bindings { field_path: "slope" type: TYPE_STRING }
+      bindings { field_path: "species" type: DATA_TYPE_STRING }
+      bindings { field_path: "unlabeled_note" type: DATA_TYPE_STRING }
+      bindings { field_path: "soil" type: DATA_TYPE_STRING }
+      bindings { field_path: "slope" type: DATA_TYPE_STRING }
     }
     view {
       components {

@@ -95,8 +95,11 @@ class LegacyGroupImportTest {
   private fun repeat(ref: String, label: String, vararg children: ViewComponent) =
     legacyContainer(REPEAT_TAG, REPEAT_COMPONENTS_TAG, ref, label, children.toList())
 
-  private fun bind(path: String, relevant: String = "", type: DataType = DataType.TYPE_STRING) =
-    FieldBinding(field_path = path, type = type, relevant_expression = relevant)
+  private fun bind(
+    path: String,
+    relevant: String = "",
+    type: DataType = DataType.DATA_TYPE_STRING,
+  ) = FieldBinding(field_path = path, type = type, relevant_expression = relevant)
 
   /**
    * A stored Form with [components] and [bindings], encoded and decoded again as it is when read
@@ -171,7 +174,7 @@ class LegacyGroupImportTest {
           listOf(
             bind("visit_code"),
             bind("trees/species"),
-            bind("trees/height", type = DataType.TYPE_DOUBLE),
+            bind("trees/height", type = DataType.DATA_TYPE_DOUBLE),
             bind("notes"),
           ),
       )

@@ -87,8 +87,8 @@ fun isEntityRefStep(step: FormWizardStep?): Boolean = isEntityReferenceStep(step
  */
 fun isGeometryStep(step: FormWizardStep?): Boolean =
   when ((step as? FormWizardStep.QuestionStep)?.control?.fieldState?.dataType) {
-    DataType.TYPE_GEOPOINT,
-    DataType.TYPE_GEOTRACE,
-    DataType.TYPE_GEOSHAPE -> true
+    DataType.DATA_TYPE_GEOPOINT,
+    DataType.DATA_TYPE_GEOTRACE,
+    DataType.DATA_TYPE_GEOSHAPE -> true
     else -> false
   }

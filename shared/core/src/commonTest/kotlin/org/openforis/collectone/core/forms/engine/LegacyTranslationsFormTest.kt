@@ -270,7 +270,7 @@ class LegacyTranslationsFormTest {
                   name = "data",
                   fields =
                     listOf("name", "crop", "shade", "soil").map {
-                      FieldDefinition(name = it, type = DataType.TYPE_STRING)
+                      FieldDefinition(name = it, type = DataType.DATA_TYPE_STRING)
                     },
                 )
             ),

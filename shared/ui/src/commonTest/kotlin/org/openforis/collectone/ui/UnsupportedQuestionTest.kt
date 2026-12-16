@@ -165,23 +165,23 @@ class UnsupportedQuestionTest {
                       name = "data",
                       fields =
                         listOf(
-                          field("name", DataType.TYPE_STRING),
-                          field("cover", DataType.TYPE_INT32),
-                          field("priorities", DataType.TYPE_SELECT_MULTIPLE),
-                          field("report", DataType.TYPE_BINARY),
-                          field("memo", DataType.TYPE_BINARY),
-                          field("leaf", DataType.TYPE_BINARY),
+                          field("name", DataType.DATA_TYPE_STRING),
+                          field("cover", DataType.DATA_TYPE_INT32),
+                          field("priorities", DataType.DATA_TYPE_SELECT_MULTIPLE),
+                          field("report", DataType.DATA_TYPE_BINARY),
+                          field("memo", DataType.DATA_TYPE_BINARY),
+                          field("leaf", DataType.DATA_TYPE_BINARY),
                         ),
                     )
                 ),
               bindings =
                 listOf(
-                  binding("name", DataType.TYPE_STRING),
-                  binding("cover", DataType.TYPE_INT32),
-                  binding("priorities", DataType.TYPE_SELECT_MULTIPLE),
-                  binding("report", DataType.TYPE_BINARY),
-                  binding("memo", DataType.TYPE_BINARY),
-                  binding("leaf", DataType.TYPE_BINARY, isRequired = false),
+                  binding("name", DataType.DATA_TYPE_STRING),
+                  binding("cover", DataType.DATA_TYPE_INT32),
+                  binding("priorities", DataType.DATA_TYPE_SELECT_MULTIPLE),
+                  binding("report", DataType.DATA_TYPE_BINARY),
+                  binding("memo", DataType.DATA_TYPE_BINARY),
+                  binding("leaf", DataType.DATA_TYPE_BINARY, isRequired = false),
                 ),
             ),
           view =

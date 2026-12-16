@@ -49,9 +49,9 @@ class FormEditorGeometryAndMediaTest {
         ),
       )
     val formDef = EditorXFormsGenerator.compile(form).proto
-    assertEquals(DataType.TYPE_GEOPOINT, formDef.binding("pt").type)
-    assertEquals(DataType.TYPE_GEOTRACE, formDef.binding("ln").type)
-    assertEquals(DataType.TYPE_GEOSHAPE, formDef.binding("pg").type)
+    assertEquals(DataType.DATA_TYPE_GEOPOINT, formDef.binding("pt").type)
+    assertEquals(DataType.DATA_TYPE_GEOTRACE, formDef.binding("ln").type)
+    assertEquals(DataType.DATA_TYPE_GEOSHAPE, formDef.binding("pg").type)
     // GPS only is the default and adds no appearance, so existing output is unchanged.
     assertTrue(formDef.controls().all { it.appearance.isEmpty() })
     assertTrue(
@@ -136,14 +136,14 @@ class FormEditorGeometryAndMediaTest {
     assertEquals(EditorQuestionType.POLYGON, state.ui.form.find(key)?.type)
     assertEquals(key, state.ui.form.primaryGeometryQuestion?.key)
     val name = assertNotNull(state.ui.form.find(key)).name
-    assertEquals(DataType.TYPE_GEOSHAPE, state.ui.compiledForm().binding(name).type)
+    assertEquals(DataType.DATA_TYPE_GEOSHAPE, state.ui.compiledForm().binding(name).type)
   }
 
   @Test
   fun media_photoBindsToBinaryUpload() {
     val form = EditorForm("f", "F", listOf(mediaQuestion("ph", EditorQuestionType.PHOTO)))
     val formDef = EditorXFormsGenerator.compile(form).proto
-    assertEquals(DataType.TYPE_BINARY, formDef.binding("ph").type)
+    assertEquals(DataType.DATA_TYPE_BINARY, formDef.binding("ph").type)
     val upload = formDef.control("ph")
     assertEquals(ControlType.CONTROL_UPLOAD, upload.type)
     assertEquals("image/*", upload.media_type)

@@ -253,14 +253,16 @@ class ChoiceOptionColorStyleTest {
                 RecordSchema(
                   name = "data",
                   fields =
-                    listOf(FieldDefinition(name = "canopy_status", type = DataType.TYPE_STRING)),
+                    listOf(
+                      FieldDefinition(name = "canopy_status", type = DataType.DATA_TYPE_STRING)
+                    ),
                 )
             ),
           bindings =
             listOf(
               FieldBinding(
                 field_path = "/data/canopy_status",
-                type = DataType.TYPE_STRING,
+                type = DataType.DATA_TYPE_STRING,
                 entity_saveto = "canopy_status_prop",
               )
             ),
@@ -307,15 +309,15 @@ class ChoiceOptionColorStyleTest {
                   name = "data",
                   fields =
                     listOf(
-                      FieldDefinition(name = "land_use", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "notes", type = DataType.TYPE_STRING),
+                      FieldDefinition(name = "land_use", type = DataType.DATA_TYPE_STRING),
+                      FieldDefinition(name = "notes", type = DataType.DATA_TYPE_STRING),
                     ),
                 )
             ),
           bindings =
             listOf(
-              FieldBinding(field_path = "/data/land_use", type = DataType.TYPE_STRING),
-              FieldBinding(field_path = "/data/notes", type = DataType.TYPE_STRING),
+              FieldBinding(field_path = "/data/land_use", type = DataType.DATA_TYPE_STRING),
+              FieldBinding(field_path = "/data/notes", type = DataType.DATA_TYPE_STRING),
             ),
         ),
       view =

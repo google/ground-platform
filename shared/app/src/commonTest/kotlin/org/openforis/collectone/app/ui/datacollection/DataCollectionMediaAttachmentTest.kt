@@ -53,10 +53,10 @@ class DataCollectionMediaAttachmentTest {
           record_schema {
             name: "data"
             title: "Leaf photo"
-            fields { name: "leaf_photo" type: TYPE_BINARY }
+            fields { name: "leaf_photo" type: DATA_TYPE_BINARY }
           }
         }
-        bindings { field_path: "leaf_photo" type: TYPE_BINARY }
+        bindings { field_path: "leaf_photo" type: DATA_TYPE_BINARY }
       }
       view {
         components {

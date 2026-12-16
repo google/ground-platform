@@ -604,10 +604,10 @@ class SubmissionCollaboratorsTest {
           record_schema {
             name: "data"
             title: "Plot visit"
-            fields { name: "sample_plot_entity" type: TYPE_STRING }
+            fields { name: "sample_plot_entity" type: DATA_TYPE_STRING }
           }
         }
-        bindings { field_path: "sample_plot_entity" type: TYPE_STRING }
+        bindings { field_path: "sample_plot_entity" type: DATA_TYPE_STRING }
       }
       view {
         components {
