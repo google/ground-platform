@@ -282,8 +282,8 @@ internal class DataMutationApplier(
   }
 
   /**
-   * Recomputes `s2_cell_token` and validates or resolves `geo_id` against [entity]'s geometry and
-   * any existing entities in the survey that share a level-13 primary candidate.
+   * Validates or resolves `geo_id` against [entity]'s geometry and any existing entities in the
+   * survey that share a level-13 primary candidate.
    */
   private fun withValidatedSpatialIdentity(
     entity: EntityRecord,
@@ -292,16 +292,11 @@ internal class DataMutationApplier(
     if (entity.is_deleted) return entity
     val geometry = GeometryProtos.of(entity)
     if (geometry == null) {
-      return if (entity.geo_id.isEmpty() && entity.s2_cell_token.isEmpty()) {
-        entity
-      } else {
-        entity.copy(geo_id = "", s2_cell_token = "")
-      }
+      return if (entity.geo_id.isEmpty()) entity else entity.copy(geo_id = "")
     }
-    val s2CellToken = AgStackGeoId.s2CellToken(geometry)
     val priorGeometry = prior?.let(GeometryProtos::of)
     val resolvedGeoId = resolveGeoId(entity, geometry, priorGeometry)
-    return entity.copy(geo_id = resolvedGeoId, s2_cell_token = s2CellToken)
+    return entity.copy(geo_id = resolvedGeoId)
   }
 
   private fun resolveGeoId(

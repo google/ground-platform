@@ -51,7 +51,6 @@ public object DataMutations {
     }
     if (delete.is_field_created) r = r.copy(is_field_created = false)
     if (delete.is_deleted) r = r.copy(is_deleted = false)
-    if (delete.s2_cell_token.isNotEmpty()) r = r.copy(s2_cell_token = "")
     if (delete.dataset_name.isNotEmpty()) r = r.copy(dataset_name = "")
     if (delete.layer_id.isNotEmpty()) r = r.copy(layer_id = "")
     if (delete.geo_id.isNotEmpty()) r = r.copy(geo_id = "")
@@ -89,7 +88,6 @@ public object DataMutations {
     if (upsert.is_field_created) r = r.copy(is_field_created = true)
     if (upsert.audit_info != null) r = r.copy(audit_info = upsert.audit_info)
     if (upsert.is_deleted) r = r.copy(is_deleted = true)
-    if (upsert.s2_cell_token.isNotEmpty()) r = r.copy(s2_cell_token = upsert.s2_cell_token)
     if (upsert.dataset_name.isNotEmpty()) r = r.copy(dataset_name = upsert.dataset_name)
     if (upsert.layer_id.isNotEmpty()) r = r.copy(layer_id = upsert.layer_id)
     if (upsert.geo_id.isNotEmpty()) r = r.copy(geo_id = upsert.geo_id)

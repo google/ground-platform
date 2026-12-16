@@ -48,15 +48,6 @@ message Position {
   optional double altitude_meters = 3;
 }
 
-// A GeoJSON bounding box (RFC 7946 section 5): the range of longitudes and
-// latitudes something covers. `southwest` holds the lowest longitude and
-// latitude, and `northeast` the highest. Boxes that cross the antimeridian are
-// not supported yet.
-message BoundingBox {
-  Position southwest = 1;
-  Position northeast = 2;
-}
-
 // Ordered positions: the vertices of a LineString, the points of a
 // MultiPoint, or one linear ring of a polygon. A linear ring is closed: its
 // last position repeats the first (RFC 7946 section 3.1.6).

@@ -110,9 +110,6 @@ object MutationDiffs {
       if (new.is_field_created) builder.recordUpsert { it.copy(is_field_created = true) }
       else builder.recordDelete { it.copy(is_field_created = true) }
     }
-    builder.diffScalar(old.s2_cell_token, new.s2_cell_token, String::isEmpty) {
-      copy(s2_cell_token = it)
-    }
 
     return EntityDiff(
       builder.toSparseDiff(),
@@ -169,7 +166,6 @@ object MutationDiffs {
         color_hex = 0L,
         singular_type_label = "",
         is_field_created = false,
-        s2_cell_token = "",
       )
 
   /** Sparse diff for a submission, and whether other fields changed too. */

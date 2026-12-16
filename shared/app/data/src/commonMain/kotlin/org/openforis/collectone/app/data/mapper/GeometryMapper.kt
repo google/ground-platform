@@ -18,7 +18,6 @@ import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
-import org.openforis.collectone.proto.common.BoundingBox
 import org.openforis.collectone.proto.common.Geometry as GeometryProto
 import org.openforis.collectone.proto.common.GeometryType as GeometryTypeProto
 import org.openforis.collectone.proto.common.Position
@@ -94,25 +93,6 @@ internal object GeometryMapper {
       GeometryTypeProto.GEOMETRY_TYPE_MULTI_POLYGON -> GeometryType.POLYGON
       GeometryTypeProto.GEOMETRY_TYPE_UNSPECIFIED -> null
     }
-
-  /** [bounds] as the canonical bounding box: its southwest and northeast corners. */
-  fun boundsToProto(bounds: LngLatBounds): BoundingBox =
-    BoundingBox(
-      southwest = GeometryProtos.position(bounds.south, bounds.west),
-      northeast = GeometryProtos.position(bounds.north, bounds.east),
-    )
-
-  /** The bounds of [proto], or `null` unless both corners are set. */
-  fun boundsFromProto(proto: BoundingBox): LngLatBounds? {
-    val southwest = proto.southwest ?: return null
-    val northeast = proto.northeast ?: return null
-    return normalizedBounds(
-      southwest.longitude,
-      southwest.latitude,
-      northeast.longitude,
-      northeast.latitude,
-    )
-  }
 
   /**
    * Bounds with the edges [west], [south], [east], and [north], swapped where needed so west ≤ east

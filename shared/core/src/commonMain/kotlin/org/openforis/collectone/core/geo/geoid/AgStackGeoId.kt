@@ -15,11 +15,9 @@ package org.openforis.collectone.core.geo.geoid
 
 import kotlin.math.max
 import org.openforis.collectone.core.geo.GeometryProtos
-import org.openforis.collectone.core.geo.s2.ENTITY_S2_CELL_LEVEL
 import org.openforis.collectone.core.geo.s2.S2
 import org.openforis.collectone.core.geo.s2.S2FixedLevelCoverer
 import org.openforis.collectone.core.geo.s2.S2LatLngRect
-import org.openforis.collectone.core.geo.s2.s2CellToken as computeS2CellToken
 import org.openforis.collectone.proto.common.Geometry
 import org.openforis.collectone.proto.common.GeometryType
 import org.openforis.collectone.proto.common.Position
@@ -173,16 +171,6 @@ public object AgStackGeoId {
     if (denom == 0) return 0.0
     val shared = tokensA.count { it in tokensB }
     return shared.toDouble() / denom.toDouble()
-  }
-
-  /**
-   * Computes the `EntityRecord.s2_cell_token` at [level] (default [ENTITY_S2_CELL_LEVEL]) for the
-   * representative point of [geometry], or `""` if [geometry] has no valid representative point.
-   */
-  public fun s2CellToken(geometry: Geometry, level: Int = ENTITY_S2_CELL_LEVEL): String {
-    val rep =
-      GeometryProtos.representativePosition(geometry)?.takeIf(::isValidPosition) ?: return ""
-    return computeS2CellToken(rep.latitude, rep.longitude, level)
   }
 
   private fun extractBoundingVertices(geometry: Geometry): List<GeoPoint>? {

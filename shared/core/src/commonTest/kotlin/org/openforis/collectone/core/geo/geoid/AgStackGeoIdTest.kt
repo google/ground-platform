@@ -250,6 +250,5 @@ class AgStackGeoIdTest {
       AgStackGeoId.level20OverlapFraction(plotA, duplicatePlotA) >=
         AgStackGeoId.DUPLICATE_OVERLAP_THRESHOLD
     )
-    assertTrue(AgStackGeoId.s2CellToken(plotA).isNotEmpty())
   }
 }

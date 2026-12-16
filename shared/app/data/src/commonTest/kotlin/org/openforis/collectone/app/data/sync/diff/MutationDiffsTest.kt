@@ -166,8 +166,8 @@ class MutationDiffsTest {
   }
 
   @Test
-  fun entity_fieldCreatedAndToken_becomeSparsePatches() {
-    val edited = entity.copy(is_field_created = true, s2_cell_token = "182f")
+  fun entity_fieldCreatedAndGeoId_becomeSparsePatches() {
+    val edited = entity.copy(is_field_created = true, geo_id = "182f")
 
     val setDiff = MutationDiffs.entity(entity, edited)
     assertFalse(setDiff.requiresUpsert)

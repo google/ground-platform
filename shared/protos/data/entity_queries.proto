@@ -18,7 +18,6 @@ syntax = "proto3";
 
 package openforis.collectone.v1.data;
 
-import "shared/protos/common/geometry.proto";
 import "shared/protos/data/entity_record.proto";
 
 option java_package = "org.openforis.collectone.proto.data";
@@ -61,16 +60,8 @@ message ListEntitiesRequest {
   // Optional fields to return. Allowed in both modes.
   repeated string field_mask = 8;
 
-  reserved 9, 10;
-  reserved "since_timestamp", "until_timestamp";
-
-  // Query only: optional S2 cell token prefixes (for example, the map
-  // viewport). Delta sync always covers the whole survey.
-  repeated string s2_cell_tokens = 11;
-
-  // Smart queue filter mode for desk interpretation (held out of the MVP).
-  reserved 12;
-  reserved "queue_filter_mode";
+  reserved 9, 10, 11, 12, 15;
+  reserved "since_timestamp", "until_timestamp", "s2_cell_tokens", "queue_filter_mode", "bbox";
 
   // Query only: optional sort order, e.g. `"label"` or
   // `"commit_timestamp desc"`.
@@ -79,9 +70,6 @@ message ListEntitiesRequest {
   // Opaque `next_sync_token` from an earlier call for the same scope. Selects
   // delta mode.
   string sync_token = 14;
-
-  // Query only: optional bounding box.
-  openforis.collectone.v1.common.BoundingBox bbox = 15;
 
   // Query only: optional 0-based row offset for random-access virtual table
   // scrolling. Ignored when `entity_ids` is set.

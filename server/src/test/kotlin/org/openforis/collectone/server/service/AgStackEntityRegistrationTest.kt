@@ -123,7 +123,6 @@ class AgStackEntityRegistrationTest {
             ),
         )
       assertEquals(candidatesA.primary, savedA.geo_id)
-      assertEquals(AgStackGeoId.s2CellToken(plotA), savedA.s2_cell_token)
 
       // 2. Creating adjacentPlotB in the same L13 cell (<95% L20 overlap) promotes it to L20.
       val savedB =

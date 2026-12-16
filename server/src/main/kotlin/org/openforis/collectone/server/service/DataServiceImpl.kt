@@ -182,9 +182,7 @@ internal class DataServiceImpl(
 
   private fun listEntitiesQueryFields(request: ListEntitiesRequest): List<String> = buildList {
     if (request.dataset_id.isNotBlank()) add("dataset_id")
-    if (request.s2_cell_tokens.isNotEmpty()) add("s2_cell_tokens")
     if (request.include_deleted) add("include_deleted")
-    if (request.bbox != null) add("bbox")
     if (request.filter.isNotEmpty()) add("filter")
     if (request.order_by.isNotBlank()) add("order_by")
     if (request.offset != 0) add("offset")

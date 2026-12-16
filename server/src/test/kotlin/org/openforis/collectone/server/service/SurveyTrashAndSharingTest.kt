@@ -201,7 +201,7 @@ open class SurveyTrashAndSharingTest {
             ListEntitiesRequest(
               survey_id = KENYA,
               sync_token = entityToken,
-              s2_cell_tokens = listOf("10d96b"),
+              order_by = "label",
             )
           )
         },

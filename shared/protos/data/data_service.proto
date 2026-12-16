@@ -64,8 +64,8 @@ service DataService {
   // Lists entity records for a survey in query or delta mode (see the service
   // comment). Scope field: `survey_id`; delta sync always covers the whole
   // survey. Query-only fields, rejected with `INVALID_ARGUMENT` in delta mode:
-  // `dataset_id`, `s2_cell_tokens`, `include_deleted`, `bbox`, `filter`,
-  // `order_by`, `offset`, `entity_ids`, `include_property_keys`.
+  // `dataset_id`, `include_deleted`, `filter`, `order_by`, `offset`,
+  // `entity_ids`, `include_property_keys`.
   // `field_mask` only trims the returned records, so it is allowed in both
   // modes.
   rpc ListEntities(ListEntitiesRequest) returns (ListEntitiesResponse);
