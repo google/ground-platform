@@ -64,15 +64,6 @@ internal object RecordInstanceXmlSerializer {
           if (meta.device_id.isNotEmpty()) {
             add(textElement("deviceID", meta.device_id))
           }
-          if (meta.subscriber_id.isNotEmpty()) {
-            add(textElement("subscriberID", meta.subscriber_id))
-          }
-          if (meta.sim_serial.isNotEmpty()) {
-            add(textElement("simSerial", meta.sim_serial))
-          }
-          if (meta.phone_number.isNotEmpty()) {
-            add(textElement("phoneNumber", meta.phone_number))
-          }
           if (meta.audit_file_uri.isNotEmpty()) {
             add(textElement("audit", meta.audit_file_uri))
           }

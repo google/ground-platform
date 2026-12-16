@@ -45,6 +45,8 @@ internal object RecordInstanceXmlDeserializer {
       "today",
       "deviceID",
       "deviceid",
+      // The SIM and phone metadata of ODK XForms isn't kept (`RecordMetadata` has no field for it),
+      // but an instance written elsewhere can carry it: skip it instead of reading it as data.
       "subscriberID",
       "subscriberid",
       "simSerial",
@@ -114,9 +116,6 @@ internal object RecordInstanceXmlDeserializer {
     val endTimeStr = firstMetaText(metaElement, root, "timeEnd", "end")
     val todayStr = findMetaText(metaElement, root, "today")
     val deviceId = firstMetaText(metaElement, root, "deviceID", "deviceid")
-    val subscriberId = firstMetaText(metaElement, root, "subscriberID", "subscriberid")
-    val simSerial = firstMetaText(metaElement, root, "simSerial", "simserial")
-    val phoneNumber = firstMetaText(metaElement, root, "phoneNumber", "phonenumber")
     val auditUri = findMetaText(metaElement, root, "audit")
 
     val allValues =
@@ -126,9 +125,6 @@ internal object RecordInstanceXmlDeserializer {
         endTimeStr,
         todayStr,
         deviceId,
-        subscriberId,
-        simSerial,
-        phoneNumber,
         auditUri,
       )
     if (allValues.all { it.isEmpty() }) return null
@@ -146,9 +142,6 @@ internal object RecordInstanceXmlDeserializer {
       today =
         todayStr.takeIf { it.isNotEmpty() }?.let { RecordInstanceScalarText.tryParseDate(it) },
       device_id = deviceId,
-      subscriber_id = subscriberId,
-      sim_serial = simSerial,
-      phone_number = phoneNumber,
       audit_file_uri = auditUri,
     )
   }
