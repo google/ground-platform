@@ -118,20 +118,50 @@ object ConceptLinkAttributes {
             isLabelAttribute(it.namespaceUri, it.qualifiedName) ||
             isEntityLabelAttribute(it.namespaceUri, it.qualifiedName)
         }
-        .map { ForeignAttribute(it.namespaceUri, it.qualifiedName, it.value) }
+        .map {
+          ForeignAttribute(
+            namespace_uri = it.namespaceUri,
+            qualified_name = it.qualifiedName,
+            value_ = it.value,
+          )
+        }
     return buildList {
       addAll(preserved)
       if (link != null) {
-        add(ForeignAttribute(COLLECT_ONE_NAMESPACE, CONCEPT_ATTRIBUTE, link.encoded))
+        add(
+          ForeignAttribute(
+            namespace_uri = COLLECT_ONE_NAMESPACE,
+            qualified_name = CONCEPT_ATTRIBUTE,
+            value_ = link.encoded,
+          )
+        )
       }
       if (question.isDeleted) {
-        add(ForeignAttribute(COLLECT_ONE_NAMESPACE, DELETED_ATTRIBUTE, "true"))
+        add(
+          ForeignAttribute(
+            namespace_uri = COLLECT_ONE_NAMESPACE,
+            qualified_name = DELETED_ATTRIBUTE,
+            value_ = "true",
+          )
+        )
         if (question.label.isNotBlank()) {
-          add(ForeignAttribute(COLLECT_ONE_NAMESPACE, LABEL_ATTRIBUTE, question.label))
+          add(
+            ForeignAttribute(
+              namespace_uri = COLLECT_ONE_NAMESPACE,
+              qualified_name = LABEL_ATTRIBUTE,
+              value_ = question.label,
+            )
+          )
         }
       }
       if (!question.isDeleted && question.useAsLabel && question.type.canLabelMapFeature) {
-        add(ForeignAttribute(COLLECT_ONE_NAMESPACE, ENTITY_LABEL_ATTRIBUTE, "true"))
+        add(
+          ForeignAttribute(
+            namespace_uri = COLLECT_ONE_NAMESPACE,
+            qualified_name = ENTITY_LABEL_ATTRIBUTE,
+            value_ = "true",
+          )
+        )
       }
     }
   }
