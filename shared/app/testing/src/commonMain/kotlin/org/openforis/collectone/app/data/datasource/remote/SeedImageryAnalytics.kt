@@ -55,9 +55,9 @@ internal object SeedImageryAnalytics {
   fun timeSeries(request: GetPlotTimeSeriesRequest): GetPlotTimeSeriesResponse {
     val (platform, spacingDays, bands) =
       when (request.source) {
-        TimeSeriesSource.SENTINEL_2 ->
+        TimeSeriesSource.TIME_SERIES_SOURCE_SENTINEL_2 ->
           Triple("Sentinel-2A", 10, listOf("NDVI", "EVI", "EVI2", "NBR", "NDMI", "NDWI"))
-        TimeSeriesSource.SENTINEL_1 ->
+        TimeSeriesSource.TIME_SERIES_SOURCE_SENTINEL_1 ->
           Triple("SENTINEL-1A", 12, listOf("VV", "VH", "VV/VH", "RFDI"))
         else ->
           Triple(
@@ -75,8 +75,8 @@ internal object SeedImageryAnalytics {
         .toList()
     val prefix =
       when (request.source) {
-        TimeSeriesSource.SENTINEL_2 -> "COPERNICUS/S2_SR_HARMONIZED/DEMO_"
-        TimeSeriesSource.SENTINEL_1 -> "COPERNICUS/S1_GRD/DEMO_"
+        TimeSeriesSource.TIME_SERIES_SOURCE_SENTINEL_2 -> "COPERNICUS/S2_SR_HARMONIZED/DEMO_"
+        TimeSeriesSource.TIME_SERIES_SOURCE_SENTINEL_1 -> "COPERNICUS/S1_GRD/DEMO_"
         else -> "LANDSAT/LC08/C02/T1_TOA/DEMO_"
       }
     return GetPlotTimeSeriesResponse(
@@ -99,7 +99,8 @@ internal object SeedImageryAnalytics {
           "scene-${request.scene_id.hashCode().toUInt()}-${request.stretch.value}/tiles/{z}/{x}/{y}",
       ttl = com.squareup.wire.durationOfSeconds(7200L, 0L),
       stretch =
-        if (request.stretch == SceneStretch.SCENE_STRETCH_UNSPECIFIED) SceneStretch.TRUE_COLOR
+        if (request.stretch == SceneStretch.SCENE_STRETCH_UNSPECIFIED)
+          SceneStretch.SCENE_STRETCH_TRUE_COLOR
         else request.stretch,
       attribution = ATTRIBUTION,
     )

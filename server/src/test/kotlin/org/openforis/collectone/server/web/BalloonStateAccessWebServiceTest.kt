@@ -115,8 +115,8 @@ class BalloonStateAccessWebServiceTest {
       SurveyMutation(
         acl_upsert =
           SurveyAcl(
-            sharing_policy = SharingPolicy.PUBLIC,
-            peer_data_visibility = PeerDataVisibility.OWN_ONLY,
+            sharing_policy = SharingPolicy.SHARING_POLICY_PUBLIC,
+            peer_data_visibility = PeerDataVisibility.PEER_DATA_VISIBILITY_OWN_ONLY,
           )
       ),
     )
@@ -156,7 +156,7 @@ class BalloonStateAccessWebServiceTest {
     // Anyone may view this survey, but not collect data in it.
     server.mutateSurvey(
       PUBLIC_SURVEY,
-      SurveyMutation(acl_upsert = SurveyAcl(default_role = Role.VIEWER)),
+      SurveyMutation(acl_upsert = SurveyAcl(default_role = Role.ROLE_VIEWER)),
     )
     assertEquals(403, save(PUBLIC_SURVEY, PUBLIC_ENTITY, OUTSIDER_TOKEN).statusCode())
     assertEquals(200, state(PUBLIC_SURVEY, PUBLIC_ENTITY, OUTSIDER_TOKEN).statusCode())
@@ -209,7 +209,9 @@ class BalloonStateAccessWebServiceTest {
 
     server.mutateSurvey(
       PUBLIC_SURVEY,
-      SurveyMutation(acl_upsert = SurveyAcl(sharing_policy = SharingPolicy.RESTRICTED)),
+      SurveyMutation(
+        acl_upsert = SurveyAcl(sharing_policy = SharingPolicy.SHARING_POLICY_RESTRICTED)
+      ),
     )
 
     assertEquals(404, state(PUBLIC_SURVEY, PUBLIC_ENTITY, OUTSIDER_TOKEN).statusCode())

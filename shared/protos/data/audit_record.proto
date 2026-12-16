@@ -61,11 +61,11 @@ message AuditRecord {
   // Specific mutation action type.
   enum AuditAction {
     AUDIT_ACTION_UNSPECIFIED = 0;
-    CREATE = 1;
-    UPDATE = 2;
-    SOFT_DELETE = 3;
-    RESTORE = 4;
-    PUBLISH = 5;
+    AUDIT_ACTION_CREATE = 1;
+    AUDIT_ACTION_UPDATE = 2;
+    AUDIT_ACTION_SOFT_DELETE = 3;
+    AUDIT_ACTION_RESTORE = 4;
+    AUDIT_ACTION_PUBLISH = 5;
   }
   AuditAction action = 8;
 

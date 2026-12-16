@@ -676,7 +676,7 @@ open class DataServiceImplTest {
   private fun exportEvent(id: String) =
     ImpactEvent(
       event_id = id,
-      type = ImpactEventType.EXPORT,
+      type = ImpactEventType.IMPACT_EVENT_TYPE_EXPORT,
       survey_id = SURVEY,
       organization_id = ORGANIZATION,
     )

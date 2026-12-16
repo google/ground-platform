@@ -32,7 +32,7 @@ class FormComponentVisitorTest {
           components =
             listOf(
               ViewComponent(
-                control = ControlDef(field_ref = "top_field", type = ControlType.CONTROL_INPUT)
+                control = ControlDef(field_ref = "top_field", type = ControlType.CONTROL_TYPE_INPUT)
               ),
               ViewComponent(
                 group =
@@ -41,7 +41,8 @@ class FormComponentVisitorTest {
                     components =
                       listOf(
                         ViewComponent(
-                          control = ControlDef(field_ref = "a", type = ControlType.CONTROL_INPUT)
+                          control =
+                            ControlDef(field_ref = "a", type = ControlType.CONTROL_TYPE_INPUT)
                         ),
                         ViewComponent(
                           repeat =
@@ -51,7 +52,10 @@ class FormComponentVisitorTest {
                                 listOf(
                                   ViewComponent(
                                     control =
-                                      ControlDef(field_ref = "b", type = ControlType.CONTROL_INPUT)
+                                      ControlDef(
+                                        field_ref = "b",
+                                        type = ControlType.CONTROL_TYPE_INPUT,
+                                      )
                                   )
                                 ),
                             )
@@ -61,7 +65,8 @@ class FormComponentVisitorTest {
               ),
               ViewComponent(), // empty component is safely ignored
               ViewComponent(
-                control = ControlDef(field_ref = "tail_field", type = ControlType.CONTROL_INPUT)
+                control =
+                  ControlDef(field_ref = "tail_field", type = ControlType.CONTROL_TYPE_INPUT)
               ),
             )
         ),

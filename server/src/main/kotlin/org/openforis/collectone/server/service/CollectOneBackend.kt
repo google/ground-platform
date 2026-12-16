@@ -69,8 +69,8 @@ import org.openforis.collectone.server.web.StatusMapper
  * - `SyncChanges`, which answers several sync scopes in one call with the same handlers and tokens
  *   as the `List*` RPCs ([ListBackedSyncService]).
  * - `SearchOrganizations` directory queries with offset-based paging.
- * - Soft-delete tombstones (`is_deleted = true` or `state = DELETED`), returned in delta mode and
- *   in query mode only when `include_deleted = true`.
+ * - Soft-delete tombstones (`is_deleted = true` or `state = SURVEY_STATE_DELETED`), returned in
+ *   delta mode and in query mode only when `include_deleted = true`.
  * - Idempotent mutations: the highest applied `client_seq` per `(client_id, scope)` is stored with
  *   the changes and reported by `GetAppliedMutations`. A mutation at or below it is a replay and is
  *   skipped, so a stale retry can't overwrite newer writes. Clients send a scope's mutations in
@@ -237,7 +237,7 @@ private constructor(
     val survey = r.survey(surveyId)
     survey != null &&
       survey.trash_time == null &&
-      survey.state != SurveyState.DELETED &&
+      survey.state != SurveyState.SURVEY_STATE_DELETED &&
       Access(r, caller).surveyRole(survey, r.acl(surveyId)).canCollectData
   }
 
@@ -294,8 +294,9 @@ private constructor(
 
   /**
    * Purges surveys whose `trash_time` is strictly before [olderThan] (30 days ago in the daily
-   * job): removes their data and replaces each with a permanent `DELETED` tombstone so downloaded
-   * copies receive a tombstone on their next delta. Returns the IDs of the purged surveys.
+   * job): removes their data and replaces each with a permanent `SURVEY_STATE_DELETED` tombstone so
+   * downloaded copies receive a tombstone on their next delta. Returns the IDs of the purged
+   * surveys.
    */
   suspend fun purgeTrashedSurveys(olderThan: Instant): List<String> {
     val purged =
@@ -305,7 +306,9 @@ private constructor(
             .surveys()
             .filter { s ->
               val trashedAt = s.trash_time
-              s.state != SurveyState.DELETED && trashedAt != null && trashedAt < olderThan
+              s.state != SurveyState.SURVEY_STATE_DELETED &&
+                trashedAt != null &&
+                trashedAt < olderThan
             }
             .map { s ->
               val recordVersion = tx.nextSurveyRecordVersion(s.survey_id)
@@ -314,7 +317,7 @@ private constructor(
                   survey_id = s.survey_id,
                   organization_id = s.organization_id,
                   owner_id = s.owner_id,
-                  state = SurveyState.DELETED,
+                  state = SurveyState.SURVEY_STATE_DELETED,
                   record_version = recordVersion,
                 )
               )

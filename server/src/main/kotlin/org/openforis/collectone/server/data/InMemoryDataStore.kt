@@ -177,7 +177,9 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
       organizations.values.filter { it.listed && !it.is_deleted }
 
     override fun searchPublicSurveys(query: String) =
-      surveys.values.filter { acls[it.survey_id]?.sharing_policy == SharingPolicy.PUBLIC }
+      surveys.values.filter {
+        acls[it.survey_id]?.sharing_policy == SharingPolicy.SHARING_POLICY_PUBLIC
+      }
 
     override fun searchConcepts(organizationIds: List<String>, query: String): List<ConceptDef> {
       val resolved = LinkedHashMap<String, ConceptDef>()

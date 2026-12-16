@@ -124,8 +124,8 @@ class SurveyDesignQuotaTest {
           survey_id = NEW_SURVEY,
           entries =
             listOf(
-              AclEntry(email = "a@example.org", role = Role.DATA_COLLECTOR),
-              AclEntry(email = "b@example.org", role = Role.DATA_COLLECTOR),
+              AclEntry(email = "a@example.org", role = Role.ROLE_DATA_COLLECTOR),
+              AclEntry(email = "b@example.org", role = Role.ROLE_DATA_COLLECTOR),
             ),
         ),
       )

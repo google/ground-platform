@@ -285,12 +285,12 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "deforestation_free_supply_chains"
-  pillar: MITIGATION
+  pillar: PILLAR_MITIGATION
   references: "https://eur-lex.europa.eu/eli/reg/2023/1115/oj"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "eudr.production_place"
@@ -384,12 +384,12 @@ concepts {
     }
   }
   data_type: DATA_TYPE_GEOSHAPE
-  aggregation: COUNT_DISTINCT_FEATURES
-  privacy_class: ORG_ONLY
+  aggregation: AGGREGATION_COUNT_DISTINCT_FEATURES
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
   goals: "deforestation_free_supply_chains"
-  pillar: MITIGATION
+  pillar: PILLAR_MITIGATION
   references: "https://eur-lex.europa.eu/eli/reg/2023/1115/oj"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "eudr.harvest_date_range"
@@ -441,11 +441,11 @@ concepts {
     }
   }
   data_type: DATA_TYPE_STRING
-  aggregation: NONE
-  privacy_class: ORG_ONLY
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
   goals: "deforestation_free_supply_chains"
   references: "https://eur-lex.europa.eu/eli/reg/2023/1115/oj"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "eudr.plot_over_4ha"
@@ -531,11 +531,11 @@ concepts {
       }
     }
   }
-  aggregation: SHARE_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_SHARE_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "deforestation_free_supply_chains"
   references: "https://eur-lex.europa.eu/eli/reg/2023/1115/oj"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "eudr.quantity_kg"
@@ -594,11 +594,11 @@ concepts {
   }
   data_type: DATA_TYPE_DOUBLE
   unit: "kg"
-  aggregation: SUM
-  privacy_class: ORG_ONLY
+  aggregation: AGGREGATION_SUM
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
   goals: "deforestation_free_supply_chains"
   references: "https://eur-lex.europa.eu/eli/reg/2023/1115/oj"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "eudr.deforestation_free"
@@ -709,12 +709,12 @@ concepts {
       }
     }
   }
-  aggregation: SHARE_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_SHARE_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "deforestation_free_supply_chains"
-  pillar: MITIGATION
+  pillar: PILLAR_MITIGATION
   references: "https://eur-lex.europa.eu/eli/reg/2023/1115/oj"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "eudr.legal_land_use"
@@ -868,12 +868,12 @@ concepts {
       }
     }
   }
-  aggregation: SHARE_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_SHARE_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "deforestation_free_supply_chains"
-  pillar: MITIGATION
+  pillar: PILLAR_MITIGATION
   references: "https://eur-lex.europa.eu/eli/reg/2023/1115/oj"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "eudr.scientific_name"
@@ -925,11 +925,11 @@ concepts {
     }
   }
   data_type: DATA_TYPE_STRING
-  aggregation: NONE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "deforestation_free_supply_chains"
   references: "https://eur-lex.europa.eu/eli/reg/2023/1115/oj"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "eudr.supplier_name"
@@ -981,10 +981,10 @@ concepts {
     }
   }
   data_type: DATA_TYPE_STRING
-  aggregation: NONE
-  privacy_class: SENSITIVE
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_SENSITIVE
   references: "https://eur-lex.europa.eu/eli/reg/2023/1115/oj"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "eudr.plot_area_ha"
@@ -1037,12 +1037,12 @@ concepts {
   }
   data_type: DATA_TYPE_DOUBLE
   unit: "har"
-  aggregation: SUM
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_SUM
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "deforestation_free_supply_chains"
-  pillar: MITIGATION
+  pillar: PILLAR_MITIGATION
   references: "https://eur-lex.europa.eu/eli/reg/2023/1115/oj"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 form_templates {
   id: "eudr_plot_registration"
@@ -1761,7 +1761,7 @@ form_templates {
       components {
         control {
           field_ref: "commodity"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Commodity"
           }
@@ -1776,7 +1776,7 @@ form_templates {
       components {
         control {
           field_ref: "production_place"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Production place"
           }
@@ -1789,7 +1789,7 @@ form_templates {
       components {
         control {
           field_ref: "area_ha"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Plot / parcel area (ha)"
           }
@@ -1798,7 +1798,7 @@ form_templates {
       components {
         control {
           field_ref: "plot_over_4ha"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Plot larger than 4 ha"
           }
@@ -1813,7 +1813,7 @@ form_templates {
       components {
         control {
           field_ref: "producer_id"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Producer ID"
           }
@@ -1822,7 +1822,7 @@ form_templates {
       components {
         control {
           field_ref: "harvest_date_range"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Harvest date range"
           }
@@ -1834,7 +1834,7 @@ form_templates {
       components {
         control {
           field_ref: "deforestation_free"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Deforestation-free"
           }
@@ -1849,7 +1849,7 @@ form_templates {
       components {
         control {
           field_ref: "legal_land_use"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Legal land-use status"
           }
@@ -1863,7 +1863,7 @@ form_templates {
       }
     }
   }
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
   version: 1
 }
 form_templates {
@@ -2397,7 +2397,7 @@ form_templates {
       components {
         control {
           field_ref: "commodity"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Commodity"
           }
@@ -2412,7 +2412,7 @@ form_templates {
       components {
         control {
           field_ref: "production_place"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Production place"
           }
@@ -2425,7 +2425,7 @@ form_templates {
       components {
         control {
           field_ref: "area_ha"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Plot / parcel area (ha)"
           }
@@ -2434,7 +2434,7 @@ form_templates {
       components {
         control {
           field_ref: "producer_id"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Producer ID"
           }
@@ -2443,7 +2443,7 @@ form_templates {
       components {
         control {
           field_ref: "harvest_date_range"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Harvest date range"
           }
@@ -2455,7 +2455,7 @@ form_templates {
       components {
         control {
           field_ref: "legal_land_use"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Legal land-use status"
           }
@@ -2469,7 +2469,7 @@ form_templates {
       }
     }
   }
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
   version: 1
 }
 purpose_packs {
@@ -2510,8 +2510,8 @@ purpose_packs {
   program_ids: "rainforest_alliance"
   program_ids: "fairtrade"
   goals: "deforestation_free_supply_chains"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
   starter_templates {
     id: "eudr"
     title {
@@ -2609,5 +2609,5 @@ export_profiles {
     key: "country"
     value: "core.country"
   }
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }

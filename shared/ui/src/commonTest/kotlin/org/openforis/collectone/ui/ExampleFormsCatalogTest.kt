@@ -72,8 +72,8 @@ class ExampleFormsCatalogTest {
       when (component) {
         is ComponentState.ControlState ->
           if (
-            component.controlDef.type == ControlType.CONTROL_SELECT_ONE ||
-              component.controlDef.type == ControlType.CONTROL_SELECT_MULTIPLE
+            component.controlDef.type == ControlType.CONTROL_TYPE_SELECT_ONE ||
+              component.controlDef.type == ControlType.CONTROL_TYPE_SELECT_MULTIPLE
           ) {
             result += component
           }

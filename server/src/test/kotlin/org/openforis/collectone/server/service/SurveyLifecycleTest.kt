@@ -85,8 +85,8 @@ open class SurveyLifecycleTest {
               listOf(
                 AclEntry(
                   email = "invitee@example.org",
-                  role = Role.DATA_COLLECTOR,
-                  invitation_status = AclEntry.InvitationStatus.PENDING,
+                  role = Role.ROLE_DATA_COLLECTOR,
+                  invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_PENDING,
                   invite_token = inviteToken,
                 )
               )
@@ -96,13 +96,15 @@ open class SurveyLifecycleTest {
 
   private suspend fun closeSurvey(surveyId: String = SURVEY) =
     mutateSurvey(
-      SurveyMutation(upsert = SurveyDef(state = SurveyState.CLOSED, closed_at = closedAt)),
+      SurveyMutation(
+        upsert = SurveyDef(state = SurveyState.SURVEY_STATE_CLOSED, closed_at = closedAt)
+      ),
       surveyId = surveyId,
     )
 
   private suspend fun archiveSurvey() {
     closeSurvey()
-    setState(SurveyState.ARCHIVED)
+    setState(SurveyState.SURVEY_STATE_ARCHIVED)
   }
 
   private suspend fun failureOf(call: suspend () -> Unit): Status.Code =
@@ -153,7 +155,7 @@ open class SurveyLifecycleTest {
     closeSurvey()
 
     val failure = failureOf {
-      mutateSurvey(SurveyMutation(acl_upsert = SurveyAcl(default_role = Role.VIEWER)))
+      mutateSurvey(SurveyMutation(acl_upsert = SurveyAcl(default_role = Role.ROLE_VIEWER)))
     }
 
     assertEquals(Status.Code.FAILED_PRECONDITION, failure)
@@ -241,10 +243,10 @@ open class SurveyLifecycleTest {
   fun closedSurvey_allowsSavingAnOutcome() = devTest {
     closeSurvey()
 
-    mutateSurvey(outcome(SurveyOutcome.Outcome.LAND_TITLING))
+    mutateSurvey(outcome(SurveyOutcome.Outcome.OUTCOME_LAND_TITLING))
 
     assertEquals(
-      listOf(SurveyOutcome.Outcome.LAND_TITLING),
+      listOf(SurveyOutcome.Outcome.OUTCOME_LAND_TITLING),
       savedSurvey()?.outcome?.outcomes,
     )
   }
@@ -253,16 +255,16 @@ open class SurveyLifecycleTest {
   fun closedSurvey_canBeArchived() = devTest {
     closeSurvey()
 
-    setState(SurveyState.ARCHIVED)
+    setState(SurveyState.SURVEY_STATE_ARCHIVED)
 
-    assertEquals(SurveyState.ARCHIVED, savedSurvey()?.state)
+    assertEquals(SurveyState.SURVEY_STATE_ARCHIVED, savedSurvey()?.state)
   }
 
   @Test
   fun archivedSurvey_cannotBeClosedAgain() = devTest {
     archiveSurvey()
 
-    val failure = failureOf { setState(SurveyState.CLOSED) }
+    val failure = failureOf { setState(SurveyState.SURVEY_STATE_CLOSED) }
 
     assertEquals(Status.Code.FAILED_PRECONDITION, failure)
   }
@@ -281,7 +283,7 @@ open class SurveyLifecycleTest {
   @Test
   fun archivedSurvey_switchedBackToPublished_acceptsTitleEdits() = devTest {
     archiveSurvey()
-    setState(SurveyState.PUBLISHED)
+    setState(SurveyState.SURVEY_STATE_PUBLISHED)
 
     mutateSurvey(SurveyMutation(upsert = SurveyDef(title = "Reopened title")))
 
@@ -323,7 +325,7 @@ open class SurveyLifecycleTest {
 
     closeSurvey(surveyId)
 
-    assertEquals(SurveyState.CLOSED, savedSurvey(surveyId)?.state)
+    assertEquals(SurveyState.SURVEY_STATE_CLOSED, savedSurvey(surveyId)?.state)
   }
 
   @Test
@@ -331,9 +333,12 @@ open class SurveyLifecycleTest {
     val surveyId = createSurveyOverItsFormQuota()
     closeSurvey(surveyId)
 
-    mutateSurvey(outcome(SurveyOutcome.Outcome.NOT_YET), surveyId = surveyId)
+    mutateSurvey(outcome(SurveyOutcome.Outcome.OUTCOME_NOT_YET), surveyId = surveyId)
 
-    assertEquals(listOf(SurveyOutcome.Outcome.NOT_YET), savedSurvey(surveyId)?.outcome?.outcomes)
+    assertEquals(
+      listOf(SurveyOutcome.Outcome.OUTCOME_NOT_YET),
+      savedSurvey(surveyId)?.outcome?.outcomes,
+    )
   }
 
   @Test
@@ -341,8 +346,8 @@ open class SurveyLifecycleTest {
     val surveyId = createSurveyOverItsFormQuota()
     closeSurvey(surveyId)
 
-    setState(SurveyState.DRAFT, surveyId = surveyId)
+    setState(SurveyState.SURVEY_STATE_DRAFT, surveyId = surveyId)
 
-    assertEquals(SurveyState.DRAFT, savedSurvey(surveyId)?.state)
+    assertEquals(SurveyState.SURVEY_STATE_DRAFT, savedSurvey(surveyId)?.state)
   }
 }

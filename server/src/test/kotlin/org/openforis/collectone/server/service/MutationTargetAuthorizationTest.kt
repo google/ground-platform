@@ -96,8 +96,8 @@ class MutationTargetAuthorizationTest {
                         OrganizationMember(
                           user_id = OUTSIDER.userId,
                           email = OUTSIDER.email,
-                          role = OrganizationRole.MANAGER,
-                          status = MembershipStatus.ACTIVE,
+                          role = OrganizationRole.ORGANIZATION_ROLE_MANAGER,
+                          status = MembershipStatus.MEMBERSHIP_STATUS_ACTIVE,
                         )
                       ),
                   )

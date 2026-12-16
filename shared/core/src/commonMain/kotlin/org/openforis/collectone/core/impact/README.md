@@ -51,7 +51,7 @@ result.attributions.getValue(surveyId).score   // 1–5 attribution score.
 - **Deduplication**: per scope, by trimmed GeoID (features without one count individually). The
   most recently updated duplicate wins (ties: smallest entity ID, then survey ID) and alone
   provides area and values.
-- **Privacy**: `SENSITIVE` concepts and organization concepts never reach main global or country
+- **Privacy**: `PRIVACY_CLASS_SENSITIVE` concepts and organization concepts never reach main global or country
   rows; organization concepts with suggested goals appear globally only as
   organization-suggested rows. Organizations with `exclude_from_platform_aggregates` are left out
   of global, country, cell, and suggested rows.

@@ -131,9 +131,9 @@ internal enum class SceneKind(
     listOf("LANDSAT/LC09/C02/T1_TOA", "LANDSAT/LC08/C02/T1_TOA"),
     LANDSAT_ATTRIBUTION,
     mapOf(
-      SceneStretch.TRUE_COLOR to listOf("B4", "B3", "B2"),
-      SceneStretch.SWIR_NIR_RED to listOf("B6", "B5", "B4"),
-      SceneStretch.NIR_SWIR_RED to listOf("B5", "B6", "B4"),
+      SceneStretch.SCENE_STRETCH_TRUE_COLOR to listOf("B4", "B3", "B2"),
+      SceneStretch.SCENE_STRETCH_SWIR_NIR_RED to listOf("B6", "B5", "B4"),
+      SceneStretch.SCENE_STRETCH_NIR_SWIR_RED to listOf("B5", "B6", "B4"),
     ),
     REFLECTANCE_MAX,
   ),
@@ -143,9 +143,9 @@ internal enum class SceneKind(
     listOf("LANDSAT/LE07/C02/T1_TOA", "LANDSAT/LT05/C02/T1_TOA", "LANDSAT/LT04/C02/T1_TOA"),
     LANDSAT_ATTRIBUTION,
     mapOf(
-      SceneStretch.TRUE_COLOR to listOf("B3", "B2", "B1"),
-      SceneStretch.SWIR_NIR_RED to listOf("B5", "B4", "B3"),
-      SceneStretch.NIR_SWIR_RED to listOf("B4", "B5", "B3"),
+      SceneStretch.SCENE_STRETCH_TRUE_COLOR to listOf("B3", "B2", "B1"),
+      SceneStretch.SCENE_STRETCH_SWIR_NIR_RED to listOf("B5", "B4", "B3"),
+      SceneStretch.SCENE_STRETCH_NIR_SWIR_RED to listOf("B4", "B5", "B3"),
     ),
     REFLECTANCE_MAX,
   ),
@@ -155,9 +155,9 @@ internal enum class SceneKind(
     listOf("COPERNICUS/S2_SR_HARMONIZED"),
     SENTINEL_ATTRIBUTION,
     mapOf(
-      SceneStretch.TRUE_COLOR to listOf("B4", "B3", "B2"),
-      SceneStretch.SWIR_NIR_RED to listOf("B11", "B8", "B4"),
-      SceneStretch.NIR_SWIR_RED to listOf("B8", "B11", "B4"),
+      SceneStretch.SCENE_STRETCH_TRUE_COLOR to listOf("B4", "B3", "B2"),
+      SceneStretch.SCENE_STRETCH_SWIR_NIR_RED to listOf("B11", "B8", "B4"),
+      SceneStretch.SCENE_STRETCH_NIR_SWIR_RED to listOf("B8", "B11", "B4"),
     ),
     REFLECTANCE_MAX.mapValues { (_, max) -> max.map { it * 10_000 } },
   ),
@@ -170,10 +170,12 @@ internal enum class SceneKind(
 
   /** Stretch used when the request doesn't name a supported one. */
   val defaultStretch: SceneStretch
-    get() = if (isOptical) SceneStretch.TRUE_COLOR else SceneStretch.SAR_VV_VH_RATIO
+    get() =
+      if (isOptical) SceneStretch.SCENE_STRETCH_TRUE_COLOR
+      else SceneStretch.SCENE_STRETCH_SAR_VV_VH_RATIO
 
   fun supports(stretch: SceneStretch): Boolean =
-    if (isOptical) stretch in bands else stretch == SceneStretch.SAR_VV_VH_RATIO
+    if (isOptical) stretch in bands else stretch == SceneStretch.SCENE_STRETCH_SAR_VV_VH_RATIO
 
   /** Visualization of scene [sceneId] with [stretch] (which must be [supports]ed). */
   fun visualization(sceneId: String, stretch: SceneStretch): Expression {
@@ -192,7 +194,9 @@ internal enum class SceneKind(
           "min" to EarthEngineNodes.constant(listOf(0.0, 0.0, 0.0)),
           "max" to EarthEngineNodes.constant(max.getValue(stretch)),
           "gamma" to
-            EarthEngineNodes.constant(if (stretch == SceneStretch.TRUE_COLOR) 1.4 else 1.2),
+            EarthEngineNodes.constant(
+              if (stretch == SceneStretch.SCENE_STRETCH_TRUE_COLOR) 1.4 else 1.2
+            ),
         )
       )
     } else {
@@ -260,7 +264,7 @@ internal const val SENTINEL_ATTRIBUTION = "Contains modified Copernicus Sentinel
 /** Top of the display range of each optical stretch, in reflectance (0–1). */
 private val REFLECTANCE_MAX: Map<SceneStretch, List<Double>> =
   mapOf(
-    SceneStretch.TRUE_COLOR to listOf(0.3, 0.3, 0.3),
-    SceneStretch.SWIR_NIR_RED to listOf(0.45, 0.5, 0.3),
-    SceneStretch.NIR_SWIR_RED to listOf(0.5, 0.45, 0.3),
+    SceneStretch.SCENE_STRETCH_TRUE_COLOR to listOf(0.3, 0.3, 0.3),
+    SceneStretch.SCENE_STRETCH_SWIR_NIR_RED to listOf(0.45, 0.5, 0.3),
+    SceneStretch.SCENE_STRETCH_NIR_SWIR_RED to listOf(0.5, 0.45, 0.3),
   )

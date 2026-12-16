@@ -179,12 +179,12 @@ class FormEngineRepeatTest {
                           control =
                             ControlDef(
                               field_ref = "person/age",
-                              type = ControlType.CONTROL_INPUT,
+                              type = ControlType.CONTROL_TYPE_INPUT,
                               actions =
                                 listOf(
                                   ActionDef(
-                                    events = listOf(EventType.EVENT_REPEAT_INSERT),
-                                    type = ActionType.ACTION_SET_VALUE,
+                                    events = listOf(EventType.EVENT_TYPE_REPEAT_INSERT),
+                                    type = ActionType.ACTION_TYPE_SET_VALUE,
                                     target_field = "person/age",
                                     value_expression = "/data/base_age + position(..)",
                                   )
@@ -308,8 +308,8 @@ class FormEngineRepeatTest {
           actions =
             listOf(
               ActionDef(
-                events = listOf(EventType.EVENT_INSTANCE_FIRST_LOAD),
-                type = ActionType.ACTION_SET_GEOPOINT,
+                events = listOf(EventType.EVENT_TYPE_INSTANCE_FIRST_LOAD),
+                type = ActionType.ACTION_TYPE_SET_GEOPOINT,
                 target_field = "bg_gps",
               )
             ),
@@ -326,8 +326,8 @@ class FormEngineRepeatTest {
                     actions =
                       listOf(
                         ActionDef(
-                          events = listOf(EventType.EVENT_REPEAT_INSERT),
-                          type = ActionType.ACTION_SET_VALUE,
+                          events = listOf(EventType.EVENT_TYPE_REPEAT_INSERT),
+                          type = ActionType.ACTION_TYPE_SET_VALUE,
                           target_field = "rep/seq_num",
                           value_expression = "position(..)",
                         )
@@ -336,7 +336,7 @@ class FormEngineRepeatTest {
                       listOf(
                         ViewComponent(
                           control =
-                            ControlDef(field_ref = "seq_num", type = ControlType.CONTROL_INPUT)
+                            ControlDef(field_ref = "seq_num", type = ControlType.CONTROL_TYPE_INPUT)
                         )
                       ),
                   )

@@ -67,4 +67,4 @@ internal fun LocalStoreTransaction.catalogPreview(overview: SurveyOverview): Sur
     .copy(isDownloaded = false)
 
 internal fun SurveyOverview.isTrashedOrDeleted(): Boolean =
-  trash_time != null || state == SurveyState.DELETED
+  trash_time != null || state == SurveyState.SURVEY_STATE_DELETED

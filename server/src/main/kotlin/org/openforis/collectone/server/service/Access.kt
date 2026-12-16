@@ -58,8 +58,8 @@ internal class Access(private val reader: CollectOneStoreReader, private val cal
         caller.isAdmin ||
         reader.organization(ALL_USERS_ORGANIZATION_ID)?.members.orEmpty().any {
           matchesCaller(it.user_id, it.email) &&
-            it.status == MembershipStatus.ACTIVE &&
-            it.role == OrganizationRole.MANAGER
+            it.status == MembershipStatus.MEMBERSHIP_STATUS_ACTIVE &&
+            it.role == OrganizationRole.ORGANIZATION_ROLE_MANAGER
         })
   }
 
@@ -134,8 +134,8 @@ internal class Access(private val reader: CollectOneStoreReader, private val cal
   }
 
   /**
-   * Whether the caller sees only records it created in survey [surveyId] (`OWN_ONLY` peer data
-   * visibility, below organizer).
+   * Whether the caller sees only records it created in survey [surveyId]
+   * (`PEER_DATA_VISIBILITY_OWN_ONLY` peer data visibility, below organizer).
    */
   fun seesOwnRecordsOnly(surveyId: String, role: SurveyRole): Boolean =
     AccessControl.seesOwnRecordsOnly(reader.acl(surveyId)?.peer_data_visibility, role)
@@ -168,7 +168,7 @@ internal class Access(private val reader: CollectOneStoreReader, private val cal
    * view includes them as an active manager so the client UI reflects their administrative access.
    */
   fun viewOf(organization: Organization): Organization {
-    if (!isAdmin && membership(organization)?.status != MembershipStatus.ACTIVE) {
+    if (!isAdmin && membership(organization)?.status != MembershipStatus.MEMBERSHIP_STATUS_ACTIVE) {
       return organization.copy(
         members = organization.members.filter { isCaller(it.user_id, it.email) }
       )
@@ -188,8 +188,8 @@ internal class Access(private val reader: CollectOneStoreReader, private val cal
       OrganizationMember(
         user_id = c.userId,
         email = c.email,
-        role = OrganizationRole.MANAGER,
-        status = MembershipStatus.ACTIVE,
+        role = OrganizationRole.ORGANIZATION_ROLE_MANAGER,
+        status = MembershipStatus.MEMBERSHIP_STATUS_ACTIVE,
         profile = CachedProfile(display_name = c.displayName, avatar_url = c.photoUrl),
       )
     val updatedMembers =
@@ -215,8 +215,8 @@ internal class Access(private val reader: CollectOneStoreReader, private val cal
       AclEntry(
         user_id = c.userId,
         email = c.email,
-        role = Role.SURVEY_ORGANIZER,
-        invitation_status = AclEntry.InvitationStatus.ACCEPTED,
+        role = Role.ROLE_SURVEY_ORGANIZER,
+        invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED,
         profile = CachedProfile(display_name = c.displayName, avatar_url = c.photoUrl),
       )
     val updatedEntries =
@@ -234,15 +234,16 @@ internal class Access(private val reader: CollectOneStoreReader, private val cal
 
   private fun isActiveManager(organization: Organization): Boolean =
     membership(organization)?.let {
-      it.status == MembershipStatus.ACTIVE && it.role == OrganizationRole.MANAGER
+      it.status == MembershipStatus.MEMBERSHIP_STATUS_ACTIVE &&
+        it.role == OrganizationRole.ORGANIZATION_ROLE_MANAGER
     } == true
 
   private fun isAcceptedOrganizer(acl: SurveyAcl): Boolean =
     isCaller(acl.owner_id, acl.owner_id) ||
       acl.entries.any {
         isCaller(it.user_id, it.email) &&
-          it.invitation_status == AclEntry.InvitationStatus.ACCEPTED &&
-          it.role == Role.SURVEY_ORGANIZER
+          it.invitation_status == AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED &&
+          it.role == Role.ROLE_SURVEY_ORGANIZER
       }
 
   /** Whether the caller can read the library of organization [organizationId]. */

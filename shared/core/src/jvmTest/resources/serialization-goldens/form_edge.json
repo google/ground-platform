@@ -41,7 +41,7 @@
         "fieldPath": "/data/height",
         "type": "DATA_TYPE_DOUBLE",
         "maxPixels": -5,
-        "preload": "PRELOAD_UID"
+        "preload": "PRELOAD_TYPE_UID"
       },
       {}
     ],
@@ -66,7 +66,7 @@
     "actions": [
       {
         "events": [
-          "EVENT_VALUE_CHANGED"
+          "EVENT_TYPE_VALUE_CHANGED"
         ]
       },
       {},
@@ -82,7 +82,7 @@
         "literalValue": ""
       }
     ],
-    "metadata": {},
+    "auditConfig": {},
     "submission": {
       "autoSend": true
     }
@@ -92,7 +92,7 @@
       {
         "id": "c1",
         "control": {
-          "type": "CONTROL_RANGE",
+          "type": "CONTROL_TYPE_RANGE",
           "choices": [
             {
               "value": "v",

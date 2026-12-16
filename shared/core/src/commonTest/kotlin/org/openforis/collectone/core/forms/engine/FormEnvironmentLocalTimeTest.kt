@@ -130,7 +130,7 @@ class FormEnvironmentLocalTimeTest {
               FieldBinding(
                 field_path = "visit_date",
                 type = DataType.DATA_TYPE_DATE,
-                preload = PreloadType.PRELOAD_DATE,
+                preload = PreloadType.PRELOAD_TYPE_DATE,
                 preload_param = "today",
               ),
               FieldBinding(
@@ -141,12 +141,12 @@ class FormEnvironmentLocalTimeTest {
               FieldBinding(
                 field_path = "visit_time",
                 type = DataType.DATA_TYPE_TIME,
-                preload = PreloadType.PRELOAD_TIME,
+                preload = PreloadType.PRELOAD_TYPE_TIME,
               ),
               FieldBinding(
                 field_path = "started",
                 type = DataType.DATA_TYPE_DATETIME,
-                preload = PreloadType.PRELOAD_TIMESTAMP,
+                preload = PreloadType.PRELOAD_TYPE_TIMESTAMP,
                 preload_param = "start",
               ),
             ),

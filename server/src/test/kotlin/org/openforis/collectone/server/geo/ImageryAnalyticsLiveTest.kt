@@ -55,7 +55,11 @@ class ImageryAnalyticsLiveTest {
     assertTrue((statistics.elevation_mean_meters ?: 0.0) in 150.0..400.0)
 
     for (source in
-      listOf(TimeSeriesSource.LANDSAT, TimeSeriesSource.SENTINEL_2, TimeSeriesSource.SENTINEL_1)) {
+      listOf(
+        TimeSeriesSource.TIME_SERIES_SOURCE_LANDSAT,
+        TimeSeriesSource.TIME_SERIES_SOURCE_SENTINEL_2,
+        TimeSeriesSource.TIME_SERIES_SOURCE_SENTINEL_1,
+      )) {
       val started = System.nanoTime()
       val series =
         analytics.timeSeries(
@@ -70,7 +74,11 @@ class ImageryAnalyticsLiveTest {
       assertTrue(series.scene_ids.all { SceneKind.of(it) != null }, "$source scene IDs")
 
       val scene =
-        analytics.sceneTileUrl("live-test", series.scene_ids.first(), SceneStretch.SWIR_NIR_RED)
+        analytics.sceneTileUrl(
+          "live-test",
+          series.scene_ids.first(),
+          SceneStretch.SCENE_STRETCH_SWIR_NIR_RED,
+        )
       println("$source scene: ${scene.stretch} ${scene.url_template}")
       assertTrue(scene.url_template.startsWith("https://earthengine.googleapis.com/v1/projects/"))
     }

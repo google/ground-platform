@@ -164,7 +164,7 @@ class KmlExportStatusWebServiceTest {
                       EntityDatasetDef(
                         id = "sample_plots",
                         display_name = "Sample plots",
-                        type = EntityType.GEOSPATIAL,
+                        type = EntityType.ENTITY_TYPE_GEOSPATIAL,
                         key_property = "plot_id",
                         label_property = "plot_id",
                         geometry_type = DataType.DATA_TYPE_GEOPOINT,

@@ -41,7 +41,7 @@ class SpannerValuesTest {
         .set("State")
         .to(
           Value.protoEnum(
-            SurveyState.PUBLISHED.value.toLong(),
+            SurveyState.SURVEY_STATE_PUBLISHED.value.toLong(),
             "openforis.collectone.v1.survey.SurveyState",
           )
         )
@@ -52,7 +52,7 @@ class SpannerValuesTest {
     assertEquals("openforis.collectone.v1.survey.SurveyDef", record["type"])
     val json = record["json"] as String
     assertTrue("Coffee plots" in json && "s-1" in json, json)
-    assertEquals("PUBLISHED", SpannerValues.render(row, 1))
+    assertEquals("SURVEY_STATE_PUBLISHED", SpannerValues.render(row, 1))
     assertEquals(
       "openforis.collectone.v1.survey.SurveyDef",
       SpannerValues.typeName(row.getColumnType(0)),

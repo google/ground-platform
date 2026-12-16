@@ -111,21 +111,21 @@ internal object XFormsParseRules {
 
   internal fun mapPreloadType(preloadStr: String): PreloadType =
     when (preloadStr.lowercase()) {
-      "timestamp" -> PreloadType.PRELOAD_TIMESTAMP
-      "date" -> PreloadType.PRELOAD_DATE
-      "time" -> PreloadType.PRELOAD_TIME
-      "uid" -> PreloadType.PRELOAD_UID
-      "property" -> PreloadType.PRELOAD_PROPERTY
-      "context" -> PreloadType.PRELOAD_CONTEXT
-      else -> PreloadType.PRELOAD_UNSPECIFIED
+      "timestamp" -> PreloadType.PRELOAD_TYPE_TIMESTAMP
+      "date" -> PreloadType.PRELOAD_TYPE_DATE
+      "time" -> PreloadType.PRELOAD_TYPE_TIME
+      "uid" -> PreloadType.PRELOAD_TYPE_UID
+      "property" -> PreloadType.PRELOAD_TYPE_PROPERTY
+      "context" -> PreloadType.PRELOAD_TYPE_CONTEXT
+      else -> PreloadType.PRELOAD_TYPE_UNSPECIFIED
     }
 
   internal fun mapEventType(eventStr: String): EventType? =
     when (eventStr) {
-      "odk-instance-first-load" -> EventType.EVENT_INSTANCE_FIRST_LOAD
-      "odk-instance-load" -> EventType.EVENT_INSTANCE_LOAD
-      "xforms-value-changed" -> EventType.EVENT_VALUE_CHANGED
-      "odk-new-repeat" -> EventType.EVENT_REPEAT_INSERT
+      "odk-instance-first-load" -> EventType.EVENT_TYPE_INSTANCE_FIRST_LOAD
+      "odk-instance-load" -> EventType.EVENT_TYPE_INSTANCE_LOAD
+      "xforms-value-changed" -> EventType.EVENT_TYPE_VALUE_CHANGED
+      "odk-new-repeat" -> EventType.EVENT_TYPE_REPEAT_INSERT
       else -> null
     }
 

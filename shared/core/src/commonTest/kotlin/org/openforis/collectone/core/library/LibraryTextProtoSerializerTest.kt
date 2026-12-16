@@ -57,12 +57,12 @@ class LibraryTextProtoSerializerTest {
               CodeListItem(code = "cocoa", label = LocalizedText(mapOf("en" to "Cocoa"))),
             )
         ),
-      aggregation = Aggregation.COUNT_BY_CODE,
-      privacy_class = PrivacyClass.AGGREGATE_PUBLIC,
+      aggregation = Aggregation.AGGREGATION_COUNT_BY_CODE,
+      privacy_class = PrivacyClass.PRIVACY_CLASS_AGGREGATE_PUBLIC,
       goals = listOf("deforestation_free_supply_chains"),
-      pillar = Pillar.MITIGATION,
+      pillar = Pillar.PILLAR_MITIGATION,
       references = listOf("https://eur-lex.europa.eu/eli/reg/2023/1115/oj"),
-      status = LibraryStatus.STABLE,
+      status = LibraryStatus.LIBRARY_STATUS_STABLE,
       aliases = listOf("org.example.crop"),
     )
 
@@ -94,7 +94,7 @@ class LibraryTextProtoSerializerTest {
             id = "eudr_plot_registration",
             title = LocalizedText(mapOf("en" to "EUDR plot registration")),
             form = form,
-            status = LibraryStatus.STABLE,
+            status = LibraryStatus.LIBRARY_STATUS_STABLE,
           )
         ),
       purpose_packs =
@@ -107,8 +107,8 @@ class LibraryTextProtoSerializerTest {
             export_profile_ids = listOf("eudr_geojson"),
             program_ids = listOf("eudr"),
             goals = listOf("deforestation_free_supply_chains"),
-            pillar = Pillar.MITIGATION,
-            status = LibraryStatus.STABLE,
+            pillar = Pillar.PILLAR_MITIGATION,
+            status = LibraryStatus.LIBRARY_STATUS_STABLE,
             starter_templates =
               listOf(
                 StarterTemplateDef(
@@ -128,7 +128,7 @@ class LibraryTextProtoSerializerTest {
             title = LocalizedText(mapOf("en" to "EUDR GeoJSON")),
             format = "geojson",
             field_concepts = mapOf("ProductionPlace" to "eudr.production_place"),
-            status = LibraryStatus.STABLE,
+            status = LibraryStatus.LIBRARY_STATUS_STABLE,
           )
         ),
     )
@@ -143,7 +143,7 @@ class LibraryTextProtoSerializerTest {
   fun serializedBundleUsesEnumNamesAndMapEntries() {
     val text = LibraryTextProtoSerializer.serializeBundle(bundle)
     assertTrue("data_type: DATA_TYPE_SELECT_ONE" in text, text)
-    assertTrue("aggregation: COUNT_BY_CODE" in text, text)
+    assertTrue("aggregation: AGGREGATION_COUNT_BY_CODE" in text, text)
     assertTrue("key: \"vi\"" in text && "value: \"Mặt hàng\"" in text, text)
   }
 
@@ -159,8 +159,8 @@ class LibraryTextProtoSerializerTest {
         label { values { key: "en" value: "Area (ha)" } }
         data_type: DATA_TYPE_DOUBLE
         unit: "ha"
-        aggregation: SUM
-        status: STABLE
+        aggregation: AGGREGATION_SUM
+        status: LIBRARY_STATUS_STABLE
       }
       """
         .trimIndent()
@@ -172,8 +172,8 @@ class LibraryTextProtoSerializerTest {
         label = LocalizedText(mapOf("en" to "Area (ha)")),
         data_type = DataType.DATA_TYPE_DOUBLE,
         unit = "ha",
-        aggregation = Aggregation.SUM,
-        status = LibraryStatus.STABLE,
+        aggregation = Aggregation.AGGREGATION_SUM,
+        status = LibraryStatus.LIBRARY_STATUS_STABLE,
       ),
       parsed.concepts.single(),
     )

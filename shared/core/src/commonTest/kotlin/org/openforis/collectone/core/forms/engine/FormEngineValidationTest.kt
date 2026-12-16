@@ -149,7 +149,7 @@ class FormEngineValidationTest {
                 control =
                   ControlDef(
                     field_ref = "score",
-                    type = ControlType.CONTROL_RANGE,
+                    type = ControlType.CONTROL_TYPE_RANGE,
                     range_config = RangeConfig(start = 0.0, end = 10.0, step = 1.0),
                   )
               )
@@ -260,13 +260,13 @@ class FormEngineValidationTest {
           components =
             listOf(
               ViewComponent(
-                control = ControlDef(field_ref = "age", type = ControlType.CONTROL_INPUT)
+                control = ControlDef(field_ref = "age", type = ControlType.CONTROL_TYPE_INPUT)
               ),
               ViewComponent(
                 control =
                   ControlDef(
                     field_ref = "species",
-                    type = ControlType.CONTROL_SELECT_ONE,
+                    type = ControlType.CONTROL_TYPE_SELECT_ONE,
                     itemset =
                       ItemsetDef(
                         instance_id = "trees",

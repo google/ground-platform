@@ -71,13 +71,15 @@ object ProtoOrganizationMapper {
       imagery_sources = org.imagerySources.map(::imagerySourceToProto),
       organization_type =
         when (org.organizationType) {
-          OrganizationType.GOVERNMENT_AGENCY -> OrganizationTypeProto.GOVERNMENT_AGENCY
-          OrganizationType.COOPERATIVE -> OrganizationTypeProto.COOPERATIVE
-          OrganizationType.IPLC_ORGANIZATION -> OrganizationTypeProto.IPLC_ORGANIZATION
-          OrganizationType.NGO -> OrganizationTypeProto.NGO
-          OrganizationType.COMPANY -> OrganizationTypeProto.COMPANY
-          OrganizationType.RESEARCH -> OrganizationTypeProto.RESEARCH
-          OrganizationType.OTHER -> OrganizationTypeProto.OTHER
+          OrganizationType.GOVERNMENT_AGENCY ->
+            OrganizationTypeProto.ORGANIZATION_TYPE_GOVERNMENT_AGENCY
+          OrganizationType.COOPERATIVE -> OrganizationTypeProto.ORGANIZATION_TYPE_COOPERATIVE
+          OrganizationType.IPLC_ORGANIZATION ->
+            OrganizationTypeProto.ORGANIZATION_TYPE_IPLC_ORGANIZATION
+          OrganizationType.NGO -> OrganizationTypeProto.ORGANIZATION_TYPE_NGO
+          OrganizationType.COMPANY -> OrganizationTypeProto.ORGANIZATION_TYPE_COMPANY
+          OrganizationType.RESEARCH -> OrganizationTypeProto.ORGANIZATION_TYPE_RESEARCH
+          OrganizationType.OTHER -> OrganizationTypeProto.ORGANIZATION_TYPE_OTHER
           null -> OrganizationTypeProto.ORGANIZATION_TYPE_UNSPECIFIED
         },
       country_code = org.countryCode.orEmpty(),
@@ -105,13 +107,15 @@ object ProtoOrganizationMapper {
       imagerySources = proto.imagery_sources.map(::imagerySourceFromProto),
       organizationType =
         when (proto.organization_type) {
-          OrganizationTypeProto.GOVERNMENT_AGENCY -> OrganizationType.GOVERNMENT_AGENCY
-          OrganizationTypeProto.COOPERATIVE -> OrganizationType.COOPERATIVE
-          OrganizationTypeProto.IPLC_ORGANIZATION -> OrganizationType.IPLC_ORGANIZATION
-          OrganizationTypeProto.NGO -> OrganizationType.NGO
-          OrganizationTypeProto.COMPANY -> OrganizationType.COMPANY
-          OrganizationTypeProto.RESEARCH -> OrganizationType.RESEARCH
-          OrganizationTypeProto.OTHER -> OrganizationType.OTHER
+          OrganizationTypeProto.ORGANIZATION_TYPE_GOVERNMENT_AGENCY ->
+            OrganizationType.GOVERNMENT_AGENCY
+          OrganizationTypeProto.ORGANIZATION_TYPE_COOPERATIVE -> OrganizationType.COOPERATIVE
+          OrganizationTypeProto.ORGANIZATION_TYPE_IPLC_ORGANIZATION ->
+            OrganizationType.IPLC_ORGANIZATION
+          OrganizationTypeProto.ORGANIZATION_TYPE_NGO -> OrganizationType.NGO
+          OrganizationTypeProto.ORGANIZATION_TYPE_COMPANY -> OrganizationType.COMPANY
+          OrganizationTypeProto.ORGANIZATION_TYPE_RESEARCH -> OrganizationType.RESEARCH
+          OrganizationTypeProto.ORGANIZATION_TYPE_OTHER -> OrganizationType.OTHER
           OrganizationTypeProto.ORGANIZATION_TYPE_UNSPECIFIED -> null
         },
       countryCode = proto.country_code.takeIf { it.isNotBlank() },
@@ -129,14 +133,14 @@ object ProtoOrganizationMapper {
       email = member.email,
       role =
         when (member.role) {
-          OrganizationRole.MEMBER -> OrganizationRoleProto.MEMBER
-          OrganizationRole.MANAGER -> OrganizationRoleProto.MANAGER
+          OrganizationRole.MEMBER -> OrganizationRoleProto.ORGANIZATION_ROLE_MEMBER
+          OrganizationRole.MANAGER -> OrganizationRoleProto.ORGANIZATION_ROLE_MANAGER
         },
       status =
         when (member.status) {
-          MembershipStatus.INVITED -> MembershipStatusProto.INVITED
-          MembershipStatus.REQUESTED -> MembershipStatusProto.REQUESTED
-          MembershipStatus.ACTIVE -> MembershipStatusProto.ACTIVE
+          MembershipStatus.INVITED -> MembershipStatusProto.MEMBERSHIP_STATUS_INVITED
+          MembershipStatus.REQUESTED -> MembershipStatusProto.MEMBERSHIP_STATUS_REQUESTED
+          MembershipStatus.ACTIVE -> MembershipStatusProto.MEMBERSHIP_STATUS_ACTIVE
         },
       invite_token = member.inviteToken.orEmpty(),
       profile = member.profile?.let(::cachedProfileToProto),
@@ -147,13 +151,13 @@ object ProtoOrganizationMapper {
       email = proto.email,
       role =
         when (proto.role) {
-          OrganizationRoleProto.MANAGER -> OrganizationRole.MANAGER
+          OrganizationRoleProto.ORGANIZATION_ROLE_MANAGER -> OrganizationRole.MANAGER
           else -> OrganizationRole.MEMBER
         },
       status =
         when (proto.status) {
-          MembershipStatusProto.INVITED -> MembershipStatus.INVITED
-          MembershipStatusProto.REQUESTED -> MembershipStatus.REQUESTED
+          MembershipStatusProto.MEMBERSHIP_STATUS_INVITED -> MembershipStatus.INVITED
+          MembershipStatusProto.MEMBERSHIP_STATUS_REQUESTED -> MembershipStatus.REQUESTED
           else -> MembershipStatus.ACTIVE
         },
       inviteToken = proto.invite_token.takeIf { it.isNotBlank() },
@@ -225,8 +229,10 @@ object ProtoOrganizationMapper {
     policy: OrganizationCreationPolicy
   ): OrganizationCreationPolicyProto =
     when (policy) {
-      OrganizationCreationPolicy.ADMINS_ONLY -> OrganizationCreationPolicyProto.ADMINS_ONLY
-      OrganizationCreationPolicy.SPONSORED_USERS -> OrganizationCreationPolicyProto.SPONSORED_USERS
+      OrganizationCreationPolicy.ADMINS_ONLY ->
+        OrganizationCreationPolicyProto.ORGANIZATION_CREATION_POLICY_ADMINS_ONLY
+      OrganizationCreationPolicy.SPONSORED_USERS ->
+        OrganizationCreationPolicyProto.ORGANIZATION_CREATION_POLICY_SPONSORED_USERS
       OrganizationCreationPolicy.ANYONE ->
         OrganizationCreationPolicyProto.ORGANIZATION_CREATION_POLICY_UNSPECIFIED
     }
@@ -235,24 +241,26 @@ object ProtoOrganizationMapper {
     proto: OrganizationCreationPolicyProto?
   ): OrganizationCreationPolicy =
     when (proto) {
-      OrganizationCreationPolicyProto.ADMINS_ONLY -> OrganizationCreationPolicy.ADMINS_ONLY
-      OrganizationCreationPolicyProto.SPONSORED_USERS -> OrganizationCreationPolicy.SPONSORED_USERS
-      OrganizationCreationPolicyProto.ANYONE,
+      OrganizationCreationPolicyProto.ORGANIZATION_CREATION_POLICY_ADMINS_ONLY ->
+        OrganizationCreationPolicy.ADMINS_ONLY
+      OrganizationCreationPolicyProto.ORGANIZATION_CREATION_POLICY_SPONSORED_USERS ->
+        OrganizationCreationPolicy.SPONSORED_USERS
+      OrganizationCreationPolicyProto.ORGANIZATION_CREATION_POLICY_ANYONE,
       OrganizationCreationPolicyProto.ORGANIZATION_CREATION_POLICY_UNSPECIFIED,
       null -> OrganizationCreationPolicy.ANYONE
     }
 
   fun quotaTierToProto(tier: QuotaTier): QuotaTierProto =
     when (tier) {
-      QuotaTier.BASIC -> QuotaTierProto.BASIC
-      QuotaTier.SPONSORED -> QuotaTierProto.SPONSORED
+      QuotaTier.BASIC -> QuotaTierProto.QUOTA_TIER_BASIC
+      QuotaTier.SPONSORED -> QuotaTierProto.QUOTA_TIER_SPONSORED
       QuotaTier.UNSPECIFIED -> QuotaTierProto.QUOTA_TIER_UNSPECIFIED
     }
 
   fun quotaTierFromProto(proto: QuotaTierProto?): QuotaTier =
     when (proto) {
-      QuotaTierProto.BASIC -> QuotaTier.BASIC
-      QuotaTierProto.SPONSORED -> QuotaTier.SPONSORED
+      QuotaTierProto.QUOTA_TIER_BASIC -> QuotaTier.BASIC
+      QuotaTierProto.QUOTA_TIER_SPONSORED -> QuotaTier.SPONSORED
       else -> QuotaTier.UNSPECIFIED
     }
 

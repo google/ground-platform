@@ -104,8 +104,8 @@ open class JoinOrganizationTest {
                       current.members +
                         OrganizationMember(
                           email = email,
-                          role = OrganizationRole.MEMBER,
-                          status = MembershipStatus.INVITED,
+                          role = OrganizationRole.ORGANIZATION_ROLE_MEMBER,
+                          status = MembershipStatus.MEMBERSHIP_STATUS_INVITED,
                           invite_token = token,
                         )
                   )
@@ -165,12 +165,12 @@ open class JoinOrganizationTest {
     asCaller(KFS_INVITEE) {}
     val before = stored()
     val invite = checkNotNull(before.memberWith(KFS_INVITEE.email))
-    assertEquals(MembershipStatus.INVITED, invite.status)
+    assertEquals(MembershipStatus.MEMBERSHIP_STATUS_INVITED, invite.status)
 
     // By the invitee, without the token.
     val response = join(KFS_INVITEE)
 
-    assertEquals(MembershipStatus.INVITED, response.member?.status)
+    assertEquals(MembershipStatus.MEMBERSHIP_STATUS_INVITED, response.member?.status)
     assertEquals(before, stored())
 
     // By someone else whose request claims the invitee's email and user ID.
@@ -178,10 +178,13 @@ open class JoinOrganizationTest {
 
     assertEquals(OUTSIDER.email, other.member?.email)
     assertEquals(OUTSIDER.userId, other.member?.user_id)
-    assertEquals(MembershipStatus.REQUESTED, other.member?.status)
+    assertEquals(MembershipStatus.MEMBERSHIP_STATUS_REQUESTED, other.member?.status)
     val after = stored()
     assertEquals(invite, after.memberWith(KFS_INVITEE.email))
-    assertEquals(MembershipStatus.REQUESTED, after.memberWith(OUTSIDER.email)?.status)
+    assertEquals(
+      MembershipStatus.MEMBERSHIP_STATUS_REQUESTED,
+      after.memberWith(OUTSIDER.email)?.status,
+    )
   }
 
   @Test
@@ -189,18 +192,21 @@ open class JoinOrganizationTest {
     asCaller(COLLECTOR) {}
     val before = stored()
     val membership = checkNotNull(before.memberWith(COLLECTOR.email))
-    assertEquals(MembershipStatus.ACTIVE, membership.status)
+    assertEquals(MembershipStatus.MEMBERSHIP_STATUS_ACTIVE, membership.status)
 
     // By the member, with or without a token.
-    assertEquals(MembershipStatus.ACTIVE, join(COLLECTOR).member?.status)
-    assertEquals(MembershipStatus.ACTIVE, join(COLLECTOR, inviteToken = "made-up").member?.status)
+    assertEquals(MembershipStatus.MEMBERSHIP_STATUS_ACTIVE, join(COLLECTOR).member?.status)
+    assertEquals(
+      MembershipStatus.MEMBERSHIP_STATUS_ACTIVE,
+      join(COLLECTOR, inviteToken = "made-up").member?.status,
+    )
     assertEquals(before, stored())
 
     // By someone else whose request claims the member's email and user ID.
     val other = join(OUTSIDER, email = COLLECTOR.email, userId = COLLECTOR.userId)
 
     assertEquals(OUTSIDER.email, other.member?.email)
-    assertEquals(MembershipStatus.REQUESTED, other.member?.status)
+    assertEquals(MembershipStatus.MEMBERSHIP_STATUS_REQUESTED, other.member?.status)
     assertEquals(membership, stored().memberWith(COLLECTOR.email))
   }
 
@@ -225,7 +231,7 @@ open class JoinOrganizationTest {
     val response = join(KFS_INVITEE, inviteToken = KFS_INVITE_TOKEN)
 
     val member = checkNotNull(response.member)
-    assertEquals(MembershipStatus.ACTIVE, member.status)
+    assertEquals(MembershipStatus.MEMBERSHIP_STATUS_ACTIVE, member.status)
     assertEquals(invite.role, member.role)
     assertEquals(KFS_INVITEE.userId, member.user_id)
     assertEquals("", member.invite_token)

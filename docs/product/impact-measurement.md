@@ -67,15 +67,15 @@ One multi-select step in the Survey Designer: **"What will this data be used for
 
 | Purpose Pack | What the organizer gets | Hidden pillar / goal |
 | :--- | :--- | :--- |
-| **Deforestation compliance** (`eudr_due_diligence`) | EUDR and UK FRC plot starter templates (commodity, producer, harvest date range), check that plots over 4 ha are polygons, 6-decimal coordinates, `eudr_geojson` export profile, Whisp risk check | `MITIGATION` (sustainable supply chains) |
-| **Timber traceability** (`timber_traceability`) | Harvest compartments, felling permits, stump coordinates, log tags, timber volumes, `eudr_geojson` export profile | `MITIGATION` (sustainable supply chains) |
-| **Deforestation & land-use change (Activity Data)** (`deforestation_activity_data`) | Stratified sample design, IPCC land-use transition & disturbance interpretation form, `art_trees_activity_data_geojson` export profile | `MITIGATION` (reported separately; see below) |
-| **Forest carbon & biomass inventory (Emission Factors)** (`forest_carbon_inventory`) | Ground sample plot form (stratum, stand age, species, DBH, tree height, basal area, deadwood, peat depth), `art_trees_biomass_inventory_geojson` export profile | `MITIGATION` |
-| **Ecosystem restoration** (`ferm_restoration`) | Intervention-area template, multi-wave survival forms *(FERM API push planned)* | `MITIGATION` (Target 2) |
-| **Protected area management** (`protected_area_management`) | Patrol, threat, wildlife observation, and management action forms *(GD-PAME export profile planned)* | `PROTECTION` |
-| **Community land & resource mapping** (`iplc_land_mapping`) | Boundary, tenure, and resource-use templates, FPIC consent block, data-sovereignty defaults | `PROTECTION` (IPLC) |
-| **Producer registration & market access** (`producer_registration`) | Farmer, cooperative, and plot registry, offline PDF receipts | `ADAPTATION` (IPLC / smallholders) |
-| **Land cover & crop mapping** (`lulc_training_data`) | Ground-truth and visual interpretation forms for land cover, perennial crops, and shade trees *(Zenodo DOI export planned)* | `MITIGATION` (better LULC maps) |
+| **Deforestation compliance** (`eudr_due_diligence`) | EUDR and UK FRC plot starter templates (commodity, producer, harvest date range), check that plots over 4 ha are polygons, 6-decimal coordinates, `eudr_geojson` export profile, Whisp risk check | `PILLAR_MITIGATION` (sustainable supply chains) |
+| **Timber traceability** (`timber_traceability`) | Harvest compartments, felling permits, stump coordinates, log tags, timber volumes, `eudr_geojson` export profile | `PILLAR_MITIGATION` (sustainable supply chains) |
+| **Deforestation & land-use change (Activity Data)** (`deforestation_activity_data`) | Stratified sample design, IPCC land-use transition & disturbance interpretation form, `art_trees_activity_data_geojson` export profile | `PILLAR_MITIGATION` (reported separately; see below) |
+| **Forest carbon & biomass inventory (Emission Factors)** (`forest_carbon_inventory`) | Ground sample plot form (stratum, stand age, species, DBH, tree height, basal area, deadwood, peat depth), `art_trees_biomass_inventory_geojson` export profile | `PILLAR_MITIGATION` |
+| **Ecosystem restoration** (`ferm_restoration`) | Intervention-area template, multi-wave survival forms *(FERM API push planned)* | `PILLAR_MITIGATION` (Target 2) |
+| **Protected area management** (`protected_area_management`) | Patrol, threat, wildlife observation, and management action forms *(GD-PAME export profile planned)* | `PILLAR_PROTECTION` |
+| **Community land & resource mapping** (`iplc_land_mapping`) | Boundary, tenure, and resource-use templates, FPIC consent block, data-sovereignty defaults | `PILLAR_PROTECTION` (IPLC) |
+| **Producer registration & market access** (`producer_registration`) | Farmer, cooperative, and plot registry, offline PDF receipts | `PILLAR_ADAPTATION` (IPLC / smallholders) |
+| **Land cover & crop mapping** (`lulc_training_data`) | Ground-truth and visual interpretation forms for land cover, perennial crops, and shade trees *(Zenodo DOI export planned)* | `PILLAR_MITIGATION` (better LULC maps) |
 
 <!-- mdformat on -->
 

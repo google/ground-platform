@@ -65,8 +65,11 @@
         "smsTag": "sms_tag-value",
         "entitySaveto": "entity_saveto-value",
         "maxPixels": 7,
-        "preload": "PRELOAD_TIMESTAMP",
+        "preload": "PRELOAD_TYPE_TIMESTAMP",
         "preloadParam": "preload_param-value",
+        "customExtensions": {
+          "key": "value"
+        },
         "readOnlyExpression": "read_only_expression-value",
         "foreignAttributes": [
           {
@@ -104,9 +107,9 @@
       {
         "id": "id-value",
         "events": [
-          "EVENT_INSTANCE_FIRST_LOAD"
+          "EVENT_TYPE_INSTANCE_FIRST_LOAD"
         ],
-        "type": "ACTION_SET_VALUE",
+        "type": "ACTION_TYPE_SET_VALUE",
         "targetField": "target_field-value",
         "valueExpression": "value_expression-value",
         "sortOrder": 7
@@ -134,24 +137,13 @@
         ]
       }
     ],
-    "metadata": {
-      "instanceId": "instance_id-value",
-      "startTime": "2026-01-01T00:00:00.125Z",
-      "endTime": "2026-01-01T00:00:00.125Z",
-      "today": "0007-07-07",
-      "deviceId": "device_id-value",
-      "subscriberId": "subscriber_id-value",
-      "simSerial": "sim_serial-value",
-      "phoneNumber": "phone_number-value",
-      "auditFileUri": "audit_file_uri-value",
-      "auditConfig": {
-        "enabled": true,
-        "locationMinIntervalSeconds": 7,
-        "locationMaxAgeSeconds": 7,
-        "locationPriority": "location_priority-value",
-        "trackChanges": true,
-        "trackChangesReasons": "track_changes_reasons-value"
-      }
+    "auditConfig": {
+      "enabled": true,
+      "locationMinIntervalSeconds": 7,
+      "locationMaxAgeSeconds": 7,
+      "locationPriority": "location_priority-value",
+      "trackChanges": true,
+      "trackChangesReasons": "track_changes_reasons-value"
     },
     "submission": {
       "actionUrl": "action_url-value",
@@ -160,6 +152,9 @@
       "autoSend": true,
       "autoDelete": true,
       "clientEditable": true
+    },
+    "customExtensions": {
+      "key": "value"
     },
     "xformsVersion": "xforms_version-value",
     "entitiesVersion": "entities_version-value",
@@ -178,7 +173,7 @@
         "id": "id-value",
         "control": {
           "fieldRef": "field_ref-value",
-          "type": "CONTROL_INPUT",
+          "type": "CONTROL_TYPE_INPUT",
           "label": {
             "text": "text-value",
             "textId": "text_id-value",
@@ -253,14 +248,17 @@
             {
               "id": "id-value",
               "events": [
-                "EVENT_INSTANCE_FIRST_LOAD"
+                "EVENT_TYPE_INSTANCE_FIRST_LOAD"
               ],
-              "type": "ACTION_SET_VALUE",
+              "type": "ACTION_TYPE_SET_VALUE",
               "targetField": "target_field-value",
               "valueExpression": "value_expression-value",
               "sortOrder": 7
             }
           ],
+          "customExtensions": {
+            "key": "value"
+          },
           "geoConfig": {
             "accuracyThresholdMeters": 2.25,
             "warningThresholdMeters": 2.25,
@@ -279,6 +277,9 @@
         "sortOrder": 7
       }
     ]
+  },
+  "customExtensions": {
+    "key": "value"
   },
   "sortOrder": 7
 }

@@ -304,7 +304,7 @@ class MutationDiffsTest {
       name = "Forest Watch",
       description = "Monitors forests",
       listed = true,
-      organization_type = OrganizationType.GOVERNMENT_AGENCY,
+      organization_type = OrganizationType.ORGANIZATION_TYPE_GOVERNMENT_AGENCY,
       imagery_sources = listOf(ImagerySource(imagery_source_id = "img1", name = "Sat")),
       members =
         listOf(
@@ -363,12 +363,20 @@ class MutationDiffsTest {
     val withQuotas =
       organization.copy(
         quota_limits =
-          QuotaLimits(tier = QuotaTier.BASIC, max_acl_users = 10, max_forms_per_survey = 5)
+          QuotaLimits(
+            tier = QuotaTier.QUOTA_TIER_BASIC,
+            max_acl_users = 10,
+            max_forms_per_survey = 5,
+          )
       )
     val edited =
       organization.copy(
         quota_limits =
-          QuotaLimits(tier = QuotaTier.SPONSORED, max_acl_users = 0, max_forms_per_survey = 5)
+          QuotaLimits(
+            tier = QuotaTier.QUOTA_TIER_SPONSORED,
+            max_acl_users = 0,
+            max_forms_per_survey = 5,
+          )
       )
 
     val diff = OrganizationMutationDiffs.organization(withQuotas, edited)
@@ -429,9 +437,9 @@ class MutationDiffsTest {
     SurveyDef(
       survey_id = "s",
       title = "Baseline",
-      state = SurveyState.PUBLISHED,
+      state = SurveyState.SURVEY_STATE_PUBLISHED,
       closed_at = ofEpochSecond(100L, 0L),
-      outcome = SurveyOutcome(outcomes = listOf(SurveyOutcome.Outcome.NOT_YET)),
+      outcome = SurveyOutcome(outcomes = listOf(SurveyOutcome.Outcome.OUTCOME_NOT_YET)),
       purpose_ids = listOf("p1"),
       forms = listOf(FormDef(form_id = "f1"), FormDef(form_id = "f2")),
       map_config =
@@ -460,7 +468,9 @@ class MutationDiffsTest {
     val mutations = SurveyMutationDiffs.survey(survey, edited)
 
     assertEquals(SurveyDef(title = "Baseline 2026"), mutations.first().upsert)
-    assertTrue(SurveyMutation(delete = SurveyDef(state = SurveyState.PUBLISHED)) in mutations)
+    assertTrue(
+      SurveyMutation(delete = SurveyDef(state = SurveyState.SURVEY_STATE_PUBLISHED)) in mutations
+    )
     assertTrue(SurveyMutation(delete = SurveyDef(closed_at = survey.closed_at)) in mutations)
     assertTrue(SurveyMutation(delete = SurveyDef(outcome = SurveyOutcome())) in mutations)
     assertTrue(
@@ -538,7 +548,7 @@ class MutationDiffsTest {
   @Test
   fun survey_updatedForm_preservesMidFormInsertOrderAndRemovesDeletedItems() {
     fun control(ref: String) =
-      ViewComponent(control = ControlDef(field_ref = ref, type = ControlType.CONTROL_INPUT))
+      ViewComponent(control = ControlDef(field_ref = ref, type = ControlType.CONTROL_TYPE_INPUT))
     val initialForm =
       FormDef(
         form_id = "f1",
@@ -626,13 +636,13 @@ class MutationDiffsTest {
       survey_id = "s",
       entries =
         listOf(
-          AclEntry(id = "a1", email = "ana@example.org", role = Role.SURVEY_ORGANIZER),
-          AclEntry(email = "bo@example.org", user_id = "u-bo", role = Role.DATA_COLLECTOR),
+          AclEntry(id = "a1", email = "ana@example.org", role = Role.ROLE_SURVEY_ORGANIZER),
+          AclEntry(email = "bo@example.org", user_id = "u-bo", role = Role.ROLE_DATA_COLLECTOR),
         ),
-      sharing_policy = SharingPolicy.RESTRICTED,
+      sharing_policy = SharingPolicy.SHARING_POLICY_RESTRICTED,
       collector_consent_required = true,
       collector_consent_text = "I agree",
-      default_role = Role.VIEWER,
+      default_role = Role.ROLE_VIEWER,
     )
 
   @Test
@@ -656,7 +666,7 @@ class MutationDiffsTest {
   fun acl_accessRuleEdits_combineIntoOneMutation() {
     val edited =
       acl.copy(
-        sharing_policy = SharingPolicy.PUBLIC,
+        sharing_policy = SharingPolicy.SHARING_POLICY_PUBLIC,
         collector_consent_required = false,
         collector_consent_text = "",
         default_role = Role.ROLE_UNSPECIFIED,
@@ -672,10 +682,13 @@ class MutationDiffsTest {
             SurveyAcl(
               collector_consent_required = true,
               collector_consent_text = "I agree",
-              default_role = Role.VIEWER,
+              default_role = Role.ROLE_VIEWER,
             ),
           acl_upsert =
-            SurveyAcl(sharing_policy = SharingPolicy.PUBLIC, owner_id = "owner@example.org"),
+            SurveyAcl(
+              sharing_policy = SharingPolicy.SHARING_POLICY_PUBLIC,
+              owner_id = "owner@example.org",
+            ),
         )
       ),
       mutations,
@@ -689,8 +702,8 @@ class MutationDiffsTest {
         entries =
           listOf(
             acl.entries[0],
-            acl.entries[1].copy(role = Role.VIEWER),
-            AclEntry(email = "cy@example.org", role = Role.DATA_COLLECTOR),
+            acl.entries[1].copy(role = Role.ROLE_VIEWER),
+            AclEntry(email = "cy@example.org", role = Role.ROLE_DATA_COLLECTOR),
           )
       )
 

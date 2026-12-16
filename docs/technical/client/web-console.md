@@ -523,7 +523,7 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     point plots over 4 ha) before **Export anyway**; an unlinked area falls
     back to each plot's mapped area. The seeded Kenya coffee survey links its
     parcels' owner to **Producer name**, so its EUDR export shows the warning
-    for **Commodity** and **Country**. Every download records an `EXPORT`
+    for **Commodity** and **Country**. Every download records an `IMPACT_EVENT_TYPE_EXPORT`
     impact event (profile ID when used, feature count, and area, counting
     plots that share a GeoID once; see
     `docs/technical/model/data/04-impact-events.md`).
@@ -640,7 +640,7 @@ lists:
         in the field) and property schema editing. They mirror
         `EntityDatasetDef` / `EntityRecord`.
 
-**Survey lifecycle (`DRAFT`, `PUBLISHED`, `CLOSED`, `ARCHIVED`) and delete**
+**Survey lifecycle (`SURVEY_STATE_DRAFT`, `SURVEY_STATE_PUBLISHED`, `SURVEY_STATE_CLOSED`, `SURVEY_STATE_ARCHIVED`) and delete**
 (`SurveyLifecycleUseCase`, `details/SurveyLifecycleMenu.kt`, mirroring
 `SurveyDef.state`): people who can manage the survey click the
 **`SurveyStatusBadgeMenu`** pill next to the survey title in the top bar (also
@@ -648,13 +648,13 @@ shown in Survey details) to transition between states—publishing a Draft,
 switching back to Draft, closing a Published survey, archiving, or reopening
 (destructive transitions ask for confirmation and note that unpublished changes
 are discarded). The primary header button (`SurveyEditorUiState.saveActionLabel`)
-reads **Save changes** for `DRAFT` surveys and **Republish** for `PUBLISHED`
+reads **Save changes** for `SURVEY_STATE_DRAFT` surveys and **Republish** for `SURVEY_STATE_PUBLISHED`
 surveys. Closed and archived surveys are read-only: a banner explains why with a
 **Reopen** button (also in the top bar), edits are ignored, saving/republishing
 stays disabled, and the dashboard's **Collect data** button and the mobile `+`
 FAB are hidden. **Delete survey** in **Survey details** moves the survey to
 Trash and emits `SurveyEditorEvent.Deleted`. Leaving the published state stamps
-the survey's closed time, records a `SURVEY_CLOSED` impact event covering its
+the survey's closed time, records a `IMPACT_EVENT_TYPE_SURVEY_CLOSED` impact event covering its
 map features (counting plots that share a GeoID once), and then shows the inline
 **What happened with this data?** card (`ui/surveyoutcome/SurveyOutcomeCard.kt`):
 multi-select chips for the outcomes (*Not yet* can't be combined with the

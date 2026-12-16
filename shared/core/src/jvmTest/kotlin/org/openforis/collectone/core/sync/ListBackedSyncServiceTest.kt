@@ -187,7 +187,7 @@ class ListBackedSyncServiceTest {
     val overviews =
       listOf(
         SurveyOverview(survey_id = "live"),
-        SurveyOverview(survey_id = "gone", state = SurveyState.DELETED),
+        SurveyOverview(survey_id = "gone", state = SurveyState.SURVEY_STATE_DELETED),
         SurveyOverview(survey_id = "unshared"),
       )
     val service =

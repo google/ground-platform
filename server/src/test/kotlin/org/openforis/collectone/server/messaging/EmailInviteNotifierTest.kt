@@ -47,7 +47,7 @@ class EmailInviteNotifierTest {
           surveyId = "s-1",
           surveyTitle = "Forest Inventory",
           recipientEmail = "collector@example.org",
-          role = Role.DATA_COLLECTOR,
+          role = Role.ROLE_DATA_COLLECTOR,
           inviteToken = "tok-1",
           inviterEmail = "owner@example.org",
         )
@@ -80,7 +80,7 @@ class EmailInviteNotifierTest {
           organizationId = "o-1",
           organizationName = "Geo Makers",
           recipientEmail = "member@example.org",
-          role = OrganizationRole.MEMBER,
+          role = OrganizationRole.ORGANIZATION_ROLE_MEMBER,
           inviteToken = "org-tok-1",
         )
       val orgResults = notifier.deliverOrganizationInvites(listOf(orgInvite))

@@ -59,7 +59,10 @@ internal fun CollectOneStoreReader.linkReadAccess(
   surveyId: String,
   caller: Caller?,
 ): LinkReadAccess {
-  val survey = survey(surveyId)?.takeIf { it.trash_time == null && it.state != SurveyState.DELETED }
+  val survey =
+    survey(surveyId)?.takeIf {
+      it.trash_time == null && it.state != SurveyState.SURVEY_STATE_DELETED
+    }
   val access = Access(this, caller)
   val role = if (survey == null) SurveyRole.NONE else access.linkReadRole(survey, acl(surveyId))
   if (survey == null || !role.canView) throw notFound("Survey $surveyId not found")

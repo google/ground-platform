@@ -109,30 +109,30 @@ message SurveyAreaSource {
     KIND_UNSPECIFIED = 0;
 
     // A boundary chosen for the survey, such as its organization's country.
-    SELECTED_BOUNDARY = 1;
+    KIND_SELECTED_BOUNDARY = 1;
 
     // Drawn on the map.
-    DRAWN = 2;
+    KIND_DRAWN = 2;
 
     // Uploaded as a file named `file_name`.
-    UPLOADED = 3;
+    KIND_UPLOADED = 3;
 
     // A place found with the place search.
-    PLACE_SEARCH = 4;
+    KIND_PLACE_SEARCH = 4;
 
     // Coordinates typed into the place search.
-    COORDINATES = 5;
+    KIND_COORDINATES = 5;
 
     // The plot grid of a Collect Earth project with `plot_count` plots.
-    COLLECT_EARTH_GRID = 6;
+    KIND_COLLECT_EARTH_GRID = 6;
   }
 
   Kind kind = 1;
 
-  // Name of the uploaded file, for `UPLOADED`.
+  // Name of the uploaded file, for `KIND_UPLOADED`.
   string file_name = 2;
 
-  // Number of plots in the grid, for `COLLECT_EARTH_GRID`.
+  // Number of plots in the grid, for `KIND_COLLECT_EARTH_GRID`.
   int32 plot_count = 3;
 }
 
@@ -158,7 +158,7 @@ message LayerDef {
 
   // Data source backing this map layer.
   oneof source {
-    // ID of a GEOSPATIAL Entity Dataset (`EntityDatasetDef.id`).
+    // ID of an ENTITY_TYPE_GEOSPATIAL Entity Dataset (`EntityDatasetDef.id`).
     string entity_dataset_id = 5;
 
     // Specific geometry question field within a form (`FormDef`).

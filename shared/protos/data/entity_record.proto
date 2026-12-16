@@ -176,8 +176,9 @@ message EntityRecord {
   // Synchronization status of the record.
   SyncStatus sync_status = 29;
 
-  // Spatial geometry of this geospatial entity (if type is GEOSPATIAL), in the
-  // canonical GeoJSON form (`docs/technical/model/data/05-geometry.md`). Unset
+  // Spatial geometry of this geospatial entity (if type is
+  // ENTITY_TYPE_GEOSPATIAL), in the canonical GeoJSON form
+  // (`docs/technical/model/data/05-geometry.md`). Unset
   // for records without geometry (rows of a Data table). Exposed to XForms /
   // ProtoForms XPath expressions and `entity_saveto` bindings under the
   // reserved system property name `"geometry"`.

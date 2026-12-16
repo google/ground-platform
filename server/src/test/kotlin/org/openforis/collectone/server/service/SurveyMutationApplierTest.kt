@@ -101,7 +101,7 @@ private fun seededSurvey(
   id: String = SURVEY_ID,
   title: String = "Baseline",
   version: String = "1",
-  state: SurveyState = SurveyState.PUBLISHED,
+  state: SurveyState = SurveyState.SURVEY_STATE_PUBLISHED,
   ownerId: String = CREATOR.userId,
   orgId: String = "",
   savedRevision: Long = 1L,
@@ -144,16 +144,16 @@ private fun orgWithMember(name: String, userId: String, email: String, role: Org
           user_id = userId,
           email = email,
           role = role,
-          status = MembershipStatus.ACTIVE,
+          status = MembershipStatus.MEMBERSHIP_STATUS_ACTIVE,
         )
       ),
   )
 
-private fun pendingInvite(email: String, role: Role = Role.DATA_COLLECTOR, token: String) =
+private fun pendingInvite(email: String, role: Role = Role.ROLE_DATA_COLLECTOR, token: String) =
   AclEntry(
     email = email,
     role = role,
-    invitation_status = AclEntry.InvitationStatus.PENDING,
+    invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_PENDING,
     invite_token = token,
   )
 
@@ -200,7 +200,7 @@ class SurveyMutationApplierTest {
         id = testId("s-explicit"),
       )
     assertEquals("other", explicit.saved.owner_id)
-    assertEquals(SurveyState.PUBLISHED, explicit.saved.state)
+    assertEquals(SurveyState.SURVEY_STATE_PUBLISHED, explicit.saved.state)
 
     val byDefault =
       store.applyMutations(
@@ -272,7 +272,9 @@ class SurveyMutationApplierTest {
   fun softDeleteAndRestore_stampServerClockPreserveFirstTrashTimeAndDropWorkingCopy() = runTest {
     val wc = SurveyDef(survey_id = SURVEY_ID, title = "Unsaved")
     val store =
-      newStore(surveys = listOf(seededSurvey(state = SurveyState.DRAFT, workingCopy = wc)))
+      newStore(
+        surveys = listOf(seededSurvey(state = SurveyState.SURVEY_STATE_DRAFT, workingCopy = wc))
+      )
     val clientTime = ofEpochSecond(123L, 0L)
 
     val trashed =
@@ -296,7 +298,7 @@ class SurveyMutationApplierTest {
       )
     assertTrue(restored.definitionChanged)
     assertNull(restored.saved.trash_time)
-    assertEquals(SurveyState.DRAFT, restored.saved.state)
+    assertEquals(SurveyState.SURVEY_STATE_DRAFT, restored.saved.state)
   }
 
   @Test
@@ -351,7 +353,12 @@ class SurveyMutationApplierTest {
   @Test
   fun acl_rejectsOrganizerDefaultRoleAndBindsVerifiedUserOnInvite() = runTest {
     val org =
-      orgWithMember("Forest Service", CREATOR.userId, CREATOR.email, OrganizationRole.MANAGER)
+      orgWithMember(
+        "Forest Service",
+        CREATOR.userId,
+        CREATOR.email,
+        OrganizationRole.ORGANIZATION_ROLE_MANAGER,
+      )
     val store =
       newStore(surveys = listOf(seededSurvey(orgId = ORG_ID)), organizations = listOf(org))
     store.write { tx ->
@@ -360,15 +367,15 @@ class SurveyMutationApplierTest {
 
     assertFailsWith<IllegalArgumentException> {
       store.applyMutations(
-        SurveyMutation(acl_upsert = SurveyAcl(default_role = Role.SURVEY_ORGANIZER))
+        SurveyMutation(acl_upsert = SurveyAcl(default_role = Role.ROLE_SURVEY_ORGANIZER))
       )
     }
 
     val accepted =
       AclEntry(
         email = "accepted@example.org",
-        role = Role.VIEWER,
-        invitation_status = AclEntry.InvitationStatus.ACCEPTED,
+        role = Role.ROLE_VIEWER,
+        invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED,
         invite_token = "tok-2",
       )
     val invited =
@@ -376,7 +383,7 @@ class SurveyMutationApplierTest {
         SurveyMutation(
           acl_upsert =
             SurveyAcl(
-              sharing_policy = SharingPolicy.RESTRICTED,
+              sharing_policy = SharingPolicy.SHARING_POLICY_RESTRICTED,
               entries = listOf(pendingInvite(" Ana@Example.org ", token = "tok-1"), accepted),
             )
         ),
@@ -407,7 +414,7 @@ class SurveyMutationApplierTest {
       store.applyMutations(
         SurveyMutation(
           acl_upsert =
-            SurveyAcl(entries = listOf(pendingInvite("ana@example.org", Role.VIEWER, "tok-1")))
+            SurveyAcl(entries = listOf(pendingInvite("ana@example.org", Role.ROLE_VIEWER, "tok-1")))
         )
       )
     assertEquals(emptyList(), sameToken.invites)
@@ -426,7 +433,9 @@ class SurveyMutationApplierTest {
   fun closedAndArchivedSurveys_enforceLifecycleOnlyAndAllowReopen() = runTest {
     val wc = SurveyDef(survey_id = SURVEY_ID, title = "Leftover")
     val store =
-      newStore(surveys = listOf(seededSurvey(state = SurveyState.CLOSED, workingCopy = wc)))
+      newStore(
+        surveys = listOf(seededSurvey(state = SurveyState.SURVEY_STATE_CLOSED, workingCopy = wc))
+      )
 
     val err =
       assertFailsWith<StatusException> {
@@ -441,7 +450,7 @@ class SurveyMutationApplierTest {
     }
     assertFailsWith<StatusException> {
       store.applyMutations(
-        SurveyMutation(acl_upsert = SurveyAcl(sharing_policy = SharingPolicy.PUBLIC))
+        SurveyMutation(acl_upsert = SurveyAcl(sharing_policy = SharingPolicy.SHARING_POLICY_PUBLIC))
       )
     }
 
@@ -455,27 +464,37 @@ class SurveyMutationApplierTest {
         SurveyMutation(
           upsert =
             SurveyDef(
-              state = SurveyState.ARCHIVED,
-              outcome = SurveyOutcome(outcomes = listOf(SurveyOutcome.Outcome.NOT_YET)),
+              state = SurveyState.SURVEY_STATE_ARCHIVED,
+              outcome = SurveyOutcome(outcomes = listOf(SurveyOutcome.Outcome.OUTCOME_NOT_YET)),
             )
         )
       )
-    assertEquals(SurveyState.ARCHIVED, archived.saved.state)
+    assertEquals(SurveyState.SURVEY_STATE_ARCHIVED, archived.saved.state)
 
     assertFailsWith<StatusException> {
-      store.applyMutations(SurveyMutation(upsert = SurveyDef(state = SurveyState.CLOSED)))
+      store.applyMutations(
+        SurveyMutation(upsert = SurveyDef(state = SurveyState.SURVEY_STATE_CLOSED))
+      )
     }
     val reopened =
       store.applyMutations(
-        SurveyMutation(upsert = SurveyDef(state = SurveyState.DRAFT, title = "Reopened"))
+        SurveyMutation(
+          upsert = SurveyDef(state = SurveyState.SURVEY_STATE_DRAFT, title = "Reopened")
+        )
       )
-    assertEquals(SurveyState.DRAFT, reopened.saved.state)
+    assertEquals(SurveyState.SURVEY_STATE_DRAFT, reopened.saved.state)
     assertEquals("Reopened", reopened.saved.title)
   }
 
   @Test
   fun organizationMembership_rejectsNonMemberAndAllowsActiveMemberOrAdmin() = runTest {
-    val org = orgWithMember("Coop", "u-member", "member@example.org", OrganizationRole.MEMBER)
+    val org =
+      orgWithMember(
+        "Coop",
+        "u-member",
+        "member@example.org",
+        OrganizationRole.ORGANIZATION_ROLE_MEMBER,
+      )
     val store = newStore(organizations = listOf(org))
 
     val denied =
@@ -574,7 +593,7 @@ class SurveyMutationApplierTest {
               survey =
                 SurveyDef(
                   survey_id = SURVEY_ID,
-                  state = SurveyState.PUBLISHED,
+                  state = SurveyState.SURVEY_STATE_PUBLISHED,
                   quota_limits = QuotaLimits(max_questions_per_form = 1),
                   forms = listOf(overQuotaForm),
                 )
@@ -583,8 +602,10 @@ class SurveyMutationApplierTest {
       )
 
     val switched =
-      store.applyMutations(SurveyMutation(upsert = SurveyDef(state = SurveyState.DRAFT)))
-    assertEquals(SurveyState.DRAFT, switched.saved.state)
+      store.applyMutations(
+        SurveyMutation(upsert = SurveyDef(state = SurveyState.SURVEY_STATE_DRAFT))
+      )
+    assertEquals(SurveyState.SURVEY_STATE_DRAFT, switched.saved.state)
   }
 
   @Test

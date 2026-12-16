@@ -110,7 +110,7 @@ open class AcceptSurveyInviteTest {
   private suspend fun invite(
     email: String,
     token: String,
-    status: AclEntry.InvitationStatus = AclEntry.InvitationStatus.PENDING,
+    status: AclEntry.InvitationStatus = AclEntry.InvitationStatus.INVITATION_STATUS_PENDING,
   ) {
     asCaller(FIELD_LEAD) {
       backend.MutateSurvey(
@@ -125,7 +125,7 @@ open class AcceptSurveyInviteTest {
                       listOf(
                         AclEntry(
                           email = email,
-                          role = Role.DATA_COLLECTOR,
+                          role = Role.ROLE_DATA_COLLECTOR,
                           invitation_status = status,
                           invite_token = token,
                         )
@@ -189,7 +189,7 @@ open class AcceptSurveyInviteTest {
 
     val after = stored()
     val entry = after.entryFor(INVITEE.email)
-    assertEquals(AclEntry.InvitationStatus.ACCEPTED, entry.invitation_status)
+    assertEquals(AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED, entry.invitation_status)
     assertEquals("", entry.invite_token)
     assertEquals(INVITEE.userId, entry.user_id)
     assertEquals(before.record_version + 1, after.record_version)
@@ -213,7 +213,7 @@ open class AcceptSurveyInviteTest {
 
   @Test
   fun tokenOfAnAcceptedEntry_writesNothing() = runTest {
-    invite(INVITEE.email, TOKEN, status = AclEntry.InvitationStatus.ACCEPTED)
+    invite(INVITEE.email, TOKEN, status = AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED)
     val before = storedBeforeCalls(INVITEE, OUTSIDER)
     assertEquals(TOKEN, before.entryFor(INVITEE.email).invite_token)
 
@@ -270,7 +270,7 @@ open class AcceptSurveyInviteTest {
     accept(DEFAULT, TOKEN, email = INVITEE.email, userId = INVITEE.userId)
 
     val entry = stored().entryFor(INVITEE.email)
-    assertEquals(AclEntry.InvitationStatus.ACCEPTED, entry.invitation_status)
+    assertEquals(AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED, entry.invitation_status)
     assertEquals(INVITEE.userId, entry.user_id)
     assertEquals("", entry.invite_token)
     assertEquals(1, announced.size)

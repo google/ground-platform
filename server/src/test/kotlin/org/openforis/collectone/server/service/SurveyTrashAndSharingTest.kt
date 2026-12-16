@@ -79,7 +79,7 @@ open class SurveyTrashAndSharingTest {
       backend.ListSurveyOverviews(ListSurveyOverviewsRequest(sync_token = token)).overviews.single {
         it.survey_id == KENYA
       }
-    assertEquals(SurveyState.DELETED, tombstone.state)
+    assertEquals(SurveyState.SURVEY_STATE_DELETED, tombstone.state)
     assertNotNull(tombstone.trash_time)
 
     mutateSurvey(restoreMutation())
@@ -154,29 +154,33 @@ open class SurveyTrashAndSharingTest {
 
   @Test
   fun sharingRole_defaultsToDataCollector_andCanBeViewer() = devTest {
-    assertEquals(Role.DATA_COLLECTOR, batchGet(KENYA).results.single().overview!!.default_role)
+    assertEquals(Role.ROLE_DATA_COLLECTOR, batchGet(KENYA).results.single().overview!!.default_role)
 
-    mutateSurvey(SurveyMutation(acl_upsert = SurveyAcl(default_role = Role.VIEWER)))
+    mutateSurvey(SurveyMutation(acl_upsert = SurveyAcl(default_role = Role.ROLE_VIEWER)))
 
-    assertEquals(Role.VIEWER, batchGet(KENYA).results.single().overview!!.default_role)
+    assertEquals(Role.ROLE_VIEWER, batchGet(KENYA).results.single().overview!!.default_role)
   }
 
   @Test
   fun sharingRole_rejectsSurveyOrganizer() = devTest {
     assertFailsWith<IllegalArgumentException> {
-      mutateSurvey(SurveyMutation(acl_upsert = SurveyAcl(default_role = Role.SURVEY_ORGANIZER)))
+      mutateSurvey(
+        SurveyMutation(acl_upsert = SurveyAcl(default_role = Role.ROLE_SURVEY_ORGANIZER))
+      )
     }
   }
 
   @Test
   fun searchPublicSurveys_listsOnlyPublicSurveys_thatArentTrashed() = devTest {
-    mutateSurvey(SurveyMutation(acl_upsert = SurveyAcl(sharing_policy = SharingPolicy.PUBLIC)))
+    mutateSurvey(
+      SurveyMutation(acl_upsert = SurveyAcl(sharing_policy = SharingPolicy.SHARING_POLICY_PUBLIC))
+    )
     val title = backend.GetSurvey(GetSurveyRequest(survey_id = KENYA)).survey!!.title
 
     val found =
       backend.SearchPublicSurveys(SearchPublicSurveysRequest(query = title.take(5).uppercase()))
     assertTrue(KENYA in found.overviews.map { it.survey_id })
-    assertTrue(found.overviews.all { it.sharing_policy == SharingPolicy.PUBLIC })
+    assertTrue(found.overviews.all { it.sharing_policy == SharingPolicy.SHARING_POLICY_PUBLIC })
 
     mutateSurvey(trashMutation())
 
@@ -278,13 +282,13 @@ open class SurveyTrashAndSharingTest {
     assertEquals(listOf(KENYA), purged)
 
     val overview = batchGet(KENYA).results.single().overview!!
-    assertEquals(SurveyState.DELETED, overview.state)
+    assertEquals(SurveyState.SURVEY_STATE_DELETED, overview.state)
     assertEquals("", overview.title)
     assertNull(overview.trash_time)
     val delta =
       backend.ListSurveyOverviews(ListSurveyOverviewsRequest(sync_token = token)).overviews
     assertEquals(listOf(KENYA), delta.map { it.survey_id })
-    assertEquals(SurveyState.DELETED, delta.single().state)
+    assertEquals(SurveyState.SURVEY_STATE_DELETED, delta.single().state)
   }
 
   companion object {

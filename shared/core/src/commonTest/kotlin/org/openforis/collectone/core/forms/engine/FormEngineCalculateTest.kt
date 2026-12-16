@@ -280,13 +280,13 @@ class FormEngineCalculateTest {
           components =
             listOf(
               ViewComponent(
-                control = ControlDef(field_ref = "qty", type = ControlType.CONTROL_INPUT)
+                control = ControlDef(field_ref = "qty", type = ControlType.CONTROL_TYPE_INPUT)
               ),
               ViewComponent(
-                control = ControlDef(field_ref = "total", type = ControlType.CONTROL_INPUT)
+                control = ControlDef(field_ref = "total", type = ControlType.CONTROL_TYPE_INPUT)
               ),
               ViewComponent(
-                control = ControlDef(field_ref = "bonus", type = ControlType.CONTROL_INPUT)
+                control = ControlDef(field_ref = "bonus", type = ControlType.CONTROL_TYPE_INPUT)
               ),
             )
         ),
@@ -404,7 +404,9 @@ class FormEngineCalculateTest {
         ViewDef(
           components =
             (listOf("seed") + names).map {
-              ViewComponent(control = ControlDef(field_ref = it, type = ControlType.CONTROL_INPUT))
+              ViewComponent(
+                control = ControlDef(field_ref = it, type = ControlType.CONTROL_TYPE_INPUT)
+              )
             }
         ),
     )

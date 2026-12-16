@@ -178,7 +178,7 @@ internal suspend fun GrpcSyncDataSource.surveyApplier(
 ): LocalStoreTransaction.() -> Unit {
   val revisionsById =
     overviews
-      .filter { it.state != SurveyState.DELETED }
+      .filter { it.state != SurveyState.SURVEY_STATE_DELETED }
       .associate { overview -> overview.survey_id to pages.fetchSurveyRevisions(overview) }
   if (lazyLoadEntityProperties) {
     revisionsById.forEach { (sid, rev) ->
@@ -191,7 +191,7 @@ internal suspend fun GrpcSyncDataSource.surveyApplier(
     val rebaser = Rebaser(this)
     for (overview in overviews) {
       val sid = overview.survey_id
-      if (overview.state == SurveyState.DELETED) {
+      if (overview.state == SurveyState.SURVEY_STATE_DELETED) {
         rebaser.acceptSurveyDeleted(sid)
         forgetDataTokens(sid)
       } else {

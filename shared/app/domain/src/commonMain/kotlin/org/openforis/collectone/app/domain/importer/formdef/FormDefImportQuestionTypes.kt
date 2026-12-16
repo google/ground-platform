@@ -47,13 +47,13 @@ internal fun FormDefImporter.typeOf(
 ): EditorQuestionType {
   val dataType = binding?.type ?: DataType.DATA_TYPE_UNSPECIFIED
   return when (control.type) {
-    ControlType.CONTROL_SELECT_ONE -> EditorQuestionType.SELECT_ONE
-    ControlType.CONTROL_SELECT_MULTIPLE -> EditorQuestionType.SELECT_MULTIPLE
-    ControlType.CONTROL_RANK -> {
+    ControlType.CONTROL_TYPE_SELECT_ONE -> EditorQuestionType.SELECT_ONE
+    ControlType.CONTROL_TYPE_SELECT_MULTIPLE -> EditorQuestionType.SELECT_MULTIPLE
+    ControlType.CONTROL_TYPE_RANK -> {
       notes += "\"$label\" ranks its choices; imported as Select multiple."
       EditorQuestionType.SELECT_MULTIPLE
     }
-    ControlType.CONTROL_UPLOAD -> {
+    ControlType.CONTROL_TYPE_UPLOAD -> {
       val media = control.media_type.lowercase()
       when {
         media.startsWith("video") -> EditorQuestionType.VIDEO
@@ -65,11 +65,11 @@ internal fun FormDefImporter.typeOf(
         }
       }
     }
-    ControlType.CONTROL_RANGE -> {
+    ControlType.CONTROL_TYPE_RANGE -> {
       notes += "\"$label\" is a range slider; imported as a number."
       EditorQuestionType.NUMBER
     }
-    ControlType.CONTROL_TRIGGER -> {
+    ControlType.CONTROL_TYPE_TRIGGER -> {
       notes += "\"$label\" is an acknowledgement; imported as Select one."
       EditorQuestionType.SELECT_ONE
     }

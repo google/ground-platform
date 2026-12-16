@@ -131,7 +131,7 @@ message SubmissionRecord {
     `duration_millis`, `width_px`, `height_px`). Binary bytes themselves are stored in
     object storage and transferred via `PrepareMediaUpload` / `GetMediaDownloadUrl`.
 *   **Contributor Identity Privacy**: When serving submissions to callers below
-    `SURVEY_ORGANIZER`, the server redacts other contributors' identifying fields
+    `ROLE_SURVEY_ORGANIZER`, the server redacts other contributors' identifying fields
     (`collector_name`, `collector_email`, `geometry_polygons[].collector_name`,
     device/SIM/phone fields and `audit_file_uri` in `metadata`, `record.audit_log`,
     `raw_payload`, and email addresses in `audit_info`) and preserves the stored values

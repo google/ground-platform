@@ -63,7 +63,7 @@ internal class SurveyMutationApplier(
   private val existingWorkingCopy: SurveyDef? = tx.workingCopy(surveyId)
 
   private var saved =
-    existingSaved ?: SurveyDef(survey_id = surveyId, state = SurveyState.PUBLISHED)
+    existingSaved ?: SurveyDef(survey_id = surveyId, state = SurveyState.SURVEY_STATE_PUBLISHED)
   private var workingCopy = existingWorkingCopy
   private var acl = existingAcl
   private var savedRevisionChanged = false
@@ -138,7 +138,7 @@ internal class SurveyMutationApplier(
     caller != null && !caller.isDefault && Access(tx, caller).isAdmin
 
   private fun checkRequest() {
-    require(toApply.none { it.acl_upsert?.default_role == Role.SURVEY_ORGANIZER }) {
+    require(toApply.none { it.acl_upsert?.default_role == Role.ROLE_SURVEY_ORGANIZER }) {
       "default_role can't be SURVEY_ORGANIZER; organizers must be named on the ACL"
     }
     val replacesWholeRecord = toApply.any {
@@ -249,10 +249,12 @@ internal class SurveyMutationApplier(
     val explicitlyUnlocked =
       !request.working_copy &&
         !savesWorkingCopy &&
-        (saved.state == SurveyState.PUBLISHED || saved.state == SurveyState.DRAFT)
+        (saved.state == SurveyState.SURVEY_STATE_PUBLISHED ||
+          saved.state == SurveyState.SURVEY_STATE_DRAFT)
     if (!existing.isClosedOrArchived || explicitlyUnlocked) return
     val invalidTransition =
-      existing.state == SurveyState.ARCHIVED && saved.state == SurveyState.CLOSED
+      existing.state == SurveyState.SURVEY_STATE_ARCHIVED &&
+        saved.state == SurveyState.SURVEY_STATE_CLOSED
     val workingCopyEdit = request.working_copy && !isDiscardOnly
     val designChanged =
       workingCopyEdit || savesWorkingCopy || acl != existingAcl || savedContentChanged(existing)
@@ -282,12 +284,12 @@ internal class SurveyMutationApplier(
     val isSwitchToDraftWithoutDesignChanges =
       existing != null &&
         !request.working_copy &&
-        saved.state == SurveyState.DRAFT &&
+        saved.state == SurveyState.SURVEY_STATE_DRAFT &&
         acl == existingAcl &&
         !savedContentChanged(existing)
-    return saved.state != SurveyState.DELETED &&
-      saved.state != SurveyState.CLOSED &&
-      saved.state != SurveyState.ARCHIVED &&
+    return saved.state != SurveyState.SURVEY_STATE_DELETED &&
+      saved.state != SurveyState.SURVEY_STATE_CLOSED &&
+      saved.state != SurveyState.SURVEY_STATE_ARCHIVED &&
       saved.trash_time == null &&
       !isDiscardOnly &&
       !isSwitchToDraftWithoutDesignChanges
@@ -386,7 +388,7 @@ internal class SurveyMutationApplier(
         .orEmpty()
     return writtenAcl.entries
       .filter { entry ->
-        entry.invitation_status == AclEntry.InvitationStatus.PENDING &&
+        entry.invitation_status == AclEntry.InvitationStatus.INVITATION_STATUS_PENDING &&
           previousInviteTokens.isNewInvite(entry.email, entry.invite_token)
       }
       .map { entry ->

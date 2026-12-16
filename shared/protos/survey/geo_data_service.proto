@@ -28,21 +28,21 @@ option java_package = "org.openforis.collectone.proto.survey";
 service GeoDataService {
   // Evaluates the overlay layer for `imagery_source_id` in the context of
   // `survey_id` and returns a short-lived XYZ tile URL template and TTL.
-  // Requires at least `VIEWER` access to `survey_id`.
+  // Requires at least `ROLE_VIEWER` access to `survey_id`.
   rpc GetOverlayTileUrl(GetOverlayTileUrlRequest) returns (GetOverlayTileUrlResponse);
 
   // Elevation and population for one plot, from Earth Engine (the "Time
-  // Series & Imagery" panel's statistics). Requires at least `VIEWER` access
+  // Series & Imagery" panel's statistics). Requires at least `ROLE_VIEWER` access
   // to `survey_id`.
   rpc GetPlotStatistics(GetPlotStatisticsRequest) returns (GetPlotStatisticsResponse);
 
   // Per-observation band and index values over one plot from one imagery
-  // source, from Earth Engine. Requires at least `VIEWER` access to
+  // source, from Earth Engine. Requires at least `ROLE_VIEWER` access to
   // `survey_id`.
   rpc GetPlotTimeSeries(GetPlotTimeSeriesRequest) returns (GetPlotTimeSeriesResponse);
 
   // Short-lived XYZ tiles for one historical scene returned by
-  // `GetPlotTimeSeries`, visualized with `stretch`. Requires at least `VIEWER`
+  // `GetPlotTimeSeries`, visualized with `stretch`. Requires at least `ROLE_VIEWER`
   // access to `survey_id`.
   rpc GetSceneTileUrl(GetSceneTileUrlRequest) returns (GetSceneTileUrlResponse);
 }
@@ -131,15 +131,15 @@ enum TimeSeriesSource {
 
   // Landsat 4-9 Collection 2 TOA reflectance (30 m, 1982 onward): reflectance
   // bands, spectral indices, and NDFI.
-  LANDSAT = 1;
+  TIME_SERIES_SOURCE_LANDSAT = 1;
 
   // Sentinel-2 surface reflectance (10-20 m, 2017 onward), cloud-masked with
   // Cloud Score+: spectral indices.
-  SENTINEL_2 = 2;
+  TIME_SERIES_SOURCE_SENTINEL_2 = 2;
 
   // Sentinel-1 C-band SAR (10 m, 2014 onward): VV and VH backscatter (dB),
   // their ratio, and RFDI.
-  SENTINEL_1 = 3;
+  TIME_SERIES_SOURCE_SENTINEL_1 = 3;
 }
 
 message GetPlotTimeSeriesRequest {
@@ -193,16 +193,16 @@ enum SceneStretch {
   SCENE_STRETCH_UNSPECIFIED = 0;
 
   // Red, green, blue.
-  TRUE_COLOR = 1;
+  SCENE_STRETCH_TRUE_COLOR = 1;
 
   // SWIR1, NIR, red: vegetation green, bare soil and clearings magenta.
-  SWIR_NIR_RED = 2;
+  SCENE_STRETCH_SWIR_NIR_RED = 2;
 
   // NIR, SWIR1, red: vegetation orange to red.
-  NIR_SWIR_RED = 3;
+  SCENE_STRETCH_NIR_SWIR_RED = 3;
 
   // Sentinel-1 VV, VH, and VV/VH.
-  SAR_VV_VH_RATIO = 4;
+  SCENE_STRETCH_SAR_VV_VH_RATIO = 4;
 }
 
 message GetSceneTileUrlRequest {
@@ -213,7 +213,7 @@ message GetSceneTileUrlRequest {
   string scene_id = 2;
 
   // Band combination; optical scenes only accept the optical stretches and
-  // SAR scenes only `SAR_VV_VH_RATIO`.
+  // SAR scenes only `SCENE_STRETCH_SAR_VV_VH_RATIO`.
   SceneStretch stretch = 3;
 }
 

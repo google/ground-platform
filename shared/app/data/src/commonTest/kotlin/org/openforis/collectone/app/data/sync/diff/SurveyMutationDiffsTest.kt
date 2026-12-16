@@ -65,7 +65,7 @@ class SurveyMutationDiffsTest {
   fun unchangedSurvey_emitsNoMutations() {
     val populated =
       base.copy(
-        quota_limits = QuotaLimits(tier = QuotaTier.BASIC, max_acl_users = 10),
+        quota_limits = QuotaLimits(tier = QuotaTier.QUOTA_TIER_BASIC, max_acl_users = 10),
         translations =
           TranslationCatalog(
             languages =
@@ -85,7 +85,9 @@ class SurveyMutationDiffsTest {
   @Test
   fun quotaLimits_addFromNullAndClearToNull_roundTrip() {
     val withLimits =
-      base.copy(quota_limits = QuotaLimits(tier = QuotaTier.BASIC, max_forms_per_survey = 5))
+      base.copy(
+        quota_limits = QuotaLimits(tier = QuotaTier.QUOTA_TIER_BASIC, max_forms_per_survey = 5)
+      )
 
     val added = SurveyMutationDiffs.survey(base, withLimits)
     assertEquals(
@@ -105,7 +107,7 @@ class SurveyMutationDiffsTest {
       base.copy(
         quota_limits =
           QuotaLimits(
-            tier = QuotaTier.BASIC,
+            tier = QuotaTier.QUOTA_TIER_BASIC,
             max_surveys_per_owner = 5,
             max_forms_per_survey = 4,
             max_acl_users = 10,
@@ -115,7 +117,7 @@ class SurveyMutationDiffsTest {
       base.copy(
         quota_limits =
           QuotaLimits(
-            tier = QuotaTier.SPONSORED,
+            tier = QuotaTier.QUOTA_TIER_SPONSORED,
             max_surveys_per_owner = 5,
             max_forms_per_survey = 0,
             max_acl_users = 25,
@@ -126,7 +128,9 @@ class SurveyMutationDiffsTest {
     assertEquals(3, mutations.size)
     assertEquals(
       listOf(
-        SurveyMutation(upsert = SurveyDef(quota_limits = QuotaLimits(tier = QuotaTier.SPONSORED))),
+        SurveyMutation(
+          upsert = SurveyDef(quota_limits = QuotaLimits(tier = QuotaTier.QUOTA_TIER_SPONSORED))
+        ),
         SurveyMutation(delete = SurveyDef(quota_limits = QuotaLimits(max_forms_per_survey = 4))),
         SurveyMutation(upsert = SurveyDef(quota_limits = QuotaLimits(max_acl_users = 25))),
       ),
@@ -146,7 +150,7 @@ class SurveyMutationDiffsTest {
       base.copy(
         quota_limits =
           QuotaLimits(
-            tier = QuotaTier.SPONSORED,
+            tier = QuotaTier.QUOTA_TIER_SPONSORED,
             max_surveys_per_owner = 10,
             max_forms_per_survey = 11,
             max_questions_per_form = 12,
@@ -521,7 +525,7 @@ class SurveyMutationDiffsTest {
     val aclBefore =
       SurveyAcl(
         survey_id = "s1",
-        peer_data_visibility = PeerDataVisibility.ALL,
+        peer_data_visibility = PeerDataVisibility.PEER_DATA_VISIBILITY_ALL,
         care_sovereignty_applied = true,
       )
     val aclAfter =

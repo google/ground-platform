@@ -86,7 +86,7 @@ class KmlExportSampleSurveyWebServiceTest {
     upsertSubPlotSurvey(
       surveyId = surveyId,
       seq = 1L,
-      subPlot = SubPlotDesign(mode = SubPlotDesign.Mode.GRID, grid_n = 2, spacing_m = 10.0),
+      subPlot = SubPlotDesign(mode = SubPlotDesign.Mode.MODE_GRID, grid_n = 2, spacing_m = 10.0),
     )
     insertSubPlotEntity(surveyId = surveyId, seq = 2L)
 
@@ -115,7 +115,7 @@ class KmlExportSampleSurveyWebServiceTest {
     upsertSubPlotSurvey(
       surveyId = surveyId,
       seq = 3L,
-      subPlot = SubPlotDesign(mode = SubPlotDesign.Mode.NONE),
+      subPlot = SubPlotDesign(mode = SubPlotDesign.Mode.MODE_NONE),
     )
     val withoutSubPlots = get("/kml/surveys/$surveyId.kml")
     assertEquals(200, withoutSubPlots.statusCode(), withoutSubPlots.body())
@@ -207,10 +207,10 @@ class KmlExportSampleSurveyWebServiceTest {
   ) {
     val sampling =
       SamplingDesign(
-        method = SamplingDesign.Method.SYSTEMATIC_GRID,
+        method = SamplingDesign.Method.METHOD_SYSTEMATIC_GRID,
         survey_area = SamplingDesign.SurveyAreaRef(),
         spacing_m = 250.0,
-        plot_shape = SamplingDesign.PlotShape.SQUARE,
+        plot_shape = SamplingDesign.PlotShape.PLOT_SHAPE_SQUARE,
         plot_size_m = 30.0,
         seed = 7L,
         engine_version = 1,
@@ -257,7 +257,7 @@ class KmlExportSampleSurveyWebServiceTest {
                       EntityDatasetDef(
                         id = "sample_plots",
                         display_name = "Sample plots",
-                        type = EntityType.GEOSPATIAL,
+                        type = EntityType.ENTITY_TYPE_GEOSPATIAL,
                         key_property = "plot_id",
                         label_property = "plot_id",
                         geometry_type = DataType.DATA_TYPE_GEOSHAPE,

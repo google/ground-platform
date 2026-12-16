@@ -439,12 +439,13 @@ object ProtoRecordMapper {
       event_id = event.id,
       type =
         when (event.type) {
-          ImpactEventType.EXPORT -> ImpactEventTypeProto.EXPORT
-          ImpactEventType.PARTNER_PUSH -> ImpactEventTypeProto.PARTNER_PUSH
-          ImpactEventType.RECEIPT_GENERATED -> ImpactEventTypeProto.RECEIPT_GENERATED
-          ImpactEventType.RECEIPT_SHARED -> ImpactEventTypeProto.RECEIPT_SHARED
-          ImpactEventType.DOI_MINTED -> ImpactEventTypeProto.DOI_MINTED
-          ImpactEventType.SURVEY_CLOSED -> ImpactEventTypeProto.SURVEY_CLOSED
+          ImpactEventType.EXPORT -> ImpactEventTypeProto.IMPACT_EVENT_TYPE_EXPORT
+          ImpactEventType.PARTNER_PUSH -> ImpactEventTypeProto.IMPACT_EVENT_TYPE_PARTNER_PUSH
+          ImpactEventType.RECEIPT_GENERATED ->
+            ImpactEventTypeProto.IMPACT_EVENT_TYPE_RECEIPT_GENERATED
+          ImpactEventType.RECEIPT_SHARED -> ImpactEventTypeProto.IMPACT_EVENT_TYPE_RECEIPT_SHARED
+          ImpactEventType.DOI_MINTED -> ImpactEventTypeProto.IMPACT_EVENT_TYPE_DOI_MINTED
+          ImpactEventType.SURVEY_CLOSED -> ImpactEventTypeProto.IMPACT_EVENT_TYPE_SURVEY_CLOSED
         },
       survey_id = event.surveyId,
       organization_id = event.organizationId.orEmpty(),
@@ -468,11 +469,12 @@ object ProtoRecordMapper {
       id = proto.event_id,
       type =
         when (proto.type) {
-          ImpactEventTypeProto.PARTNER_PUSH -> ImpactEventType.PARTNER_PUSH
-          ImpactEventTypeProto.RECEIPT_GENERATED -> ImpactEventType.RECEIPT_GENERATED
-          ImpactEventTypeProto.RECEIPT_SHARED -> ImpactEventType.RECEIPT_SHARED
-          ImpactEventTypeProto.DOI_MINTED -> ImpactEventType.DOI_MINTED
-          ImpactEventTypeProto.SURVEY_CLOSED -> ImpactEventType.SURVEY_CLOSED
+          ImpactEventTypeProto.IMPACT_EVENT_TYPE_PARTNER_PUSH -> ImpactEventType.PARTNER_PUSH
+          ImpactEventTypeProto.IMPACT_EVENT_TYPE_RECEIPT_GENERATED ->
+            ImpactEventType.RECEIPT_GENERATED
+          ImpactEventTypeProto.IMPACT_EVENT_TYPE_RECEIPT_SHARED -> ImpactEventType.RECEIPT_SHARED
+          ImpactEventTypeProto.IMPACT_EVENT_TYPE_DOI_MINTED -> ImpactEventType.DOI_MINTED
+          ImpactEventTypeProto.IMPACT_EVENT_TYPE_SURVEY_CLOSED -> ImpactEventType.SURVEY_CLOSED
           else -> ImpactEventType.EXPORT
         },
       surveyId = proto.survey_id,

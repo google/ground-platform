@@ -58,7 +58,10 @@ class SpeciesTaxonomyExampleTest {
   fun everyLevelIsAMultipleSelectQuestion() {
     val controller = controller()
     for (path in listOf(genus, species, subspecies)) {
-      assertEquals(ControlType.CONTROL_SELECT_MULTIPLE, controller.control(path).controlDef.type)
+      assertEquals(
+        ControlType.CONTROL_TYPE_SELECT_MULTIPLE,
+        controller.control(path).controlDef.type,
+      )
     }
     assertEquals(listOf("arborea", "lumifolia", "other"), controller.optionValues(genus))
   }

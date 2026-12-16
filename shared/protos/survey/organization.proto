@@ -31,8 +31,8 @@ option java_package = "org.openforis.collectone.proto.survey";
 //
 // Organizations are a convenience and governance layer on top of per-survey
 // ACLs (`SurveyAcl`): a survey keeps its owner and explicit collaborators, and
-// additionally every active `MANAGER` of its organization has
-// `SURVEY_ORGANIZER` access to it. There is no separate organization owner;
+// additionally every active `ORGANIZATION_ROLE_MANAGER` of its organization has
+// `ROLE_SURVEY_ORGANIZER` access to it. There is no separate organization owner;
 // any active Manager administers the organization, and the last Manager cannot
 // be demoted or removed.
 message Organization {
@@ -105,19 +105,19 @@ message Organization {
 
 // Platform-wide policy controlling who may create new organizations.
 enum OrganizationCreationPolicy {
-  // Unspecified policy; treated as `ANYONE`.
+  // Unspecified policy; treated as `ORGANIZATION_CREATION_POLICY_ANYONE`.
   ORGANIZATION_CREATION_POLICY_UNSPECIFIED = 0;
 
   // Only platform administrators may create new organizations.
-  ADMINS_ONLY = 1;
+  ORGANIZATION_CREATION_POLICY_ADMINS_ONLY = 1;
 
   // Platform administrators and active members of a Sponsored-tier organization
   // (or anyone when the platform default tier is Sponsored) may create new
   // organizations.
-  SPONSORED_USERS = 2;
+  ORGANIZATION_CREATION_POLICY_SPONSORED_USERS = 2;
 
   // Any signed-in user may create new organizations.
-  ANYONE = 3;
+  ORGANIZATION_CREATION_POLICY_ANYONE = 3;
 }
 
 // Kind of organization, optionally set on an `Organization`'s profile.
@@ -126,25 +126,25 @@ enum OrganizationType {
   ORGANIZATION_TYPE_UNSPECIFIED = 0;
 
   // National or subnational government agency or ministry.
-  GOVERNMENT_AGENCY = 1;
+  ORGANIZATION_TYPE_GOVERNMENT_AGENCY = 1;
 
   // Producer or community cooperative.
-  COOPERATIVE = 2;
+  ORGANIZATION_TYPE_COOPERATIVE = 2;
 
   // Indigenous Peoples' or local community (IPLC) organization.
-  IPLC_ORGANIZATION = 3;
+  ORGANIZATION_TYPE_IPLC_ORGANIZATION = 3;
 
   // Non-governmental or nonprofit organization.
-  NGO = 4;
+  ORGANIZATION_TYPE_NGO = 4;
 
   // Private company.
-  COMPANY = 5;
+  ORGANIZATION_TYPE_COMPANY = 5;
 
   // University, research institute, or other research institution.
-  RESEARCH = 6;
+  ORGANIZATION_TYPE_RESEARCH = 6;
 
   // Any other kind of organization.
-  OTHER = 7;
+  ORGANIZATION_TYPE_OTHER = 7;
 }
 
 // Web Mercator XYZ raster tile URL template configuration.
@@ -194,13 +194,13 @@ enum OrganizationRole {
   ORGANIZATION_ROLE_UNSPECIFIED = 0;
 
   // Member: Listed as affiliated, can see the organization's surveys in their
-  // survey list, open surveys shared with `SharingPolicy.ORGANIZATION`, and
+  // survey list, open surveys shared with `SHARING_POLICY_ORGANIZATION`, and
   // create new surveys in the organization (becoming their owner).
-  MEMBER = 1;
+  ORGANIZATION_ROLE_MEMBER = 1;
 
   // Manager: Can edit the organization, manage members and join requests, and
-  // has `SURVEY_ORGANIZER` access to every survey in the organization.
-  MANAGER = 2;
+  // has `ROLE_SURVEY_ORGANIZER` access to every survey in the organization.
+  ORGANIZATION_ROLE_MANAGER = 2;
 }
 
 // Lifecycle of one person's membership in an organization.
@@ -209,14 +209,14 @@ enum MembershipStatus {
   MEMBERSHIP_STATUS_UNSPECIFIED = 0;
 
   // A Manager sent an invite link; waiting for the person to accept it.
-  INVITED = 1;
+  MEMBERSHIP_STATUS_INVITED = 1;
 
   // The person asked to join a listed organization; waiting for a Manager to
   // approve.
-  REQUESTED = 2;
+  MEMBERSHIP_STATUS_REQUESTED = 2;
 
   // Full member with the given role.
-  ACTIVE = 3;
+  MEMBERSHIP_STATUS_ACTIVE = 3;
 }
 
 // One person's membership in an organization. Mirrors `AclEntry`, with the

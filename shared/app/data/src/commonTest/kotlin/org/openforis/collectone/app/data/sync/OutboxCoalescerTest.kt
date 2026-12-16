@@ -259,9 +259,9 @@ class OutboxCoalescerTest {
           )
         ),
       )
-    val a1 = role("a@example.org", Role.VIEWER)
-    val b = role("b@example.org", Role.VIEWER)
-    val a2 = role("A@example.org", Role.DATA_COLLECTOR)
+    val a1 = role("a@example.org", Role.ROLE_VIEWER)
+    val b = role("b@example.org", Role.ROLE_VIEWER)
+    val a2 = role("A@example.org", Role.ROLE_DATA_COLLECTOR)
 
     assertEquals(listOf(b, a2), emptyList<PendingMutation>().enqueue(a1, b, a2))
   }

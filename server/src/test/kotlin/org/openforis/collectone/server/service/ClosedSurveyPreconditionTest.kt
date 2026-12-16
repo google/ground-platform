@@ -93,7 +93,7 @@ class ClosedSurveyPreconditionTest {
 
   @Test
   fun closedSurvey_refusesDesignEdits_asReadOnly() = devTest {
-    setState(SurveyState.CLOSED)
+    setState(SurveyState.SURVEY_STATE_CLOSED)
 
     val status = failureOf { editTitle() }
 
@@ -106,7 +106,7 @@ class ClosedSurveyPreconditionTest {
 
   @Test
   fun archivedSurvey_refusesInvites_asReadOnly() = devTest {
-    setState(SurveyState.ARCHIVED)
+    setState(SurveyState.SURVEY_STATE_ARCHIVED)
 
     val status = failureOf { acceptInvite() }
 
@@ -119,7 +119,7 @@ class ClosedSurveyPreconditionTest {
 
   @Test
   fun closedSurvey_refusesDataChanges() = devTest {
-    setState(SurveyState.CLOSED)
+    setState(SurveyState.SURVEY_STATE_CLOSED)
 
     val status = failureOf { addEntity() }
 
@@ -129,7 +129,7 @@ class ClosedSurveyPreconditionTest {
 
   @Test
   fun archivedSurvey_refusesPlotLocks() = devTest {
-    setState(SurveyState.ARCHIVED)
+    setState(SurveyState.SURVEY_STATE_ARCHIVED)
 
     val status = failureOf { lockPlot() }
 

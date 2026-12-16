@@ -318,7 +318,7 @@ class GeoDataServiceTest {
       GetPlotTimeSeriesRequest(
         survey_id = AuthorizationTest.KENYA,
         plot = PlotRef(entity_id = kenyaPlot.entity_id),
-        source = TimeSeriesSource.LANDSAT,
+        source = TimeSeriesSource.TIME_SERIES_SOURCE_LANDSAT,
       )
     assertStatus(Status.Code.PERMISSION_DENIED, AuthorizationTest.OUTSIDER) {
       backend.GetPlotTimeSeries(request)
@@ -429,7 +429,7 @@ class GeoDataServiceTest {
       GetSceneTileUrlRequest(
         survey_id = AuthorizationTest.KENYA,
         scene_id = "LANDSAT/LC08/C02/T1_TOA/LC08_168060_20230814",
-        stretch = SceneStretch.SWIR_NIR_RED,
+        stretch = SceneStretch.SCENE_STRETCH_SWIR_NIR_RED,
       )
     assertStatus(Status.Code.PERMISSION_DENIED, AuthorizationTest.OUTSIDER) {
       backend.GetSceneTileUrl(request)
@@ -439,6 +439,6 @@ class GeoDataServiceTest {
     }
     val response = asCaller(AuthorizationTest.COLLECTOR) { backend.GetSceneTileUrl(request) }
     assertTrue(response.url_template.endsWith("/tiles/{z}/{x}/{y}"))
-    assertEquals(SceneStretch.SWIR_NIR_RED, response.stretch)
+    assertEquals(SceneStretch.SCENE_STRETCH_SWIR_NIR_RED, response.stretch)
   }
 }

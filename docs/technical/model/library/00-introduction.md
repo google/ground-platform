@@ -97,17 +97,17 @@ references embedded in forms, which the form engine ignores at runtime.
 
 | Library | Who can edit | Notes |
 | :--- | :--- | :--- |
-| Organization library | Active `MANAGER` members of the organization | Same role that manages members and imagery sources |
-| Global library ("All users") | Active `MANAGER` members of "All users" | These Managers are the deployment's platform administrators |
+| Organization library | Active `ORGANIZATION_ROLE_MANAGER` members of the organization | Same role that manages members and imagery sources |
+| Global library ("All users") | Active `ORGANIZATION_ROLE_MANAGER` members of "All users" | These Managers are the deployment's platform administrators |
 
 "All users" membership has the following special rules:
 
 *   **Implicit membership**: every user is implicitly a read-only member of "All
-    users". Users cannot leave, request to join, or be invited with the `MEMBER`
+    users". Users cannot leave, request to join, or be invited with the `ORGANIZATION_ROLE_MEMBER`
     role, and the organization is not listed in the public directory.
-*   **Platform administrator scope**: active `MANAGER` members of "All users"
+*   **Platform administrator scope**: active `ORGANIZATION_ROLE_MANAGER` members of "All users"
     have `isAdmin = true` across the server and clients, granting full platform
-    administrator privileges — including `SURVEY_ORGANIZER` (`OWNER`) access on
+    administrator privileges — including `ROLE_SURVEY_ORGANIZER` (`OWNER`) access on
     every survey (across all organizations and personal accounts), management of
     every organization, read access to every library, curation of global library
     entries and platform-wide imagery sources, and management of platform-wide
@@ -123,7 +123,7 @@ references embedded in forms, which the form engine ignores at runtime.
 
 *   All four library entry types (`ConceptDef`, `FormTemplateDef`,
     `PurposePackDef`, and `ExportProfileDef`) carry a `LibraryStatus status`
-    (`DRAFT`, `STABLE`, `DEPRECATED`). New global entries start as `DRAFT` and
+    (`LIBRARY_STATUS_DRAFT`, `LIBRARY_STATUS_STABLE`, `LIBRARY_STATUS_DEPRECATED`). New global entries start as `LIBRARY_STATUS_DRAFT` and
     are published explicitly. Deprecated entries are hidden from pickers and
     autocomplete, while existing references keep working.
 *   All library mutations are recorded in the audit log

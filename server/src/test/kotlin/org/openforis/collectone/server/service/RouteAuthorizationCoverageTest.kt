@@ -739,7 +739,7 @@ private fun geoSyncAndVersionScopedProbes(): Map<String, ScopedRpcProbe> =
           GetPlotTimeSeriesRequest(
             survey_id = KENYA,
             plot = PlotRef(entity_id = "any-entity"),
-            source = TimeSeriesSource.SENTINEL_2,
+            source = TimeSeriesSource.TIME_SERIES_SOURCE_SENTINEL_2,
           )
         )
       }),

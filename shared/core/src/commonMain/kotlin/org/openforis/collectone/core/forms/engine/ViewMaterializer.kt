@@ -124,7 +124,7 @@ internal class ViewMaterializer(
           isEmpty = true,
           isRelevant = parent.isRelevant && (relevancyMap[canonicalPath] ?: true),
           isRequired = false,
-          isReadOnly = parent.isReadOnly || control.type == ControlType.CONTROL_TRIGGER,
+          isReadOnly = parent.isReadOnly || control.type == ControlType.CONTROL_TYPE_TRIGGER,
           isCalculated = false,
           validationStatus = ValidationStatus.Valid,
         )

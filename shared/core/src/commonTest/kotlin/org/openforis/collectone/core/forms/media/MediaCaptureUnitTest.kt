@@ -157,7 +157,7 @@ class MediaCaptureUnitTest {
 
   @Test
   fun resolveSpec_nonUploadControl_isNull() {
-    assertNull(MediaCapture.resolveSpec(ControlDef(type = ControlType.CONTROL_INPUT), null))
+    assertNull(MediaCapture.resolveSpec(ControlDef(type = ControlType.CONTROL_TYPE_INPUT), null))
   }
 
   @Test
@@ -165,7 +165,7 @@ class MediaCaptureUnitTest {
     val spec =
       assertNotNull(
         MediaCapture.resolveSpec(
-          ControlDef(type = ControlType.CONTROL_UPLOAD),
+          ControlDef(type = ControlType.CONTROL_TYPE_UPLOAD),
           FieldBinding(max_pixels = 640),
         )
       )
@@ -181,7 +181,7 @@ class MediaCaptureUnitTest {
     val audio =
       assertNotNull(
         MediaCapture.resolveSpec(
-          ControlDef(type = ControlType.CONTROL_UPLOAD, media_type = "audio/*"),
+          ControlDef(type = ControlType.CONTROL_TYPE_UPLOAD, media_type = "audio/*"),
           FieldBinding(max_pixels = 640),
         )
       )
@@ -194,7 +194,7 @@ class MediaCaptureUnitTest {
     val spec =
       assertNotNull(
         MediaCapture.resolveSpec(
-          ControlDef(type = ControlType.CONTROL_UPLOAD, media_type = "application/pdf"),
+          ControlDef(type = ControlType.CONTROL_TYPE_UPLOAD, media_type = "application/pdf"),
           null,
         )
       )

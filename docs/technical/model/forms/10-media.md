@@ -103,7 +103,7 @@ view {
   components {
     control {
       field_ref: "selected_species"
-      type: CONTROL_SELECT_ONE
+      type: CONTROL_TYPE_SELECT_ONE
       label {
         text: "Select the observed bird:"
       }

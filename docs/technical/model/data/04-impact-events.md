@@ -64,12 +64,12 @@ enum ImpactEventType {
 
 | Type | Recorded when | Coverage (`feature_count`, `area_ha`) |
 | :--- | :--- | :--- |
-| `EXPORT` | Data is downloaded from the web console (CSV, GeoJSON, or an export profile such as EUDR GeoJSON). `export_profile_id` is set when a profile was used. | The exported map features |
-| `PARTNER_PUSH` | Data is sent to a partner system (FERM, Whisp, a national registry) | The features sent |
-| `RECEIPT_GENERATED` | A PDF receipt or report is generated for a map feature or submission | The feature the receipt is for |
-| `RECEIPT_SHARED` | A generated receipt is shared or downloaded | The feature the receipt is for |
-| `DOI_MINTED` | A DOI is minted for an open dataset | The published features |
-| `SURVEY_CLOSED` | The survey moves from `PUBLISHED` to `CLOSED` or `ARCHIVED` | All of the survey's features |
+| `IMPACT_EVENT_TYPE_EXPORT` | Data is downloaded from the web console (CSV, GeoJSON, or an export profile such as EUDR GeoJSON). `export_profile_id` is set when a profile was used. | The exported map features |
+| `IMPACT_EVENT_TYPE_PARTNER_PUSH` | Data is sent to a partner system (FERM, Whisp, a national registry) | The features sent |
+| `IMPACT_EVENT_TYPE_RECEIPT_GENERATED` | A PDF receipt or report is generated for a map feature or submission | The feature the receipt is for |
+| `IMPACT_EVENT_TYPE_RECEIPT_SHARED` | A generated receipt is shared or downloaded | The feature the receipt is for |
+| `IMPACT_EVENT_TYPE_DOI_MINTED` | A DOI is minted for an open dataset | The published features |
+| `IMPACT_EVENT_TYPE_SURVEY_CLOSED` | The survey moves from `SURVEY_STATE_PUBLISHED` to `SURVEY_STATE_CLOSED` or `SURVEY_STATE_ARCHIVED` | All of the survey's features |
 
 <!-- mdformat on -->
 
@@ -132,11 +132,11 @@ message SurveyOutcome {
     "Compared with your previous method, this took less, the same, or more
     time and cost." Skipping is always possible, and closing a survey never
     waits for an answer.
-*   **`NOT_YET`** excludes the other outcomes. When the answer is `NOT_YET`,
+*   **`OUTCOME_NOT_YET`** excludes the other outcomes. When the answer is `OUTCOME_NOT_YET`,
     or the card was skipped, the survey list shows a gentle reminder 90 days
     after the survey closed that reopens the card.
 *   Recording the answer doesn't create an `ImpactEvent`; the close itself is
-    the `SURVEY_CLOSED` event.
+    the `IMPACT_EVENT_TYPE_SURVEY_CLOSED` event.
 
 ## Export Profiles
 

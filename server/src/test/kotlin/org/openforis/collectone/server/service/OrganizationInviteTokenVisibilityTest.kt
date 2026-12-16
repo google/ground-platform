@@ -117,7 +117,7 @@ class OrganizationInviteTokenVisibilityTest {
 
     for (view in views + assertNotNull(listed(OUTSIDER))) {
       assertEquals(setOf(OUTSIDER.email), view.memberEmails)
-      assertEquals(MembershipStatus.REQUESTED, view.members.single().status)
+      assertEquals(MembershipStatus.MEMBERSHIP_STATUS_REQUESTED, view.members.single().status)
       assertEquals(emptySet(), view.inviteTokens)
     }
   }
@@ -153,7 +153,7 @@ class OrganizationInviteTokenVisibilityTest {
       assertEquals(emptySet(), view.inviteTokens)
       // The pending invites are still listed, as invites.
       val invite = view.members.single { it.email == KFS_INVITEE.email }
-      assertEquals(MembershipStatus.INVITED, invite.status)
+      assertEquals(MembershipStatus.MEMBERSHIP_STATUS_INVITED, invite.status)
     }
   }
 
@@ -191,7 +191,8 @@ class OrganizationInviteTokenVisibilityTest {
       organization.copy(
         members =
           organization.members.map {
-            if (it.email == MANAGER.email) it.copy(role = OrganizationRole.MEMBER) else it
+            if (it.email == MANAGER.email) it.copy(role = OrganizationRole.ORGANIZATION_ROLE_MEMBER)
+            else it
           }
       )
     asCaller(ADMINISTRATOR) {
@@ -213,8 +214,8 @@ class OrganizationInviteTokenVisibilityTest {
     val OTHER_INVITE =
       OrganizationMember(
         email = OTHER_INVITEE.email,
-        role = OrganizationRole.MEMBER,
-        status = MembershipStatus.INVITED,
+        role = OrganizationRole.ORGANIZATION_ROLE_MEMBER,
+        status = MembershipStatus.MEMBERSHIP_STATUS_INVITED,
         invite_token = OTHER_INVITE_TOKEN,
       )
     val ALL_INVITE_TOKENS = setOf(KFS_INVITE_TOKEN, OTHER_INVITE_TOKEN)

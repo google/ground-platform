@@ -158,13 +158,13 @@ internal object XFormsBodyBuilder {
   ): XmlElement {
     val tagName =
       when (control.type) {
-        ControlType.CONTROL_INPUT -> "input"
-        ControlType.CONTROL_SELECT_ONE -> "select1"
-        ControlType.CONTROL_SELECT_MULTIPLE -> "select"
-        ControlType.CONTROL_RANK -> "odk:rank"
-        ControlType.CONTROL_RANGE -> "range"
-        ControlType.CONTROL_UPLOAD -> "upload"
-        ControlType.CONTROL_TRIGGER -> "trigger"
+        ControlType.CONTROL_TYPE_INPUT -> "input"
+        ControlType.CONTROL_TYPE_SELECT_ONE -> "select1"
+        ControlType.CONTROL_TYPE_SELECT_MULTIPLE -> "select"
+        ControlType.CONTROL_TYPE_RANK -> "odk:rank"
+        ControlType.CONTROL_TYPE_RANGE -> "range"
+        ControlType.CONTROL_TYPE_UPLOAD -> "upload"
+        ControlType.CONTROL_TYPE_TRIGGER -> "trigger"
         else -> "input"
       }
 

@@ -88,7 +88,7 @@ flowchart TD
 
 - **[Introduction](survey/00-introduction.md)**: Architectural overview of `openforis.collectone.v1.common`, `openforis.collectone.v1.survey`, and `openforis.collectone.v1.data` (including `SurveyService`, `OrganizationService`, `GeoDataService`, and `DataService`).
 - **[Survey Structure](survey/01-survey-structure.md)**: `SurveyDef`, `SurveyOverview`, `SurveyThumbnailFeature`, lifecycle states (`SurveyState`), `FormLaunchConfig`, `FormAvailability`, `FormTemplateOrigin`, and `FormConceptLinks`.
-- **[Entity Datasets and Schemas](survey/02-entity-datasets.md)**: `EntityDatasetDef`, `EntityType` (`TABULAR` vs. `GEOSPATIAL`), `EntityPropertyDefinition`, `DataTableRow`, `SamplingDesign`, and `SubPlotDesign`.
+- **[Entity Datasets and Schemas](survey/02-entity-datasets.md)**: `EntityDatasetDef`, `EntityType` (`ENTITY_TYPE_TABULAR` vs. `ENTITY_TYPE_GEOSPATIAL`), `EntityPropertyDefinition`, `DataTableRow`, `SamplingDesign`, and `SubPlotDesign`.
 - **[Maps, Layers, and Geometry Styling](survey/03-maps.md)**: `MapConfig`, `SurveyArea`, `LayerDef`, `GeometryStyle`, `simplestyle-spec` overrides, and `ImagerySource` references.
 - **[Access Control Lists and Quotas](survey/04-access-control-and-quotas.md)**: `SurveyAcl`, `AclEntry`, `Role`, `SharingPolicy`, `PeerDataVisibility`, `Organization`, `OrganizationCreationPolicy`, `QuotaTier`, and `QuotaLimits`.
 

@@ -202,16 +202,16 @@ class ImageryAnalytics(
     private const val PLOT_STATISTICS = "plot_statistics"
     private val SERIES_TEMPLATES =
       mapOf(
-        TimeSeriesSource.LANDSAT to "landsat_time_series",
-        TimeSeriesSource.SENTINEL_2 to "sentinel2_time_series",
-        TimeSeriesSource.SENTINEL_1 to "sentinel1_time_series",
+        TimeSeriesSource.TIME_SERIES_SOURCE_LANDSAT to "landsat_time_series",
+        TimeSeriesSource.TIME_SERIES_SOURCE_SENTINEL_2 to "sentinel2_time_series",
+        TimeSeriesSource.TIME_SERIES_SOURCE_SENTINEL_1 to "sentinel1_time_series",
       )
     internal val TEMPLATE_NAMES = SERIES_TEMPLATES.values + PLOT_STATISTICS
 
     /** Bands each source returns, in display order. */
     val SERIES_BANDS: Map<TimeSeriesSource, List<String>> =
       mapOf(
-        TimeSeriesSource.LANDSAT to
+        TimeSeriesSource.TIME_SERIES_SOURCE_LANDSAT to
           listOf(
             "NDVI",
             "NDFI",
@@ -227,8 +227,9 @@ class ImageryAnalytics(
             "SWIR1",
             "SWIR2",
           ),
-        TimeSeriesSource.SENTINEL_2 to listOf("NDVI", "EVI", "EVI2", "NBR", "NDMI", "NDWI"),
-        TimeSeriesSource.SENTINEL_1 to listOf("VV", "VH", "VV/VH", "RFDI"),
+        TimeSeriesSource.TIME_SERIES_SOURCE_SENTINEL_2 to
+          listOf("NDVI", "EVI", "EVI2", "NBR", "NDMI", "NDWI"),
+        TimeSeriesSource.TIME_SERIES_SOURCE_SENTINEL_1 to listOf("VV", "VH", "VV/VH", "RFDI"),
       )
 
     private const val DEFAULT_YEARS = 10L
@@ -281,7 +282,8 @@ class ImageryAnalytics(
         window = window,
         attributions =
           listOf(
-            if (source == TimeSeriesSource.LANDSAT) LANDSAT_ATTRIBUTION else SENTINEL_ATTRIBUTION
+            if (source == TimeSeriesSource.TIME_SERIES_SOURCE_LANDSAT) LANDSAT_ATTRIBUTION
+            else SENTINEL_ATTRIBUTION
           ),
       )
     }

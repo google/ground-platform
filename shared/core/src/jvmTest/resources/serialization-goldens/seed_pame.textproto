@@ -131,11 +131,11 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "effective_protected_areas"
-  pillar: PROTECTION
-  status: STABLE
+  pillar: PILLAR_PROTECTION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "pame.threat_severity"
@@ -198,11 +198,11 @@ concepts {
       }
     }
   }
-  aggregation: SHARE_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_SHARE_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "effective_protected_areas"
-  pillar: PROTECTION
-  status: STABLE
+  pillar: PILLAR_PROTECTION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "pame.management_zone"
@@ -283,11 +283,11 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "effective_protected_areas"
-  pillar: PROTECTION
-  status: STABLE
+  pillar: PILLAR_PROTECTION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "pame.management_action"
@@ -377,11 +377,11 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: ORG_ONLY
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
   goals: "effective_protected_areas"
-  pillar: PROTECTION
-  status: STABLE
+  pillar: PILLAR_PROTECTION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "pame.patrol_effort_km"
@@ -428,11 +428,11 @@ concepts {
   }
   data_type: DATA_TYPE_DOUBLE
   unit: "km"
-  aggregation: SUM
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_SUM
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "effective_protected_areas"
-  pillar: PROTECTION
-  status: STABLE
+  pillar: PILLAR_PROTECTION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "pame.patrol_date"
@@ -466,10 +466,10 @@ concepts {
     }
   }
   data_type: DATA_TYPE_DATE
-  aggregation: NONE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "effective_protected_areas"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "pame.ranger_count"
@@ -515,11 +515,11 @@ concepts {
     }
   }
   data_type: DATA_TYPE_INT32
-  aggregation: SUM
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_SUM
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "effective_protected_areas"
-  pillar: PROTECTION
-  status: STABLE
+  pillar: PILLAR_PROTECTION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "pame.species_observed"
@@ -565,10 +565,10 @@ concepts {
     }
   }
   data_type: DATA_TYPE_STRING
-  aggregation: NONE
-  privacy_class: SENSITIVE
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_SENSITIVE
   goals: "effective_protected_areas"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 form_templates {
   id: "protected_area_patrol"
@@ -1488,7 +1488,7 @@ form_templates {
       components {
         control {
           field_ref: "patrol_date"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Patrol date"
           }
@@ -1497,7 +1497,7 @@ form_templates {
       components {
         control {
           field_ref: "management_zone"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Management zone"
           }
@@ -1512,7 +1512,7 @@ form_templates {
       components {
         control {
           field_ref: "ranger_count"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Rangers on patrol"
           }
@@ -1521,7 +1521,7 @@ form_templates {
       components {
         control {
           field_ref: "patrol_effort_km"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Patrol effort (km)"
           }
@@ -1533,7 +1533,7 @@ form_templates {
       components {
         control {
           field_ref: "threat_type"
-          type: CONTROL_SELECT_MULTIPLE
+          type: CONTROL_TYPE_SELECT_MULTIPLE
           label {
             text: "Threat type"
           }
@@ -1548,7 +1548,7 @@ form_templates {
       components {
         control {
           field_ref: "threat_severity"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Threat severity"
           }
@@ -1563,7 +1563,7 @@ form_templates {
       components {
         control {
           field_ref: "management_action"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Management response"
           }
@@ -1578,7 +1578,7 @@ form_templates {
       components {
         control {
           field_ref: "species_observed"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Species observed"
           }
@@ -1590,7 +1590,7 @@ form_templates {
       components {
         control {
           field_ref: "site_photo"
-          type: CONTROL_UPLOAD
+          type: CONTROL_TYPE_UPLOAD
           label {
             text: "Site photo"
           }
@@ -1599,7 +1599,7 @@ form_templates {
       }
     }
   }
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
   version: 1
 }
 purpose_packs {
@@ -1640,6 +1640,6 @@ purpose_packs {
   program_ids: "smart"
   program_ids: "gbf_target_3"
   goals: "effective_protected_areas"
-  pillar: PROTECTION
-  status: STABLE
+  pillar: PILLAR_PROTECTION
+  status: LIBRARY_STATUS_STABLE
 }

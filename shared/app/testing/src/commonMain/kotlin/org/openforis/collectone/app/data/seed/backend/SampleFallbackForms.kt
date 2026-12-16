@@ -119,8 +119,8 @@ object SampleFallbackForms : FallbackFormProvider {
           ControlDef(
             field_ref = "/data/${q.name}",
             type =
-              if (q.isMultiSelect) ControlType.CONTROL_SELECT_MULTIPLE
-              else ControlType.CONTROL_SELECT_ONE,
+              if (q.isMultiSelect) ControlType.CONTROL_TYPE_SELECT_MULTIPLE
+              else ControlType.CONTROL_TYPE_SELECT_ONE,
             label = LabelDef(text = q.label),
             hint = LabelDef(text = q.hint),
             itemset =
@@ -200,7 +200,7 @@ object SampleFallbackForms : FallbackFormProvider {
                 FieldBinding(
                   field_path = "/data/meta/instanceID",
                   type = DataType.DATA_TYPE_STRING,
-                  preload = PreloadType.PRELOAD_UID,
+                  preload = PreloadType.PRELOAD_TYPE_UID,
                 ),
                 FieldBinding(
                   field_path = "/data/organizer_action_cta",
@@ -239,7 +239,7 @@ object SampleFallbackForms : FallbackFormProvider {
                   control =
                     ControlDef(
                       field_ref = "/data/organizer_action_cta",
-                      type = ControlType.CONTROL_INPUT,
+                      type = ControlType.CONTROL_TYPE_INPUT,
                       label = LabelDef(text = "Completed Form Action (${form.ctaLabel})"),
                     )
                 )
@@ -250,7 +250,7 @@ object SampleFallbackForms : FallbackFormProvider {
                     control =
                       ControlDef(
                         field_ref = "/data/collector_observation",
-                        type = ControlType.CONTROL_INPUT,
+                        type = ControlType.CONTROL_TYPE_INPUT,
                         label = LabelDef(text = "Field Observation Notes"),
                       )
                   ),
@@ -258,7 +258,7 @@ object SampleFallbackForms : FallbackFormProvider {
                     control =
                       ControlDef(
                         field_ref = "/data/canopy_or_parcel_metric",
-                        type = ControlType.CONTROL_INPUT,
+                        type = ControlType.CONTROL_TYPE_INPUT,
                         label = LabelDef(text = "Measured Field Metric / Score (%)"),
                       )
                   ),

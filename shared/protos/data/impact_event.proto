@@ -75,20 +75,20 @@ enum ImpactEventType {
 
   // Data downloaded from the web console (CSV, GeoJSON, or an export profile
   // such as EUDR GeoJSON).
-  EXPORT = 1;
+  IMPACT_EVENT_TYPE_EXPORT = 1;
 
   // Data sent to a partner system (e.g., FERM, Whisp, a national registry).
-  PARTNER_PUSH = 2;
+  IMPACT_EVENT_TYPE_PARTNER_PUSH = 2;
 
   // A PDF receipt or report generated for a map feature or submission.
-  RECEIPT_GENERATED = 3;
+  IMPACT_EVENT_TYPE_RECEIPT_GENERATED = 3;
 
   // A generated receipt shared or downloaded.
-  RECEIPT_SHARED = 4;
+  IMPACT_EVENT_TYPE_RECEIPT_SHARED = 4;
 
   // A DOI minted for an open dataset (e.g., on Zenodo).
-  DOI_MINTED = 5;
+  IMPACT_EVENT_TYPE_DOI_MINTED = 5;
 
   // The survey moved from PUBLISHED to CLOSED or ARCHIVED.
-  SURVEY_CLOSED = 6;
+  IMPACT_EVENT_TYPE_SURVEY_CLOSED = 6;
 }

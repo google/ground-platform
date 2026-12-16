@@ -319,14 +319,17 @@ fun ControlWidget(control: ComponentState.ControlState, controller: FormRunnerVi
   }
 
   when (control.controlDef.type) {
-    ControlType.CONTROL_SELECT_ONE -> SelectOneWidget(control = control, controller = controller)
-    ControlType.CONTROL_SELECT_MULTIPLE ->
+    ControlType.CONTROL_TYPE_SELECT_ONE ->
+      SelectOneWidget(control = control, controller = controller)
+    ControlType.CONTROL_TYPE_SELECT_MULTIPLE ->
       SelectMultipleWidget(control = control, controller = controller)
-    ControlType.CONTROL_RANGE -> RangeControlWidget(control = control, controller = controller)
-    ControlType.CONTROL_RANK -> RankControlWidget(control = control, controller = controller)
-    ControlType.CONTROL_UPLOAD -> MediaCaptureWidget(control = control, controller = controller)
-    ControlType.CONTROL_TRIGGER -> TriggerControlWidget(control = control, controller = controller)
-    ControlType.CONTROL_INPUT,
+    ControlType.CONTROL_TYPE_RANGE -> RangeControlWidget(control = control, controller = controller)
+    ControlType.CONTROL_TYPE_RANK -> RankControlWidget(control = control, controller = controller)
+    ControlType.CONTROL_TYPE_UPLOAD ->
+      MediaCaptureWidget(control = control, controller = controller)
+    ControlType.CONTROL_TYPE_TRIGGER ->
+      TriggerControlWidget(control = control, controller = controller)
+    ControlType.CONTROL_TYPE_INPUT,
     ControlType.CONTROL_TYPE_UNSPECIFIED ->
       InputByDataTypeWidget(control = control, controller = controller)
   }

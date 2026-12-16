@@ -63,20 +63,20 @@ private fun resolveEffectiveTier(
 ): QuotaTier =
   survey?.explicitTier()
     ?: org?.explicitTier()
-    ?: QuotaTier.SPONSORED.takeIf { !organizationId.isNullOrBlank() }
+    ?: QuotaTier.QUOTA_TIER_SPONSORED.takeIf { !organizationId.isNullOrBlank() }
     ?: global?.explicitTier()
-    ?: QuotaTier.BASIC
+    ?: QuotaTier.QUOTA_TIER_BASIC
 
 private fun QuotaLimits.explicitTier(): QuotaTier? = tier.takeIf {
   it != QuotaTier.QUOTA_TIER_UNSPECIFIED
 }
 
 private fun defaultQuotaLimits(tier: QuotaTier): QuotaLimits =
-  if (tier == QuotaTier.SPONSORED) SPONSORED_DEFAULT_QUOTA else BASIC_DEFAULT_QUOTA
+  if (tier == QuotaTier.QUOTA_TIER_SPONSORED) SPONSORED_DEFAULT_QUOTA else BASIC_DEFAULT_QUOTA
 
 private val BASIC_DEFAULT_QUOTA =
   QuotaLimits(
-    tier = QuotaTier.BASIC,
+    tier = QuotaTier.QUOTA_TIER_BASIC,
     max_surveys_per_owner = 5,
     max_forms_per_survey = 5,
     max_questions_per_form = 10,
@@ -92,7 +92,7 @@ private val BASIC_DEFAULT_QUOTA =
 
 private val SPONSORED_DEFAULT_QUOTA =
   QuotaLimits(
-    tier = QuotaTier.SPONSORED,
+    tier = QuotaTier.QUOTA_TIER_SPONSORED,
     max_surveys_per_owner = 100,
     max_forms_per_survey = 10,
     max_questions_per_form = 50,
@@ -142,7 +142,7 @@ internal fun countPhotoControls(
     ctrl != null -> {
       val media = ctrl.media_type.lowercase()
       if (
-        ctrl.type == org.openforis.collectone.proto.forms.ControlType.CONTROL_UPLOAD &&
+        ctrl.type == org.openforis.collectone.proto.forms.ControlType.CONTROL_TYPE_UPLOAD &&
           (media.isBlank() || media.startsWith("image"))
       ) {
         1
@@ -211,7 +211,9 @@ private fun CollectOneStoreReader.checkSurveysPerOwner(
   if (owner.isBlank() || limits.max_surveys_per_owner <= 0) return
   val ownerSurveys =
     surveysOwnedBy(userId = owner, email = ownerEmail).count {
-      it.survey_id != surveyId && it.state != SurveyState.DELETED && it.trash_time == null
+      it.survey_id != surveyId &&
+        it.state != SurveyState.SURVEY_STATE_DELETED &&
+        it.trash_time == null
     }
   if (ownerSurveys >= limits.max_surveys_per_owner) {
     throw quotaExceeded(

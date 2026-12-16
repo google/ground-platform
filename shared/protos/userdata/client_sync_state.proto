@@ -101,10 +101,10 @@ message PendingMutationRecord {
   // Lifecycle of the entry in the outbox.
   enum State {
     STATE_UNSPECIFIED = 0;
-    QUEUED = 1;
-    IN_FLIGHT = 2;
-    RETRYING = 3;
-    REJECTED = 4;
+    STATE_QUEUED = 1;
+    STATE_IN_FLIGHT = 2;
+    STATE_RETRYING = 3;
+    STATE_REJECTED = 4;
   }
 
   // Why the last send failed, mirroring the client's `DomainError` reasons.

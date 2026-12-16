@@ -95,12 +95,12 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "deforestation_free_supply_chains"
   goals: "open_earth_data"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "lulc.canopy_cover_pct"
@@ -147,12 +147,12 @@ concepts {
   }
   data_type: DATA_TYPE_DOUBLE
   unit: "%"
-  aggregation: MEAN
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_MEAN
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "forest_carbon_and_conservation"
   goals: "open_earth_data"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "lulc.tree_height_m"
@@ -187,11 +187,11 @@ concepts {
   }
   data_type: DATA_TYPE_DOUBLE
   unit: "m"
-  aggregation: MEAN
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_MEAN
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "forest_carbon_and_conservation"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "lulc.land_use"
@@ -290,10 +290,10 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "open_earth_data"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "lulc.crop_type"
@@ -422,12 +422,12 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "deforestation_free_supply_chains"
   goals: "open_earth_data"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "lulc.shade_tree_tier"
@@ -511,12 +511,12 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "deforestation_free_supply_chains"
   goals: "open_earth_data"
-  pillar: ADAPTATION
-  status: STABLE
+  pillar: PILLAR_ADAPTATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "lulc.forest_stratum"
@@ -606,12 +606,12 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "forest_carbon_and_conservation"
   goals: "effective_protected_areas"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "lulc.basal_area_m2_ha"
@@ -664,11 +664,11 @@ concepts {
   }
   data_type: DATA_TYPE_DOUBLE
   unit: "m2/har"
-  aggregation: MEAN
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_MEAN
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "forest_carbon_and_conservation"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "lulc.disturbance_driver"
@@ -758,12 +758,12 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "forest_carbon_and_conservation"
   goals: "effective_protected_areas"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "lulc.observation_date"
@@ -797,9 +797,9 @@ concepts {
     }
   }
   data_type: DATA_TYPE_DATE
-  aggregation: NONE
-  privacy_class: AGGREGATE_PUBLIC
-  status: STABLE
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "lulc.forest_change_class"
@@ -880,12 +880,12 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "forest_carbon_and_conservation"
   goals: "deforestation_free_supply_chains"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "lulc.baseline_land_use_ipcc"
@@ -975,12 +975,12 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "forest_carbon_and_conservation"
   goals: "deforestation_free_supply_chains"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "lulc.current_land_use_ipcc"
@@ -1070,12 +1070,12 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "forest_carbon_and_conservation"
   goals: "deforestation_free_supply_chains"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "lulc.disturbance_year"
@@ -1109,12 +1109,12 @@ concepts {
     }
   }
   data_type: DATA_TYPE_INT32
-  aggregation: COUNT_DISTINCT_FEATURES
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_COUNT_DISTINCT_FEATURES
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "forest_carbon_and_conservation"
   goals: "deforestation_free_supply_chains"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "lulc.interpretation_confidence"
@@ -1177,12 +1177,12 @@ concepts {
       }
     }
   }
-  aggregation: SHARE_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_SHARE_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "forest_carbon_and_conservation"
   goals: "open_earth_data"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "lulc.stand_age_years"
@@ -1217,12 +1217,12 @@ concepts {
   }
   data_type: DATA_TYPE_INT32
   unit: "a"
-  aggregation: MEAN
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_MEAN
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "forest_carbon_and_conservation"
   goals: "ecosystem_restoration"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "lulc.deadwood_pool_level"
@@ -1285,11 +1285,11 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "forest_carbon_and_conservation"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "lulc.peat_depth_cm"
@@ -1324,11 +1324,11 @@ concepts {
   }
   data_type: DATA_TYPE_DOUBLE
   unit: "cm"
-  aggregation: MEAN
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_MEAN
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "forest_carbon_and_conservation"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 form_templates {
   id: "lulc_ground_truth"
@@ -2264,7 +2264,7 @@ form_templates {
       components {
         control {
           field_ref: "land_cover_class"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Land cover class"
           }
@@ -2279,7 +2279,7 @@ form_templates {
       components {
         control {
           field_ref: "land_use"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Land use"
           }
@@ -2294,7 +2294,7 @@ form_templates {
       components {
         control {
           field_ref: "crop_type"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Primary crop or tree commodity"
           }
@@ -2309,7 +2309,7 @@ form_templates {
       components {
         control {
           field_ref: "shade_tree_tier"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Shade canopy structure"
           }
@@ -2324,7 +2324,7 @@ form_templates {
       components {
         control {
           field_ref: "canopy_cover_pct"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Canopy cover (%)"
           }
@@ -2333,7 +2333,7 @@ form_templates {
       components {
         control {
           field_ref: "observation_date"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Observation date"
           }
@@ -2342,7 +2342,7 @@ form_templates {
       components {
         control {
           field_ref: "site_photo"
-          type: CONTROL_UPLOAD
+          type: CONTROL_TYPE_UPLOAD
           label {
             text: "Site photo"
           }
@@ -2351,7 +2351,7 @@ form_templates {
       }
     }
   }
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
   version: 1
 }
 form_templates {
@@ -3652,7 +3652,7 @@ form_templates {
       components {
         control {
           field_ref: "forest_change_class"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Forest change & transition class"
           }
@@ -3667,7 +3667,7 @@ form_templates {
       components {
         control {
           field_ref: "baseline_land_use_ipcc"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Baseline IPCC land-use category"
           }
@@ -3682,7 +3682,7 @@ form_templates {
       components {
         control {
           field_ref: "current_land_use_ipcc"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Current IPCC land-use category"
           }
@@ -3697,7 +3697,7 @@ form_templates {
       components {
         control {
           field_ref: "forest_stratum"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Forest structure & stratum"
           }
@@ -3712,7 +3712,7 @@ form_templates {
       components {
         control {
           field_ref: "canopy_cover_pct"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Canopy cover (%)"
           }
@@ -3721,7 +3721,7 @@ form_templates {
       components {
         control {
           field_ref: "disturbance_year"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Disturbance or transition year"
           }
@@ -3733,7 +3733,7 @@ form_templates {
       components {
         control {
           field_ref: "disturbance_driver"
-          type: CONTROL_SELECT_MULTIPLE
+          type: CONTROL_TYPE_SELECT_MULTIPLE
           label {
             text: "Observed disturbance or degradation"
           }
@@ -3748,7 +3748,7 @@ form_templates {
       components {
         control {
           field_ref: "interpretation_confidence"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Interpretation confidence"
           }
@@ -3763,7 +3763,7 @@ form_templates {
       components {
         control {
           field_ref: "observation_date"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Observation date"
           }
@@ -3771,7 +3771,7 @@ form_templates {
       }
     }
   }
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
   version: 1
 }
 form_templates {
@@ -4524,7 +4524,7 @@ form_templates {
       components {
         control {
           field_ref: "forest_stratum"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Forest structure & stratum"
           }
@@ -4539,7 +4539,7 @@ form_templates {
       components {
         control {
           field_ref: "stand_age_years"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Stand age / regeneration years"
           }
@@ -4551,7 +4551,7 @@ form_templates {
       components {
         control {
           field_ref: "species"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Tree species"
           }
@@ -4563,7 +4563,7 @@ form_templates {
       components {
         control {
           field_ref: "diameter_cm"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Diameter (cm)"
           }
@@ -4575,7 +4575,7 @@ form_templates {
       components {
         control {
           field_ref: "tree_height_m"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Tree height (m)"
           }
@@ -4587,7 +4587,7 @@ form_templates {
       components {
         control {
           field_ref: "basal_area_m2_ha"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Basal area (m²/ha)"
           }
@@ -4599,7 +4599,7 @@ form_templates {
       components {
         control {
           field_ref: "canopy_cover_pct"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Canopy cover (%)"
           }
@@ -4608,7 +4608,7 @@ form_templates {
       components {
         control {
           field_ref: "deadwood_pool_level"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Dead wood & litter pool status"
           }
@@ -4623,7 +4623,7 @@ form_templates {
       components {
         control {
           field_ref: "peat_depth_cm"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Peat / organic soil depth (cm)"
           }
@@ -4635,7 +4635,7 @@ form_templates {
       components {
         control {
           field_ref: "disturbance_driver"
-          type: CONTROL_SELECT_MULTIPLE
+          type: CONTROL_TYPE_SELECT_MULTIPLE
           label {
             text: "Observed disturbance or degradation"
           }
@@ -4650,7 +4650,7 @@ form_templates {
       components {
         control {
           field_ref: "collection_date"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Collection date"
           }
@@ -4659,7 +4659,7 @@ form_templates {
       components {
         control {
           field_ref: "site_photo"
-          type: CONTROL_UPLOAD
+          type: CONTROL_TYPE_UPLOAD
           label {
             text: "Site photo"
           }
@@ -4668,7 +4668,7 @@ form_templates {
       }
     }
   }
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
   version: 1
 }
 purpose_packs {
@@ -4709,8 +4709,8 @@ purpose_packs {
   program_ids: "fao_fra"
   goals: "deforestation_free_supply_chains"
   goals: "open_earth_data"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 purpose_packs {
   id: "deforestation_activity_data"
@@ -4748,8 +4748,8 @@ purpose_packs {
   program_ids: "art_trees"
   goals: "forest_carbon_and_conservation"
   goals: "deforestation_free_supply_chains"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 purpose_packs {
   id: "forest_carbon_inventory"
@@ -4787,8 +4787,8 @@ purpose_packs {
   program_ids: "art_trees"
   goals: "forest_carbon_and_conservation"
   goals: "effective_protected_areas"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 export_profiles {
   id: "art_trees_activity_data_geojson"
@@ -4835,7 +4835,7 @@ export_profiles {
     key: "interpretation_confidence"
     value: "lulc.interpretation_confidence"
   }
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 export_profiles {
   id: "art_trees_biomass_inventory_geojson"
@@ -4886,5 +4886,5 @@ export_profiles {
     key: "peat_depth_cm"
     value: "lulc.peat_depth_cm"
   }
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }

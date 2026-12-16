@@ -101,12 +101,12 @@ class DataReportsTest {
     val organization = aggregate(GetImpactAggregatesRequest(organization_id = OTHER_ORGANIZATION))
 
     // Deleted features and the features of trashed or deleted surveys don't count.
-    assertEquals(ImpactAggregate.ScopeType.GLOBAL, global.scope_type)
+    assertEquals(ImpactAggregate.ScopeType.SCOPE_TYPE_GLOBAL, global.scope_type)
     assertEquals(3L to 6.5, global.feature_count to global.area_ha)
-    assertEquals(ImpactAggregate.ScopeType.SURVEY, survey.scope_type)
+    assertEquals(ImpactAggregate.ScopeType.SCOPE_TYPE_SURVEY, survey.scope_type)
     assertEquals(SURVEY, survey.scope_id)
     assertEquals(2L to 3.5, survey.feature_count to survey.area_ha)
-    assertEquals(ImpactAggregate.ScopeType.ORGANIZATION, organization.scope_type)
+    assertEquals(ImpactAggregate.ScopeType.SCOPE_TYPE_ORGANIZATION, organization.scope_type)
     assertEquals(OTHER_ORGANIZATION, organization.scope_id)
     assertEquals(1L to 3.0, organization.feature_count to organization.area_ha)
   }
@@ -305,7 +305,7 @@ class DataReportsTest {
       AclEntry(
         email = caller.email,
         role = role,
-        invitation_status = AclEntry.InvitationStatus.ACCEPTED,
+        invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED,
       )
 
     private fun entity(surveyId: String, name: String, areaHa: Double, deleted: Boolean = false) =
@@ -321,7 +321,7 @@ class DataReportsTest {
       organizationId: String,
       entities: List<EntityRecord>,
       acl: List<AclEntry> = emptyList(),
-      state: SurveyState = SurveyState.PUBLISHED,
+      state: SurveyState = SurveyState.SURVEY_STATE_PUBLISHED,
       trashed: Boolean = false,
     ) =
       SurveySeed(
@@ -350,9 +350,9 @@ class DataReportsTest {
               ),
               acl =
                 listOf(
-                  entry(VIEWER, Role.VIEWER),
-                  entry(COLLECTOR, Role.DATA_COLLECTOR),
-                  entry(ORGANIZER, Role.SURVEY_ORGANIZER),
+                  entry(VIEWER, Role.ROLE_VIEWER),
+                  entry(COLLECTOR, Role.ROLE_DATA_COLLECTOR),
+                  entry(ORGANIZER, Role.ROLE_SURVEY_ORGANIZER),
                 ),
             ),
             surveySeed(OTHER_SURVEY, OTHER_ORGANIZATION, listOf(entity(OTHER_SURVEY, "c", 3.0))),
@@ -366,7 +366,7 @@ class DataReportsTest {
               DELETED_SURVEY,
               ORGANIZATION,
               listOf(entity(DELETED_SURVEY, "e", 100.0)),
-              state = SurveyState.DELETED,
+              state = SurveyState.SURVEY_STATE_DELETED,
             ),
           ),
         places =

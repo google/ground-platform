@@ -40,7 +40,7 @@ model {
     field_path: "/data/height"
     type: DATA_TYPE_DOUBLE
     max_pixels: -5
-    preload: PRELOAD_UID
+    preload: PRELOAD_TYPE_UID
   }
   bindings {
   }
@@ -69,7 +69,7 @@ model {
     }
   }
   actions {
-    events: EVENT_VALUE_CHANGED
+    events: EVENT_TYPE_VALUE_CHANGED
   }
   actions {
     literal_value {
@@ -90,7 +90,7 @@ model {
       string_value: ""
     }
   }
-  metadata {
+  audit_config {
   }
   submission {
     auto_send: true
@@ -100,7 +100,7 @@ view {
   components {
     id: "c1"
     control {
-      type: CONTROL_RANGE
+      type: CONTROL_TYPE_RANGE
       choices {
         value: "v"
         properties {

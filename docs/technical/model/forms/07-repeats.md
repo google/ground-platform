@@ -208,7 +208,7 @@ primary_instance {
 `count_expression` adds a new repeat instance at runtime, the engine initializes
 its child fields blank according to `record_schema`. To assign static or
 calculated initial values whenever a new repeat instance is inserted, attach
-`ActionDef` rules triggered by `EVENT_REPEAT_INSERT` (see
+`ActionDef` rules triggered by `EVENT_TYPE_REPEAT_INSERT` (see
 [Events and Actions](08-events.md#events-and-actions)).
 
 ## Conditional Repeats and References Within an Entry

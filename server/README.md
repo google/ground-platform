@@ -234,8 +234,8 @@ RPCs check the caller's role (`Access.kt`, following
 and fail with `PERMISSION_DENIED` otherwise:
 
 -   **Survey role:** the highest of owner, the caller's ACL entry, the sharing
-    role for `ORGANIZATION` surveys (active members of the survey's
-    organization), and the sharing role for `PUBLIC` and `ANYONE_WITH_LINK`
+    role for `SHARING_POLICY_ORGANIZATION` surveys (active members of the survey's
+    organization), and the sharing role for `SHARING_POLICY_PUBLIC` and `SHARING_POLICY_ANYONE_WITH_LINK`
     surveys.
 -   **Surveys:** viewers read the survey and its data; only organizers see ACL
     entries, read working copies, and change surveys. Anyone signed in can
@@ -243,7 +243,7 @@ and fail with `PERMISSION_DENIED` otherwise:
     ACL, and organization-shared surveys (not link or public ones); a delta
     returns a tombstone for a survey the caller can no longer list.
 -   **Data:** data collectors write records, attributed to them as
-    `created_by`. Under `OWN_ONLY` peer data visibility, collectors only see
+    `created_by`. Under `PEER_DATA_VISIBILITY_OWN_ONLY` peer data visibility, collectors only see
     and change their own records. Entity and submission tokens carry what the
     caller sees (all records or only its own), so a visibility change makes
     stale tokens fail with `FAILED_PRECONDITION`.
@@ -410,7 +410,7 @@ Google Earth fetches it without credentials. The same rule covers the
 
 | Request | Served |
 | :--- | :--- |
-| No credentials | Only surveys shared with **Anyone with the link** or **Public** (`ANYONE_WITH_LINK`, `PUBLIC`). |
+| No credentials | Only surveys shared with **Anyone with the link** or **Public** (`SHARING_POLICY_ANYONE_WITH_LINK`, `SHARING_POLICY_PUBLIC`). |
 | `Authorization: Bearer <ID token>`, as on the gRPC services | Also the surveys its caller can view (owner, ACL entry, organization sharing, administrator). Google Earth can't send this header, so it is for direct fetches such as `curl`. |
 | Credentials that aren't valid (for example an expired token) | As with no credentials. |
 
@@ -420,7 +420,7 @@ includes `Restricted` and organization-only surveys fetched without a caller who
 can view them, and any survey in Trash. Lifecycle state doesn't otherwise
 matter: a draft, closed, or archived survey is served under its sharing policy,
 as `GetSurvey` serves it to a viewer. A survey whose collectors see only their
-own records (`OWN_ONLY`) exports its layers and forms, but only the map features
+own records (`PEER_DATA_VISIBILITY_OWN_ONLY`) exports its layers and forms, but only the map features
 the reader could list, which is none without a caller. The unsaved working
 copy's datasets are included only for organizers.
 

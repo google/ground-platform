@@ -285,7 +285,7 @@ abstract class CollectOneStoreContractTest {
   fun searchPublicSurveys_returnsMatches_amongPublicSurveys() = runTest {
     store.write { tx ->
       tx.putSurvey(SurveyDef(survey_id = SURVEY, title = "Coffee plots"))
-      tx.putAcl(SurveyAcl(survey_id = SURVEY, sharing_policy = SharingPolicy.PUBLIC))
+      tx.putAcl(SurveyAcl(survey_id = SURVEY, sharing_policy = SharingPolicy.SHARING_POLICY_PUBLIC))
       tx.putSurvey(SurveyDef(survey_id = OTHER_SURVEY, title = "Coffee secrets"))
     }
 

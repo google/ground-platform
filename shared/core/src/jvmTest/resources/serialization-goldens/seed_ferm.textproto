@@ -113,11 +113,11 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "ecosystem_restoration"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "ferm.area_under_restoration_ha"
@@ -164,11 +164,11 @@ concepts {
   }
   data_type: DATA_TYPE_DOUBLE
   unit: "har"
-  aggregation: SUM
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_SUM
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "ecosystem_restoration"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "ferm.start_date"
@@ -202,10 +202,10 @@ concepts {
     }
   }
   data_type: DATA_TYPE_DATE
-  aggregation: NONE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "ecosystem_restoration"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "ferm.trees_planted"
@@ -257,11 +257,11 @@ concepts {
     }
   }
   data_type: DATA_TYPE_INT32
-  aggregation: SUM
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_SUM
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "ecosystem_restoration"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "ferm.trees_surviving"
@@ -313,11 +313,11 @@ concepts {
     }
   }
   data_type: DATA_TYPE_INT32
-  aggregation: SUM
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_SUM
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "ecosystem_restoration"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "ferm.survival_rate_pct"
@@ -352,10 +352,10 @@ concepts {
   }
   data_type: DATA_TYPE_DOUBLE
   unit: "%"
-  aggregation: MEAN
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_MEAN
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "ecosystem_restoration"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "ferm.ecosystem_type"
@@ -454,10 +454,10 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "ecosystem_restoration"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "ferm.restoration_objective"
@@ -538,11 +538,11 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "ecosystem_restoration"
-  pillar: ADAPTATION
-  status: STABLE
+  pillar: PILLAR_ADAPTATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "ferm.species_planted"
@@ -588,10 +588,10 @@ concepts {
     }
   }
   data_type: DATA_TYPE_STRING
-  aggregation: NONE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "ecosystem_restoration"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 form_templates {
   id: "ferm_monitoring_wave"
@@ -1336,7 +1336,7 @@ form_templates {
       components {
         control {
           field_ref: "ecosystem_type"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Ecosystem type"
           }
@@ -1351,7 +1351,7 @@ form_templates {
       components {
         control {
           field_ref: "intervention_type"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Restoration intervention"
           }
@@ -1366,7 +1366,7 @@ form_templates {
       components {
         control {
           field_ref: "restoration_objective"
-          type: CONTROL_SELECT_MULTIPLE
+          type: CONTROL_TYPE_SELECT_MULTIPLE
           label {
             text: "Restoration objective"
           }
@@ -1381,7 +1381,7 @@ form_templates {
       components {
         control {
           field_ref: "area_under_restoration_ha"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Area under restoration (ha)"
           }
@@ -1390,7 +1390,7 @@ form_templates {
       components {
         control {
           field_ref: "start_date"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Restoration start date"
           }
@@ -1399,7 +1399,7 @@ form_templates {
       components {
         control {
           field_ref: "species_planted"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Planted species"
           }
@@ -1411,7 +1411,7 @@ form_templates {
       components {
         control {
           field_ref: "trees_planted"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Trees planted"
           }
@@ -1420,7 +1420,7 @@ form_templates {
       components {
         control {
           field_ref: "trees_surviving"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Trees surviving"
           }
@@ -1429,7 +1429,7 @@ form_templates {
       components {
         control {
           field_ref: "survival_rate_pct"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Survival rate (%)"
           }
@@ -1441,7 +1441,7 @@ form_templates {
       components {
         control {
           field_ref: "site_photo"
-          type: CONTROL_UPLOAD
+          type: CONTROL_TYPE_UPLOAD
           label {
             text: "Site photo"
           }
@@ -1450,7 +1450,7 @@ form_templates {
       }
     }
   }
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
   version: 1
 }
 purpose_packs {
@@ -1489,6 +1489,6 @@ purpose_packs {
   program_ids: "gbf_target_2"
   program_ids: "bonn_challenge"
   goals: "ecosystem_restoration"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }

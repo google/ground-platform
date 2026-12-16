@@ -129,8 +129,8 @@ object LibraryProtoMapper {
                 }
             )
           },
-      aggregation = Aggregation.valueOf(concept.aggregation.name),
-      privacy_class = PrivacyClassProto.valueOf(concept.privacyClass.name),
+      aggregation = Aggregation.valueOf(AGGREGATION_PREFIX + concept.aggregation.name),
+      privacy_class = PrivacyClassProto.valueOf(PRIVACY_CLASS_PREFIX + concept.privacyClass.name),
       goals = concept.goals,
       pillar = toProto(concept.pillar),
       references = concept.references,
@@ -156,11 +156,13 @@ object LibraryProtoMapper {
           CodeListItem(code = it.code, label = fromProto(it.label), externalIds = it.external_ids)
         },
       aggregation =
-        ConceptAggregation.entries.firstOrNull { it.name == concept.aggregation.name }
-          ?: ConceptAggregation.NONE,
+        ConceptAggregation.entries.firstOrNull {
+          AGGREGATION_PREFIX + it.name == concept.aggregation.name
+        } ?: ConceptAggregation.NONE,
       privacyClass =
-        PrivacyClass.entries.firstOrNull { it.name == concept.privacy_class.name }
-          ?: PrivacyClass.ORG_ONLY,
+        PrivacyClass.entries.firstOrNull {
+          PRIVACY_CLASS_PREFIX + it.name == concept.privacy_class.name
+        } ?: PrivacyClass.ORG_ONLY,
       goals = concept.goals,
       pillar = fromProto(concept.pillar),
       references = concept.references,
@@ -294,16 +296,23 @@ object LibraryProtoMapper {
     LocalizedText(text?.values.orEmpty())
 
   private fun toProto(status: LibraryStatus): LibraryStatusProto =
-    LibraryStatusProto.valueOf(status.name)
+    LibraryStatusProto.valueOf(LIBRARY_STATUS_PREFIX + status.name)
 
   private fun fromProto(status: LibraryStatusProto): LibraryStatus =
-    LibraryStatus.entries.firstOrNull { it.name == status.name } ?: LibraryStatus.DRAFT
+    LibraryStatus.entries.firstOrNull { LIBRARY_STATUS_PREFIX + it.name == status.name }
+      ?: LibraryStatus.DRAFT
 
   private fun toProto(pillar: ImpactPillar?): Pillar =
-    pillar?.let { Pillar.valueOf(it.name) } ?: Pillar.PILLAR_UNSPECIFIED
+    pillar?.let { Pillar.valueOf(PILLAR_PREFIX + it.name) } ?: Pillar.PILLAR_UNSPECIFIED
 
   private fun fromProto(pillar: Pillar): ImpactPillar? =
-    ImpactPillar.entries.firstOrNull { it.name == pillar.name }
+    ImpactPillar.entries.firstOrNull { PILLAR_PREFIX + it.name == pillar.name }
+
+  // The proto enum values carry their enum's name as prefix; the domain enums have the bare names.
+  private const val AGGREGATION_PREFIX = "AGGREGATION_"
+  private const val PRIVACY_CLASS_PREFIX = "PRIVACY_CLASS_"
+  private const val LIBRARY_STATUS_PREFIX = "LIBRARY_STATUS_"
+  private const val PILLAR_PREFIX = "PILLAR_"
 
   private val DATA_TYPES =
     listOf(

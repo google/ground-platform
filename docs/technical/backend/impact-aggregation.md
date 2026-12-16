@@ -41,7 +41,7 @@ and global impact dashboards described in
     and the web console Impact views and PDF summaries (`:shared:web:domain`
     and `:shared:web:impact`, computing client-side over synced data).
 *   **Temporary backend stub:** `DataService.GetImpactAggregates` currently runs
-    a live `FEATURES`-only sum (`run_id = "run-static-1"`) restricted to
+    a live `METRIC_FEATURES`-only sum (`run_id = "run-static-1"`) restricted to
     platform administrators, survey organizers, and organization managers.
 *   **Planned (not yet implemented):** The scheduled backend aggregation job,
     Spanner `ImpactAggregateRuns` / `ImpactAggregates` tables, and the Earth
@@ -166,7 +166,7 @@ tables are **not yet built**. Today:
     plus the owning organization's entries). Links to unknown or deprecated
     concepts, and to concepts owned by another organization (or by any
     organization, for personal surveys), are skipped and recorded once per
-    survey and concept in run diagnostics (`UNKNOWN`, `DEPRECATED`,
+    survey and concept in run diagnostics (`UNKNOWN`, `LIBRARY_STATUS_DEPRECATED`,
     `NOT_IN_LIBRARY`). Values a feature carries for concepts its survey doesn't
     link are ignored.
 3.  Classify each concept: **global** (owned by the reserved "All users" organization) or
@@ -194,7 +194,7 @@ tables are **not yet built**. Today:
     exterior ring minus its holes; points and lines have none). When the
     geometry is missing or has no area, the feature's precomputed area is
     used. If the survey links `core.area_ha`, it is aggregated as a standard
-    `CONCEPT` (`SUM`, unit `har`) row; neither `ImpactAggregator` nor the web UI
+    `METRIC_CONCEPT` (`AGGREGATION_SUM`, unit `har`) row; neither `ImpactAggregator` nor the web UI
     special-cases a side-by-side comparison against computed geodesic
     `FEATURES.area_ha`.
 
@@ -206,12 +206,12 @@ Each concept's `aggregation` rule determines the computation:
 
 | Rule | Computation | Output |
 | :--- | :--- | :--- |
-| `COUNT_DISTINCT_FEATURES` | Deduplicated features with a non-empty value | `feature_count`, `area_ha` |
-| `COUNT_BY_CODE` | Deduplicated features per code-list value (`collectone_code`); a select-multiple value counts once for each of its space-separated codes | One row per code (`feature_count`, `area_ha`), ordered by code |
-| `SHARE_BY_CODE` | As above, divided by features with any value | One row per code; `value` is the share (0–1) |
-| `SUM` | Sum of numeric values over deduplicated features | `value`; `feature_count` and `area_ha` of contributing features |
-| `MEAN` | Mean of numeric values over deduplicated features | `value` (0 without values); `feature_count` and `area_ha` of contributing features |
-| `NONE` | Not aggregated (names, identifiers) | — |
+| `AGGREGATION_COUNT_DISTINCT_FEATURES` | Deduplicated features with a non-empty value | `feature_count`, `area_ha` |
+| `AGGREGATION_COUNT_BY_CODE` | Deduplicated features per code-list value (`collectone_code`); a select-multiple value counts once for each of its space-separated codes | One row per code (`feature_count`, `area_ha`), ordered by code |
+| `AGGREGATION_SHARE_BY_CODE` | As above, divided by features with any value | One row per code; `value` is the share (0–1) |
+| `AGGREGATION_SUM` | Sum of numeric values over deduplicated features | `value`; `feature_count` and `area_ha` of contributing features |
+| `AGGREGATION_MEAN` | Mean of numeric values over deduplicated features | `value` (0 without values); `feature_count` and `area_ha` of contributing features |
+| `AGGREGATION_NONE` | Not aggregated (names, identifiers) | — |
 
 <!-- mdformat on -->
 
@@ -223,8 +223,8 @@ already in the concept's unit. Supported conversions use case-sensitive UCUM
 codes: area `m2`, `har`, `km2`; mass `g`, `kg`, `t`; length `cm`, `m`, `km`;
 volume `L` (or `l`), `m3`. Any code converts to itself.
 
-Besides concept rows, every scope has a `FEATURES` row (all deduplicated
-features and their area), and one `DISTINCT_VALUES` row counts the distinct
+Besides concept rows, every scope has a `METRIC_FEATURES` row (all deduplicated
+features and their area), and one `METRIC_DISTINCT_VALUES` row counts the distinct
 values (trimmed, case-insensitive) of the first configured identifying concept
 the scope links, such as `core.producer_id` or `core.producer_name`, as
 "producers registered", regardless of its aggregation rule. Privacy rules apply
@@ -239,7 +239,7 @@ to it like any other concept.
 | Global | Included | Main goal totals |
 | Organization, no suggested goal | Included | Excluded |
 | Organization, suggested goal | Included | Global scope only: **organization-suggested indicators**, one set of rows per suggested goal and organization, computed over that organization's own deduplicated features; never added to main totals |
-| Any `SENSITIVE` concept | Included (organization only) | Excluded |
+| Any `PRIVACY_CLASS_SENSITIVE` concept | Included (organization only) | Excluded |
 | Any concept from an opted-out organization | Included | Excluded |
 
 <!-- mdformat on -->
@@ -250,11 +250,11 @@ Each scope reads a defined set of surveys:
 
 | Scope | `scope_id` | Surveys and features | Concepts |
 | :--- | :--- | :--- | :--- |
-| `SURVEY` | Survey ID | The survey's features | Every resolved link, including `SENSITIVE` and organization concepts |
-| `ORGANIZATION` | Organization ID | All the organization's surveys, deduplicated together (personal surveys have no organization scope) | Union of the surveys' resolved links |
-| `GLOBAL` | Empty | Surveys of organizations that didn't opt out, plus personal surveys, deduplicated together | Global, non-`SENSITIVE` links (`AGGREGATE_PUBLIC` and `ORG_ONLY`), plus organization-suggested rows |
-| `COUNTRY` | ISO 3166-1 alpha-2 code | Global winners grouped by the feature's country, else its organization's; features with neither are left out | Global, non-`SENSITIVE` links of the surveys contributing winners; no organization-suggested rows |
-| `CELL` | S2 token | Global winners with a geometry | None (`FEATURES` rows only) |
+| `SCOPE_TYPE_SURVEY` | Survey ID | The survey's features | Every resolved link, including `PRIVACY_CLASS_SENSITIVE` and organization concepts |
+| `SCOPE_TYPE_ORGANIZATION` | Organization ID | All the organization's surveys, deduplicated together (personal surveys have no organization scope) | Union of the surveys' resolved links |
+| `SCOPE_TYPE_GLOBAL` | Empty | Surveys of organizations that didn't opt out, plus personal surveys, deduplicated together | Global, non-`PRIVACY_CLASS_SENSITIVE` links (`PRIVACY_CLASS_AGGREGATE_PUBLIC` and `PRIVACY_CLASS_ORG_ONLY`), plus organization-suggested rows |
+| `SCOPE_TYPE_COUNTRY` | ISO 3166-1 alpha-2 code | Global winners grouped by the feature's country, else its organization's; features with neither are left out | Global, non-`PRIVACY_CLASS_SENSITIVE` links of the surveys contributing winners; no organization-suggested rows |
+| `SCOPE_TYPE_CELL` | S2 token | Global winners with a geometry | None (`METRIC_FEATURES` rows only) |
 
 <!-- mdformat on -->
 
@@ -266,8 +266,8 @@ Each scope reads a defined set of surveys:
     deduplicated again). Types without events have no row.
 *   Survey outcomes are counted per outcome kind at the same scopes (`value` is
     the number of surveys). A closed survey with no answer counts as
-    `UNANSWERED`; an empty answer or one with only `NOT_YET` counts as
-    `NOT_YET`; otherwise each answered kind counts once (`NOT_YET` mixed with
+    `UNANSWERED`; an empty answer or one with only `OUTCOME_NOT_YET` counts as
+    `OUTCOME_NOT_YET`; otherwise each answered kind counts once (`OUTCOME_NOT_YET` mixed with
     other kinds is ignored). Open surveys count an answer only if they already
     have one.
 *   The **attribution score** (1–5) is a deterministic function of the survey's
@@ -277,23 +277,23 @@ Each scope reads a defined set of surveys:
 
 | Score | Basis | Condition (first that applies) |
 | :--- | :--- | :--- |
-| 5 | `OFFICIAL_SUBMISSION` | Outcome includes `SUBMITTED_EUDR_DDS`, `REPORTED_FERM`, or `PROTECTED_AREA_MANAGEMENT` |
-| 4 | `PARTNER_USE` | A `PARTNER_PUSH` event, or outcome includes `SHARED_WITH_BUYERS`, `LAND_TITLING`, or `TRAINED_OR_VALIDATED_MODEL` |
-| 3 | `PURPOSE_EXPORT` | An `EXPORT` event whose export profile one of the survey's purposes enables |
+| 5 | `OFFICIAL_SUBMISSION` | Outcome includes `OUTCOME_SUBMITTED_EUDR_DDS`, `OUTCOME_REPORTED_FERM`, or `OUTCOME_PROTECTED_AREA_MANAGEMENT` |
+| 4 | `PARTNER_USE` | A `IMPACT_EVENT_TYPE_PARTNER_PUSH` event, or outcome includes `OUTCOME_SHARED_WITH_BUYERS`, `OUTCOME_LAND_TITLING`, or `OUTCOME_TRAINED_OR_VALIDATED_MODEL` |
+| 3 | `PURPOSE_EXPORT` | An `IMPACT_EVENT_TYPE_EXPORT` event whose export profile one of the survey's purposes enables |
 | 1 | `EXPLORATORY` | No purposes and fewer than a minimum number of features (default 5) |
 | 2 | `DATA_COLLECTED` | At least one feature or submission |
 | 1 | `EXPLORATORY` | Otherwise (no data yet) |
 
 <!-- mdformat on -->
 
-`ATTRIBUTION` rows report one row per survey at survey scope and the
+`METRIC_ATTRIBUTION` rows report one row per survey at survey scope and the
 distribution of scores (surveys per score) at organization and global scope.
 Only surveys with at least one global purpose, from organizations that didn't
 opt out, count toward the platform-wide distribution.
 
 ### Grid Cells and Thresholding
 
-*   Cell aggregates (`CELL` scope) use S2 cells (reusing the shared S2
+*   Cell aggregates (`SCOPE_TYPE_CELL` scope) use S2 cells (reusing the shared S2
     implementation in `shared/core`) and are computed **only at global scope**
     from global winners (there are no per-organization cell rows). Two levels
     are used: **level 10** (`fineCellLevel = 10`, roughly 80 km²) and **level
@@ -310,7 +310,7 @@ opt out, count toward the platform-wide distribution.
     one suppressed row. Published cell feature counts plus suppressed cell
     features always equal the features with a geometry.
 *   Country aggregates require at least 10 features. A country below the
-    threshold has only a suppressed `FEATURES` row.
+    threshold has only a suppressed `METRIC_FEATURES` row.
 *   Suppressed rows have `suppressed` set and zeroed counts; dashboards show
     them as "fewer than 10" rather than omitting them, so totals remain honest.
     Run diagnostics record the number of suppressed cells, their features, and
@@ -365,8 +365,8 @@ message ImpactAggregate {
 ```
 
 Rows are ordered by scope (surveys by ID, organizations by ID, countries by
-code, global, cells by token), then by metric: `FEATURES`, concept rows (by
-concept ID and code), organization-suggested rows, `DISTINCT_VALUES`, events
+code, global, cells by token), then by metric: `METRIC_FEATURES`, concept rows (by
+concept ID and code), organization-suggested rows, `METRIC_DISTINCT_VALUES`, events
 (by type), outcomes, and attribution scores (ascending).
 
 ## Spatial Overlay Pipeline
@@ -442,13 +442,13 @@ redistribution of derived products.
 *   **Aggregate-only egress**: nothing beyond thresholded aggregates leaves an
     organization's scope. Footprints sent to the overlay pipeline carry no
     attributes and are deleted after each run.
-*   **Sensitive data**: `SENSITIVE` concepts never appear outside the owning
-    organization (`ORG_ONLY` concept rows are also omitted from published
+*   **Sensitive data**: `PRIVACY_CLASS_SENSITIVE` concepts never appear outside the owning
+    organization (`PRIVACY_CLASS_ORG_ONLY` concept rows are also omitted from published
     views). **Planned (not yet implemented in `CellAggregation.kt`):**
     excluding patrol routes, threat reports, or other sensitive feature types
-    from public S2 `CELL` rows regardless of thresholds. Today,
+    from public S2 `SCOPE_TYPE_CELL` rows regardless of thresholds. Today,
     `cellAggregation` counts every located feature from non-opted-out surveys
-    in `CELL` feature totals.
+    in `SCOPE_TYPE_CELL` feature totals.
 *   **IPLC data**: IPLC land overlays (planned) follow CARE principles; results
     are shown only to the mapping organization unless it opts in to wider
     reporting.
@@ -462,15 +462,15 @@ redistribution of derived products.
     `pipeline_version` (along with `run_id` and `computed_at`) is recorded on
     `ImpactConfig` and each emitted `ImpactAggregate` row. (Raw input counts are
     not currently fields of `ImpactDiagnostics`.)
-*   **Published organization numbers**: every organization's `ORGANIZATION`
+*   **Published organization numbers**: every organization's `SCOPE_TYPE_ORGANIZATION`
     scope rows are published to everyone signed in (the web **Impact** page),
-    with no opt-out, under these rules: only `CONCEPT` rows of
-    `AGGREGATE_PUBLIC` concepts, a `DISTINCT_VALUES` row only when its concept
-    is `AGGREGATE_PUBLIC`, `FEATURES`, `EVENT`, `OUTCOME`, and `ATTRIBUTION`
+    with no opt-out, under these rules: only `METRIC_CONCEPT` rows of
+    `PRIVACY_CLASS_AGGREGATE_PUBLIC` concepts, a `METRIC_DISTINCT_VALUES` row only when its concept
+    is `PRIVACY_CLASS_AGGREGATE_PUBLIC`, `METRIC_FEATURES`, `METRIC_EVENT`, `METRIC_OUTCOME`, and `METRIC_ATTRIBUTION`
     rows as computed, no diagnostics, and nothing but the organization's
     identity below `ImpactConfig.organizationPublicMinFeatures` (10) unique
     features, applied again to any country slice. Platform-wide views published to
-    everyone likewise keep only `AGGREGATE_PUBLIC` concept rows. Unlisted
+    everyone likewise keep only `PRIVACY_CLASS_AGGREGATE_PUBLIC` concept rows. Unlisted
     organizations' numbers are visible only to their members. Overlay results
     for IPLC lands are not part of published numbers (see above).
 *   **Access**:
@@ -525,7 +525,7 @@ deployment once hosting, terms, and licenses are settled.
         `ImpactPublishingNotices`), and PDF summaries (`ImpactPdfReports`).
 *   Golden and sample-store tests:
     *   `ImpactGoldenTest` in `:shared:core` verifies expected rows across all
-        scopes (`SURVEY`, `ORGANIZATION`, `COUNTRY`, `GLOBAL`, `CELL`) using a
+        scopes (`SCOPE_TYPE_SURVEY`, `SCOPE_TYPE_ORGANIZATION`, `SCOPE_TYPE_COUNTRY`, `SCOPE_TYPE_GLOBAL`, `SCOPE_TYPE_CELL`) using a
         synthetic 3-survey fixture (`kenya-eudr`, `buyer-audit`, and an
         opted-out `private-monitoring` survey).
     *   `ComputeImpactUseCaseTest` in `:shared:web:domain` tests end-to-end

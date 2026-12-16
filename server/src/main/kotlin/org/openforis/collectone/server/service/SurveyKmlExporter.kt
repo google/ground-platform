@@ -266,7 +266,9 @@ internal class SurveyKmlExporter(private val store: CollectOneStore) {
   ): List<KmlBalloonWriter.LayerFolderSpec> =
     extraDatasetsById.values
       .filter { ds ->
-        ds.id !in claimedDatasetIds && ds.type == EntityType.GEOSPATIAL && ds.rows.isNotEmpty()
+        ds.id !in claimedDatasetIds &&
+          ds.type == EntityType.ENTITY_TYPE_GEOSPATIAL &&
+          ds.rows.isNotEmpty()
       }
       .map { ds ->
         KmlBalloonWriter.LayerFolderSpec(
@@ -349,7 +351,7 @@ internal class SurveyKmlExporter(private val store: CollectOneStore) {
   private fun rowsToPlacemarkSpecs(
     dataset: EntityDatasetDef
   ): List<KmlBalloonWriter.PlacemarkSpec> =
-    if (dataset.type != EntityType.GEOSPATIAL) {
+    if (dataset.type != EntityType.ENTITY_TYPE_GEOSPATIAL) {
       emptyList()
     } else {
       dataset.rows.mapIndexedNotNull { index, row -> rowToPlacemarkSpec(dataset, index, row) }

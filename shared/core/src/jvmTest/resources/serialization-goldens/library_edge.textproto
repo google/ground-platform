@@ -35,12 +35,12 @@ concepts {
     items {
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: SENSITIVE
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_SENSITIVE
   goals: ""
   goals: "g"
-  pillar: ADAPTATION
-  status: DEPRECATED
+  pillar: PILLAR_ADAPTATION
+  status: LIBRARY_STATUS_DEPRECATED
   sort_order: -1
 }
 concepts {
@@ -98,7 +98,7 @@ form_templates {
         field_path: "/data/height"
         type: DATA_TYPE_DOUBLE
         max_pixels: -5
-        preload: PRELOAD_UID
+        preload: PRELOAD_TYPE_UID
       }
       bindings {
       }
@@ -127,7 +127,7 @@ form_templates {
         }
       }
       actions {
-        events: EVENT_VALUE_CHANGED
+        events: EVENT_TYPE_VALUE_CHANGED
       }
       actions {
         literal_value {
@@ -148,7 +148,7 @@ form_templates {
           string_value: ""
         }
       }
-      metadata {
+      audit_config {
       }
       submission {
         auto_send: true
@@ -158,7 +158,7 @@ form_templates {
       components {
         id: "c1"
         control {
-          type: CONTROL_RANGE
+          type: CONTROL_TYPE_RANGE
           choices {
             value: "v"
             properties {
@@ -200,7 +200,7 @@ form_templates {
     }
     sort_order: -3
   }
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
   version: 3
   sort_order: 1
 }
@@ -232,5 +232,5 @@ export_profiles {
     key: "a"
     value: ""
   }
-  status: DRAFT
+  status: LIBRARY_STATUS_DRAFT
 }

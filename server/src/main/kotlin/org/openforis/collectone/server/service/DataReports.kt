@@ -149,7 +149,7 @@ internal class DataReports(private val store: CollectOneStore, private val syncL
           r.surveys().filter { reports.allows(it.survey_id, it.organization_id) }
         }
         .filter { s ->
-          s.state != SurveyState.DELETED &&
+          s.state != SurveyState.SURVEY_STATE_DELETED &&
             s.trash_time == null &&
             (request.survey_id.isBlank() || s.survey_id == request.survey_id) &&
             (request.organization_id.isBlank() || s.organization_id == request.organization_id)
@@ -169,11 +169,12 @@ internal class DataReports(private val store: CollectOneStore, private val syncL
             pipeline_version = 1,
             computed_at = store.watermark(),
             scope_type =
-              if (request.survey_id.isNotBlank()) ImpactAggregate.ScopeType.SURVEY
-              else if (request.organization_id.isNotBlank()) ImpactAggregate.ScopeType.ORGANIZATION
-              else ImpactAggregate.ScopeType.GLOBAL,
+              if (request.survey_id.isNotBlank()) ImpactAggregate.ScopeType.SCOPE_TYPE_SURVEY
+              else if (request.organization_id.isNotBlank())
+                ImpactAggregate.ScopeType.SCOPE_TYPE_ORGANIZATION
+              else ImpactAggregate.ScopeType.SCOPE_TYPE_GLOBAL,
             scope_id = request.survey_id.ifBlank { request.organization_id },
-            metric = ImpactAggregate.Metric.FEATURES,
+            metric = ImpactAggregate.Metric.METRIC_FEATURES,
             feature_count = totalEntities,
             area_ha = totalAreaHa,
           )

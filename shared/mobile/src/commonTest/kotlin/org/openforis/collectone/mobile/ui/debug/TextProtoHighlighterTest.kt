@@ -51,8 +51,8 @@ class TextProtoHighlighterTest {
   @Test
   fun enumConstantsAndBooleans_areLiterals() {
     assertEquals(
-      listOf("state" to FIELD_NAME, ":" to PUNCTUATION, "RETRYING" to LITERAL),
-      tokens("state: RETRYING"),
+      listOf("state" to FIELD_NAME, ":" to PUNCTUATION, "STATE_RETRYING" to LITERAL),
+      tokens("state: STATE_RETRYING"),
     )
     assertEquals(
       listOf("required" to FIELD_NAME, ":" to PUNCTUATION, "true" to LITERAL),

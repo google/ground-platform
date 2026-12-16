@@ -265,6 +265,6 @@ remain portable.
 | Organization, without suggested goals | Included | Not included |
 | Organization, with suggested goals | Included | Reported separately under **Organization-suggested indicators**, grouped by suggested goal and organization; never added to the main goal totals |
 
-Across all scopes, `SENSITIVE` concepts and organizations that have opted out
+Across all scopes, `PRIVACY_CLASS_SENSITIVE` concepts and organizations that have opted out
 of platform-wide aggregation are excluded from cross-organization figures.
 Plots are deduplicated by GeoID before aggregation.

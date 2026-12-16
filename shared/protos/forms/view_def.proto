@@ -30,27 +30,27 @@ enum ControlType {
   CONTROL_TYPE_UNSPECIFIED = 0;
 
   // Free-form text, numeric, date/time, or geospatial coordinate input field.
-  CONTROL_INPUT = 1;
+  CONTROL_TYPE_INPUT = 1;
 
   // Single-choice selection widget (radio buttons, dropdown menu, or
   // autocomplete).
-  CONTROL_SELECT_ONE = 2;
+  CONTROL_TYPE_SELECT_ONE = 2;
 
   // Multiple-choice selection widget (checkboxes or multi-select list).
-  CONTROL_SELECT_MULTIPLE = 3;
+  CONTROL_TYPE_SELECT_MULTIPLE = 3;
 
   // Numeric slider or step-picker within a bounded min/max range.
-  CONTROL_RANGE = 4;
+  CONTROL_TYPE_RANGE = 4;
 
   // Binary file attachment uploader (camera capture, audio recorder, signature
   // pad, document picker).
-  CONTROL_UPLOAD = 5;
+  CONTROL_TYPE_UPLOAD = 5;
 
   // Simple acknowledgement button or read-only informational note.
-  CONTROL_TRIGGER = 6;
+  CONTROL_TYPE_TRIGGER = 6;
 
   // Interactive drag-and-drop ordering widget for ranking a list of choices.
-  CONTROL_RANK = 7;
+  CONTROL_TYPE_RANK = 7;
 }
 
 // Dynamic output interpolation fragment embedded within a question label or
@@ -147,7 +147,7 @@ message ItemsetDef {
   string nodeset_path = 7;
 }
 
-// Configuration parameters for CONTROL_RANGE slider and picker widgets.
+// Configuration parameters for CONTROL_TYPE_RANGE slider and picker widgets.
 //
 // Inherited from ODK XForms: see Body Elements (range)
 // (https://getodk.github.io/xforms-spec/#body-elements).
@@ -237,7 +237,7 @@ message ControlDef {
   // Dynamic itemset query populating choices from a secondary instance.
   ItemsetDef itemset = 7;
 
-  // Range configuration parameters (when type is CONTROL_RANGE).
+  // Range configuration parameters (when type is CONTROL_TYPE_RANGE).
   RangeConfig range_config = 8;
 
   // Accepted MIME media types for upload controls (e.g., "image/*", "audio/*",

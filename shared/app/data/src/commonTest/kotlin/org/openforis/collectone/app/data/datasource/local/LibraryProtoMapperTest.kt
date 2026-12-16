@@ -67,7 +67,7 @@ class LibraryProtoMapperTest {
   fun enumsAndTypes_mapByName() {
     val commodity = LibraryProtoMapper.toProto(global.concept("eudr.commodity")!!)
     assertEquals(DataType.DATA_TYPE_SELECT_ONE, commodity.data_type)
-    assertEquals(LibraryStatusProto.STABLE, commodity.status)
+    assertEquals(LibraryStatusProto.LIBRARY_STATUS_STABLE, commodity.status)
     assertEquals(
       "0901",
       commodity.code_list!!.items.first { it.code == "coffee" }.external_ids["hs"],

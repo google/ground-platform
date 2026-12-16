@@ -237,7 +237,7 @@ internal object XFormsBodyParser {
         XFormsParseRules.resolveNodeFullPath(resolveRawRef(controlEl), rootName, enclosingPath)
       val controlType = resolveControlType(controlEl.localName, fullPath)
       if (
-        controlType == ControlType.CONTROL_UPLOAD &&
+        controlType == ControlType.CONTROL_TYPE_UPLOAD &&
           fullPath.isNotEmpty() &&
           fullPath !in uploadMaxPixels
       ) {
@@ -255,7 +255,7 @@ internal object XFormsBodyParser {
         itemset =
           controlEl.firstChildNamed("itemset")?.let { XFormsItemsetParser.parseItemsetDef(it) },
         range_config =
-          if (controlType == ControlType.CONTROL_RANGE) parseRangeConfig(controlEl) else null,
+          if (controlType == ControlType.CONTROL_TYPE_RANGE) parseRangeConfig(controlEl) else null,
         media_type = controlEl.attr("mediatype").orEmpty(),
         intent = parseOptionalIntent(controlEl),
         actions = parseNestedActions(controlEl, enclosingPath),
@@ -267,20 +267,20 @@ internal object XFormsBodyParser {
     private fun resolveControlType(localName: String, fullPath: String): ControlType {
       val type =
         when (localName) {
-          "input" -> ControlType.CONTROL_INPUT
-          "select1" -> ControlType.CONTROL_SELECT_ONE
-          "select" -> ControlType.CONTROL_SELECT_MULTIPLE
-          "rank" -> ControlType.CONTROL_RANK
-          "range" -> ControlType.CONTROL_RANGE
-          "upload" -> ControlType.CONTROL_UPLOAD
-          "trigger" -> ControlType.CONTROL_TRIGGER
+          "input" -> ControlType.CONTROL_TYPE_INPUT
+          "select1" -> ControlType.CONTROL_TYPE_SELECT_ONE
+          "select" -> ControlType.CONTROL_TYPE_SELECT_MULTIPLE
+          "rank" -> ControlType.CONTROL_TYPE_RANK
+          "range" -> ControlType.CONTROL_TYPE_RANGE
+          "upload" -> ControlType.CONTROL_TYPE_UPLOAD
+          "trigger" -> ControlType.CONTROL_TYPE_TRIGGER
           else -> ControlType.CONTROL_TYPE_UNSPECIFIED
         }
       if (fullPath.isNotEmpty()) {
         when (type) {
-          ControlType.CONTROL_SELECT_ONE -> selectOnePaths.add(fullPath)
-          ControlType.CONTROL_SELECT_MULTIPLE,
-          ControlType.CONTROL_RANK -> selectMultiplePaths.add(fullPath)
+          ControlType.CONTROL_TYPE_SELECT_ONE -> selectOnePaths.add(fullPath)
+          ControlType.CONTROL_TYPE_SELECT_MULTIPLE,
+          ControlType.CONTROL_TYPE_RANK -> selectMultiplePaths.add(fullPath)
           else -> Unit
         }
       }

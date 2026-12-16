@@ -25,10 +25,10 @@ internally, which can be populated via CSV, GeoJSON, or KML imports.
 
 Open Foris Collect One distinguishes between two entity dataset classifications:
 
-1.  **`TABULAR`**: Relational, non-spatial records (such as registries of
+1.  **`ENTITY_TYPE_TABULAR`**: Relational, non-spatial records (such as registries of
     farmers, cooperative member rosters, or species taxonomies). Queried using
     `select_one_from_file` and offline `pulldata()`.
-2.  **`GEOSPATIAL`**: Relational records tied to spatial geometries (points,
+2.  **`ENTITY_TYPE_GEOSPATIAL`**: Relational records tied to spatial geometries (points,
     polylines, polygons). Rendered directly on the web and mobile map as
     interactive vector features with searchable attribute cards.
 
@@ -36,7 +36,7 @@ Open Foris Collect One distinguishes between two entity dataset classifications:
 
 Each `EntityDatasetDef` specifies its unique key property (`key_property`),
 human-readable label property (`label_property`), expected spatial geometry type
-(`geometry_type` for `GEOSPATIAL` datasets), whether field data collectors can
+(`geometry_type` for `ENTITY_TYPE_GEOSPATIAL` datasets), whether field data collectors can
 register new entities on mobile (`field_creation_enabled`), and the typed
 property definitions (`EntityPropertyDefinition`):
 
@@ -96,7 +96,7 @@ following reserved system properties mapped from `EntityRecord`:
 *   **`"label"`**: Human-readable label (`EntityRecord.label`)
 *   **`"__version"`**: Revision number (`EntityRecord.revision`)
 *   **`"geometry"`**: Spatial feature geometry (`EntityRecord.geometry`, for
-    `GEOSPATIAL` datasets)
+    `ENTITY_TYPE_GEOSPATIAL` datasets)
 
 > **Note:** `EntityDatasetDef` stores dataset-level `default_style` (field 14),
 > `visible_by_default` (field 15), and inline `rows` (field 16, used for lookup
@@ -136,17 +136,17 @@ geometry at runtime.
 
 | Field | Meaning |
 | :--- | :--- |
-| `method` | `SYSTEMATIC_GRID`, `SIMPLE_RANDOM`, `STRATIFIED_RANDOM` or `CLUSTER` |
+| `method` | `METHOD_SYSTEMATIC_GRID`, `METHOD_SIMPLE_RANDOM`, `METHOD_STRATIFIED_RANDOM` or `METHOD_CLUSTER` |
 | `area_ref` | `survey_area` (the survey area's parts form one unnamed stratum) or `strata_layer` (a polygon dataset ID plus the property holding the stratum ID) |
 | `spacing_m` | Distance between plot centers for grids |
-| `count` | Number of plots, or of clusters for `CLUSTER` |
+| `count` | Number of plots, or of clusters for `METHOD_CLUSTER` |
 | `min_distance_m` | Minimum distance between plot (or cluster) centers; 0 disables it |
-| `allocation`, `custom_counts` | `EQUAL`, `PROPORTIONAL` (to stratum area) or `CUSTOM` counts per stratum ID; counts are rounded with the largest-remainder method so they always sum to `count` |
+| `allocation`, `custom_counts` | `ALLOCATION_EQUAL`, `ALLOCATION_PROPORTIONAL` (to stratum area) or `ALLOCATION_CUSTOM` counts per stratum ID; counts are rounded with the largest-remainder method so they always sum to `count` |
 | `cluster_plots_per_side`, `cluster_plot_spacing_m` | Square pattern of plots around each cluster center; plots outside the area are dropped |
-| `plot_shape`, `plot_size_m` | `SQUARE` (side) or `CIRCLE` (diameter) stored as polygons, or `POINT` |
+| `plot_shape`, `plot_size_m` | `PLOT_SHAPE_SQUARE` (side) or `PLOT_SHAPE_CIRCLE` (diameter) stored as polygons, or `PLOT_SHAPE_POINT` |
 | `shuffle` | Shuffle `sample_order` with a seeded Fisher–Yates shuffle |
 | `seed`, `engine_version` | Same inputs, seed and engine version give identical plots on every platform |
-| `sub_plot` | `SubPlotDesign`: `NONE`, `CENTER`, `GRID` (`grid_n` × `grid_n`, `spacing_m` apart), `RANDOM` (`count` points inside the plot, seeded per plot) or `USER_DRAWN` (`allowed_geometry_types`) |
+| `sub_plot` | `SubPlotDesign`: `MODE_NONE`, `MODE_CENTER`, `MODE_GRID` (`grid_n` × `grid_n`, `spacing_m` apart), `MODE_RANDOM` (`count` points inside the plot, seeded per plot) or `MODE_USER_DRAWN` (`allowed_geometry_types`) |
 | `generated_at`, `input_hash`, `feature_count` | Detect stale designs: a hash mismatch with the current area, strata and parameters means the plots no longer match the design |
 
 How the engine works:
@@ -170,12 +170,12 @@ names, so clients treat all plots alike:
 | `stratum` | Stratum ID; empty for unstratified designs |
 | `sample_order` | 1-based visiting order, shuffled when `shuffle` is set |
 | `inclusion_weight` | Hectares represented by the plot: stratum area ÷ plots in the stratum |
-| `cluster_id` | Cluster ID for `CLUSTER` designs (`C000001`, …); empty otherwise |
+| `cluster_id` | Cluster ID for `METHOD_CLUSTER` designs (`C000001`, …); empty otherwise |
 | `samples` | Sub-plot sample points in ODK geotrace format (see below) |
 | `sample_ids` | Optional space-separated sample IDs, one per point in `samples` |
 
 Plot geometry is a polygon `Geometry` with one closed ring: 5 positions for
-squares, and 25 for circles (24 vertices plus the closing one). `POINT` plots
+squares, and 25 for circles (24 vertices plus the closing one). `PLOT_SHAPE_POINT` plots
 use a point `Geometry`.
 
 **`samples` encoding**: points separated by `;` with no surrounding spaces. Each
@@ -249,7 +249,7 @@ answers:
 *   **Geometry & Selection**: the client renders each repeat instance's first
     spatial field (`location`) on the map. Clicking or box-selecting points on
     the map selects the corresponding repeat indices in `FormSession`. In
-    `USER_DRAWN` mode (`no_add_remove = false`, no `repeat_count`), drawing a
+    `MODE_USER_DRAWN` mode (`no_add_remove = false`, no `repeat_count`), drawing a
     feature on the map appends a repeat instance and populates its spatial
     field, using the same rendering and selection path.
 *   **Active Question Swatch Coloring**: sample points are colored according to
@@ -261,11 +261,11 @@ answers:
         question is not relevant are dimmed and non-selectable.
     *   **Unanswered (`fieldState.isEmpty`)**: rendered in the neutral
         unanswered style.
-    *   **Answered Choice (`CONTROL_SELECT_ONE` / `CONTROL_SELECT_MULTIPLE`)**:
+    *   **Answered Choice (`CONTROL_TYPE_SELECT_ONE` / `CONTROL_TYPE_SELECT_MULTIPLE`)**:
         colored using `ResolvedChoiceOption.properties["color"]` (populated from
         `ChoiceItem.properties["color"]` or the `color` column of an
         `<itemset>` secondary instance).
-    *   **Answered Input (`CONTROL_INPUT` / `CONTROL_RANGE`)**: colored using a
+    *   **Answered Input (`CONTROL_TYPE_INPUT` / `CONTROL_TYPE_RANGE`)**: colored using a
         single answered accent swatch.
 
 ### Sample-to-Plot Aggregation
@@ -290,7 +290,7 @@ plot-level questions) and sample-level answers in
 *   **Schema-Driven Plot Summary Export (planned)**: for plot-level CSV exports
     without requiring per-option calculated fields in `FormDef`, the aggregator
     walks the controls inside `RepeatDef`:
-    *   `CONTROL_SELECT_ONE` / `CONTROL_SELECT_MULTIPLE`: emits
+    *   `CONTROL_TYPE_SELECT_ONE` / `CONTROL_TYPE_SELECT_MULTIPLE`: emits
         `<question>:<option>` columns with `100 × matchCount ÷ sampleCount`.
     *   Numeric inputs (`DATA_TYPE_INT32`, `DATA_TYPE_DOUBLE`): emits plot summary
         statistics (`mean`, `sum`, `min`, `max`).
@@ -356,7 +356,7 @@ entity_datasets {
   id: "plots"
   display_name: "Smallholder Plots"
   description: "Registered agroforestry plots with verified perimeters."
-  type: GEOSPATIAL
+  type: ENTITY_TYPE_GEOSPATIAL
   key_property: "plot_id"
   label_property: "farmer_name"
   geometry_type: DATA_TYPE_GEOSHAPE

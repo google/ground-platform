@@ -73,10 +73,10 @@ concepts {
     }
   }
   data_type: DATA_TYPE_STRING
-  aggregation: NONE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "legal_timber"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "timber.log_id"
@@ -122,10 +122,10 @@ concepts {
     }
   }
   data_type: DATA_TYPE_STRING
-  aggregation: NONE
-  privacy_class: ORG_ONLY
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
   goals: "legal_timber"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "timber.felling_permit_id"
@@ -177,10 +177,10 @@ concepts {
     }
   }
   data_type: DATA_TYPE_STRING
-  aggregation: NONE
-  privacy_class: ORG_ONLY
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
   goals: "legal_timber"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "timber.stump_location"
@@ -226,12 +226,12 @@ concepts {
     }
   }
   data_type: DATA_TYPE_GEOPOINT
-  aggregation: COUNT_DISTINCT_FEATURES
-  privacy_class: ORG_ONLY
+  aggregation: AGGREGATION_COUNT_DISTINCT_FEATURES
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
   goals: "legal_timber"
   goals: "deforestation_free_supply_chains"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "timber.volume_m3"
@@ -266,11 +266,11 @@ concepts {
   }
   data_type: DATA_TYPE_DOUBLE
   unit: "m3"
-  aggregation: SUM
-  privacy_class: ORG_ONLY
+  aggregation: AGGREGATION_SUM
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
   goals: "legal_timber"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "timber.harvest_unit"
@@ -322,10 +322,10 @@ concepts {
     }
   }
   data_type: DATA_TYPE_STRING
-  aggregation: NONE
-  privacy_class: ORG_ONLY
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
   goals: "legal_timber"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "timber.diameter_cm"
@@ -372,9 +372,9 @@ concepts {
   }
   data_type: DATA_TYPE_DOUBLE
   unit: "cm"
-  aggregation: MEAN
-  privacy_class: ORG_ONLY
-  status: STABLE
+  aggregation: AGGREGATION_MEAN
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "timber.length_m"
@@ -409,10 +409,10 @@ concepts {
   }
   data_type: DATA_TYPE_DOUBLE
   unit: "m"
-  aggregation: MEAN
-  privacy_class: ORG_ONLY
+  aggregation: AGGREGATION_MEAN
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
   goals: "legal_timber"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "timber.felling_date"
@@ -446,10 +446,10 @@ concepts {
     }
   }
   data_type: DATA_TYPE_DATE
-  aggregation: NONE
-  privacy_class: ORG_ONLY
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
   goals: "legal_timber"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 form_templates {
   id: "timber_harvest_felling"
@@ -639,7 +639,7 @@ form_templates {
       components {
         control {
           field_ref: "felling_date"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Felling date"
           }
@@ -648,7 +648,7 @@ form_templates {
       components {
         control {
           field_ref: "felling_permit_id"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Felling permit or concession ID"
           }
@@ -660,7 +660,7 @@ form_templates {
       components {
         control {
           field_ref: "harvest_unit"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Harvest unit"
           }
@@ -672,7 +672,7 @@ form_templates {
       components {
         control {
           field_ref: "stump_location"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Stump or felling point"
           }
@@ -684,7 +684,7 @@ form_templates {
       components {
         control {
           field_ref: "species"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Tree species"
           }
@@ -696,7 +696,7 @@ form_templates {
       components {
         control {
           field_ref: "log_id"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Log ID"
           }
@@ -708,7 +708,7 @@ form_templates {
       components {
         control {
           field_ref: "diameter_cm"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Diameter (cm)"
           }
@@ -717,7 +717,7 @@ form_templates {
       components {
         control {
           field_ref: "length_m"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Log length (m)"
           }
@@ -726,7 +726,7 @@ form_templates {
       components {
         control {
           field_ref: "volume_m3"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Volume (m³)"
           }
@@ -735,7 +735,7 @@ form_templates {
       components {
         control {
           field_ref: "site_photo"
-          type: CONTROL_UPLOAD
+          type: CONTROL_TYPE_UPLOAD
           label {
             text: "Site photo"
           }
@@ -744,7 +744,7 @@ form_templates {
       }
     }
   }
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
   version: 1
 }
 purpose_packs {
@@ -786,6 +786,6 @@ purpose_packs {
   program_ids: "eudr"
   goals: "legal_timber"
   goals: "deforestation_free_supply_chains"
-  pillar: MITIGATION
-  status: STABLE
+  pillar: PILLAR_MITIGATION
+  status: LIBRARY_STATUS_STABLE
 }

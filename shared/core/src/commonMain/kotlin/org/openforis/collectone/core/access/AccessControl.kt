@@ -83,18 +83,18 @@ public object AccessControl {
 
   public fun Role.toSurveyRole(): SurveyRole =
     when (this) {
-      Role.VIEWER -> SurveyRole.VIEWER
-      Role.DATA_COLLECTOR -> SurveyRole.DATA_COLLECTOR
-      Role.SURVEY_ORGANIZER -> SurveyRole.SURVEY_ORGANIZER
+      Role.ROLE_VIEWER -> SurveyRole.VIEWER
+      Role.ROLE_DATA_COLLECTOR -> SurveyRole.DATA_COLLECTOR
+      Role.ROLE_SURVEY_ORGANIZER -> SurveyRole.SURVEY_ORGANIZER
       else -> SurveyRole.NONE
     }
 
   /**
-   * Resolves the effective sharing role from [defaultRole], defaulting to [Role.VIEWER] (least
+   * Resolves the effective sharing role from [defaultRole], defaulting to [Role.ROLE_VIEWER] (least
    * privilege) if unspecified or invalid.
    */
   public fun effectiveSharingRole(defaultRole: Role?): Role =
-    defaultRole?.takeIf { it in SurveyMutations.SHARING_ROLES } ?: Role.VIEWER
+    defaultRole?.takeIf { it in SurveyMutations.SHARING_ROLES } ?: Role.ROLE_VIEWER
 
   /** The caller's membership in [organization], if any. */
   public fun membership(organization: Organization?, caller: AccessCaller): OrganizationMember? =
@@ -102,13 +102,15 @@ public object AccessControl {
 
   /** Whether the caller is an active member or manager of [organization]. */
   public fun isActiveMember(organization: Organization?, caller: AccessCaller): Boolean =
-    caller.isAdmin || membership(organization, caller)?.status == MembershipStatus.ACTIVE
+    caller.isAdmin ||
+      membership(organization, caller)?.status == MembershipStatus.MEMBERSHIP_STATUS_ACTIVE
 
   /** Whether the caller is an active manager of [organization], or a platform administrator. */
   public fun managesOrganization(organization: Organization?, caller: AccessCaller): Boolean =
     caller.isAdmin ||
       membership(organization, caller)?.let {
-        it.status == MembershipStatus.ACTIVE && it.role == OrganizationRole.MANAGER
+        it.status == MembershipStatus.MEMBERSHIP_STATUS_ACTIVE &&
+          it.role == OrganizationRole.ORGANIZATION_ROLE_MANAGER
       } == true
 
   /**
@@ -134,10 +136,11 @@ public object AccessControl {
    * Whether [caller] is allowed to create a new organization under [policy].
    *
    * Platform administrators can always create organizations. Under
-   * [OrganizationCreationPolicy.SPONSORED_USERS], non-admin callers must have Sponsored-tier access
-   * (either because [globalQuotaTier] is [QuotaTier.SPONSORED] or because they are an active member
-   * of at least one non-deleted, non-synthetic organization in [memberOrganizations] whose
-   * effective tier is [QuotaTier.SPONSORED]).
+   * [OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_SPONSORED_USERS], non-admin callers
+   * must have Sponsored-tier access (either because [globalQuotaTier] is
+   * [QuotaTier.QUOTA_TIER_SPONSORED] or because they are an active member of at least one
+   * non-deleted, non-synthetic organization in [memberOrganizations] whose effective tier is
+   * [QuotaTier.QUOTA_TIER_SPONSORED]).
    */
   public fun canCreateOrganization(
     caller: AccessCaller,
@@ -148,16 +151,16 @@ public object AccessControl {
   ): Boolean {
     if (caller.isAdmin) return true
     return when (policy) {
-      OrganizationCreationPolicy.ADMINS_ONLY -> false
-      OrganizationCreationPolicy.SPONSORED_USERS ->
-        globalQuotaTier == QuotaTier.SPONSORED ||
+      OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_ADMINS_ONLY -> false
+      OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_SPONSORED_USERS ->
+        globalQuotaTier == QuotaTier.QUOTA_TIER_SPONSORED ||
           memberOrganizations.any { org ->
             org.organization_id != allUsersOrgId &&
               !org.is_deleted &&
               isActiveMember(org, caller) &&
-              org.quota_limits?.tier != QuotaTier.BASIC
+              org.quota_limits?.tier != QuotaTier.QUOTA_TIER_BASIC
           }
-      OrganizationCreationPolicy.ANYONE,
+      OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_ANYONE,
       OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_UNSPECIFIED -> true
     }
   }
@@ -186,16 +189,17 @@ public object AccessControl {
         .orEmpty()
         .filter {
           caller.matches(it.user_id, it.email) &&
-            it.invitation_status != AclEntry.InvitationStatus.PENDING
+            it.invitation_status != AclEntry.InvitationStatus.INVITATION_STATUS_PENDING
         }
         .forEach { add(it.role) }
       if (survey.organization_id.isNotBlank() && managesOrganization(organization, caller)) {
-        add(Role.SURVEY_ORGANIZER)
+        add(Role.ROLE_SURVEY_ORGANIZER)
       }
       when (acl?.sharing_policy) {
-        SharingPolicy.ORGANIZATION -> if (isActiveMember(organization, caller)) add(sharingRole)
-        SharingPolicy.PUBLIC,
-        SharingPolicy.ANYONE_WITH_LINK -> add(sharingRole)
+        SharingPolicy.SHARING_POLICY_ORGANIZATION ->
+          if (isActiveMember(organization, caller)) add(sharingRole)
+        SharingPolicy.SHARING_POLICY_PUBLIC,
+        SharingPolicy.SHARING_POLICY_ANYONE_WITH_LINK -> add(sharingRole)
         else -> {}
       }
     }
@@ -204,13 +208,15 @@ public object AccessControl {
 
   /**
    * Whether [sharingPolicy] makes a survey readable by anyone who has its ID, without signing in:
-   * [SharingPolicy.PUBLIC] and [SharingPolicy.ANYONE_WITH_LINK], whose sharing role is always at
-   * least [Role.VIEWER]. Only links that cannot carry credentials (the KML documents Google Earth
-   * fetches, and the entity status its balloons show) are served on this basis; every other read
-   * needs a signed-in caller with a role from [surveyRole].
+   * [SharingPolicy.SHARING_POLICY_PUBLIC] and [SharingPolicy.SHARING_POLICY_ANYONE_WITH_LINK],
+   * whose sharing role is always at least [Role.ROLE_VIEWER]. Only links that cannot carry
+   * credentials (the KML documents Google Earth fetches, and the entity status its balloons show)
+   * are served on this basis; every other read needs a signed-in caller with a role from
+   * [surveyRole].
    */
   public fun readableWithoutSignIn(sharingPolicy: SharingPolicy?): Boolean =
-    sharingPolicy == SharingPolicy.PUBLIC || sharingPolicy == SharingPolicy.ANYONE_WITH_LINK
+    sharingPolicy == SharingPolicy.SHARING_POLICY_PUBLIC ||
+      sharingPolicy == SharingPolicy.SHARING_POLICY_ANYONE_WITH_LINK
 
   /**
    * Whether survey [survey] belongs in the caller's survey list: owned, on the ACL, or shared with
@@ -232,7 +238,7 @@ public object AccessControl {
     if (
       acl?.entries.orEmpty().any {
         caller.matches(it.user_id, it.email) &&
-          it.invitation_status != AclEntry.InvitationStatus.PENDING
+          it.invitation_status != AclEntry.InvitationStatus.INVITATION_STATUS_PENDING
       }
     ) {
       return true
@@ -240,7 +246,8 @@ public object AccessControl {
     if (survey.organization_id.isNotBlank() && managesOrganization(organization, caller)) {
       return true
     }
-    return acl?.sharing_policy == SharingPolicy.ORGANIZATION && isActiveMember(organization, caller)
+    return acl?.sharing_policy == SharingPolicy.SHARING_POLICY_ORGANIZATION &&
+      isActiveMember(organization, caller)
   }
 
   /** Whether the caller sees only records they created in the survey. */
@@ -248,5 +255,6 @@ public object AccessControl {
     peerDataVisibility: PeerDataVisibility?,
     role: SurveyRole,
   ): Boolean =
-    !role.atLeast(SurveyRole.SURVEY_ORGANIZER) && peerDataVisibility == PeerDataVisibility.OWN_ONLY
+    !role.atLeast(SurveyRole.SURVEY_ORGANIZER) &&
+      peerDataVisibility == PeerDataVisibility.PEER_DATA_VISIBILITY_OWN_ONLY
 }

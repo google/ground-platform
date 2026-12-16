@@ -128,7 +128,8 @@ open class AuthorizationTest {
               SurveyMutation(
                 acl_upsert =
                   SurveyAcl(
-                    sharing_policy = org.openforis.collectone.proto.survey.SharingPolicy.RESTRICTED
+                    sharing_policy =
+                      org.openforis.collectone.proto.survey.SharingPolicy.SHARING_POLICY_RESTRICTED
                   )
               )
             ),
@@ -141,7 +142,7 @@ open class AuthorizationTest {
         backend.ListSurveyOverviews(ListSurveyOverviewsRequest(sync_token = token))
       }
     assertEquals(
-      listOf(MEKONG to SurveyState.DELETED),
+      listOf(MEKONG to SurveyState.SURVEY_STATE_DELETED),
       delta.overviews.map { it.survey_id to it.state },
     )
     assertDenied(MEKONG_MEMBER) { backend.GetSurvey(GetSurveyRequest(survey_id = MEKONG)) }
@@ -195,8 +196,8 @@ open class AuthorizationTest {
 
     val members = response.organization!!.members
     assertEquals(listOf(OUTSIDER.email), members.map { it.email })
-    assertEquals(MembershipStatus.REQUESTED, members.single().status)
-    assertEquals(MembershipStatus.REQUESTED, response.member?.status)
+    assertEquals(MembershipStatus.MEMBERSHIP_STATUS_REQUESTED, members.single().status)
+    assertEquals(MembershipStatus.MEMBERSHIP_STATUS_REQUESTED, response.member?.status)
     // The request is stored alongside the existing members, who stay hidden from the requester.
     val stored =
       asCaller(ADMIN) {
@@ -239,7 +240,7 @@ open class AuthorizationTest {
     val stored = storedKenyaForestService()
     assertTrue(stored.members.none { it.email == OUTSIDER.email })
     assertEquals(
-      MembershipStatus.INVITED,
+      MembershipStatus.MEMBERSHIP_STATUS_INVITED,
       stored.members.single { it.email == KFS_INVITEE.email }.status,
     )
   }
@@ -261,8 +262,8 @@ open class AuthorizationTest {
                       current.members +
                         OrganizationMember(
                           email = OUTSIDER.email,
-                          role = OrganizationRole.MANAGER,
-                          status = MembershipStatus.INVITED,
+                          role = OrganizationRole.ORGANIZATION_ROLE_MANAGER,
+                          status = MembershipStatus.MEMBERSHIP_STATUS_INVITED,
                           invite_token = "outsider-invite",
                         )
                   )
@@ -275,8 +276,8 @@ open class AuthorizationTest {
     val response = join(OUTSIDER, inviteToken = "outsider-invite")
 
     val member = response.member!!
-    assertEquals(MembershipStatus.ACTIVE, member.status)
-    assertEquals(OrganizationRole.MANAGER, member.role)
+    assertEquals(MembershipStatus.MEMBERSHIP_STATUS_ACTIVE, member.status)
+    assertEquals(OrganizationRole.ORGANIZATION_ROLE_MANAGER, member.role)
     assertEquals(OUTSIDER.userId, member.user_id)
     assertEquals("", member.invite_token)
     // Now an active member, the caller sees the whole organization.
@@ -292,11 +293,11 @@ open class AuthorizationTest {
   fun joinByAnActiveMember_keepsTheirMembership() = runTest {
     val before = storedKenyaForestService()
     val membership = before.members.single { it.email == COLLECTOR.email }
-    assertEquals(MembershipStatus.ACTIVE, membership.status)
+    assertEquals(MembershipStatus.MEMBERSHIP_STATUS_ACTIVE, membership.status)
 
     val response = join(COLLECTOR)
 
-    assertEquals(MembershipStatus.ACTIVE, response.member?.status)
+    assertEquals(MembershipStatus.MEMBERSHIP_STATUS_ACTIVE, response.member?.status)
     val after = storedKenyaForestService()
     assertEquals(membership, after.members.single { it.email == COLLECTOR.email })
     assertEquals(before.version, after.version)
@@ -353,7 +354,8 @@ open class AuthorizationTest {
       )
     fun Organization.adminMembership() =
       members.single { it.email == ADMIN.email }.let { it.role to it.status }
-    val expected = OrganizationRole.MANAGER to MembershipStatus.ACTIVE
+    val expected =
+      OrganizationRole.ORGANIZATION_ROLE_MANAGER to MembershipStatus.MEMBERSHIP_STATUS_ACTIVE
 
     val written = asCaller(ADMIN) { backend.MutateOrganization(request) }.organization!!
     assertTrue(written.imagery_sources.any { it.imagery_source_id == "imagery-admin-topo" })
@@ -446,8 +448,8 @@ open class AuthorizationTest {
                       listOf(
                         AclEntry(
                           email = "newinvitee@example.org",
-                          role = Role.DATA_COLLECTOR,
-                          invitation_status = AclEntry.InvitationStatus.PENDING,
+                          role = Role.ROLE_DATA_COLLECTOR,
+                          invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_PENDING,
                           invite_token = inviteToken,
                         )
                       )
@@ -475,7 +477,10 @@ open class AuthorizationTest {
         .orEmpty()
         .first { it.email == "newinvitee@example.org" }
     val acceptedEntry = storedEntry()
-    assertEquals(AclEntry.InvitationStatus.ACCEPTED, acceptedEntry.invitation_status)
+    assertEquals(
+      AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED,
+      acceptedEntry.invitation_status,
+    )
     assertEquals("", acceptedEntry.invite_token)
     assertEquals("uid-new-invitee", acceptedEntry.user_id)
 
@@ -540,8 +545,8 @@ open class AuthorizationTest {
                           OrganizationMember(
                             user_id = caller.userId,
                             email = caller.email,
-                            role = OrganizationRole.MANAGER,
-                            status = MembershipStatus.ACTIVE,
+                            role = OrganizationRole.ORGANIZATION_ROLE_MANAGER,
+                            status = MembershipStatus.MEMBERSHIP_STATUS_ACTIVE,
                           )
                         ),
                     )
@@ -564,14 +569,14 @@ open class AuthorizationTest {
                   Organization(
                     organization_id = "00000019-1111-5000-8000-000000000001",
                     name = "Basic Community",
-                    quota_limits = QuotaLimits(tier = QuotaTier.BASIC),
+                    quota_limits = QuotaLimits(tier = QuotaTier.QUOTA_TIER_BASIC),
                     members =
                       listOf(
                         OrganizationMember(
                           user_id = basicOnlyCaller.userId,
                           email = basicOnlyCaller.email,
-                          role = OrganizationRole.MEMBER,
-                          status = MembershipStatus.ACTIVE,
+                          role = OrganizationRole.ORGANIZATION_ROLE_MEMBER,
+                          status = MembershipStatus.MEMBERSHIP_STATUS_ACTIVE,
                         )
                       ),
                   )
@@ -583,7 +588,7 @@ open class AuthorizationTest {
 
     // 1. ADMINS_ONLY: only admins can create organizations; non-admins can read policy without
     // seeing admin emails.
-    setPolicy(OrganizationCreationPolicy.ADMINS_ONLY)
+    setPolicy(OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_ADMINS_ONLY)
     val allUsersForOutsider =
       asCaller(OUTSIDER) {
           backend.GetOrganization(
@@ -592,7 +597,7 @@ open class AuthorizationTest {
         }
         .organization!!
     assertEquals(
-      OrganizationCreationPolicy.ADMINS_ONLY,
+      OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_ADMINS_ONLY,
       allUsersForOutsider.organization_creation_policy,
     )
     assertTrue(allUsersForOutsider.members.isEmpty())
@@ -606,7 +611,7 @@ open class AuthorizationTest {
 
     // 2. SPONSORED_USERS: admins and active members of Sponsored-tier orgs (like COLLECTOR in KFS)
     // can create organizations; outsiders and Basic-tier-only members cannot.
-    setPolicy(OrganizationCreationPolicy.SPONSORED_USERS)
+    setPolicy(OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_SPONSORED_USERS)
     assertDenied(OUTSIDER) { createOrgAs(OUTSIDER, "00000019-1111-5000-8000-000000000020") }
     assertDenied(basicOnlyCaller) {
       createOrgAs(basicOnlyCaller, "00000019-1111-5000-8000-000000000021")
@@ -616,7 +621,7 @@ open class AuthorizationTest {
     createOrgAs(ADMIN, "00000019-1111-5000-8000-000000000024")
 
     // 3. ANYONE: outsiders can create organizations again.
-    setPolicy(OrganizationCreationPolicy.ANYONE)
+    setPolicy(OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_ANYONE)
     createOrgAs(OUTSIDER, "00000019-1111-5000-8000-000000000030")
   }
 

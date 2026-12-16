@@ -261,13 +261,16 @@ open class SurveyServiceImplTest {
               listOf(
                 ViewComponent(
                   control =
-                    ControlDef(field_ref = "/data/description", type = ControlType.CONTROL_INPUT)
+                    ControlDef(
+                      field_ref = "/data/description",
+                      type = ControlType.CONTROL_TYPE_INPUT,
+                    )
                 ),
                 ViewComponent(
                   control =
                     ControlDef(
                       field_ref = "/data/tree_photo",
-                      type = ControlType.CONTROL_UPLOAD,
+                      type = ControlType.CONTROL_TYPE_UPLOAD,
                       media_type = "image/*",
                     )
                 ),
@@ -305,8 +308,8 @@ open class SurveyServiceImplTest {
             AclEntry(
               user_id = userId,
               email = email,
-              role = Role.DATA_COLLECTOR,
-              invitation_status = AclEntry.InvitationStatus.ACCEPTED,
+              role = Role.ROLE_DATA_COLLECTOR,
+              invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED,
             )
           ),
       ),
@@ -323,8 +326,8 @@ open class SurveyServiceImplTest {
           listOf(
             AclEntry(
               email = email,
-              role = Role.DATA_COLLECTOR,
-              invitation_status = AclEntry.InvitationStatus.PENDING,
+              role = Role.ROLE_DATA_COLLECTOR,
+              invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_PENDING,
               invite_token = "invite-token",
             )
           ),
@@ -401,7 +404,7 @@ open class SurveyServiceImplTest {
                     listOf(
                       EntityDatasetDef(
                         id = "sample-plots",
-                        type = EntityType.GEOSPATIAL,
+                        type = EntityType.ENTITY_TYPE_GEOSPATIAL,
                         default_style = GeometryStyle(color = 0xFF00897BL.toProtoColor()),
                         rows =
                           listOf(
@@ -465,7 +468,7 @@ open class SurveyServiceImplTest {
               )
           ),
       ),
-      SurveyAcl(survey_id = surveyId, sharing_policy = SharingPolicy.PUBLIC),
+      SurveyAcl(survey_id = surveyId, sharing_policy = SharingPolicy.SHARING_POLICY_PUBLIC),
     )
 
     val visibleMutations =

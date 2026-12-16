@@ -210,7 +210,7 @@ class BalloonPayloadTest {
                 control =
                   ControlDef(
                     field_ref = "/data/target_entity",
-                    type = ControlType.CONTROL_SELECT_ONE,
+                    type = ControlType.CONTROL_TYPE_SELECT_ONE,
                     appearance = "map-select",
                     label = LabelDef(text = "Select Plot"),
                   )
@@ -219,7 +219,7 @@ class BalloonPayloadTest {
                 control =
                   ControlDef(
                     field_ref = "/data/shade_trees",
-                    type = ControlType.CONTROL_INPUT,
+                    type = ControlType.CONTROL_TYPE_INPUT,
                     label = LabelDef(text = "Shade tree count"),
                   )
               ),

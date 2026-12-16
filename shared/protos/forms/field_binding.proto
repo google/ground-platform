@@ -28,30 +28,30 @@ option java_package = "org.openforis.collectone.proto.forms";
 // device identifiers, and timestamps without requiring manual user input.
 enum PreloadType {
   // Unspecified or inactive preloader.
-  PRELOAD_UNSPECIFIED = 0;
+  PRELOAD_TYPE_UNSPECIFIED = 0;
 
   // Form timing timestamps (e.g., "start" on first load, "end" on
   // save/finalize).
-  PRELOAD_TIMESTAMP = 1;
+  PRELOAD_TYPE_TIMESTAMP = 1;
 
   // Current local calendar date (e.g., "today" on form first load).
-  PRELOAD_DATE = 2;
+  PRELOAD_TYPE_DATE = 2;
 
   // Current local time of day.
-  PRELOAD_TIME = 3;
+  PRELOAD_TYPE_TIME = 3;
 
   // Globally unique identifier generation (RFC 4122 v4 UUID prefixed with
   // "uuid:").
-  PRELOAD_UID = 4;
+  PRELOAD_TYPE_UID = 4;
 
   // Client device or user environment properties (e.g., "deviceid", "email",
   // "username"). The SIM and phone properties of ODK XForms ("subscriberid",
   // "simserial", "phonenumber") are not supported and produce no value.
-  PRELOAD_PROPERTY = 5;
+  PRELOAD_TYPE_PROPERTY = 5;
 
   // Session context parameter provided by the launching application or
   // workflow.
-  PRELOAD_CONTEXT = 6;
+  PRELOAD_TYPE_CONTEXT = 6;
 }
 
 // Dynamic schema definition for a field in a record schema.

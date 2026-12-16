@@ -70,7 +70,10 @@ class ProtoDebugTextTest {
     val mutation =
       ProtoDebugText.format(
         PendingMutationRecord.ADAPTER,
-        PendingMutationRecord(mutation_id = "m1", state = PendingMutationRecord.State.RETRYING),
+        PendingMutationRecord(
+          mutation_id = "m1",
+          state = PendingMutationRecord.State.STATE_RETRYING,
+        ),
       )
     val tokens =
       ProtoDebugText.format(
@@ -78,7 +81,7 @@ class ProtoDebugTextTest {
         SyncTokensRecord(entities_by_survey = mapOf("survey-1" to "token-1")),
       )
 
-    assertEquals(true, "state: RETRYING" in mutation, mutation)
+    assertEquals(true, "state: STATE_RETRYING" in mutation, mutation)
     assertEquals(true, "key: \"survey-1\"" in tokens && "value: \"token-1\"" in tokens, tokens)
   }
 }

@@ -107,12 +107,12 @@ internal object EditorXFormsBody {
 
   private fun controlTypeOf(type: EditorQuestionType): ControlType =
     when (type) {
-      EditorQuestionType.SELECT_ONE -> ControlType.CONTROL_SELECT_ONE
-      EditorQuestionType.SELECT_MULTIPLE -> ControlType.CONTROL_SELECT_MULTIPLE
+      EditorQuestionType.SELECT_ONE -> ControlType.CONTROL_TYPE_SELECT_ONE
+      EditorQuestionType.SELECT_MULTIPLE -> ControlType.CONTROL_TYPE_SELECT_MULTIPLE
       EditorQuestionType.PHOTO,
       EditorQuestionType.VIDEO,
-      EditorQuestionType.AUDIO -> ControlType.CONTROL_UPLOAD
-      else -> ControlType.CONTROL_INPUT
+      EditorQuestionType.AUDIO -> ControlType.CONTROL_TYPE_UPLOAD
+      else -> ControlType.CONTROL_TYPE_INPUT
     }
 
   private fun buildQuestionControl(

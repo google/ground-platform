@@ -32,17 +32,17 @@ import org.openforis.collectone.proto.survey.SurveyState
 internal object SurveyLifecycleMapper {
   fun surveyStateToProto(state: SurveyLifecycleState): SurveyState =
     when (state) {
-      SurveyLifecycleState.DRAFT -> SurveyState.DRAFT
-      SurveyLifecycleState.PUBLISHED -> SurveyState.PUBLISHED
-      SurveyLifecycleState.CLOSED -> SurveyState.CLOSED
-      SurveyLifecycleState.ARCHIVED -> SurveyState.ARCHIVED
+      SurveyLifecycleState.DRAFT -> SurveyState.SURVEY_STATE_DRAFT
+      SurveyLifecycleState.PUBLISHED -> SurveyState.SURVEY_STATE_PUBLISHED
+      SurveyLifecycleState.CLOSED -> SurveyState.SURVEY_STATE_CLOSED
+      SurveyLifecycleState.ARCHIVED -> SurveyState.SURVEY_STATE_ARCHIVED
     }
 
   fun surveyStateFromProto(proto: SurveyState): SurveyLifecycleState =
     when (proto) {
-      SurveyState.DRAFT -> SurveyLifecycleState.DRAFT
-      SurveyState.CLOSED -> SurveyLifecycleState.CLOSED
-      SurveyState.ARCHIVED -> SurveyLifecycleState.ARCHIVED
+      SurveyState.SURVEY_STATE_DRAFT -> SurveyLifecycleState.DRAFT
+      SurveyState.SURVEY_STATE_CLOSED -> SurveyLifecycleState.CLOSED
+      SurveyState.SURVEY_STATE_ARCHIVED -> SurveyLifecycleState.ARCHIVED
       else -> SurveyLifecycleState.PUBLISHED
     }
 
@@ -73,22 +73,24 @@ internal object SurveyLifecycleMapper {
       outcomes =
         outcome.outcomes.map { kind ->
           when (kind) {
-            SurveyOutcomeKind.SUBMITTED_EUDR_DDS -> SurveyOutcomeProto.Outcome.SUBMITTED_EUDR_DDS
-            SurveyOutcomeKind.REPORTED_FERM -> SurveyOutcomeProto.Outcome.REPORTED_FERM
-            SurveyOutcomeKind.LAND_TITLING -> SurveyOutcomeProto.Outcome.LAND_TITLING
-            SurveyOutcomeKind.SHARED_WITH_BUYERS -> SurveyOutcomeProto.Outcome.SHARED_WITH_BUYERS
+            SurveyOutcomeKind.SUBMITTED_EUDR_DDS ->
+              SurveyOutcomeProto.Outcome.OUTCOME_SUBMITTED_EUDR_DDS
+            SurveyOutcomeKind.REPORTED_FERM -> SurveyOutcomeProto.Outcome.OUTCOME_REPORTED_FERM
+            SurveyOutcomeKind.LAND_TITLING -> SurveyOutcomeProto.Outcome.OUTCOME_LAND_TITLING
+            SurveyOutcomeKind.SHARED_WITH_BUYERS ->
+              SurveyOutcomeProto.Outcome.OUTCOME_SHARED_WITH_BUYERS
             SurveyOutcomeKind.TRAINED_OR_VALIDATED_MODEL ->
-              SurveyOutcomeProto.Outcome.TRAINED_OR_VALIDATED_MODEL
+              SurveyOutcomeProto.Outcome.OUTCOME_TRAINED_OR_VALIDATED_MODEL
             SurveyOutcomeKind.PROTECTED_AREA_MANAGEMENT ->
-              SurveyOutcomeProto.Outcome.PROTECTED_AREA_MANAGEMENT
-            SurveyOutcomeKind.NOT_YET -> SurveyOutcomeProto.Outcome.NOT_YET
+              SurveyOutcomeProto.Outcome.OUTCOME_PROTECTED_AREA_MANAGEMENT
+            SurveyOutcomeKind.NOT_YET -> SurveyOutcomeProto.Outcome.OUTCOME_NOT_YET
           }
         },
       effort_comparison =
         when (outcome.effortComparison) {
-          EffortComparison.LESS -> SurveyOutcomeProto.EffortComparison.LESS
-          EffortComparison.SAME -> SurveyOutcomeProto.EffortComparison.SAME
-          EffortComparison.MORE -> SurveyOutcomeProto.EffortComparison.MORE
+          EffortComparison.LESS -> SurveyOutcomeProto.EffortComparison.EFFORT_COMPARISON_LESS
+          EffortComparison.SAME -> SurveyOutcomeProto.EffortComparison.EFFORT_COMPARISON_SAME
+          EffortComparison.MORE -> SurveyOutcomeProto.EffortComparison.EFFORT_COMPARISON_MORE
           null -> SurveyOutcomeProto.EffortComparison.EFFORT_COMPARISON_UNSPECIFIED
         },
       answered_at = parseIsoToInstant(outcome.answeredAt),
@@ -101,24 +103,26 @@ internal object SurveyLifecycleMapper {
         proto.outcomes
           .mapNotNull { o ->
             when (o) {
-              SurveyOutcomeProto.Outcome.SUBMITTED_EUDR_DDS -> SurveyOutcomeKind.SUBMITTED_EUDR_DDS
-              SurveyOutcomeProto.Outcome.REPORTED_FERM -> SurveyOutcomeKind.REPORTED_FERM
-              SurveyOutcomeProto.Outcome.LAND_TITLING -> SurveyOutcomeKind.LAND_TITLING
-              SurveyOutcomeProto.Outcome.SHARED_WITH_BUYERS -> SurveyOutcomeKind.SHARED_WITH_BUYERS
-              SurveyOutcomeProto.Outcome.TRAINED_OR_VALIDATED_MODEL ->
+              SurveyOutcomeProto.Outcome.OUTCOME_SUBMITTED_EUDR_DDS ->
+                SurveyOutcomeKind.SUBMITTED_EUDR_DDS
+              SurveyOutcomeProto.Outcome.OUTCOME_REPORTED_FERM -> SurveyOutcomeKind.REPORTED_FERM
+              SurveyOutcomeProto.Outcome.OUTCOME_LAND_TITLING -> SurveyOutcomeKind.LAND_TITLING
+              SurveyOutcomeProto.Outcome.OUTCOME_SHARED_WITH_BUYERS ->
+                SurveyOutcomeKind.SHARED_WITH_BUYERS
+              SurveyOutcomeProto.Outcome.OUTCOME_TRAINED_OR_VALIDATED_MODEL ->
                 SurveyOutcomeKind.TRAINED_OR_VALIDATED_MODEL
-              SurveyOutcomeProto.Outcome.PROTECTED_AREA_MANAGEMENT ->
+              SurveyOutcomeProto.Outcome.OUTCOME_PROTECTED_AREA_MANAGEMENT ->
                 SurveyOutcomeKind.PROTECTED_AREA_MANAGEMENT
-              SurveyOutcomeProto.Outcome.NOT_YET -> SurveyOutcomeKind.NOT_YET
+              SurveyOutcomeProto.Outcome.OUTCOME_NOT_YET -> SurveyOutcomeKind.NOT_YET
               SurveyOutcomeProto.Outcome.OUTCOME_UNSPECIFIED -> null
             }
           }
           .toSet(),
       effortComparison =
         when (proto.effort_comparison) {
-          SurveyOutcomeProto.EffortComparison.LESS -> EffortComparison.LESS
-          SurveyOutcomeProto.EffortComparison.SAME -> EffortComparison.SAME
-          SurveyOutcomeProto.EffortComparison.MORE -> EffortComparison.MORE
+          SurveyOutcomeProto.EffortComparison.EFFORT_COMPARISON_LESS -> EffortComparison.LESS
+          SurveyOutcomeProto.EffortComparison.EFFORT_COMPARISON_SAME -> EffortComparison.SAME
+          SurveyOutcomeProto.EffortComparison.EFFORT_COMPARISON_MORE -> EffortComparison.MORE
           SurveyOutcomeProto.EffortComparison.EFFORT_COMPARISON_UNSPECIFIED -> null
         },
       answeredAt = proto.answered_at?.let { isoUtc(it.toKotlinInstant()) }.orEmpty(),

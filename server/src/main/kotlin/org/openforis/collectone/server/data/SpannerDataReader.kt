@@ -101,7 +101,10 @@ internal open class SpannerDataReader(
       append("WHERE CAST(SharingPolicy AS INT64) = @policy")
       if (query.isNotBlank()) append(" AND SEARCH_SUBSTRING(SearchTokens, @q)")
     }
-    val statement = Statement.newBuilder(sql).bind("policy").to(SharingPolicy.PUBLIC.value.toLong())
+    val statement =
+      Statement.newBuilder(sql)
+        .bind("policy")
+        .to(SharingPolicy.SHARING_POLICY_PUBLIC.value.toLong())
     if (query.isNotBlank()) statement.bind("q").to(query.trim())
     return query(statement.build()) {
       decode(SurveyDef.ADAPTER, it).copy(commit_timestamp = it.commitTs())

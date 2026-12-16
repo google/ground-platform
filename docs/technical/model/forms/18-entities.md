@@ -145,8 +145,8 @@ model {
 
   # Generate UUID upon form creation
   actions {
-    events: [EVENT_INSTANCE_FIRST_LOAD]
-    type: ACTION_SET_VALUE
+    events: [EVENT_TYPE_INSTANCE_FIRST_LOAD]
+    type: ACTION_TYPE_SET_VALUE
     target_field: "clinic_id"
     value_expression: "uuid()"
   }

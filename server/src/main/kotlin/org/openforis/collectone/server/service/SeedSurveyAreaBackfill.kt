@@ -90,7 +90,7 @@ internal class SeedSurveyAreaBackfill(
     val area = seedSurvey?.map_config?.survey_area
     val saved =
       if (seedSurvey != null && area != null) {
-        survey(seedSurvey.survey_id)?.takeIf { it.state != SurveyState.DELETED }
+        survey(seedSurvey.survey_id)?.takeIf { it.state != SurveyState.SURVEY_STATE_DELETED }
       } else {
         null
       }

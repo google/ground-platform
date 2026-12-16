@@ -40,7 +40,7 @@ class TemplateVersioningTest {
       1,
       TemplateVersioning.nextVersion(
         v1,
-        v1.copy(status = LibraryStatus.DEPRECATED, sort_order = 3),
+        v1.copy(status = LibraryStatus.LIBRARY_STATUS_DEPRECATED, sort_order = 3),
       ),
     )
   }

@@ -157,7 +157,11 @@ internal class GeoDataServiceImpl(
     caller: Caller?,
   ): SurveyDef {
     val survey = r.survey(surveyId)
-    if (survey == null || survey.trash_time != null || survey.state == SurveyState.DELETED) {
+    if (
+      survey == null ||
+        survey.trash_time != null ||
+        survey.state == SurveyState.SURVEY_STATE_DELETED
+    ) {
       throw notFound("Survey not found: $surveyId")
     }
     val access = Access(r, caller)

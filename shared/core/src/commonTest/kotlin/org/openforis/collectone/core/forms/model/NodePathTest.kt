@@ -231,7 +231,8 @@ class NodePathTest {
           components =
             listOf(
               ViewComponent(
-                control = ControlDef(field_ref = "/data/title", type = ControlType.CONTROL_INPUT)
+                control =
+                  ControlDef(field_ref = "/data/title", type = ControlType.CONTROL_TYPE_INPUT)
               ),
               ViewComponent(
                 repeat =
@@ -243,7 +244,7 @@ class NodePathTest {
                           control =
                             ControlDef(
                               field_ref = "/data/item/label",
-                              type = ControlType.CONTROL_INPUT,
+                              type = ControlType.CONTROL_TYPE_INPUT,
                             )
                         )
                       ),

@@ -30,14 +30,14 @@ internal object SurveyAreaSourceMapper {
 
   fun toProto(source: SurveyAreaSource): SurveyAreaSourceProto =
     when (source) {
-      SurveyAreaSource.SelectedBoundary -> SurveyAreaSourceProto(kind = Kind.SELECTED_BOUNDARY)
-      SurveyAreaSource.Drawn -> SurveyAreaSourceProto(kind = Kind.DRAWN)
+      SurveyAreaSource.SelectedBoundary -> SurveyAreaSourceProto(kind = Kind.KIND_SELECTED_BOUNDARY)
+      SurveyAreaSource.Drawn -> SurveyAreaSourceProto(kind = Kind.KIND_DRAWN)
       is SurveyAreaSource.Uploaded ->
-        SurveyAreaSourceProto(kind = Kind.UPLOADED, file_name = source.fileName)
-      SurveyAreaSource.PlaceSearch -> SurveyAreaSourceProto(kind = Kind.PLACE_SEARCH)
-      SurveyAreaSource.Coordinates -> SurveyAreaSourceProto(kind = Kind.COORDINATES)
+        SurveyAreaSourceProto(kind = Kind.KIND_UPLOADED, file_name = source.fileName)
+      SurveyAreaSource.PlaceSearch -> SurveyAreaSourceProto(kind = Kind.KIND_PLACE_SEARCH)
+      SurveyAreaSource.Coordinates -> SurveyAreaSourceProto(kind = Kind.KIND_COORDINATES)
       is SurveyAreaSource.CollectEarthGrid ->
-        SurveyAreaSourceProto(kind = Kind.COLLECT_EARTH_GRID, plot_count = source.plotCount)
+        SurveyAreaSourceProto(kind = Kind.KIND_COLLECT_EARTH_GRID, plot_count = source.plotCount)
     }
 
   /**
@@ -47,12 +47,12 @@ internal object SurveyAreaSourceMapper {
   fun fromProto(area: SurveyAreaProto): SurveyAreaSource {
     val source = area.area_source
     return when (source?.kind) {
-      Kind.SELECTED_BOUNDARY -> SurveyAreaSource.SelectedBoundary
-      Kind.DRAWN -> SurveyAreaSource.Drawn
-      Kind.UPLOADED -> SurveyAreaSource.Uploaded(source.file_name)
-      Kind.PLACE_SEARCH -> SurveyAreaSource.PlaceSearch
-      Kind.COORDINATES -> SurveyAreaSource.Coordinates
-      Kind.COLLECT_EARTH_GRID -> SurveyAreaSource.CollectEarthGrid(source.plot_count)
+      Kind.KIND_SELECTED_BOUNDARY -> SurveyAreaSource.SelectedBoundary
+      Kind.KIND_DRAWN -> SurveyAreaSource.Drawn
+      Kind.KIND_UPLOADED -> SurveyAreaSource.Uploaded(source.file_name)
+      Kind.KIND_PLACE_SEARCH -> SurveyAreaSource.PlaceSearch
+      Kind.KIND_COORDINATES -> SurveyAreaSource.Coordinates
+      Kind.KIND_COLLECT_EARTH_GRID -> SurveyAreaSource.CollectEarthGrid(source.plot_count)
       Kind.KIND_UNSPECIFIED,
       null -> legacy(ReservedFields.string(area.unknownFields, LEGACY_SOURCE_TEXT))
     }

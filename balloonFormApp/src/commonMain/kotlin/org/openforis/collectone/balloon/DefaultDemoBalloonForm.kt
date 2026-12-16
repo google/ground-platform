@@ -82,7 +82,7 @@ private fun demoFormModel(): ModelDef =
         FieldBinding(
           field_path = "/data/meta/instanceID",
           type = DataType.DATA_TYPE_STRING,
-          preload = PreloadType.PRELOAD_UID,
+          preload = PreloadType.PRELOAD_TYPE_UID,
         ),
         FieldBinding(
           field_path = "/data/land_use_class",
@@ -121,7 +121,7 @@ private fun demoFormView(): ViewDef =
           control =
             ControlDef(
               field_ref = "/data/land_use_class",
-              type = ControlType.CONTROL_SELECT_ONE,
+              type = ControlType.CONTROL_TYPE_SELECT_ONE,
               label = LabelDef(text = "IPCC Land Use Category"),
               hint =
                 LabelDef(text = "Classify the primary land use visible inside the plot boundary."),
@@ -140,7 +140,7 @@ private fun demoFormView(): ViewDef =
           control =
             ControlDef(
               field_ref = "/data/canopy_cover_pct",
-              type = ControlType.CONTROL_INPUT,
+              type = ControlType.CONTROL_TYPE_INPUT,
               label = LabelDef(text = "Tree Canopy Cover (%)"),
               hint = LabelDef(text = "Estimated crown cover from 0 to 100%."),
             )
@@ -149,7 +149,7 @@ private fun demoFormView(): ViewDef =
           control =
             ControlDef(
               field_ref = "/data/deforestation_free",
-              type = ControlType.CONTROL_SELECT_ONE,
+              type = ControlType.CONTROL_TYPE_SELECT_ONE,
               label = LabelDef(text = "Deforestation-Free Since 2020 Cutoff?"),
               choices =
                 listOf(
@@ -167,7 +167,7 @@ private fun demoFormView(): ViewDef =
           control =
             ControlDef(
               field_ref = "/data/disturbance_drivers",
-              type = ControlType.CONTROL_SELECT_MULTIPLE,
+              type = ControlType.CONTROL_TYPE_SELECT_MULTIPLE,
               label = LabelDef(text = "Observed Disturbance Drivers"),
               choices =
                 listOf(
@@ -182,7 +182,7 @@ private fun demoFormView(): ViewDef =
           control =
             ControlDef(
               field_ref = "/data/interpreter_notes",
-              type = ControlType.CONTROL_INPUT,
+              type = ControlType.CONTROL_TYPE_INPUT,
               appearance = "multiline",
               label = LabelDef(text = "Interpreter Notes"),
               hint = LabelDef(text = "Optional imagery date, sensor, or verification notes."),

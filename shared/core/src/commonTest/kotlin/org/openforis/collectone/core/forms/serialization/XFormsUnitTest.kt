@@ -45,7 +45,7 @@ class XFormsUnitTest {
   fun testDeserializeReadsUidPreloadOnReadonlyBind() {
     val uidBinding = bindingsFormBindings().first { it.field_path == "meta/instanceID" }
 
-    assertEquals(PreloadType.PRELOAD_UID, uidBinding.preload)
+    assertEquals(PreloadType.PRELOAD_TYPE_UID, uidBinding.preload)
     assertTrue(uidBinding.read_only)
   }
 
@@ -54,7 +54,7 @@ class XFormsUnitTest {
     val startBinding = bindingsFormBindings().first { it.field_path == "start_time" }
 
     assertEquals(DataType.DATA_TYPE_DATETIME, startBinding.type)
-    assertEquals(PreloadType.PRELOAD_TIMESTAMP, startBinding.preload)
+    assertEquals(PreloadType.PRELOAD_TYPE_TIMESTAMP, startBinding.preload)
     assertEquals("start", startBinding.preload_param)
   }
 
@@ -251,18 +251,19 @@ class XFormsUnitTest {
 
   @Test
   fun testDeserializeReadsFirstLoadSetValueAction() {
-    val setVal = entityActionModel().actions.first { it.type == ActionType.ACTION_SET_VALUE }
+    val setVal = entityActionModel().actions.first { it.type == ActionType.ACTION_TYPE_SET_VALUE }
 
-    assertEquals(EventType.EVENT_INSTANCE_FIRST_LOAD, setVal.events.first())
+    assertEquals(EventType.EVENT_TYPE_INSTANCE_FIRST_LOAD, setVal.events.first())
     assertEquals("tree_diameter", setVal.target_field)
     assertEquals("10.5", setVal.value_expression)
   }
 
   @Test
   fun testDeserializeReadsValueChangedSetGeopointAction() {
-    val setGeo = entityActionModel().actions.first { it.type == ActionType.ACTION_SET_GEOPOINT }
+    val setGeo =
+      entityActionModel().actions.first { it.type == ActionType.ACTION_TYPE_SET_GEOPOINT }
 
-    assertEquals(EventType.EVENT_VALUE_CHANGED, setGeo.events.first())
+    assertEquals(EventType.EVENT_TYPE_VALUE_CHANGED, setGeo.events.first())
     assertEquals("location", setGeo.target_field)
   }
 
@@ -311,7 +312,7 @@ class XFormsUnitTest {
 
   @Test
   fun testDeserializeReadsInputControl() {
-    assertEquals(ControlType.CONTROL_INPUT, outputFragmentsControl().type)
+    assertEquals(ControlType.CONTROL_TYPE_INPUT, outputFragmentsControl().type)
   }
 
   @Test

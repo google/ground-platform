@@ -33,50 +33,50 @@ message SamplingDesign {
 
     // Regular grid with `spacing_m` between plot centers and a seeded random
     // origin offset, clipped to the area.
-    SYSTEMATIC_GRID = 1;
+    METHOD_SYSTEMATIC_GRID = 1;
 
     // `count` plots placed uniformly at random, at least `min_distance_m`
     // apart.
-    SIMPLE_RANDOM = 2;
+    METHOD_SIMPLE_RANDOM = 2;
 
     // `count` plots split across strata by `allocation`, then placed at random
     // within each stratum.
-    STRATIFIED_RANDOM = 3;
+    METHOD_STRATIFIED_RANDOM = 3;
 
     // `count` cluster centers placed at random, each holding a square pattern
     // of `cluster_plots_per_side` × `cluster_plots_per_side` plots spaced
     // `cluster_plot_spacing_m` apart; plots outside the area are dropped.
-    CLUSTER = 4;
+    METHOD_CLUSTER = 4;
   }
 
-  // How plots are split across strata in STRATIFIED_RANDOM designs.
+  // How plots are split across strata in METHOD_STRATIFIED_RANDOM designs.
   enum Allocation {
-    // Unspecified allocation (treated as PROPORTIONAL).
+    // Unspecified allocation (treated as ALLOCATION_PROPORTIONAL).
     ALLOCATION_UNSPECIFIED = 0;
 
     // The same number of plots in every stratum.
-    EQUAL = 1;
+    ALLOCATION_EQUAL = 1;
 
     // Plot counts proportional to stratum area.
-    PROPORTIONAL = 2;
+    ALLOCATION_PROPORTIONAL = 2;
 
     // Explicit counts per stratum from `custom_counts`.
-    CUSTOM = 3;
+    ALLOCATION_CUSTOM = 3;
   }
 
   // Geometry of each plot.
   enum PlotShape {
-    // Unspecified shape (treated as SQUARE).
+    // Unspecified shape (treated as PLOT_SHAPE_SQUARE).
     PLOT_SHAPE_UNSPECIFIED = 0;
 
     // Axis-aligned square of side `plot_size_m`.
-    SQUARE = 1;
+    PLOT_SHAPE_SQUARE = 1;
 
     // Circle of diameter `plot_size_m`, stored as a 24-vertex polygon.
-    CIRCLE = 2;
+    PLOT_SHAPE_CIRCLE = 2;
 
     // Plot center only; the entity geometry is a `GeoPoint`.
-    POINT = 3;
+    PLOT_SHAPE_POINT = 3;
   }
 
   // Polygon dataset whose features define the strata.
@@ -107,27 +107,27 @@ message SamplingDesign {
     StrataLayerRef strata_layer = 3;
   }
 
-  // Distance between plot centers in meters (SYSTEMATIC_GRID).
+  // Distance between plot centers in meters (METHOD_SYSTEMATIC_GRID).
   double spacing_m = 4;
 
-  // Number of plots (SIMPLE_RANDOM, STRATIFIED_RANDOM) or clusters (CLUSTER).
+  // Number of plots (METHOD_SIMPLE_RANDOM, METHOD_STRATIFIED_RANDOM) or clusters (METHOD_CLUSTER).
   int32 count = 5;
 
   // Minimum distance between plot centers (or cluster centers) in meters; 0
   // disables the check.
   double min_distance_m = 6;
 
-  // Allocation across strata (STRATIFIED_RANDOM).
+  // Allocation across strata (METHOD_STRATIFIED_RANDOM).
   Allocation allocation = 7;
 
-  // Plot count per stratum identifier when `allocation` is CUSTOM; strata not
+  // Plot count per stratum identifier when `allocation` is ALLOCATION_CUSTOM; strata not
   // listed get no plots.
   map<string, int32> custom_counts = 8;
 
-  // Plots per side of each cluster's square pattern (CLUSTER).
+  // Plots per side of each cluster's square pattern (METHOD_CLUSTER).
   int32 cluster_plots_per_side = 9;
 
-  // Distance between plots within a cluster in meters (CLUSTER).
+  // Distance between plots within a cluster in meters (METHOD_CLUSTER).
   double cluster_plot_spacing_m = 10;
 
   // Geometry of each plot.
@@ -167,41 +167,41 @@ message SamplingDesign {
 message SubPlotDesign {
   // How sample points are placed.
   enum Mode {
-    // Unspecified mode (treated as NONE).
+    // Unspecified mode (treated as MODE_NONE).
     MODE_UNSPECIFIED = 0;
 
     // No sample points.
-    NONE = 1;
+    MODE_NONE = 1;
 
     // A single sample point at the plot center.
-    CENTER = 2;
+    MODE_CENTER = 2;
 
     // A `grid_n` × `grid_n` grid centered in the plot, `spacing_m` apart, in
     // reading order (north to south, west to east).
-    GRID = 3;
+    MODE_GRID = 3;
 
     // `count` points placed uniformly at random inside the plot boundary,
     // seeded per plot from the design seed and "plot_id".
-    RANDOM = 4;
+    MODE_RANDOM = 4;
 
     // Interpreters draw their own sample geometries of the
     // `allowed_geometry_types`.
-    USER_DRAWN = 5;
+    MODE_USER_DRAWN = 5;
   }
 
   // How sample points are placed.
   Mode mode = 1;
 
-  // Grid size per side (GRID).
+  // Grid size per side (MODE_GRID).
   int32 grid_n = 2;
 
-  // Number of random points (RANDOM).
+  // Number of random points (MODE_RANDOM).
   int32 count = 3;
 
-  // Distance between grid points in meters (GRID).
+  // Distance between grid points in meters (MODE_GRID).
   double spacing_m = 4;
 
-  // Geometry types interpreters may draw (USER_DRAWN): DATA_TYPE_GEOPOINT,
+  // Geometry types interpreters may draw (MODE_USER_DRAWN): DATA_TYPE_GEOPOINT,
   // DATA_TYPE_GEOTRACE or DATA_TYPE_GEOSHAPE.
   repeated openforis.collectone.v1.forms.DataType allowed_geometry_types = 5;
 }

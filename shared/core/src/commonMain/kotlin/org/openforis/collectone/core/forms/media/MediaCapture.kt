@@ -213,7 +213,7 @@ public object MediaCapture {
    * Only `CONTROL_UPLOAD` controls are media questions. [binding] supplies `orx:max-pixels`.
    */
   public fun resolveSpec(control: ControlDef, binding: FieldBinding?): MediaCaptureSpec? {
-    if (control.type != ControlType.CONTROL_UPLOAD) return null
+    if (control.type != ControlType.CONTROL_TYPE_UPLOAD) return null
     val tokens = control.appearance.split(' ', '\t', '\n').filter { it.isNotBlank() }.toSet()
     val declaredType = control.media_type.trim()
     val kind =

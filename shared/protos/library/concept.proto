@@ -114,41 +114,41 @@ message CodeListItem {
 enum Aggregation {
   AGGREGATION_UNSPECIFIED = 0;
   // Count distinct map features with a non-empty answer.
-  COUNT_DISTINCT_FEATURES = 1;
+  AGGREGATION_COUNT_DISTINCT_FEATURES = 1;
   // Count distinct map features per code-list value.
-  COUNT_BY_CODE = 2;
-  SUM = 3;
-  MEAN = 4;
+  AGGREGATION_COUNT_BY_CODE = 2;
+  AGGREGATION_SUM = 3;
+  AGGREGATION_MEAN = 4;
   // Share of map features with each code-list value.
-  SHARE_BY_CODE = 5;
+  AGGREGATION_SHARE_BY_CODE = 5;
   // Not aggregated (e.g., names and identifiers).
-  NONE = 6;
+  AGGREGATION_NONE = 6;
 }
 
 // What may leave the owning organization and what is suppressed publicly.
 enum PrivacyClass {
   PRIVACY_CLASS_UNSPECIFIED = 0;
   // Aggregates may appear in platform-wide and public dashboards.
-  AGGREGATE_PUBLIC = 1;
+  PRIVACY_CLASS_AGGREGATE_PUBLIC = 1;
   // Aggregates are visible only within the owning organization.
-  ORG_ONLY = 2;
+  PRIVACY_CLASS_ORG_ONLY = 2;
   // Excluded from all cross-organization and public aggregates.
-  SENSITIVE = 3;
+  PRIVACY_CLASS_SENSITIVE = 3;
 }
 
 // Impact pillar used to group goals in dashboards.
 enum Pillar {
   PILLAR_UNSPECIFIED = 0;
-  MITIGATION = 1;
-  ADAPTATION = 2;
-  PROTECTION = 3;
+  PILLAR_MITIGATION = 1;
+  PILLAR_ADAPTATION = 2;
+  PILLAR_PROTECTION = 3;
 }
 
 // Lifecycle of a library entry. Deprecated entries are hidden from pickers and
 // autocomplete, while existing references keep working.
 enum LibraryStatus {
   LIBRARY_STATUS_UNSPECIFIED = 0;
-  DRAFT = 1;
-  STABLE = 2;
-  DEPRECATED = 3;
+  LIBRARY_STATUS_DRAFT = 1;
+  LIBRARY_STATUS_STABLE = 2;
+  LIBRARY_STATUS_DEPRECATED = 3;
 }

@@ -102,7 +102,12 @@ class ImageryAnalyticsTest {
     parentScope.cancel()
 
     assertFailsWith<CancellationException> {
-      analytics.timeSeries("user", square, TimeSeriesSource.LANDSAT, window = null)
+      analytics.timeSeries(
+        "user",
+        square,
+        TimeSeriesSource.TIME_SERIES_SOURCE_LANDSAT,
+        window = null,
+      )
     }
     assertEquals(emptyList(), computed)
   }
@@ -114,7 +119,12 @@ class ImageryAnalyticsTest {
     analytics.close()
 
     assertFailsWith<CancellationException> {
-      analytics.timeSeries("user", square, TimeSeriesSource.LANDSAT, window = null)
+      analytics.timeSeries(
+        "user",
+        square,
+        TimeSeriesSource.TIME_SERIES_SOURCE_LANDSAT,
+        window = null,
+      )
     }
     assertFailsWith<CancellationException> {
       analytics.sceneTileUrl(
@@ -163,7 +173,9 @@ class ImageryAnalyticsTest {
 
   @Test
   fun timeSeries_parsesObservationsByColumn() = runTest {
-    val response = analytics().timeSeries("user", square, TimeSeriesSource.LANDSAT, window = null)
+    val response =
+      analytics()
+        .timeSeries("user", square, TimeSeriesSource.TIME_SERIES_SOURCE_LANDSAT, window = null)
 
     assertEquals(listOf(1_492_091_333_098L, 1_692_031_333_098L), response.time_start_ms)
     assertEquals(listOf("LANDSAT_8", "LANDSAT_9"), response.platforms)
@@ -182,7 +194,7 @@ class ImageryAnalyticsTest {
       .timeSeries(
         "user",
         square,
-        TimeSeriesSource.SENTINEL_1,
+        TimeSeriesSource.TIME_SERIES_SOURCE_SENTINEL_1,
         DateWindow(start_date = "2020-01-01", end_date = "2021-01-01"),
       )
     val (expression, _) = computed.single()
@@ -214,11 +226,18 @@ class ImageryAnalyticsTest {
       )
     val requests =
       (1..5).map {
-        async { analytics.timeSeries("user-$it", square, TimeSeriesSource.LANDSAT, null) }
+        async {
+          analytics.timeSeries(
+            "user-$it",
+            square,
+            TimeSeriesSource.TIME_SERIES_SOURCE_LANDSAT,
+            null,
+          )
+        }
       }
     started.countDown()
     requests.awaitAll()
-    analytics.timeSeries("user", square, TimeSeriesSource.LANDSAT, null)
+    analytics.timeSeries("user", square, TimeSeriesSource.TIME_SERIES_SOURCE_LANDSAT, null)
 
     assertEquals(1, calls.get())
   }
@@ -234,12 +253,15 @@ class ImageryAnalyticsTest {
         }
       )
     assertFailsWith<StatusRuntimeException> {
-      analytics.timeSeries("user", square, TimeSeriesSource.LANDSAT, null)
+      analytics.timeSeries("user", square, TimeSeriesSource.TIME_SERIES_SOURCE_LANDSAT, null)
     }
     fail = false
     assertEquals(
       2,
-      analytics.timeSeries("user", square, TimeSeriesSource.LANDSAT, null).time_start_ms.size,
+      analytics
+        .timeSeries("user", square, TimeSeriesSource.TIME_SERIES_SOURCE_LANDSAT, null)
+        .time_start_ms
+        .size,
     )
   }
 
@@ -247,17 +269,22 @@ class ImageryAnalyticsTest {
   fun timeSeries_rateLimitsCacheMissesPerCaller() = runTest {
     val analytics = analytics(requestsPerMinute = 2)
     val windows = (2018..2021).map { DateWindow(start_date = "$it-01-01", end_date = "$it-12-31") }
-    analytics.timeSeries("busy", square, TimeSeriesSource.LANDSAT, windows[0])
-    analytics.timeSeries("busy", square, TimeSeriesSource.LANDSAT, windows[1])
+    analytics.timeSeries("busy", square, TimeSeriesSource.TIME_SERIES_SOURCE_LANDSAT, windows[0])
+    analytics.timeSeries("busy", square, TimeSeriesSource.TIME_SERIES_SOURCE_LANDSAT, windows[1])
     // Cache hits don't count against the budget.
-    analytics.timeSeries("busy", square, TimeSeriesSource.LANDSAT, windows[0])
+    analytics.timeSeries("busy", square, TimeSeriesSource.TIME_SERIES_SOURCE_LANDSAT, windows[0])
     val error =
       assertFailsWith<StatusRuntimeException> {
-        analytics.timeSeries("busy", square, TimeSeriesSource.LANDSAT, windows[2])
+        analytics.timeSeries(
+          "busy",
+          square,
+          TimeSeriesSource.TIME_SERIES_SOURCE_LANDSAT,
+          windows[2],
+        )
       }
     assertEquals(Status.Code.RESOURCE_EXHAUSTED, error.status.code)
     // Other callers have their own budget.
-    analytics.timeSeries("calm", square, TimeSeriesSource.LANDSAT, windows[3])
+    analytics.timeSeries("calm", square, TimeSeriesSource.TIME_SERIES_SOURCE_LANDSAT, windows[3])
   }
 
   @Test
@@ -345,9 +372,9 @@ class ImageryAnalyticsTest {
       analytics.sceneTileUrl(
         "user",
         "LANDSAT/LC08/C02/T1_TOA/LC08_227065_20170413",
-        SceneStretch.SWIR_NIR_RED,
+        SceneStretch.SCENE_STRETCH_SWIR_NIR_RED,
       )
-    assertEquals(SceneStretch.SWIR_NIR_RED, oli.stretch)
+    assertEquals(SceneStretch.SCENE_STRETCH_SWIR_NIR_RED, oli.stretch)
     assertEquals(LANDSAT_ATTRIBUTION, oli.attribution)
     assertTrue(oli.url_template.endsWith("/tiles/{z}/{x}/{y}"))
     assertEquals(listOf("B6", "B5", "B4"), selectedBands(tiles.last()))
@@ -355,7 +382,7 @@ class ImageryAnalyticsTest {
     analytics.sceneTileUrl(
       "user",
       "LANDSAT/LT05/C02/T1_TOA/LT05_227065_19840621",
-      SceneStretch.SWIR_NIR_RED,
+      SceneStretch.SCENE_STRETCH_SWIR_NIR_RED,
     )
     assertEquals(listOf("B5", "B4", "B3"), selectedBands(tiles.last()))
 
@@ -364,9 +391,9 @@ class ImageryAnalyticsTest {
       analytics.sceneTileUrl(
         "user",
         "COPERNICUS/S1_GRD/S1A_IW_GRDH_1SDV_20161102T092349_20161102T092414_013761_016187_A061",
-        SceneStretch.TRUE_COLOR,
+        SceneStretch.SCENE_STRETCH_TRUE_COLOR,
       )
-    assertEquals(SceneStretch.SAR_VV_VH_RATIO, sar.stretch)
+    assertEquals(SceneStretch.SCENE_STRETCH_SAR_VV_VH_RATIO, sar.stretch)
 
     for (sceneId in
       listOf(
@@ -376,7 +403,7 @@ class ImageryAnalyticsTest {
       )) {
       val error =
         assertFailsWith<StatusRuntimeException> {
-          analytics.sceneTileUrl("user", sceneId, SceneStretch.TRUE_COLOR)
+          analytics.sceneTileUrl("user", sceneId, SceneStretch.SCENE_STRETCH_TRUE_COLOR)
         }
       assertEquals(Status.Code.INVALID_ARGUMENT, error.status.code)
     }

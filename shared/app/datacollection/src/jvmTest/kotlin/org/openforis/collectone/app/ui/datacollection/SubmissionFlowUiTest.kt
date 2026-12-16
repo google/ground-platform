@@ -441,7 +441,7 @@ class SubmissionFlowUiTest {
                   control =
                     ControlDef(
                       field_ref = "/data/crop_q",
-                      type = ControlType.CONTROL_INPUT,
+                      type = ControlType.CONTROL_TYPE_INPUT,
                       label = LabelDef(text = "Primary Crop"),
                     )
                 )

@@ -44,7 +44,7 @@ class SurveyLifecycleMapperTest {
     )
     assertEquals(
       SurveyLifecycleState.PUBLISHED,
-      SurveyLifecycleMapper.surveyStateFromProto(SurveyState.DELETED),
+      SurveyLifecycleMapper.surveyStateFromProto(SurveyState.SURVEY_STATE_DELETED),
     )
   }
 

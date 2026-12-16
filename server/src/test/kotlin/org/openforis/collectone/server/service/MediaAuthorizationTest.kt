@@ -107,12 +107,13 @@ open class MediaAuthorizationTest {
         user_id = caller.userId,
         email = caller.email,
         role = role,
-        invitation_status = AclEntry.InvitationStatus.ACCEPTED,
+        invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED,
       )
     val acl =
       SurveyAcl(
         peer_data_visibility = visibility,
-        entries = listOf(entry(OTHER_COLLECTOR, Role.DATA_COLLECTOR), entry(VIEWER, Role.VIEWER)),
+        entries =
+          listOf(entry(OTHER_COLLECTOR, Role.ROLE_DATA_COLLECTOR), entry(VIEWER, Role.ROLE_VIEWER)),
       )
     asCaller(FIELD_LEAD) {
       backend.MutateSurvey(
@@ -216,7 +217,7 @@ open class MediaAuthorizationTest {
 
   @Test
   fun author_downloadsTheMediaAndAuditFileOfItsOwnSubmission() = runTest {
-    shareKenya(PeerDataVisibility.OWN_ONLY)
+    shareKenya(PeerDataVisibility.PEER_DATA_VISIBILITY_OWN_ONLY)
     submit(COLLECTOR, "own", auditSha = AUDIT)
     val photo = upload(COLLECTOR, "own", PHOTO)
     val audit = upload(COLLECTOR, "own", AUDIT)
@@ -227,7 +228,7 @@ open class MediaAuthorizationTest {
 
   @Test
   fun anotherCollector_whereCollectorsSeeTheirOwnRecordsOnly_isRefused() = runTest {
-    shareKenya(PeerDataVisibility.OWN_ONLY)
+    shareKenya(PeerDataVisibility.PEER_DATA_VISIBILITY_OWN_ONLY)
     submit(COLLECTOR, "own", auditSha = AUDIT)
     val photo = upload(COLLECTOR, "own", PHOTO)
     val audit = upload(COLLECTOR, "own", AUDIT)
@@ -238,7 +239,7 @@ open class MediaAuthorizationTest {
 
   @Test
   fun viewerAndPeers_whereEveryoneSeesAllRecords_getAnswerMediaButNotTheAuditFile() = runTest {
-    shareKenya(PeerDataVisibility.ALL)
+    shareKenya(PeerDataVisibility.PEER_DATA_VISIBILITY_ALL)
     submit(COLLECTOR, "own", auditSha = AUDIT)
     val photo = upload(COLLECTOR, "own", PHOTO)
     val audit = upload(COLLECTOR, "own", AUDIT)
@@ -251,7 +252,7 @@ open class MediaAuthorizationTest {
 
   @Test
   fun mediaOfARawPayloadSubmission_goesOnlyToThoseWhoSeeItsContributor() = runTest {
-    shareKenya(PeerDataVisibility.ALL)
+    shareKenya(PeerDataVisibility.PEER_DATA_VISIBILITY_ALL)
     submit(COLLECTOR, "raw", raw = true)
     val photo = upload(COLLECTOR, "raw", PHOTO)
 
@@ -262,7 +263,7 @@ open class MediaAuthorizationTest {
 
   @Test
   fun organizersAndAdministrators_getTheMediaAndAuditFileOfEverySubmission() = runTest {
-    shareKenya(PeerDataVisibility.OWN_ONLY)
+    shareKenya(PeerDataVisibility.PEER_DATA_VISIBILITY_OWN_ONLY)
     submit(COLLECTOR, "own", auditSha = AUDIT)
     val photo = upload(COLLECTOR, "own", PHOTO)
     val audit = upload(COLLECTOR, "own", AUDIT)
@@ -285,7 +286,7 @@ open class MediaAuthorizationTest {
 
   @Test
   fun mediaACallerMayNotHave_isRefusedTheSameWayWhateverTheReason() = runTest {
-    shareKenya(PeerDataVisibility.OWN_ONLY)
+    shareKenya(PeerDataVisibility.PEER_DATA_VISIBILITY_OWN_ONLY)
     submit(COLLECTOR, "own")
     val photo = upload(COLLECTOR, "own", PHOTO)
     submit(FIELD_LEAD, "by-organizer")
@@ -355,7 +356,7 @@ open class MediaAuthorizationTest {
 
   @Test
   fun anObjectNotNamedAfterASubmission_isNoMediaForAnyone() = runTest {
-    shareKenya(PeerDataVisibility.ALL)
+    shareKenya(PeerDataVisibility.PEER_DATA_VISIBILITY_ALL)
     val key = "surveys/$KENYA/$PHOTO"
     media.sizes[key] = SIZE
     val unowned = media.uriOf(key)
@@ -368,7 +369,7 @@ open class MediaAuthorizationTest {
 
   @Test
   fun uploads_needADataCollector_andASubmissionTheCallerMayChange() = runTest {
-    shareKenya(PeerDataVisibility.ALL)
+    shareKenya(PeerDataVisibility.PEER_DATA_VISIBILITY_ALL)
     submit(COLLECTOR, "own")
 
     assertDenied { prepare(VIEWER, "own", PHOTO) }
@@ -394,7 +395,7 @@ open class MediaAuthorizationTest {
 
   @Test
   fun knowingAFilesHash_doesNotGiveItToAnotherSubmission() = runTest {
-    shareKenya(PeerDataVisibility.OWN_ONLY)
+    shareKenya(PeerDataVisibility.PEER_DATA_VISIBILITY_OWN_ONLY)
     submit(COLLECTOR, "own")
     val photo = upload(COLLECTOR, "own", PHOTO)
     submit(OTHER_COLLECTOR, "claim")

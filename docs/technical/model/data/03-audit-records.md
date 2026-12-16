@@ -26,7 +26,7 @@ proto files:
     `PurposePackDef`).
 2.  **`AuditRecord`** (`shared/protos/data/audit_record.proto`, package
     `openforis.collectone.v1.data`): Platform-wide append-only audit log entries
-    recording mutations (`CREATE`, `UPDATE`, `SOFT_DELETE`, `RESTORE`, `PUBLISH`)
+    recording mutations (`AUDIT_ACTION_CREATE`, `AUDIT_ACTION_UPDATE`, `AUDIT_ACTION_SOFT_DELETE`, `AUDIT_ACTION_RESTORE`, `AUDIT_ACTION_PUBLISH`)
     along with attribute-level before-and-after snapshots (`FieldDelta`).
 
 ## Schema Definitions
@@ -95,7 +95,7 @@ target_type: "SUBMISSION"
 target_id: "uuid:5b9cf8d1-106f-4004-844f-c072d76762ed"
 timestamp { seconds: 1789352000 }
 actor_id: "uid_987654321"
-actor_role: SURVEY_ORGANIZER
+actor_role: ROLE_SURVEY_ORGANIZER
 action: UPDATE
 field_deltas {
   key: "shade_tree_count"

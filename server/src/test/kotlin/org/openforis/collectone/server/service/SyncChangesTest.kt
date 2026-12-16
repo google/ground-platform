@@ -105,7 +105,7 @@ class SyncChangesTest {
       )
 
     val records = response.scopes.single().records!!
-    val live = records.survey_overviews.filter { it.state != SurveyState.DELETED }
+    val live = records.survey_overviews.filter { it.state != SurveyState.SURVEY_STATE_DELETED }
     assertEquals(live.map { it.survey_id }.toSet(), records.survey_definitions.keys)
     assertEquals(
       backend.GetSurvey(GetSurveyRequest(survey_id = KENYA)),

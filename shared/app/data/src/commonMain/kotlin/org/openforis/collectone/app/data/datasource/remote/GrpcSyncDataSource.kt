@@ -154,7 +154,7 @@ class GrpcSyncDataSource(
   ) {
     resetSyncTokens()
     val snapshot = fetchInitialSync(store)
-    val live = snapshot.overviews.records.filter { it.state != SurveyState.DELETED }
+    val live = snapshot.overviews.records.filter { it.state != SurveyState.SURVEY_STATE_DELETED }
     val downloaded = live.filter { it.is_downloaded }.map { it.survey_id }.toSet()
     val catalogOnly =
       if (downloadedSurveysOnly) live.filter { it.survey_id !in downloaded } else emptyList()

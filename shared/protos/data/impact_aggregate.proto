@@ -35,24 +35,24 @@ message ImpactAggregate {
     SCOPE_TYPE_UNSPECIFIED = 0;
 
     // One survey (`scope_id` is `SurveyDef.id`). Includes every concept the
-    // survey links, including `SENSITIVE` and organization concepts.
-    SURVEY = 1;
+    // survey links, including `PRIVACY_CLASS_SENSITIVE` and organization concepts.
+    SCOPE_TYPE_SURVEY = 1;
 
     // One organization (`scope_id` is `Organization.organization_id`): all its
     // surveys, deduplicated together.
-    ORGANIZATION = 2;
+    SCOPE_TYPE_ORGANIZATION = 2;
 
     // One country (`scope_id` is an ISO 3166-1 alpha-2 code): platform-wide
     // features located there, thresholded.
-    COUNTRY = 3;
+    SCOPE_TYPE_COUNTRY = 3;
 
     // The whole deployment (`scope_id` is empty), excluding organizations that
     // set `Organization.exclude_from_platform_aggregates`.
-    GLOBAL = 4;
+    SCOPE_TYPE_GLOBAL = 4;
 
     // One S2 grid cell (`scope_id` is its token), thresholded and merged into
     // its parent cell when too small.
-    CELL = 5;
+    SCOPE_TYPE_CELL = 5;
   }
 
   // What a row measures.
@@ -61,25 +61,25 @@ message ImpactAggregate {
     METRIC_UNSPECIFIED = 0;
 
     // All deduplicated features of the scope (`concept_id` is empty).
-    FEATURES = 1;
+    METRIC_FEATURES = 1;
 
     // A linked concept, per its aggregation rule (`concept_id`, and `code` for
     // `*_BY_CODE` rules).
-    CONCEPT = 2;
+    METRIC_CONCEPT = 2;
 
     // Distinct values of an identifying concept (e.g., producers registered)
     // in `value`.
-    DISTINCT_VALUES = 3;
+    METRIC_DISTINCT_VALUES = 3;
 
     // Impact events of one type (`event_type`); `value` is the event count.
-    EVENT = 4;
+    METRIC_EVENT = 4;
 
     // Surveys per outcome kind (`outcome_kind`); `value` is the survey count.
-    OUTCOME = 5;
+    METRIC_OUTCOME = 5;
 
     // Surveys per attribution score (`attribution_score`); `value` is the
     // survey count.
-    ATTRIBUTION = 6;
+    METRIC_ATTRIBUTION = 6;
   }
 
   // Aggregation run that produced the row; rows of one run are published
@@ -94,24 +94,24 @@ message ImpactAggregate {
   ScopeType scope_type = 4;
 
   // Survey ID, organization ID, ISO 3166-1 alpha-2 code, S2 cell token, or
-  // empty for `GLOBAL`.
+  // empty for `SCOPE_TYPE_GLOBAL`.
   string scope_id = 5;
 
-  // Concept ID for `CONCEPT` and `DISTINCT_VALUES` rows; empty otherwise.
+  // Concept ID for `METRIC_CONCEPT` and `METRIC_DISTINCT_VALUES` rows; empty otherwise.
   string concept_id = 6;
 
-  // Code-list value (`collectone_code`) for `COUNT_BY_CODE` and `SHARE_BY_CODE`
+  // Code-list value (`collectone_code`) for `AGGREGATION_COUNT_BY_CODE` and `AGGREGATION_SHARE_BY_CODE`
   // concept rows.
   string code = 7;
 
-  // Event type for `EVENT` rows.
+  // Event type for `METRIC_EVENT` rows.
   ImpactEventType event_type = 8;
 
   // `SurveyOutcome.Outcome` name, or `UNANSWERED` for closed surveys nobody
-  // answered, for `OUTCOME` rows.
+  // answered, for `METRIC_OUTCOME` rows.
   string outcome_kind = 9;
 
-  // Deduplicated features counted by the row (for `EVENT` rows, the sum
+  // Deduplicated features counted by the row (for `METRIC_EVENT` rows, the sum
   // recorded on the events).
   int64 feature_count = 10;
 
@@ -126,11 +126,11 @@ message ImpactAggregate {
   // than 10" rather than omitted.
   bool suppressed = 13;
 
-  // An organization concept's row under one of its suggested goals (`GLOBAL`
+  // An organization concept's row under one of its suggested goals (`SCOPE_TYPE_GLOBAL`
   // scope only). Never added to main goal totals.
   bool organization_suggested = 14;
 
-  // Attribution score (1–5) for `ATTRIBUTION` rows.
+  // Attribution score (1–5) for `METRIC_ATTRIBUTION` rows.
   int32 attribution_score = 15;
 
   // Owning organization of `concept_id` for organization-suggested rows.

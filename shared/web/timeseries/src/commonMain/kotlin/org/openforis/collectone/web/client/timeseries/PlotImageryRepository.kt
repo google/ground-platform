@@ -183,24 +183,24 @@ data class SceneTiles(val urlTemplate: String, val stretch: SceneStretch, val at
 
 private fun TimeSeriesSource.toWire(): WireTimeSeriesSource =
   when (this) {
-    TimeSeriesSource.LANDSAT -> WireTimeSeriesSource.LANDSAT
-    TimeSeriesSource.SENTINEL_2 -> WireTimeSeriesSource.SENTINEL_2
-    TimeSeriesSource.SENTINEL_1 -> WireTimeSeriesSource.SENTINEL_1
+    TimeSeriesSource.LANDSAT -> WireTimeSeriesSource.TIME_SERIES_SOURCE_LANDSAT
+    TimeSeriesSource.SENTINEL_2 -> WireTimeSeriesSource.TIME_SERIES_SOURCE_SENTINEL_2
+    TimeSeriesSource.SENTINEL_1 -> WireTimeSeriesSource.TIME_SERIES_SOURCE_SENTINEL_1
   }
 
 private fun SceneStretch.toWire(): WireSceneStretch =
   when (this) {
-    SceneStretch.TRUE_COLOR -> WireSceneStretch.TRUE_COLOR
-    SceneStretch.SWIR_NIR_RED -> WireSceneStretch.SWIR_NIR_RED
-    SceneStretch.NIR_SWIR_RED -> WireSceneStretch.NIR_SWIR_RED
-    SceneStretch.SAR_VV_VH_RATIO -> WireSceneStretch.SAR_VV_VH_RATIO
+    SceneStretch.TRUE_COLOR -> WireSceneStretch.SCENE_STRETCH_TRUE_COLOR
+    SceneStretch.SWIR_NIR_RED -> WireSceneStretch.SCENE_STRETCH_SWIR_NIR_RED
+    SceneStretch.NIR_SWIR_RED -> WireSceneStretch.SCENE_STRETCH_NIR_SWIR_RED
+    SceneStretch.SAR_VV_VH_RATIO -> WireSceneStretch.SCENE_STRETCH_SAR_VV_VH_RATIO
   }
 
 /** The stretch the server drew a scene with; an unspecified one is shown as true color. */
 private fun WireSceneStretch.toDomain(): SceneStretch =
   when (this) {
-    WireSceneStretch.SWIR_NIR_RED -> SceneStretch.SWIR_NIR_RED
-    WireSceneStretch.NIR_SWIR_RED -> SceneStretch.NIR_SWIR_RED
-    WireSceneStretch.SAR_VV_VH_RATIO -> SceneStretch.SAR_VV_VH_RATIO
+    WireSceneStretch.SCENE_STRETCH_SWIR_NIR_RED -> SceneStretch.SWIR_NIR_RED
+    WireSceneStretch.SCENE_STRETCH_NIR_SWIR_RED -> SceneStretch.NIR_SWIR_RED
+    WireSceneStretch.SCENE_STRETCH_SAR_VV_VH_RATIO -> SceneStretch.SAR_VV_VH_RATIO
     else -> SceneStretch.TRUE_COLOR
   }

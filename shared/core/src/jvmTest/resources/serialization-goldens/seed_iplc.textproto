@@ -59,11 +59,11 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: ORG_ONLY
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
   goals: "iplc_rights_and_tenure"
-  pillar: PROTECTION
-  status: STABLE
+  pillar: PILLAR_PROTECTION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "iplc.community_name"
@@ -97,10 +97,10 @@ concepts {
     }
   }
   data_type: DATA_TYPE_STRING
-  aggregation: NONE
-  privacy_class: SENSITIVE
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_SENSITIVE
   goals: "iplc_rights_and_tenure"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "iplc.tenure_type"
@@ -193,11 +193,11 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: ORG_ONLY
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
   goals: "iplc_rights_and_tenure"
-  pillar: PROTECTION
-  status: STABLE
+  pillar: PILLAR_PROTECTION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "iplc.legal_recognition"
@@ -269,11 +269,11 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: ORG_ONLY
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
   goals: "iplc_rights_and_tenure"
-  pillar: PROTECTION
-  status: STABLE
+  pillar: PILLAR_PROTECTION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "iplc.governance_institution"
@@ -307,10 +307,10 @@ concepts {
     }
   }
   data_type: DATA_TYPE_STRING
-  aggregation: NONE
-  privacy_class: SENSITIVE
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_SENSITIVE
   goals: "iplc_rights_and_tenure"
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "iplc.resource_use"
@@ -400,11 +400,11 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: ORG_ONLY
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
   goals: "iplc_rights_and_tenure"
-  pillar: PROTECTION
-  status: STABLE
+  pillar: PILLAR_PROTECTION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "iplc.fpic_consent"
@@ -479,11 +479,11 @@ concepts {
       }
     }
   }
-  aggregation: SHARE_BY_CODE
-  privacy_class: SENSITIVE
+  aggregation: AGGREGATION_SHARE_BY_CODE
+  privacy_class: PRIVACY_CLASS_SENSITIVE
   goals: "iplc_rights_and_tenure"
-  pillar: PROTECTION
-  status: STABLE
+  pillar: PILLAR_PROTECTION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "iplc.territory_boundary"
@@ -529,11 +529,11 @@ concepts {
     }
   }
   data_type: DATA_TYPE_GEOSHAPE
-  aggregation: COUNT_DISTINCT_FEATURES
-  privacy_class: SENSITIVE
+  aggregation: AGGREGATION_COUNT_DISTINCT_FEATURES
+  privacy_class: PRIVACY_CLASS_SENSITIVE
   goals: "iplc_rights_and_tenure"
-  pillar: PROTECTION
-  status: STABLE
+  pillar: PILLAR_PROTECTION
+  status: LIBRARY_STATUS_STABLE
 }
 form_templates {
   id: "community_land_mapping"
@@ -1343,7 +1343,7 @@ form_templates {
       components {
         control {
           field_ref: "fpic_consent"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Free, prior and informed consent"
           }
@@ -1361,7 +1361,7 @@ form_templates {
       components {
         control {
           field_ref: "community_name"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Community name"
           }
@@ -1370,7 +1370,7 @@ form_templates {
       components {
         control {
           field_ref: "community_type"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Community type"
           }
@@ -1385,7 +1385,7 @@ form_templates {
       components {
         control {
           field_ref: "governance_institution"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Community governance institution"
           }
@@ -1397,7 +1397,7 @@ form_templates {
       components {
         control {
           field_ref: "tenure_type"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Land tenure type"
           }
@@ -1412,7 +1412,7 @@ form_templates {
       components {
         control {
           field_ref: "legal_recognition"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Legal recognition status"
           }
@@ -1427,7 +1427,7 @@ form_templates {
       components {
         control {
           field_ref: "resource_use"
-          type: CONTROL_SELECT_MULTIPLE
+          type: CONTROL_TYPE_SELECT_MULTIPLE
           label {
             text: "Customary resource use"
           }
@@ -1442,7 +1442,7 @@ form_templates {
       components {
         control {
           field_ref: "territory_boundary"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Territory boundary"
           }
@@ -1455,7 +1455,7 @@ form_templates {
       components {
         control {
           field_ref: "area_ha"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Plot / parcel area (ha)"
           }
@@ -1464,7 +1464,7 @@ form_templates {
       components {
         control {
           field_ref: "site_photo"
-          type: CONTROL_UPLOAD
+          type: CONTROL_TYPE_UPLOAD
           label {
             text: "Site photo"
           }
@@ -1473,7 +1473,7 @@ form_templates {
       }
     }
   }
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
   version: 1
 }
 purpose_packs {
@@ -1512,6 +1512,6 @@ purpose_packs {
   program_ids: "icca"
   program_ids: "vggt"
   goals: "iplc_rights_and_tenure"
-  pillar: PROTECTION
-  status: STABLE
+  pillar: PILLAR_PROTECTION
+  status: LIBRARY_STATUS_STABLE
 }

@@ -96,7 +96,7 @@ object ServiceTestSeed {
       survey_id = id,
       organization_id = ORGANIZATION,
       title = title,
-      state = SurveyState.PUBLISHED,
+      state = SurveyState.SURVEY_STATE_PUBLISHED,
       forms = listOf(FormDef(form_id = FORM)),
       record_version = 1L,
       commit_timestamp = committedAt(order),

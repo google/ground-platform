@@ -35,12 +35,12 @@ enum EntityType {
   // Relational, non-spatial records (e.g., registries of farmers, cooperative
   // member rosters, species taxonomies). Queried using select_one_from_file and
   // offline pulldata().
-  TABULAR = 1;
+  ENTITY_TYPE_TABULAR = 1;
 
   // Relational records tied to spatial geometries (points, polylines,
   // polygons). Rendered directly on the web and mobile map as interactive
   // vector features with searchable attribute cards.
-  GEOSPATIAL = 2;
+  ENTITY_TYPE_GEOSPATIAL = 2;
 }
 
 // A single row inside a tabular or geospatial dataset definition (used for
@@ -75,7 +75,7 @@ message DataTableRow {
 //   - "label": Human-readable label (`EntityRecord.label`)
 //   - "__version": Revision number (`EntityRecord.revision`)
 //   - "geometry": Spatial feature geometry (`EntityRecord.geometry`, for
-//   GEOSPATIAL datasets)
+//   ENTITY_TYPE_GEOSPATIAL datasets)
 message EntityDatasetDef {
   // Unique dataset identifier (e.g., "cooperatives", "plots", "trees").
   string id = 1;
@@ -86,8 +86,8 @@ message EntityDatasetDef {
   // Detailed description of the entity dataset.
   string description = 3;
 
-  // Classification: TABULAR (non-spatial) or GEOSPATIAL (spatial vector
-  // features).
+  // Classification: ENTITY_TYPE_TABULAR (non-spatial) or
+  // ENTITY_TYPE_GEOSPATIAL (spatial vector features).
   EntityType type = 4;
 
   // Property uniquely identifying each entity in external CSV/GeoJSON imports
@@ -105,9 +105,9 @@ message EntityDatasetDef {
   // Schema definitions for entity properties.
   repeated EntityPropertyDefinition properties = 8;
 
-  // Expected spatial geometry type for GEOSPATIAL datasets (DATA_TYPE_GEOPOINT,
-  // DATA_TYPE_GEOTRACE, or DATA_TYPE_GEOSHAPE). Exposed to XPath/ProtoForms under the
-  // reserved "geometry" property.
+  // Expected spatial geometry type for ENTITY_TYPE_GEOSPATIAL datasets
+  // (DATA_TYPE_GEOPOINT, DATA_TYPE_GEOTRACE, or DATA_TYPE_GEOSHAPE). Exposed to
+  // XPath/ProtoForms under the reserved "geometry" property.
   openforis.collectone.v1.forms.DataType geometry_type = 9;
 
   // Provenance of the dataset's entities: how they were produced. Entities are
@@ -134,7 +134,8 @@ message EntityDatasetDef {
   // Whether this dataset layer is visible by default on the map.
   bool visible_by_default = 15;
 
-  // Inline rows for lookup data tables (`type == TABULAR`) and editor drafts.
+  // Inline rows for lookup data tables (`type == ENTITY_TYPE_TABULAR`) and
+  // editor drafts.
   repeated DataTableRow rows = 16;
 
   // Display order of this dataset within its parent survey (0-based).

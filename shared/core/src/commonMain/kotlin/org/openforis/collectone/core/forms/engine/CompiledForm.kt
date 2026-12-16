@@ -276,7 +276,7 @@ public class CompiledForm internal constructor(public val formDef: FormDef) {
         val cPath = resolveComponentRelativePath(c.field_ref, parentPath)
         if (cPath.isNotEmpty()) {
           for (action in c.actions) {
-            if (EventType.EVENT_VALUE_CHANGED in action.events) {
+            if (EventType.EVENT_TYPE_VALUE_CHANGED in action.events) {
               map.getOrPut(cPath) { mutableListOf() }.add(action)
             }
           }
@@ -297,7 +297,7 @@ public class CompiledForm internal constructor(public val formDef: FormDef) {
 
   private fun collectModelRepeatInsertActions(map: MutableMap<String, MutableList<ActionDef>>) {
     for (action in formDef.model?.actions ?: emptyList()) {
-      if (EventType.EVENT_REPEAT_INSERT in action.events) {
+      if (EventType.EVENT_TYPE_REPEAT_INSERT in action.events) {
         val targetRel = NodePath(RecordPaths.normalizeSchemaPath(action.target_field, rootAliases))
         val matchingRepeat =
           repeatDefsByRelativePath.keys
@@ -313,7 +313,7 @@ public class CompiledForm internal constructor(public val formDef: FormDef) {
       initialContext = "" to (null as String?),
       onControl = { c, (_, enclosingRepeatPath) ->
         if (enclosingRepeatPath != null) {
-          val matching = c.actions.filter { EventType.EVENT_REPEAT_INSERT in it.events }
+          val matching = c.actions.filter { EventType.EVENT_TYPE_REPEAT_INSERT in it.events }
           if (matching.isNotEmpty()) {
             map.getOrPut(enclosingRepeatPath) { mutableListOf() }.addAll(matching)
           }
@@ -325,7 +325,7 @@ public class CompiledForm internal constructor(public val formDef: FormDef) {
       onRepeat = { r, (parentPath, _) ->
         val rPath = resolveComponentRelativePath(r.field_ref, parentPath)
         if (rPath.isNotEmpty()) {
-          val matching = r.actions.filter { EventType.EVENT_REPEAT_INSERT in it.events }
+          val matching = r.actions.filter { EventType.EVENT_TYPE_REPEAT_INSERT in it.events }
           if (matching.isNotEmpty()) {
             map.getOrPut(rPath) { mutableListOf() }.addAll(matching)
           }
@@ -349,8 +349,8 @@ public class CompiledForm internal constructor(public val formDef: FormDef) {
   }
 
   private fun isStartupAction(action: ActionDef): Boolean =
-    EventType.EVENT_INSTANCE_FIRST_LOAD in action.events ||
-      EventType.EVENT_INSTANCE_LOAD in action.events
+    EventType.EVENT_TYPE_INSTANCE_FIRST_LOAD in action.events ||
+      EventType.EVENT_TYPE_INSTANCE_LOAD in action.events
 
   /**
    * Resolves a view component's `ref` against its enclosing group's path. Absolute refs (and refs

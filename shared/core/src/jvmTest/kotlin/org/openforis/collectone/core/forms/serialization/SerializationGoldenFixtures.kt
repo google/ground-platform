@@ -134,7 +134,7 @@ internal object SerializationGoldenFixtures {
                   FieldBinding(
                     field_path = "/data/height",
                     type = DataType.DATA_TYPE_DOUBLE,
-                    preload = PreloadType.PRELOAD_UID,
+                    preload = PreloadType.PRELOAD_TYPE_UID,
                     max_pixels = -5,
                   ),
                   FieldBinding(),
@@ -160,7 +160,7 @@ internal object SerializationGoldenFixtures {
                     events =
                       listOf(
                         EventType.EVENT_TYPE_UNSPECIFIED,
-                        EventType.EVENT_VALUE_CHANGED,
+                        EventType.EVENT_TYPE_VALUE_CHANGED,
                         EventType.EVENT_TYPE_UNSPECIFIED,
                       ),
                     value_expression = "",
@@ -180,7 +180,7 @@ internal object SerializationGoldenFixtures {
                   ViewComponent(
                     control =
                       ControlDef(
-                        type = ControlType.CONTROL_RANGE,
+                        type = ControlType.CONTROL_TYPE_RANGE,
                         range_config =
                           RangeConfig(start = -0.0, end = 1e21, step = 0.1, tick_interval = -2.5),
                         geo_config = GeoConfig(accuracy_threshold_meters = 5.0),
@@ -359,11 +359,11 @@ internal object SerializationGoldenFixtures {
                         CodeListItem(),
                       )
                   ),
-                aggregation = Aggregation.COUNT_BY_CODE,
-                privacy_class = PrivacyClass.SENSITIVE,
+                aggregation = Aggregation.AGGREGATION_COUNT_BY_CODE,
+                privacy_class = PrivacyClass.PRIVACY_CLASS_SENSITIVE,
                 goals = listOf("", "g"),
-                pillar = Pillar.ADAPTATION,
-                status = LibraryStatus.DEPRECATED,
+                pillar = Pillar.PILLAR_ADAPTATION,
+                status = LibraryStatus.LIBRARY_STATUS_DEPRECATED,
                 sort_order = -1,
               ),
               ConceptDef(code_list = CodeList()),
@@ -374,7 +374,7 @@ internal object SerializationGoldenFixtures {
                 id = "t",
                 title = LocalizedText(mapOf("en" to "T")),
                 form = formDefs.getValue("form_edge"),
-                status = LibraryStatus.STABLE,
+                status = LibraryStatus.LIBRARY_STATUS_STABLE,
                 version = 3,
                 sort_order = 1,
               ),
@@ -400,7 +400,7 @@ internal object SerializationGoldenFixtures {
                 id = "e",
                 format = "csv",
                 field_concepts = linkedMapOf("z" to "c.one", "a" to ""),
-                status = LibraryStatus.DRAFT,
+                status = LibraryStatus.LIBRARY_STATUS_DRAFT,
               )
             ),
         ),
@@ -463,7 +463,7 @@ internal object SerializationGoldenFixtures {
            "translations": {"languages": [{"language": "en", "isDefault": 1,
              "strings": [{"key": "k", "value": {"value": "V"}}, {"key": "k2"}]}]},
            "actions": [
-             {"events": ["event_value_changed", "BOGUS", 3], "literalValue": "2026-01-02",
+             {"events": ["event_type_value_changed", "BOGUS", 3], "literalValue": "2026-01-02",
               "valueExpression": "x"},
              {"valueExpression": "y", "literal_value": null}],
            "metadata": {"startTime": "2026-01-02T03:04:05.5+01:30",
@@ -524,7 +524,7 @@ internal object SerializationGoldenFixtures {
         model {
           bindings { type: data_type_double preload: BOGUS read_only: t max_pixels: 16 }
           actions {
-            events: [EVENT_VALUE_CHANGED, event_instance_load]
+            events: [EVENT_TYPE_VALUE_CHANGED, event_type_instance_load]
             value_expression: "v"
             literal_value { int32_value: 3 }
           }
@@ -570,7 +570,7 @@ internal object SerializationGoldenFixtures {
       "text_bundle" to
         """
         concepts {
-          id: "c" data_type: DATA_TYPE_STRING status: STABLE goals: ["a", "b"]
+          id: "c" data_type: DATA_TYPE_STRING status: LIBRARY_STATUS_STABLE goals: ["a", "b"]
           label { values { key: "en" value: "L" } }
           code_list { items { code: "x" external_ids { key: "k" } } }
         }

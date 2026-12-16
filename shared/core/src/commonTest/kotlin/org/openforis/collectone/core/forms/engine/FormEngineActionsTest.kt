@@ -208,7 +208,7 @@ class FormEngineActionsTest {
                 control =
                   ControlDef(
                     field_ref = "note",
-                    type = ControlType.CONTROL_INPUT,
+                    type = ControlType.CONTROL_TYPE_INPUT,
                     intent =
                       org.openforis.collectone.proto.forms.IntentConfig(
                         intent_uri = "org.opendatakit.sensors.OXIMETER",
@@ -218,14 +218,14 @@ class FormEngineActionsTest {
                     actions =
                       listOf(
                         ActionDef(
-                          events = listOf(EventType.EVENT_VALUE_CHANGED),
-                          type = ActionType.ACTION_SET_VALUE,
+                          events = listOf(EventType.EVENT_TYPE_VALUE_CHANGED),
+                          type = ActionType.ACTION_TYPE_SET_VALUE,
                           target_field = "note_status",
                           literal_value = TypedValue(string_value = "edited"),
                         ),
                         ActionDef(
-                          events = listOf(EventType.EVENT_VALUE_CHANGED),
-                          type = ActionType.ACTION_SET_GEOPOINT,
+                          events = listOf(EventType.EVENT_TYPE_VALUE_CHANGED),
+                          type = ActionType.ACTION_TYPE_SET_GEOPOINT,
                           target_field = "edit_gps",
                         ),
                       ),
@@ -241,7 +241,7 @@ class FormEngineActionsTest {
                           control =
                             ControlDef(
                               field_ref = "sample/code",
-                              type = ControlType.CONTROL_INPUT,
+                              type = ControlType.CONTROL_TYPE_INPUT,
                             )
                         )
                       ),

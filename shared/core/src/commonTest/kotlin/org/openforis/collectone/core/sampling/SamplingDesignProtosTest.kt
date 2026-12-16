@@ -90,7 +90,7 @@ class SamplingDesignProtosTest {
             )
           ),
         area_source =
-          SurveyAreaSource(kind = SurveyAreaSource.Kind.UPLOADED, file_name = "area.geojson"),
+          SurveyAreaSource(kind = SurveyAreaSource.Kind.KIND_UPLOADED, file_name = "area.geojson"),
       )
     val mapConfig = MapConfig(survey_area = area)
     assertEquals(mapConfig, MapConfig.ADAPTER.decode(MapConfig.ADAPTER.encode(mapConfig)))

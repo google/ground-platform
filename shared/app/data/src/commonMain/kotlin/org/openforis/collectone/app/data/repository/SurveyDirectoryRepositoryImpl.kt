@@ -69,7 +69,7 @@ class SurveyDirectoryRepositoryImpl(
     SurveyOverviewMapper.surveyPreviewFromOverviewProto(overview).copy(isDownloaded = false)
 
   private fun SurveyOverview.isListable(): Boolean =
-    state != SurveyState.DELETED && trash_time == null
+    state != SurveyState.SURVEY_STATE_DELETED && trash_time == null
 
   private companion object {
     /** Public search results shown at once. */

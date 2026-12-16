@@ -44,7 +44,7 @@ private fun inputComponent(
     control =
       ControlDef(
         field_ref = path,
-        type = ControlType.CONTROL_INPUT,
+        type = ControlType.CONTROL_TYPE_INPUT,
         appearance = appearance,
         label = LabelDef(text = label),
         hint = hint?.let { LabelDef(text = it) },
@@ -56,7 +56,7 @@ private fun photoUploadComponent(path: String, label: String, hint: String? = nu
     control =
       ControlDef(
         field_ref = path,
-        type = ControlType.CONTROL_UPLOAD,
+        type = ControlType.CONTROL_TYPE_UPLOAD,
         media_type = "image/*",
         label = LabelDef(text = label),
         hint = hint?.let { LabelDef(text = it) },

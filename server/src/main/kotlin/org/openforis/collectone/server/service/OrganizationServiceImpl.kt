@@ -252,7 +252,7 @@ internal class OrganizationServiceImpl(
       PreviousInviteTokens.of(stored?.members, { it.email }, { it.invite_token })
     return updated.members
       .filter { member ->
-        member.status == MembershipStatus.INVITED &&
+        member.status == MembershipStatus.MEMBERSHIP_STATUS_INVITED &&
           previousInviteTokens.isNewInvite(member.email, member.invite_token)
       }
       .map { member ->
@@ -379,14 +379,18 @@ internal class OrganizationServiceImpl(
   ): OrganizationMember? =
     when {
       // Joining again never downgrades an active membership.
-      existing.any { it.status == MembershipStatus.ACTIVE } -> null
+      existing.any { it.status == MembershipStatus.MEMBERSHIP_STATUS_ACTIVE } -> null
       token.isNotBlank() -> {
         // Only a pending invite with this exact token, sent to this email, grants membership,
         // and it grants the role the Manager invited them with.
         val invite =
           existing.firstOrNull { it.isInviteFor(joiner) && it.invite_token == token }
             ?: throw Access.denied("invite to organization $orgId")
-        invite.copy(user_id = joiner.userId, status = MembershipStatus.ACTIVE, invite_token = "")
+        invite.copy(
+          user_id = joiner.userId,
+          status = MembershipStatus.MEMBERSHIP_STATUS_ACTIVE,
+          invite_token = "",
+        )
       }
       // A pending invite or an earlier request stays as stored.
       existing.isNotEmpty() -> null
@@ -394,8 +398,8 @@ internal class OrganizationServiceImpl(
         OrganizationMember(
           user_id = joiner.userId,
           email = joiner.email,
-          role = OrganizationRole.MEMBER,
-          status = MembershipStatus.REQUESTED,
+          role = OrganizationRole.ORGANIZATION_ROLE_MEMBER,
+          status = MembershipStatus.MEMBERSHIP_STATUS_REQUESTED,
         )
     }
 
@@ -417,5 +421,7 @@ internal class OrganizationServiceImpl(
 
   /** Whether this is a pending invite sent to [joiner]'s email. */
   private fun OrganizationMember.isInviteFor(joiner: Joiner): Boolean =
-    status == MembershipStatus.INVITED && invite_token.isNotBlank() && joiner.hasEmail(email)
+    status == MembershipStatus.MEMBERSHIP_STATUS_INVITED &&
+      invite_token.isNotBlank() &&
+      joiner.hasEmail(email)
 }

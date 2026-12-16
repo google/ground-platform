@@ -333,7 +333,7 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
         pageSize = request.page_size,
         pageToken = request.page_token,
         syncToken = request.sync_token,
-        inQuery = { it.state != SurveyState.DELETED },
+        inQuery = { it.state != SurveyState.SURVEY_STATE_DELETED },
       )
     return ListSurveyOverviewsResponse(page.records, page.nextPageToken, page.nextSyncToken)
   }
@@ -376,10 +376,12 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
     return SearchPublicSurveysResponse(
       overviews =
         surveys.values
-          .filter { it.survey != null && it.acl?.sharing_policy == SharingPolicy.PUBLIC }
+          .filter {
+            it.survey != null && it.acl?.sharing_policy == SharingPolicy.SHARING_POLICY_PUBLIC
+          }
           .map(::overviewOf)
           .filter {
-            it.state != SurveyState.DELETED &&
+            it.state != SurveyState.SURVEY_STATE_DELETED &&
               (q.isEmpty() ||
                 it.title.lowercase().contains(q) ||
                 it.description.lowercase().contains(q))

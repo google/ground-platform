@@ -167,35 +167,35 @@ object InviteEmailTemplates {
 
   internal fun surveyRoleLabel(role: Role): String =
     when (role) {
-      Role.SURVEY_ORGANIZER -> "Survey Organizer"
-      Role.DATA_COLLECTOR -> "Data Collector"
-      Role.VIEWER,
+      Role.ROLE_SURVEY_ORGANIZER -> "Survey Organizer"
+      Role.ROLE_DATA_COLLECTOR -> "Data Collector"
+      Role.ROLE_VIEWER,
       Role.ROLE_UNSPECIFIED -> "Viewer"
     }
 
   private fun surveyRoleDescription(role: Role): String =
     when (role) {
-      Role.SURVEY_ORGANIZER ->
+      Role.ROLE_SURVEY_ORGANIZER ->
         "Design forms, manage map layers and collaborators, review submissions, and export data."
-      Role.DATA_COLLECTOR ->
+      Role.ROLE_DATA_COLLECTOR ->
         "Collect field and desk submissions, add map features, and work offline or online."
-      Role.VIEWER,
+      Role.ROLE_VIEWER,
       Role.ROLE_UNSPECIFIED ->
         "Explore the survey map, inspect geospatial features, and view collected submissions."
     }
 
   internal fun organizationRoleLabel(role: OrganizationRole): String =
     when (role) {
-      OrganizationRole.MANAGER -> "Manager"
-      OrganizationRole.MEMBER,
+      OrganizationRole.ORGANIZATION_ROLE_MANAGER -> "Manager"
+      OrganizationRole.ORGANIZATION_ROLE_MEMBER,
       OrganizationRole.ORGANIZATION_ROLE_UNSPECIFIED -> "Member"
     }
 
   private fun organizationRoleDescription(role: OrganizationRole): String =
     when (role) {
-      OrganizationRole.MANAGER ->
+      OrganizationRole.ORGANIZATION_ROLE_MANAGER ->
         "Manage organization settings, member roster, shared libraries, and all organization surveys."
-      OrganizationRole.MEMBER,
+      OrganizationRole.ORGANIZATION_ROLE_MEMBER,
       OrganizationRole.ORGANIZATION_ROLE_UNSPECIFIED ->
         "Access surveys shared with the organization and use shared concept libraries and imagery."
     }

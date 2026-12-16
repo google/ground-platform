@@ -386,7 +386,7 @@ internal object XFormsModelParser {
       "setgeopoint" ->
         ActionDef(
           events = events,
-          type = ActionType.ACTION_SET_GEOPOINT,
+          type = ActionType.ACTION_TYPE_SET_GEOPOINT,
           target_field = targetField,
         )
       else -> {
@@ -400,7 +400,7 @@ internal object XFormsModelParser {
           }
         ActionDef(
           events = events,
-          type = ActionType.ACTION_SET_VALUE,
+          type = ActionType.ACTION_TYPE_SET_VALUE,
           target_field = targetField,
           value_expression = if (literal != null) null else valueExpr.ifEmpty { null },
           literal_value = literal,

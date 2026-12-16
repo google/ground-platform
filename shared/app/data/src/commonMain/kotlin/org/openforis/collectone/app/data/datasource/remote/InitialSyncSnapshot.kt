@@ -132,7 +132,7 @@ private fun resolveDefaultActiveSurveyId(
 ): String {
   val liveIds =
     snapshot.overviews.records
-      .filter { it.state != SurveyState.DELETED }
+      .filter { it.state != SurveyState.SURVEY_STATE_DELETED }
       .map { it.survey_id }
       .toSet()
   val syncedIds = snapshot.fullSurveys.mapNotNull { it.saved.survey?.survey_id }.toSet()
@@ -145,7 +145,9 @@ private fun resolveDefaultActiveSurveyId(
     ?.survey
     ?.survey_id
     ?: snapshot.fullSurveys.firstOrNull()?.saved?.survey?.survey_id
-    ?: snapshot.overviews.records.firstOrNull { it.state != SurveyState.DELETED }?.survey_id
+    ?: snapshot.overviews.records
+      .firstOrNull { it.state != SurveyState.SURVEY_STATE_DELETED }
+      ?.survey_id
     ?: defaultActiveSurveyId
 }
 

@@ -169,8 +169,8 @@ internal class XFormsEntityPlan(val form: EditorForm, val target: EditorDataset)
     } else {
       listOf(
         ActionDef(
-          events = listOf(EventType.EVENT_INSTANCE_FIRST_LOAD),
-          type = ActionType.ACTION_SET_VALUE,
+          events = listOf(EventType.EVENT_TYPE_INSTANCE_FIRST_LOAD),
+          type = ActionType.ACTION_TYPE_SET_VALUE,
           target_field = "orx:meta/entities:entity/@id",
           value_expression = "uuid()",
         )
@@ -210,7 +210,7 @@ internal class XFormsEntityPlan(val form: EditorForm, val target: EditorDataset)
     val noun = if (target.isMapLayer) "Map feature" else "Row"
     return ControlDef(
       field_ref = SaveToRules.TARGET_ENTITY_FIELD,
-      type = ControlType.CONTROL_SELECT_ONE,
+      type = ControlType.CONTROL_TYPE_SELECT_ONE,
       label = LabelDef(text = "$noun to update"),
       hint =
         if (target.isMapLayer) {

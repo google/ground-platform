@@ -114,8 +114,10 @@ object SurveyAccess {
               role = collaborator.role.toProto(),
               invitation_status =
                 when (collaborator.status) {
-                  InvitationStatus.PENDING -> ProtoAclEntry.InvitationStatus.PENDING
-                  InvitationStatus.ACCEPTED -> ProtoAclEntry.InvitationStatus.ACCEPTED
+                  InvitationStatus.PENDING ->
+                    ProtoAclEntry.InvitationStatus.INVITATION_STATUS_PENDING
+                  InvitationStatus.ACCEPTED ->
+                    ProtoAclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED
                 },
             )
           },
@@ -131,14 +133,14 @@ object SurveyAccess {
               email = member.email,
               role =
                 when (member.role) {
-                  OrganizationRole.MANAGER -> ProtoOrganizationRole.MANAGER
-                  OrganizationRole.MEMBER -> ProtoOrganizationRole.MEMBER
+                  OrganizationRole.MANAGER -> ProtoOrganizationRole.ORGANIZATION_ROLE_MANAGER
+                  OrganizationRole.MEMBER -> ProtoOrganizationRole.ORGANIZATION_ROLE_MEMBER
                 },
               status =
                 when (member.status) {
-                  MembershipStatus.ACTIVE -> ProtoMembershipStatus.ACTIVE
-                  MembershipStatus.INVITED -> ProtoMembershipStatus.INVITED
-                  MembershipStatus.REQUESTED -> ProtoMembershipStatus.REQUESTED
+                  MembershipStatus.ACTIVE -> ProtoMembershipStatus.MEMBERSHIP_STATUS_ACTIVE
+                  MembershipStatus.INVITED -> ProtoMembershipStatus.MEMBERSHIP_STATUS_INVITED
+                  MembershipStatus.REQUESTED -> ProtoMembershipStatus.MEMBERSHIP_STATUS_REQUESTED
                 },
             )
           },
@@ -155,17 +157,17 @@ object SurveyAccess {
 
   private fun CollaboratorRole.toProto(): ProtoRole =
     when (this) {
-      CollaboratorRole.VIEWER -> ProtoRole.VIEWER
-      CollaboratorRole.DATA_COLLECTOR -> ProtoRole.DATA_COLLECTOR
-      CollaboratorRole.SURVEY_ORGANIZER -> ProtoRole.SURVEY_ORGANIZER
+      CollaboratorRole.VIEWER -> ProtoRole.ROLE_VIEWER
+      CollaboratorRole.DATA_COLLECTOR -> ProtoRole.ROLE_DATA_COLLECTOR
+      CollaboratorRole.SURVEY_ORGANIZER -> ProtoRole.ROLE_SURVEY_ORGANIZER
     }
 
   private fun SharingPolicy.toProto(): ProtoSharingPolicy =
     when (this) {
-      SharingPolicy.RESTRICTED -> ProtoSharingPolicy.RESTRICTED
-      SharingPolicy.ORGANIZATION -> ProtoSharingPolicy.ORGANIZATION
-      SharingPolicy.ANYONE_WITH_LINK -> ProtoSharingPolicy.ANYONE_WITH_LINK
-      SharingPolicy.PUBLIC -> ProtoSharingPolicy.PUBLIC
+      SharingPolicy.RESTRICTED -> ProtoSharingPolicy.SHARING_POLICY_RESTRICTED
+      SharingPolicy.ORGANIZATION -> ProtoSharingPolicy.SHARING_POLICY_ORGANIZATION
+      SharingPolicy.ANYONE_WITH_LINK -> ProtoSharingPolicy.SHARING_POLICY_ANYONE_WITH_LINK
+      SharingPolicy.PUBLIC -> ProtoSharingPolicy.SHARING_POLICY_PUBLIC
     }
 
   /**

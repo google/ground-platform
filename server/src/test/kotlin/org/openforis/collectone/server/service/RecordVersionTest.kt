@@ -354,8 +354,8 @@ open class RecordVersionTest {
                   listOf(
                     AclEntry(
                       email = email,
-                      role = Role.DATA_COLLECTOR,
-                      invitation_status = AclEntry.InvitationStatus.PENDING,
+                      role = Role.ROLE_DATA_COLLECTOR,
+                      invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_PENDING,
                       invite_token = token,
                     )
                   )

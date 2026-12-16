@@ -439,7 +439,7 @@ internal object XFormsModelBuilder {
       }
       if (binding.required_message.isNotEmpty()) put("jr:requiredMsg", binding.required_message)
       if (binding.calculate_expression.isNotEmpty()) put("calculate", binding.calculate_expression)
-      if (binding.preload != PreloadType.PRELOAD_UNSPECIFIED) {
+      if (binding.preload != PreloadType.PRELOAD_TYPE_UNSPECIFIED) {
         put("jr:preload", mapPreloadTypeToString(binding.preload))
       }
       if (binding.preload_param.isNotEmpty()) put("jr:preloadParams", binding.preload_param)
@@ -465,13 +465,14 @@ internal object XFormsModelBuilder {
     val attrs = buildMap {
       if (eventStr.isNotEmpty()) put("event", eventStr)
       put("ref", "/$rootName/$cleanTarget")
-      if (action.type != ActionType.ACTION_SET_GEOPOINT && !valueExpr.isNullOrEmpty()) {
+      if (action.type != ActionType.ACTION_TYPE_SET_GEOPOINT && !valueExpr.isNullOrEmpty()) {
         put("value", valueExpr)
       }
     }
 
     return when (action.type) {
-      ActionType.ACTION_SET_GEOPOINT -> XmlElement(name = "odk:setgeopoint", attributes = attrs)
+      ActionType.ACTION_TYPE_SET_GEOPOINT ->
+        XmlElement(name = "odk:setgeopoint", attributes = attrs)
       else -> {
         val children =
           if (valueExpr.isNullOrEmpty() && action.literal_value != null) {
@@ -505,21 +506,21 @@ internal object XFormsModelBuilder {
 
   private fun mapPreloadTypeToString(preload: PreloadType): String =
     when (preload) {
-      PreloadType.PRELOAD_TIMESTAMP -> "timestamp"
-      PreloadType.PRELOAD_DATE -> "date"
-      PreloadType.PRELOAD_TIME -> "time"
-      PreloadType.PRELOAD_UID -> "uid"
-      PreloadType.PRELOAD_PROPERTY -> "property"
-      PreloadType.PRELOAD_CONTEXT -> "context"
+      PreloadType.PRELOAD_TYPE_TIMESTAMP -> "timestamp"
+      PreloadType.PRELOAD_TYPE_DATE -> "date"
+      PreloadType.PRELOAD_TYPE_TIME -> "time"
+      PreloadType.PRELOAD_TYPE_UID -> "uid"
+      PreloadType.PRELOAD_TYPE_PROPERTY -> "property"
+      PreloadType.PRELOAD_TYPE_CONTEXT -> "context"
       else -> ""
     }
 
   private fun mapEventTypeToString(eventType: EventType): String? =
     when (eventType) {
-      EventType.EVENT_INSTANCE_FIRST_LOAD -> "odk-instance-first-load"
-      EventType.EVENT_INSTANCE_LOAD -> "odk-instance-load"
-      EventType.EVENT_VALUE_CHANGED -> "xforms-value-changed"
-      EventType.EVENT_REPEAT_INSERT -> "odk-new-repeat"
+      EventType.EVENT_TYPE_INSTANCE_FIRST_LOAD -> "odk-instance-first-load"
+      EventType.EVENT_TYPE_INSTANCE_LOAD -> "odk-instance-load"
+      EventType.EVENT_TYPE_VALUE_CHANGED -> "xforms-value-changed"
+      EventType.EVENT_TYPE_REPEAT_INSERT -> "odk-new-repeat"
       else -> null
     }
 }

@@ -51,7 +51,7 @@ message SurveyDef {
   // Multi-tenant organization identifier governing ownership, billing, and
   // pooled quotas (`Organization.organization_id` in `organization.proto`).
   // Empty for a personal survey. Managers of the organization have
-  // `SURVEY_ORGANIZER` access to the survey in addition to its ACL.
+  // `ROLE_SURVEY_ORGANIZER` access to the survey in addition to its ACL.
   string organization_id = 4;
 
   // User ID (e.g., Firebase Auth UID) of the primary survey owner/creator.
@@ -300,7 +300,7 @@ message SurveyOverview {
 
   // What people with access through `sharing_policy` can do (copied from
   // `SurveyAcl.default_role`, with `ROLE_UNSPECIFIED` resolved to
-  // `VIEWER`). Clients hide data collection for `VIEWER`.
+  // `ROLE_VIEWER`). Clients hide data collection for `ROLE_VIEWER`.
   Role default_role = 27;
 
   // Tiered quota limits and budget overrides for this survey.
@@ -331,25 +331,25 @@ message SurveyOutcome {
     OUTCOME_UNSPECIFIED = 0;
 
     // Submitted in an EU Deforestation Regulation due diligence statement.
-    SUBMITTED_EUDR_DDS = 1;
+    OUTCOME_SUBMITTED_EUDR_DDS = 1;
 
     // Reported to the Framework for Ecosystem Restoration Monitoring.
-    REPORTED_FERM = 2;
+    OUTCOME_REPORTED_FERM = 2;
 
     // Used for land titling or tenure recognition.
-    LAND_TITLING = 3;
+    OUTCOME_LAND_TITLING = 3;
 
     // Shared with buyers.
-    SHARED_WITH_BUYERS = 4;
+    OUTCOME_SHARED_WITH_BUYERS = 4;
 
     // Used to train or validate a model (e.g., a land cover map).
-    TRAINED_OR_VALIDATED_MODEL = 5;
+    OUTCOME_TRAINED_OR_VALIDATED_MODEL = 5;
 
     // Used for protected area management.
-    PROTECTED_AREA_MANAGEMENT = 6;
+    OUTCOME_PROTECTED_AREA_MANAGEMENT = 6;
 
     // Not used yet; the organizer may be asked again later.
-    NOT_YET = 7;
+    OUTCOME_NOT_YET = 7;
   }
 
   // Time and cost compared with the organization's previous method.
@@ -357,9 +357,9 @@ message SurveyOutcome {
     // Not answered.
     EFFORT_COMPARISON_UNSPECIFIED = 0;
 
-    LESS = 1;
-    SAME = 2;
-    MORE = 3;
+    EFFORT_COMPARISON_LESS = 1;
+    EFFORT_COMPARISON_SAME = 2;
+    EFFORT_COMPARISON_MORE = 3;
   }
 
   repeated Outcome outcomes = 1;
@@ -385,21 +385,21 @@ enum SurveyState {
 
   // Staged in draft mode for creation, refinement, and testing without
   // affecting ongoing field operations.
-  DRAFT = 1;
+  SURVEY_STATE_DRAFT = 1;
 
   // Published release active for mobile synchronization and field/desk
   // data collection.
-  PUBLISHED = 2;
+  SURVEY_STATE_PUBLISHED = 2;
 
   // Closed survey: collection ended; submissions and entities are read-only.
-  CLOSED = 3;
+  SURVEY_STATE_CLOSED = 3;
 
   // Retired survey no longer active for new field data collection.
-  ARCHIVED = 4;
+  SURVEY_STATE_ARCHIVED = 4;
 
   // Server-only tombstone marker on `SurveyOverview.state`: the survey was
   // trashed or purged, or the caller lost access, so clients remove it.
   // Clients never set it; they move surveys to Trash with
   // `SurveyMutation.upsert.trash_time`.
-  DELETED = 5;
+  SURVEY_STATE_DELETED = 5;
 }

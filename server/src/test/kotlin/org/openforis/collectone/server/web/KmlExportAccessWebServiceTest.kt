@@ -90,7 +90,9 @@ class KmlExportAccessWebServiceTest {
     assertServed(kml(PUBLIC_SURVEY))
     server.mutateSurvey(
       PUBLIC_SURVEY,
-      SurveyMutation(acl_upsert = SurveyAcl(sharing_policy = SharingPolicy.RESTRICTED)),
+      SurveyMutation(
+        acl_upsert = SurveyAcl(sharing_policy = SharingPolicy.SHARING_POLICY_RESTRICTED)
+      ),
     )
     assertRefusedAsUnknown(PUBLIC_SURVEY, kml(PUBLIC_SURVEY))
   }
@@ -109,7 +111,7 @@ class KmlExportAccessWebServiceTest {
 
   @Test
   fun draftAndClosedSurveys_followTheirSharingPolicy() {
-    for (state in listOf(SurveyState.DRAFT, SurveyState.CLOSED)) {
+    for (state in listOf(SurveyState.SURVEY_STATE_DRAFT, SurveyState.SURVEY_STATE_CLOSED)) {
       server.mutateSurvey(PUBLIC_SURVEY, SurveyMutation(upsert = SurveyDef(state = state)))
       server.mutateSurvey(RESTRICTED_SURVEY, SurveyMutation(upsert = SurveyDef(state = state)))
 
@@ -165,8 +167,8 @@ class KmlExportAccessWebServiceTest {
       SurveyMutation(
         acl_upsert =
           SurveyAcl(
-            sharing_policy = SharingPolicy.PUBLIC,
-            peer_data_visibility = PeerDataVisibility.OWN_ONLY,
+            sharing_policy = SharingPolicy.SHARING_POLICY_PUBLIC,
+            peer_data_visibility = PeerDataVisibility.PEER_DATA_VISIBILITY_OWN_ONLY,
           )
       ),
     )

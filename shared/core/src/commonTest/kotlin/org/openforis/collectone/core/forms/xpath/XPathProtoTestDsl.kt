@@ -71,7 +71,7 @@ fun buildTestFormDef(
       control =
         ControlDef(
           field_ref = fieldRef,
-          type = ControlType.CONTROL_SELECT_ONE,
+          type = ControlType.CONTROL_TYPE_SELECT_ONE,
           choices =
             choicePairs.map { (valStr, labelOrId) ->
               if (labelOrId.startsWith("itext:")) {

@@ -113,8 +113,9 @@ class OutboxCoalescerFieldKeysTest {
                 country_code = "KE",
                 listed = true,
                 exclude_from_platform_aggregates = true,
-                organization_type = OrganizationType.GOVERNMENT_AGENCY,
-                organization_creation_policy = OrganizationCreationPolicy.ADMINS_ONLY,
+                organization_type = OrganizationType.ORGANIZATION_TYPE_GOVERNMENT_AGENCY,
+                organization_creation_policy =
+                  OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_ADMINS_ONLY,
                 members = listOf(OrganizationMember(email = "Ana@Example.org")),
               )
           )

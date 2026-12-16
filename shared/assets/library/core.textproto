@@ -104,9 +104,9 @@ concepts {
   }
   data_type: DATA_TYPE_DOUBLE
   unit: "har"
-  aggregation: SUM
-  privacy_class: AGGREGATE_PUBLIC
-  status: STABLE
+  aggregation: AGGREGATION_SUM
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "core.geoid"
@@ -158,9 +158,9 @@ concepts {
     }
   }
   data_type: DATA_TYPE_STRING
-  aggregation: NONE
-  privacy_class: ORG_ONLY
-  status: STABLE
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "core.producer_id"
@@ -212,9 +212,9 @@ concepts {
     }
   }
   data_type: DATA_TYPE_STRING
-  aggregation: NONE
-  privacy_class: SENSITIVE
-  status: STABLE
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_SENSITIVE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "core.producer_name"
@@ -284,9 +284,9 @@ concepts {
     }
   }
   data_type: DATA_TYPE_STRING
-  aggregation: NONE
-  privacy_class: SENSITIVE
-  status: STABLE
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_SENSITIVE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "core.country"
@@ -338,9 +338,9 @@ concepts {
     }
   }
   data_type: DATA_TYPE_STRING
-  aggregation: COUNT_DISTINCT_FEATURES
-  privacy_class: AGGREGATE_PUBLIC
-  status: STABLE
+  aggregation: AGGREGATION_COUNT_DISTINCT_FEATURES
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "core.admin_area"
@@ -434,9 +434,9 @@ concepts {
     }
   }
   data_type: DATA_TYPE_STRING
-  aggregation: NONE
-  privacy_class: AGGREGATE_PUBLIC
-  status: STABLE
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "core.producer_gender"
@@ -590,9 +590,9 @@ concepts {
       }
     }
   }
-  aggregation: SHARE_BY_CODE
-  privacy_class: SENSITIVE
-  status: STABLE
+  aggregation: AGGREGATION_SHARE_BY_CODE
+  privacy_class: PRIVACY_CLASS_SENSITIVE
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "core.household_size"
@@ -644,9 +644,9 @@ concepts {
     }
   }
   data_type: DATA_TYPE_INT32
-  aggregation: MEAN
-  privacy_class: ORG_ONLY
-  status: STABLE
+  aggregation: AGGREGATION_MEAN
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "core.collection_date"
@@ -692,9 +692,9 @@ concepts {
     }
   }
   data_type: DATA_TYPE_DATE
-  aggregation: NONE
-  privacy_class: AGGREGATE_PUBLIC
-  status: STABLE
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "core.site_photo"
@@ -746,9 +746,9 @@ concepts {
     }
   }
   data_type: DATA_TYPE_BINARY
-  aggregation: NONE
-  privacy_class: ORG_ONLY
-  status: STABLE
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "core.data_consent"
@@ -852,9 +852,9 @@ concepts {
       }
     }
   }
-  aggregation: SHARE_BY_CODE
-  privacy_class: ORG_ONLY
-  status: STABLE
+  aggregation: AGGREGATION_SHARE_BY_CODE
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "core.cooperative_name"
@@ -918,11 +918,11 @@ concepts {
     }
   }
   data_type: DATA_TYPE_STRING
-  aggregation: NONE
-  privacy_class: ORG_ONLY
+  aggregation: AGGREGATION_NONE
+  privacy_class: PRIVACY_CLASS_ORG_ONLY
   goals: "smallholder_livelihoods"
-  pillar: ADAPTATION
-  status: STABLE
+  pillar: PILLAR_ADAPTATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "core.certification_status"
@@ -1051,11 +1051,11 @@ concepts {
       }
     }
   }
-  aggregation: COUNT_BY_CODE
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_COUNT_BY_CODE
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "smallholder_livelihoods"
-  pillar: ADAPTATION
-  status: STABLE
+  pillar: PILLAR_ADAPTATION
+  status: LIBRARY_STATUS_STABLE
 }
 concepts {
   id: "core.annual_yield_kg"
@@ -1108,11 +1108,11 @@ concepts {
   }
   data_type: DATA_TYPE_DOUBLE
   unit: "kg"
-  aggregation: SUM
-  privacy_class: AGGREGATE_PUBLIC
+  aggregation: AGGREGATION_SUM
+  privacy_class: PRIVACY_CLASS_AGGREGATE_PUBLIC
   goals: "smallholder_livelihoods"
-  pillar: ADAPTATION
-  status: STABLE
+  pillar: PILLAR_ADAPTATION
+  status: LIBRARY_STATUS_STABLE
 }
 form_templates {
   id: "producer_profile"
@@ -1565,7 +1565,7 @@ form_templates {
       components {
         control {
           field_ref: "data_consent"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Consent to data collection"
           }
@@ -1580,7 +1580,7 @@ form_templates {
       components {
         control {
           field_ref: "producer_name"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Producer name"
           }
@@ -1589,7 +1589,7 @@ form_templates {
       components {
         control {
           field_ref: "producer_id"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Producer ID"
           }
@@ -1601,7 +1601,7 @@ form_templates {
       components {
         control {
           field_ref: "cooperative_name"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Cooperative or producer group"
           }
@@ -1613,7 +1613,7 @@ form_templates {
       components {
         control {
           field_ref: "producer_gender"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Producer gender"
           }
@@ -1628,7 +1628,7 @@ form_templates {
       components {
         control {
           field_ref: "household_size"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Household size"
           }
@@ -1637,7 +1637,7 @@ form_templates {
       components {
         control {
           field_ref: "country"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Country"
           }
@@ -1646,7 +1646,7 @@ form_templates {
       components {
         control {
           field_ref: "admin_area"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Administrative area"
           }
@@ -1655,7 +1655,7 @@ form_templates {
       components {
         control {
           field_ref: "certification_status"
-          type: CONTROL_SELECT_ONE
+          type: CONTROL_TYPE_SELECT_ONE
           label {
             text: "Certification status"
           }
@@ -1670,7 +1670,7 @@ form_templates {
       components {
         control {
           field_ref: "annual_yield_kg"
-          type: CONTROL_INPUT
+          type: CONTROL_TYPE_INPUT
           label {
             text: "Estimated annual yield (kg)"
           }
@@ -1681,7 +1681,7 @@ form_templates {
       }
     }
   }
-  status: STABLE
+  status: LIBRARY_STATUS_STABLE
   version: 1
 }
 purpose_packs {
@@ -1721,6 +1721,6 @@ purpose_packs {
   program_ids: "agstack"
   program_ids: "organic"
   goals: "smallholder_livelihoods"
-  pillar: ADAPTATION
-  status: STABLE
+  pillar: PILLAR_ADAPTATION
+  status: LIBRARY_STATUS_STABLE
 }

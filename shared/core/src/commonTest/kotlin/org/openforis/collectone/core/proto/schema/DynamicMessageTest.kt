@@ -47,7 +47,7 @@ class DynamicMessageTest {
                   fields = mapOf("count" to FieldValue(scalar_value = TypedValue(int32_value = 0)))
                 )
             ),
-          actions = listOf(ActionDef(events = listOf(EventType.EVENT_VALUE_CHANGED))),
+          actions = listOf(ActionDef(events = listOf(EventType.EVENT_TYPE_VALUE_CHANGED))),
         ),
       view =
         ViewDef(

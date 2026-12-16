@@ -74,7 +74,7 @@ class BalloonFormViewModelTest {
                   control =
                     ControlDef(
                       field_ref = "/data/note",
-                      type = ControlType.CONTROL_INPUT,
+                      type = ControlType.CONTROL_TYPE_INPUT,
                       label = LabelDef(text = "Note"),
                     )
                 )

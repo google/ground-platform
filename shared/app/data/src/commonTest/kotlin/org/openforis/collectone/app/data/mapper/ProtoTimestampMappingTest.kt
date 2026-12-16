@@ -94,7 +94,7 @@ class ProtoTimestampMappingTest {
     val surveyDef =
       SurveyDef(
         survey_id = "survey-1",
-        state = SurveyState.CLOSED,
+        state = SurveyState.SURVEY_STATE_CLOSED,
         closed_at = ofEpochSecond(closedAtSeconds, 0L),
       )
 
@@ -105,7 +105,7 @@ class ProtoTimestampMappingTest {
 
   @Test
   fun closedAt_isNullWithoutAClosedAtTimestamp() {
-    val surveyDef = SurveyDef(survey_id = "survey-1", state = SurveyState.PUBLISHED)
+    val surveyDef = SurveyDef(survey_id = "survey-1", state = SurveyState.SURVEY_STATE_PUBLISHED)
 
     val survey = SurveyOverviewMapper.surveyPreviewFromProto(surveyDef, acl = null)
 
@@ -131,10 +131,10 @@ class ProtoTimestampMappingTest {
     val surveyDef =
       SurveyDef(
         survey_id = "survey-1",
-        state = SurveyState.CLOSED,
+        state = SurveyState.SURVEY_STATE_CLOSED,
         outcome =
           SurveyOutcomeProto(
-            outcomes = listOf(SurveyOutcomeProto.Outcome.LAND_TITLING),
+            outcomes = listOf(SurveyOutcomeProto.Outcome.OUTCOME_LAND_TITLING),
             answered_at = ofEpochSecond(answeredAtSeconds, 0L),
             answered_by = "owner@example.org",
           ),
@@ -157,7 +157,7 @@ class ProtoTimestampMappingTest {
     val proto =
       ImpactEventProto(
         event_id = "impact-1",
-        type = ImpactEventTypeProto.EXPORT,
+        type = ImpactEventTypeProto.IMPACT_EVENT_TYPE_EXPORT,
         survey_id = "survey-1",
         occurred_at = ofEpochSecond(occurredAtSeconds, 0L),
         actor_user_id = "user-1",

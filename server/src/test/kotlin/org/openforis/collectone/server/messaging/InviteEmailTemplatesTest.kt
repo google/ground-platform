@@ -31,7 +31,7 @@ class InviteEmailTemplatesTest {
         organizationId = "org-1",
         organizationName = "FAO Forestry",
         recipientEmail = "alice@example.org",
-        role = Role.DATA_COLLECTOR,
+        role = Role.ROLE_DATA_COLLECTOR,
         inviteToken = "tok-123",
         inviterEmail = "alex@example.org",
         inviterDisplayName = "Alex Rivera",
@@ -66,7 +66,7 @@ class InviteEmailTemplatesTest {
         organizationId = "org-42",
         organizationName = "Kenya Forest Service",
         recipientEmail = "lead@forestry.example.org",
-        role = OrganizationRole.MANAGER,
+        role = OrganizationRole.ORGANIZATION_ROLE_MANAGER,
         inviteToken = "org-tok-999",
         inviterEmail = "admin@forestry.example.org",
         inviterDisplayName = "Wanjiku Mwangi",
@@ -97,7 +97,7 @@ class InviteEmailTemplatesTest {
         surveyId = "s-1",
         surveyTitle = "Canopy Plots",
         recipientEmail = "alice@example.org",
-        role = Role.SURVEY_ORGANIZER,
+        role = Role.ROLE_SURVEY_ORGANIZER,
         inviteToken = "tok-123",
       )
 

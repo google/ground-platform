@@ -105,7 +105,7 @@ internal class DownloadedSurveyCatalog(
    * pending edits, and returns the IDs of the listed (not deleted) surveys.
    */
   private fun LocalStoreTransaction.applyCatalog(overviews: List<SurveyOverview>): Set<String> {
-    val live = overviews.filter { it.state != SurveyState.DELETED }
+    val live = overviews.filter { it.state != SurveyState.SURVEY_STATE_DELETED }
     val downloaded = syncState().downloadedSurveyIds
     val pending = surveysWithPendingMutations()
     for (overview in live) {

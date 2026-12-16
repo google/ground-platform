@@ -58,8 +58,8 @@ class InviteNotificationTest {
         listOf(
           AclEntry(
             email = "field1@example.org",
-            role = Role.DATA_COLLECTOR,
-            invitation_status = AclEntry.InvitationStatus.PENDING,
+            role = Role.ROLE_DATA_COLLECTOR,
+            invitation_status = AclEntry.InvitationStatus.INVITATION_STATUS_PENDING,
             invite_token = inviteToken,
           )
         )
@@ -113,7 +113,7 @@ class InviteNotificationTest {
       assertEquals("s-invite-1", first.surveyId)
       assertEquals("Canopy Monitoring", first.surveyTitle)
       assertEquals("field1@example.org", first.recipientEmail)
-      assertEquals(Role.DATA_COLLECTOR, first.role)
+      assertEquals(Role.ROLE_DATA_COLLECTOR, first.role)
       assertEquals("tok-initial", first.inviteToken)
       assertEquals("owner@example.org", first.inviterEmail)
       assertEquals("Survey Owner", first.inviterDisplayName)
@@ -161,8 +161,8 @@ class InviteNotificationTest {
                       listOf(
                         OrganizationMember(
                           email = "partner@example.org",
-                          role = OrganizationRole.MANAGER,
-                          status = MembershipStatus.INVITED,
+                          role = OrganizationRole.ORGANIZATION_ROLE_MANAGER,
+                          status = MembershipStatus.MEMBERSHIP_STATUS_INVITED,
                           invite_token = "org-tok-1",
                         )
                       ),
@@ -176,7 +176,7 @@ class InviteNotificationTest {
       assertEquals("org-1", invite.organizationId)
       assertEquals("Earth Engine Partners", invite.organizationName)
       assertEquals("partner@example.org", invite.recipientEmail)
-      assertEquals(OrganizationRole.MANAGER, invite.role)
+      assertEquals(OrganizationRole.ORGANIZATION_ROLE_MANAGER, invite.role)
       assertEquals("org-tok-1", invite.inviteToken)
       assertEquals("admin@example.org", invite.inviterEmail)
 

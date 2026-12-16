@@ -24,7 +24,10 @@ class ReadableWithoutSignInTest {
   fun onlyPublicAndAnyoneWithLink_areReadableWithoutSignIn() {
     val readable = SharingPolicy.entries.filter(AccessControl::readableWithoutSignIn).toSet()
 
-    assertEquals(setOf(SharingPolicy.PUBLIC, SharingPolicy.ANYONE_WITH_LINK), readable)
+    assertEquals(
+      setOf(SharingPolicy.SHARING_POLICY_PUBLIC, SharingPolicy.SHARING_POLICY_ANYONE_WITH_LINK),
+      readable,
+    )
   }
 
   @Test
