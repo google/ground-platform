@@ -14,7 +14,6 @@
 package org.openforis.collectone.core.geo
 
 import org.openforis.collectone.proto.common.Geometry
-import org.openforis.collectone.proto.common.GeometryType
 import org.openforis.collectone.proto.common.MultiLineStringCoordinates
 import org.openforis.collectone.proto.common.MultiPolygonCoordinates
 import org.openforis.collectone.proto.common.PolygonCoordinates
@@ -74,14 +73,14 @@ public object GeometryProtos {
     Position(longitude = longitude, latitude = latitude)
 
   /** The type of [geometry]: the `coordinates` case that is set, or `null` when none is set. */
-  public fun typeOf(geometry: Geometry): GeometryType? =
+  public fun typeOf(geometry: Geometry): GeometryKind? =
     when {
-      geometry.point != null -> GeometryType.GEOMETRY_TYPE_POINT
-      geometry.line_string != null -> GeometryType.GEOMETRY_TYPE_LINE_STRING
-      geometry.polygon != null -> GeometryType.GEOMETRY_TYPE_POLYGON
-      geometry.multi_point != null -> GeometryType.GEOMETRY_TYPE_MULTI_POINT
-      geometry.multi_line_string != null -> GeometryType.GEOMETRY_TYPE_MULTI_LINE_STRING
-      geometry.multi_polygon != null -> GeometryType.GEOMETRY_TYPE_MULTI_POLYGON
+      geometry.point != null -> GeometryKind.POINT
+      geometry.line_string != null -> GeometryKind.LINE_STRING
+      geometry.polygon != null -> GeometryKind.POLYGON
+      geometry.multi_point != null -> GeometryKind.MULTI_POINT
+      geometry.multi_line_string != null -> GeometryKind.MULTI_LINE_STRING
+      geometry.multi_polygon != null -> GeometryKind.MULTI_POLYGON
       else -> null
     }
 
@@ -122,15 +121,14 @@ public object GeometryProtos {
    */
   public fun representativePosition(geometry: Geometry): Position? =
     when (typeOf(geometry)) {
-      GeometryType.GEOMETRY_TYPE_POINT -> geometry.point
-      GeometryType.GEOMETRY_TYPE_LINE_STRING -> geometry.line_string?.positions?.firstOrNull()
-      GeometryType.GEOMETRY_TYPE_POLYGON -> ringAverage(geometry.polygon?.rings?.firstOrNull())
-      GeometryType.GEOMETRY_TYPE_MULTI_POINT -> geometry.multi_point?.positions?.firstOrNull()
-      GeometryType.GEOMETRY_TYPE_MULTI_LINE_STRING ->
+      GeometryKind.POINT -> geometry.point
+      GeometryKind.LINE_STRING -> geometry.line_string?.positions?.firstOrNull()
+      GeometryKind.POLYGON -> ringAverage(geometry.polygon?.rings?.firstOrNull())
+      GeometryKind.MULTI_POINT -> geometry.multi_point?.positions?.firstOrNull()
+      GeometryKind.MULTI_LINE_STRING ->
         geometry.multi_line_string?.lines?.firstOrNull()?.positions?.firstOrNull()
-      GeometryType.GEOMETRY_TYPE_MULTI_POLYGON ->
+      GeometryKind.MULTI_POLYGON ->
         ringAverage(geometry.multi_polygon?.polygons?.firstOrNull()?.rings?.firstOrNull())
-      GeometryType.GEOMETRY_TYPE_UNSPECIFIED,
       null -> null
     }
 
@@ -139,8 +137,8 @@ public object GeometryProtos {
    */
   public fun polygonVertexCount(geometry: Geometry): Int =
     when (typeOf(geometry)) {
-      GeometryType.GEOMETRY_TYPE_POLYGON -> geometry.polygon.vertexCount()
-      GeometryType.GEOMETRY_TYPE_MULTI_POLYGON ->
+      GeometryKind.POLYGON -> geometry.polygon.vertexCount()
+      GeometryKind.MULTI_POLYGON ->
         geometry.multi_polygon?.polygons.orEmpty().sumOf { it.vertexCount() }
       else -> 0
     }
@@ -151,15 +149,14 @@ public object GeometryProtos {
    */
   public fun vertexCount(geometry: Geometry): Int =
     when (typeOf(geometry)) {
-      GeometryType.GEOMETRY_TYPE_POINT -> 1
-      GeometryType.GEOMETRY_TYPE_LINE_STRING -> geometry.line_string?.positions.orEmpty().size
-      GeometryType.GEOMETRY_TYPE_POLYGON -> geometry.polygon.openVertexCount()
-      GeometryType.GEOMETRY_TYPE_MULTI_POINT -> geometry.multi_point?.positions.orEmpty().size
-      GeometryType.GEOMETRY_TYPE_MULTI_LINE_STRING ->
+      GeometryKind.POINT -> 1
+      GeometryKind.LINE_STRING -> geometry.line_string?.positions.orEmpty().size
+      GeometryKind.POLYGON -> geometry.polygon.openVertexCount()
+      GeometryKind.MULTI_POINT -> geometry.multi_point?.positions.orEmpty().size
+      GeometryKind.MULTI_LINE_STRING ->
         geometry.multi_line_string?.lines.orEmpty().sumOf { it.positions.size }
-      GeometryType.GEOMETRY_TYPE_MULTI_POLYGON ->
+      GeometryKind.MULTI_POLYGON ->
         geometry.multi_polygon?.polygons.orEmpty().sumOf { it.openVertexCount() }
-      GeometryType.GEOMETRY_TYPE_UNSPECIFIED,
       null -> 0
     }
 

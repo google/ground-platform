@@ -14,11 +14,11 @@
 package org.openforis.collectone.app.data.mapper.survey
 
 import org.openforis.collectone.app.data.mapper.ReservedFields
+import org.openforis.collectone.core.geo.GeometryKind
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.proto.common.Geometry
-import org.openforis.collectone.proto.common.GeometryType as GeometryTypeProto
 import org.openforis.collectone.proto.common.Position
 import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.proto.survey.DataTableRow
@@ -59,18 +59,17 @@ internal object SurveyGeometryMapper {
   /** Every vertex of [geometry], without the closing vertex of polygon rings. */
   private fun vertices(geometry: Geometry): List<LatLng> =
     when (GeometryProtos.typeOf(geometry)) {
-      GeometryTypeProto.GEOMETRY_TYPE_POINT -> listOfNotNull(geometry.point)
-      GeometryTypeProto.GEOMETRY_TYPE_LINE_STRING -> geometry.line_string?.positions.orEmpty()
-      GeometryTypeProto.GEOMETRY_TYPE_POLYGON ->
+      GeometryKind.POINT -> listOfNotNull(geometry.point)
+      GeometryKind.LINE_STRING -> geometry.line_string?.positions.orEmpty()
+      GeometryKind.POLYGON ->
         GeometryProtos.open(geometry.polygon?.rings?.firstOrNull()?.positions.orEmpty())
-      GeometryTypeProto.GEOMETRY_TYPE_MULTI_POINT -> geometry.multi_point?.positions.orEmpty()
-      GeometryTypeProto.GEOMETRY_TYPE_MULTI_LINE_STRING ->
+      GeometryKind.MULTI_POINT -> geometry.multi_point?.positions.orEmpty()
+      GeometryKind.MULTI_LINE_STRING ->
         geometry.multi_line_string?.lines.orEmpty().flatMap { it.positions }
-      GeometryTypeProto.GEOMETRY_TYPE_MULTI_POLYGON ->
+      GeometryKind.MULTI_POLYGON ->
         geometry.multi_polygon?.polygons.orEmpty().flatMap {
           GeometryProtos.open(it.rings.firstOrNull()?.positions.orEmpty())
         }
-      GeometryTypeProto.GEOMETRY_TYPE_UNSPECIFIED,
       null -> emptyList()
     }.map(::latLng)
 

@@ -18,7 +18,7 @@ syntax = "proto3";
 
 package openforis.collectone.v1.survey;
 
-import "shared/protos/common/geometry.proto";
+import "shared/protos/forms/types.proto";
 import "shared/protos/survey/entity_dataset_def.proto";
 
 option java_package = "org.openforis.collectone.proto.survey";
@@ -91,9 +91,9 @@ message LayerDef {
   // bottom-to-top).
   int32 sort_order = 12;
 
-  // Type of the geometries this layer draws. Clients name it in the user's
-  // language.
-  openforis.collectone.v1.common.GeometryType geometry_type = 13;
+  // Type of the geometries this layer draws (TYPE_GEOPOINT, TYPE_GEOTRACE, or
+  // TYPE_GEOSHAPE). Clients name it in the user's language.
+  openforis.collectone.v1.forms.DataType geometry_type = 13;
 }
 
 // Identifies a specific geometry question within a form to render as a map

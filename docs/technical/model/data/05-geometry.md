@@ -24,16 +24,6 @@ and latitude. The `coordinates` case that is set is the geometry type.
 ## Schema Definition
 
 ```protobuf
-enum GeometryType {
-  GEOMETRY_TYPE_UNSPECIFIED = 0;
-  GEOMETRY_TYPE_POINT = 1;
-  GEOMETRY_TYPE_LINE_STRING = 2;
-  GEOMETRY_TYPE_POLYGON = 3;
-  GEOMETRY_TYPE_MULTI_POINT = 4;
-  GEOMETRY_TYPE_MULTI_LINE_STRING = 5;
-  GEOMETRY_TYPE_MULTI_POLYGON = 6;
-}
-
 message Position {
   double longitude = 1;
   double latitude = 2;
@@ -41,14 +31,13 @@ message Position {
 }
 
 message Geometry {
-  reserved 1;  // Formerly `GeometryType type`, which repeated the oneof case.
   oneof coordinates {
-    Position point = 2;                               // "Point"
-    PositionList line_string = 3;                     // "LineString"
-    PolygonCoordinates polygon = 4;                   // "Polygon"
-    PositionList multi_point = 5;                     // "MultiPoint"
-    MultiLineStringCoordinates multi_line_string = 6; // "MultiLineString"
-    MultiPolygonCoordinates multi_polygon = 7;        // "MultiPolygon"
+    Position point = 1;                               // "Point"
+    PositionList line_string = 2;                     // "LineString"
+    PolygonCoordinates polygon = 3;                   // "Polygon"
+    PositionList multi_point = 4;                     // "MultiPoint"
+    MultiLineStringCoordinates multi_line_string = 5; // "MultiLineString"
+    MultiPolygonCoordinates multi_polygon = 6;        // "MultiPolygon"
   }
 }
 
@@ -81,7 +70,6 @@ It maps one to one onto GeoJSON:
 | Field | Holds |
 | :--- | :--- |
 | `EntityRecord.geometry` | The geometry of a map feature; unset for rows of a Data table |
-| `LayerDef.geometry_type` | The type of the geometries a map layer draws |
 | `SubmissionGeometryPolygonDef.geometry` | A geometry answer recorded in a submission |
 | `DataTableRow.geometry` | A Map layer row of the Survey editor, of its dataset's type (a Point row with several vertices is a MultiPoint) |
 | `SurveyArea.boundary` | A MultiPolygon, one polygon per part, exterior rings only |

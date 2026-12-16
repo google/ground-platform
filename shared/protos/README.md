@@ -66,7 +66,7 @@ package convention with a 1:1 subpackage mapping.
     -   `concept_ref.proto`: Concept link reference (`ConceptRef`) attached to
         form questions and entity properties.
     -   `geometry.proto`: Canonical WGS 84 GeoJSON vector geometry (`Geometry`,
-        `GeometryType`, `Position`, and coordinate lists).
+        `Position`, and coordinate lists).
 -   **[`forms/`](forms/)** (`openforis.collectone.v1.forms`):
     -   `form_def.proto`: `FormDef`, the root form definition.
     -   `field_binding.proto`: The data schema and its bindings (`RecordSchema`,

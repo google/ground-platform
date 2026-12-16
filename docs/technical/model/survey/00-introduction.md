@@ -46,8 +46,8 @@ seeds). The files in `common`, `survey`, and `data` cover:
 *   **`common/audit_info.proto`** and
     **`common/geometry.proto`** (`openforis.collectone.v1.common`): Shared primitives
     imported across packages — resource provenance (`AuditInfo`)
-    and canonical GeoJSON vector geometry (`Geometry`, `GeometryType`,
-    `Position`, `BoundingBox`).
+    and canonical GeoJSON vector geometry (`Geometry`, `Position`,
+    `BoundingBox`).
 *   **`survey/survey_def.proto`** (`openforis.collectone.v1.survey`): Defines
     `SurveyDef` (the root survey container), `SurveyOverview`, `SurveyThumbnailFeature`,
     and `SurveyState`. The messages it holds are in files of the same
