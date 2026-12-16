@@ -51,7 +51,7 @@ package openforis.collectone.v1.forms;
 Standard types are imported from canonical protobuf repositories rather than
 ad-hoc schema URLs:
 
-*   `google/protobuf/any.proto` for typed extension payloads (`custom_extensions`).
+*   `google/protobuf/struct.proto` for extension data (`custom_extensions`).
 *   `google/protobuf/timestamp.proto` for UTC timestamps and date-times.
 *   `google/type/color.proto` for colors (entity, submission, and layer styling).
 *   `google/type/date.proto` for calendar dates.
@@ -95,10 +95,9 @@ features, ProtoForms instead supports two proto3 mechanisms:
 *   **[Protocol Buffer Custom Options](https://protobuf.dev/programming-guides/proto3/#customoptions)**:
     Schema-level annotations defined by extending `google.protobuf.*Options` in
     downstream `.proto` files.
-*   **Typed `custom_extensions` (`repeated google.protobuf.Any`)**: Extension
-    payload fields declared on `FormDef`, `ModelDef`, `FieldBinding`, and
-    `ControlDef` (note: current client codecs drop `custom_extensions` because
-    `Any` requires a type registry; see
+*   **`custom_extensions` (`google.protobuf.Struct`)**: Extension data
+    fields declared on `FormDef`, `ModelDef`, `FieldBinding`, and
+    `ControlDef`, as JSON-like structured data (see
     [Experimental Features](13-experimental.md)).
 
 ## Foreign Namespaces

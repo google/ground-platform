@@ -102,7 +102,7 @@ flowchart TD
 - **[Body & Controls](forms/05-body.md)**: `ControlDef`, `ControlType`, `ChoiceItem`, `ItemsetDef`, and `GeoConfig`.
 - **[Events & Actions](forms/08-events.md)**: `ActionDef` and lifecycle `EventType` triggers.
 - **[Media](forms/10-media.md)** & **[URIs](forms/11-uri.md)**: `MediaRef` and `jr://` URIs.
-- **[Experimental Features](forms/13-experimental.md)**: Extension ranges, `experimental_` field naming, and `google.protobuf.Any` custom payloads.
+- **[Experimental Features](forms/13-experimental.md)**: Extension ranges, `experimental_` field naming, and `google.protobuf.Struct` custom payloads.
 - **[Future Roadmap](forms/15-future.md)**: Streaming submission protocol, CEL expressions, bidirectional converters, columnar ingestion, and WebAssembly runtime.
 - **[Client Audit Logs](forms/17-client-audit-logs.md)**: Question-level interaction telemetry (`AuditConfig`, `AuditLog`).
 - **[Entities](forms/18-entities.md)**: `EntityDeclaration`, `EntityPropertyMapping`, and `EntitySyncMetadata`.

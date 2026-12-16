@@ -18,7 +18,7 @@ syntax = "proto3";
 
 package openforis.collectone.v1.survey;
 
-import "google/protobuf/any.proto";
+import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
 import "google/type/color.proto";
 import "shared/protos/common/audit_info.proto";
@@ -84,12 +84,12 @@ message SurveyDef {
   // when from its clock) and ignores any value a mutation carries.
   openforis.collectone.v1.common.AuditInfo audit_info = 15;
 
-  // Typed extension payloads for custom, vendor, or experimental survey-level
-  // metadata.
-  // Not yet supported by the client codecs: reading and writing `Any` payloads
-  // needs a type registry, so ProtoJSON and textproto drop them, and
-  // `ProtoFieldCoverageTest` excludes them from field coverage.
-  repeated google.protobuf.Any custom_extensions = 16;
+  // Extension data for custom, vendor, or experimental survey-level metadata,
+  // keyed by extension name.
+  // A `google.protobuf.Struct` is plain JSON-like data: unlike
+  // `google.protobuf.Any`, it needs no type registry, so the client codecs
+  // read and write it.
+  google.protobuf.Struct custom_extensions = 16;
 
   // Survey-level translation catalog (held out of the MVP).
   reserved 17;

@@ -15,11 +15,9 @@
  */
 package org.openforis.collectone.core.mutation
 
-import com.squareup.wire.AnyMessage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import okio.ByteString.Companion.encodeUtf8
 import org.openforis.collectone.proto.forms.ActionDef
 import org.openforis.collectone.proto.forms.ActionType
 import org.openforis.collectone.proto.forms.ChoiceItem
@@ -46,8 +44,7 @@ import org.openforis.collectone.proto.forms.SecondaryInstance
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.forms.ViewDef
 
-private fun ext(tag: String) =
-  AnyMessage(typeUrl = "type.googleapis.com/example.$tag", value = tag.encodeUtf8())
+private fun ext(tag: String) = mapOf("example" to tag)
 
 private fun choice(value: String, label: String, id: String = "", sortOrder: Int = 0) =
   ChoiceItem(id = id, value_ = value, label = LabelDef(text = label), sort_order = sortOrder)
@@ -108,7 +105,7 @@ class FormDefMutationsTest {
         title = "Initial",
         version = "1",
         sort_order = 4,
-        custom_extensions = listOf(ext("old")),
+        custom_extensions = ext("old"),
       )
 
     assertEquals(
@@ -124,7 +121,7 @@ class FormDefMutationsTest {
           title = "Updated",
           version = "2",
           sort_order = 9,
-          custom_extensions = listOf(ext("new")),
+          custom_extensions = ext("new"),
           view = ViewDef(components = listOf(ctrl("q1"))),
         ),
       )
@@ -133,7 +130,7 @@ class FormDefMutationsTest {
     assertEquals("Updated", full.title)
     assertEquals("2", full.version)
     assertEquals(9, full.sort_order)
-    assertEquals(listOf(ext("new")), full.custom_extensions)
+    assertEquals(ext("new"), full.custom_extensions)
     assertEquals(listOf("q1"), full.view?.components?.map { it.control?.field_ref })
   }
 
@@ -390,7 +387,7 @@ class FormDefMutationsTest {
             listOf(ActionDef(id = "act2", sort_order = 2), ActionDef(id = "act1", sort_order = 1)),
           entities =
             listOf(EntityDeclaration(id = "e1", dataset = "trees", create_condition = "true()")),
-          custom_extensions = listOf(ext("old")),
+          custom_extensions = ext("old"),
         )
       )
     val up =
@@ -407,7 +404,7 @@ class FormDefMutationsTest {
             ActionDef(id = "act2", target_field = "/b2", sort_order = 3),
           ),
         entities = listOf(EntityDeclaration(id = "e1", dataset = "trees")),
-        custom_extensions = listOf(ext("new")),
+        custom_extensions = ext("new"),
       )
 
     val model = requireNotNull(FormDefMutations.mergeForm(base, FormDef(model = up)).model)
@@ -417,7 +414,7 @@ class FormDefMutationsTest {
     assertEquals(listOf("act3", "act1", "act2"), model.actions.map { it.id })
     assertEquals("/b2", model.actions.last().target_field)
     assertEquals("", model.entities.single().create_condition)
-    assertEquals(listOf(ext("new")), model.custom_extensions)
+    assertEquals(ext("new"), model.custom_extensions)
   }
 }
 

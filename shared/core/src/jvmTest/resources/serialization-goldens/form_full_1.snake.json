@@ -60,6 +60,9 @@
         "max_pixels": 7,
         "preload": "PRELOAD_TIMESTAMP",
         "preload_param": "preload_param-value",
+        "custom_extensions": {
+          "key": "value"
+        },
         "read_only_expression": "read_only_expression-value",
         "foreign_attributes": [
           {
@@ -104,7 +107,10 @@
           }
         ]
       }
-    ]
+    ],
+    "custom_extensions": {
+      "key": "value"
+    }
   },
   "view": {
     "components": [
@@ -186,6 +192,9 @@
               "sort_order": 7
             }
           ],
+          "custom_extensions": {
+            "key": "value"
+          },
           "geo_config": {
             "accuracy_threshold_meters": 2.25
           },
@@ -194,6 +203,9 @@
         "sort_order": 7
       }
     ]
+  },
+  "custom_extensions": {
+    "key": "value"
   },
   "sort_order": 7
 }

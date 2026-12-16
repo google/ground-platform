@@ -142,7 +142,7 @@ public object SurveyMutations {
     if (upsert.state != SurveyState.SURVEY_STATE_UNSPECIFIED) s = s.copy(state = upsert.state)
     if (upsert.version.isNotEmpty()) s = s.copy(version = upsert.version)
     if (upsert.audit_info != null) s = s.copy(audit_info = upsert.audit_info)
-    if (upsert.custom_extensions.isNotEmpty()) {
+    if (!upsert.custom_extensions.isNullOrEmpty()) {
       s = s.copy(custom_extensions = upsert.custom_extensions)
     }
     if (upsert.closed_at != null) s = s.copy(closed_at = upsert.closed_at)

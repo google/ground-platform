@@ -37,8 +37,8 @@ form-level metadata (`form_id`, `title`, `version`, `default_language`,
     *   **`entities`**: Declarations for creating or updating dataset entities
         upon submission.
     *   **`audit_config`**: Audit logging configuration (held out of the MVP).
-    *   **`custom_extensions`**: Typed `google.protobuf.Any` extension payloads
-        (currently dropped by client codecs; see
+    *   **`custom_extensions`**: Extension data as a `google.protobuf.Struct`
+        (see
         [Introduction](00-introduction.md#round-trip-compatibility-and-metadata-preservation)).
 *   **`view`** (`ViewDef`):
     *   Contains the display hierarchy of `ViewComponent` entries—interactive

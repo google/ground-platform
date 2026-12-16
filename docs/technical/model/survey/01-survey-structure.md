@@ -150,7 +150,7 @@ Beyond its core identity (`survey_id`, `title`, `description`, `organization_id`
 
 | Field(s) | Purpose |
 | :--- | :--- |
-| `custom_extensions = 16` | Typed `google.protobuf.Any` extension payloads (reserved for future/vendor extensions; dropped by current ProtoJSON/textproto codecs). |
+| `custom_extensions = 16` | Extension data as a `google.protobuf.Struct`, keyed by extension name (reserved for future/vendor extensions). |
 | `translations = 17`, `form_launch_configs = 18` | Survey-level multilingual catalog and per-form launch CTAs. |
 | `purpose_ids = 19`, `program_ids = 20`, `other_purpose = 33` | Selected Purpose Packs, reporting programs/frameworks, and free-text description when `"other"` is chosen. |
 | `form_concept_links = 21`, `form_template_origins = 39` | Authoritative dictionary concept links per form and internal template-origin provenance. |

@@ -18,7 +18,7 @@ syntax = "proto3";
 
 package openforis.collectone.v1.forms;
 
-import "google/protobuf/any.proto";
+import "google/protobuf/struct.proto";
 import "shared/protos/forms/model_def.proto";
 
 option java_package = "org.openforis.collectone.proto.forms";
@@ -219,11 +219,12 @@ message ControlDef {
   // (e.g., setvalue on xforms-value-changed).
   repeated ActionDef actions = 11;
 
-  // Typed extension payloads for custom UI widget configurations.
-  // Not yet supported by the client codecs: reading and writing `Any` payloads
-  // needs a type registry, so ProtoJSON and textproto drop them, and
-  // `ProtoFieldCoverageTest` excludes them from field coverage.
-  repeated google.protobuf.Any custom_extensions = 12;
+  // Extension data for custom UI widget configurations, keyed by extension
+  // name.
+  // A `google.protobuf.Struct` is plain JSON-like data: unlike
+  // `google.protobuf.Any`, it needs no type registry, so the client codecs
+  // read and write it.
+  google.protobuf.Struct custom_extensions = 12;
 
   // Geospatial capture parameters (when bound to a GEOPOINT, GEOTRACE, or
   // GEOSHAPE field).

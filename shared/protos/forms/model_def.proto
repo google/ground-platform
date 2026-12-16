@@ -18,7 +18,7 @@ syntax = "proto3";
 
 package openforis.collectone.v1.forms;
 
-import "google/protobuf/any.proto";
+import "google/protobuf/struct.proto";
 import "shared/protos/forms/field_binding.proto";
 import "shared/protos/forms/types.proto";
 
@@ -186,12 +186,12 @@ message ModelDef {
   reserved 8;
   reserved "submission";
 
-  // Typed extension payloads for custom, vendor, or experimental model
-  // properties.
-  // Not yet supported by the client codecs: reading and writing `Any` payloads
-  // needs a type registry, so ProtoJSON and textproto drop them, and
-  // `ProtoFieldCoverageTest` excludes them from field coverage.
-  repeated google.protobuf.Any custom_extensions = 9;
+  // Extension data for custom, vendor, or experimental model properties,
+  // keyed by extension name.
+  // A `google.protobuf.Struct` is plain JSON-like data: unlike
+  // `google.protobuf.Any`, it needs no type registry, so the client codecs
+  // read and write it.
+  google.protobuf.Struct custom_extensions = 9;
 
   // XForms specification version (held out of the MVP; tracked in #2768).
   reserved 10;

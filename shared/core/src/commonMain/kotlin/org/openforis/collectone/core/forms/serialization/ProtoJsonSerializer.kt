@@ -26,6 +26,7 @@ import org.openforis.collectone.core.forms.serialization.json.ProtoJsonCodec
 import org.openforis.collectone.core.forms.serialization.json.ProtoJsonFieldReader
 import org.openforis.collectone.core.forms.serialization.json.ProtoJsonRecordDecoder
 import org.openforis.collectone.core.forms.serialization.json.ProtoJsonRecordEncoder
+import org.openforis.collectone.core.forms.serialization.json.ProtoJsonStruct
 import org.openforis.collectone.core.forms.serialization.json.ProtoJsonTemporal
 import org.openforis.collectone.core.forms.serialization.json.ProtoJsonTypeMapping
 import org.openforis.collectone.core.forms.serialization.json.ProtoJsonTypedValueDecoder
@@ -165,6 +166,15 @@ public object ProtoJsonSerializer {
           },
           fromJson = ProtoJsonTypedValueDecoder::decodeTimestampElement,
         ),
+      // ProtoJSON writes a Struct as the JSON object it holds.
+      "google.protobuf.Struct" to
+        object : ProtoJsonTypeMapping {
+          override fun write(message: ByteString, preserveProtoFieldNames: Boolean): JsonElement? =
+            ProtoAdapter.STRUCT_MAP.decode(message)?.let(ProtoJsonStruct::toJson)
+
+          override fun read(element: JsonElement): ByteString? =
+            ProtoJsonStruct.fromJson(element)?.let(ProtoAdapter.STRUCT_MAP::encodeByteString)
+        },
       "google.type.Date" to
         typeMapping(
           Date.ADAPTER,

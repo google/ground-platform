@@ -32,14 +32,15 @@ rather than ad-hoc string prefixes:
 2.  **Experimental Field Naming**: If experimental fields are introduced into
     draft `.proto` files, they must use the `experimental_` prefix (e.g.
     `experimental_offline_biometrics`).
-3.  **`google.protobuf.Any` Custom Metadata**: `FormDef`, `ModelDef`,
-    `ControlDef`, and `FieldBinding` include a repeated `google.protobuf.Any
-    custom_extensions` field to carry arbitrary typed proto payloads without
-    modifying the core schema. *(Implementation note: current client codecs —
-    `ProtoJsonSerializer`, `TextProtoSerializer`, and `XFormsXmlSerializer` —
-    drop `custom_extensions` because expanding `Any` requires a type registry.
-    For XML-level extensions that must round-trip today, use `ForeignAttribute`
-    via `foreign_attributes` on `ModelDef`, `FieldBinding`, `ControlDef`,
+3.  **`google.protobuf.Struct` Custom Metadata**: `FormDef`, `ModelDef`,
+    `ControlDef`, and `FieldBinding` include a `google.protobuf.Struct
+    custom_extensions` field to carry arbitrary JSON-like data, keyed by
+    extension name, without modifying the core schema. *(Implementation note:
+    a `Struct` needs no type registry, unlike `google.protobuf.Any`, so
+    `ProtoJsonSerializer` and `TextProtoSerializer` read and write
+    `custom_extensions`; ProtoJSON writes it as a plain JSON object.
+    For XML-level extensions that must round-trip through XForms, use
+    `ForeignAttribute` via `foreign_attributes` on `ModelDef`, `FieldBinding`, `ControlDef`,
     `GroupDef`, and `RepeatDef`, or `RawXmlElement` via
     `ViewComponent.raw_element`.)*
 4.  **Graduation to Core**: Once an experimental feature has demonstrated

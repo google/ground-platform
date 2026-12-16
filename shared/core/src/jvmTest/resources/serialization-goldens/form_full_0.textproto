@@ -64,6 +64,14 @@ model {
     max_pixels: 7
     preload: PRELOAD_TIMESTAMP
     preload_param: "preload_param-value"
+    custom_extensions {
+      fields {
+        key: "key"
+        value {
+          string_value: "value"
+        }
+      }
+    }
     read_only_expression: "read_only_expression-value"
     foreign_attributes {
       id: "id-value"
@@ -96,6 +104,14 @@ model {
       id: "id-value"
       entity_property: "entity_property-value"
       source_field_path: "source_field_path-value"
+    }
+  }
+  custom_extensions {
+    fields {
+      key: "key"
+      value {
+        string_value: "value"
+      }
     }
   }
 }
@@ -169,12 +185,28 @@ view {
         value_expression: "value_expression-value"
         sort_order: 7
       }
+      custom_extensions {
+        fields {
+          key: "key"
+          value {
+            string_value: "value"
+          }
+        }
+      }
       geo_config {
         accuracy_threshold_meters: 2.25
       }
       parent_question_key: "parent_question_key-value"
     }
     sort_order: 7
+  }
+}
+custom_extensions {
+  fields {
+    key: "key"
+    value {
+      string_value: "value"
+    }
   }
 }
 sort_order: 7
