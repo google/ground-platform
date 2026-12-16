@@ -268,12 +268,16 @@ export function importGeoJsonCallback(
    * may have it.
    */
   function onGeoJsonCrs(
-    geoJsonCrs: { type?: string; properties?: { name?: string } } | undefined
+    geoJsonCrs: { type?: string; properties?: { name?: unknown } } | undefined
   ) {
     if (!geoJsonCrs) return;
     const name =
       geoJsonCrs.type === 'name' ? geoJsonCrs.properties?.name : undefined;
-    if (name && SUPPORTED_CRS_NAMES.includes(name.trim().toUpperCase())) {
+    // The file is untrusted: the name may be anything, not just a string.
+    if (
+      typeof name === 'string' &&
+      SUPPORTED_CRS_NAMES.includes(name.trim().toUpperCase())
+    ) {
       return;
     }
     throw new BadRequestError(
@@ -287,6 +291,10 @@ export function importGeoJsonCallback(
    * validity, and converts the feature to a document data format for insertion.
    */
   function onGeoJsonFeature(geoJsonFeature: any, jobId: string) {
+    if (!geoJsonFeature) {
+      console.debug('Skipping null Feature');
+      return;
+    }
     if (geoJsonFeature.type !== 'Feature') {
       console.debug(
         `Skipping Feature with invalid type ${geoJsonFeature.type}`
@@ -298,7 +306,16 @@ export function importGeoJsonCallback(
       console.debug('Skipping Feature with missing geometry');
       return;
     }
-    if (!isGeometryValid(geoJsonFeature.geometry)) {
+    let valid: boolean;
+    try {
+      valid = isGeometryValid(geoJsonFeature.geometry);
+    } catch (e) {
+      // Not a geometry at all, such as one with no coordinates. Unlike
+      // coordinates out of range, it says nothing about the file's CRS.
+      console.debug('Skipping Feature with malformed geometry', e);
+      return;
+    }
+    if (!valid) {
       outOfRangeCount++;
       console.debug(
         `Skipping Feature with invalid coordinates ${JSON.stringify(

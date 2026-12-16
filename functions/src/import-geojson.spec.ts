@@ -393,9 +393,65 @@ describe('importGeoJson()', () => {
       features: geoJsonWithPoint.features,
     });
 
-    expect((res.end as jasmine.Spy).calls.mostRecent().args[0]).toContain(
-      'ogr2ogr'
+    expect(res.end as jasmine.Spy).toHaveBeenCalledWith(
+      jasmine.stringContaining('ogr2ogr')
     );
+  });
+
+  it('rejects a CRS whose name is not a string, saying how to convert', async () => {
+    mockFirestore.doc(`surveys/${surveyId}`).set(survey);
+
+    const res = await runImport({
+      type: 'FeatureCollection',
+      crs: { type: 'name', properties: { name: 4326 } },
+      features: geoJsonWithPoint.features,
+    });
+
+    expect(res.status).toHaveBeenCalledOnceWith(StatusCodes.BAD_REQUEST);
+    expect(res.end as jasmine.Spy).toHaveBeenCalledWith(
+      jasmine.stringContaining('ogr2ogr')
+    );
+    expect(insertLocationsOfInterestSpy).not.toHaveBeenCalled();
+  });
+
+  it('skips null features and malformed geometries', async () => {
+    mockFirestore.doc(`surveys/${surveyId}`).set(survey);
+
+    const res = await runImport(
+      {
+        ...geoJsonWithPoint,
+        features: [
+          null,
+          { type: 'Feature', geometry: { type: 'Point' }, properties: {} },
+          {
+            type: 'Feature',
+            geometry: { type: 'Polygon', coordinates: 'oops' },
+            properties: {},
+          },
+          ...geoJsonWithPoint.features,
+        ],
+      },
+      clientTimeMillis
+    );
+
+    expect(res.status).toHaveBeenCalledOnceWith(StatusCodes.OK);
+    expect(insertLocationsOfInterestSpy).toHaveBeenCalledOnceWith(surveyId, [
+      pointLoi,
+    ]);
+  });
+
+  it('does not take malformed geometries for coordinates out of range', async () => {
+    mockFirestore.doc(`surveys/${surveyId}`).set(survey);
+
+    const res = await runImport({
+      ...geoJsonWithPoint,
+      features: [
+        { type: 'Feature', geometry: { type: 'Point' }, properties: {} },
+      ],
+    });
+
+    expect(res.status).toHaveBeenCalledOnceWith(StatusCodes.OK);
+    expect(insertLocationsOfInterestSpy).toHaveBeenCalledOnceWith(surveyId, []);
   });
 
   it('skips features without a geometry', async () => {
