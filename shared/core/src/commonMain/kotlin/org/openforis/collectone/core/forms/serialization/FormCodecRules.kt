@@ -21,14 +21,6 @@ import org.openforis.collectone.core.proto.schema.ProtoCodecRules
  */
 internal val FormCodecRules =
   ProtoCodecRules(
-    // `google.protobuf.Any` payloads would need a type registry to expand; they are dropped.
-    ignoredFields =
-      setOf(
-        "ControlDef.custom_extensions",
-        "FieldBinding.custom_extensions",
-        "FormDef.custom_extensions",
-        "ModelDef.custom_extensions",
-      ),
     omittedWhenDefault =
       setOf("ActionDef.value_expression", "GeoPoint.accuracy_meters", "GeoPoint.altitude_meters"),
     // Coordinates are always spelled out in textproto, even at 0.

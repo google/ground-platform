@@ -70,11 +70,11 @@ loading, editing, and saving form definitions and records:
     `RawXmlElement` (`ViewComponent.raw_element`) for unmodeled body elements,
     so downstream tools and XForms-compatible services continue to function
     without data loss.
-*   **`custom_extensions` (`google.protobuf.Any`)**: While `FormDef`,
-    `ModelDef`, `FieldBinding`, and `ControlDef` declare `repeated
-    google.protobuf.Any custom_extensions` fields in the schema, the current
-    client codecs (`ProtoJsonSerializer`, `TextProtoSerializer`, and
-    `XFormsXmlSerializer`) drop `custom_extensions` because decoding and
-    encoding `Any` payloads requires a type registry. For XML-level extensions
-    that must round-trip today, use `foreign_attributes` or
-    `ViewComponent.raw_element`.
+*   **`custom_extensions` (`google.protobuf.Struct`)**: `FormDef`,
+    `ModelDef`, `FieldBinding`, and `ControlDef` declare a
+    `google.protobuf.Struct custom_extensions` field for extension data. A
+    `Struct` is plain JSON-like data that needs no type registry, so the
+    client codecs (`ProtoJsonSerializer` and `TextProtoSerializer`) read and
+    write it. `XFormsXmlSerializer` does not write it: for XML-level
+    extensions that must round-trip through XForms, use `foreign_attributes`
+    or `ViewComponent.raw_element`.

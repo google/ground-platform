@@ -199,7 +199,7 @@ public object SurveyMutations {
       s = s.copy(supported_languages = upsert.supported_languages)
     }
     if (upsert.audit_info != null) s = s.copy(audit_info = upsert.audit_info)
-    if (upsert.custom_extensions.isNotEmpty()) {
+    if (!upsert.custom_extensions.isNullOrEmpty()) {
       s = s.copy(custom_extensions = upsert.custom_extensions)
     }
     if (upsert.purpose_ids.isNotEmpty()) s = s.copy(purpose_ids = upsert.purpose_ids)

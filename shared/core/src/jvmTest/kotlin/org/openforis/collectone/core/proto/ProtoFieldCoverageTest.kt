@@ -49,13 +49,13 @@ class ProtoFieldCoverageTest {
 
   @Test
   fun formDef_survivesProtoJson() =
-    assertRoundTrips(FormDef::class.java, FORM_CODEC_GAPS + JSON_RECORD_NODE_KEYS) {
+    assertRoundTrips(FormDef::class.java, JSON_RECORD_NODE_KEYS) {
       ProtoJsonSerializer.deserializeFormDef(ProtoJsonSerializer.serializeFormDef(it))
     }
 
   @Test
   fun formDef_survivesProtoJsonWithProtoFieldNames() =
-    assertRoundTrips(FormDef::class.java, FORM_CODEC_GAPS + JSON_RECORD_NODE_KEYS) {
+    assertRoundTrips(FormDef::class.java, JSON_RECORD_NODE_KEYS) {
       ProtoJsonSerializer.deserializeFormDef(
         ProtoJsonSerializer.serializeFormDef(it, preserveProtoFieldNames = true)
       )
@@ -69,7 +69,7 @@ class ProtoFieldCoverageTest {
 
   @Test
   fun formDef_survivesTextProto() =
-    assertRoundTrips(FormDef::class.java, FORM_CODEC_GAPS) {
+    assertRoundTrips(FormDef::class.java, emptySet()) {
       TextProtoSerializer.deserializeFormDef(TextProtoSerializer.serializeFormDef(it))
     }
 
@@ -231,19 +231,6 @@ class ProtoFieldCoverageTest {
 
   private companion object {
     /**
-     * `google.protobuf.Any` extension payloads. Writing them needs a type registry to expand the
-     * packed message (ProtoJSON `@type`, textproto `[type.googleapis.com/…] { … }`), which the
-     * FormDef codecs don't have, so they are dropped (see `FormCodecRules`).
-     */
-    val FORM_CODEC_GAPS =
-      setOf(
-        "ControlDef.custom_extensions",
-        "FieldBinding.custom_extensions",
-        "FormDef.custom_extensions",
-        "ModelDef.custom_extensions",
-      )
-
-    /**
      * ProtoJSON writes [org.openforis.collectone.proto.forms.RecordNode] as a flat object keyed by
      * field name (`{"species": "Baobab"}`), so its own `id` and `sort_order` would collide with
      * record fields of the same name. Intentional: repeat instance keys don't survive ProtoJSON.
@@ -332,8 +319,7 @@ class ProtoFieldCoverageTest {
      * - `audit_info` and `saved_revision_number` are server-owned. The server stamps them on every
      *   write and ignores client values, and clients don't send them, so a delete mask would never
      *   carry them. `merge` still copies them, which is harmless: the server overwrites them.
-     * - `custom_extensions` isn't supported by the client codecs yet: `Any` payloads need a type
-     *   registry, so ProtoJSON and textproto drop them (see [FORM_CODEC_GAPS]).
+     * - `custom_extensions` is extension data no client edits yet: an upsert replaces it whole.
      */
     val UPSERT_ONLY =
       setOf(

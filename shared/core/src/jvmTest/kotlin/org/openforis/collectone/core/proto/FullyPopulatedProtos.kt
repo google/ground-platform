@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.core.proto
 
-import com.squareup.wire.AnyMessage
 import com.squareup.wire.Message
 import com.squareup.wire.ProtoAdapter
 import com.squareup.wire.ProtoWriter
@@ -231,12 +230,7 @@ object FullyPopulatedProtos {
       "STRUCT_VALUE" -> "value"
       "STRUCT_NULL" -> null
       "EMPTY" -> Unit
-      "" ->
-        if (adapterName == "com.squareup.wire.AnyMessage#ADAPTER") {
-          AnyMessage(typeUrl = "type.googleapis.com/example.Extension", value = "x".encodeUtf8())
-        } else {
-          null
-        }
+      "" -> null
       else -> error("No fixture value for $adapterName on $field")
     }
 

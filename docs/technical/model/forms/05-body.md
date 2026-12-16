@@ -95,7 +95,7 @@ Within each `ControlDef`:
 | `media_type` | `string` | Accepted MIME media type filter for `CONTROL_UPLOAD` controls (e.g., `"image/*"`, `"audio/*"`, `"application/pdf"`). |
 | `intent` | `IntentConfig` | External application intent launch configuration. |
 | `actions` | `repeated ActionDef` | Lifecycle actions triggered by UI interactions on this control (e.g., `EVENT_VALUE_CHANGED`). |
-| `custom_extensions` | `repeated google.protobuf.Any` | Typed extension payloads for custom widget configurations (currently dropped by client codecs; see [Experimental Features](13-experimental.md)). |
+| `custom_extensions` | `google.protobuf.Struct` | Extension data for custom widget configurations, keyed by extension name (see [Experimental Features](13-experimental.md)). |
 | `geo_config` | `GeoConfig` | Auto-acceptance accuracy thresholds, warning threshold, and mock location settings for geospatial questions. |
 | `parent_question_key` | `string` | Optional parent question data name whose selection controls this question's choice options (cascading select). |
 | `foreign_attributes` | `repeated ForeignAttribute` | Unmodeled attributes on this control element (both foreign-namespace and unprefixed unknown attributes such as `rows`), preserved for XForms round-trip fidelity. |

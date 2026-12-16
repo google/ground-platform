@@ -104,7 +104,7 @@ flowchart TD
 - **[Events & Actions](forms/08-events.md)**: `ActionDef` and lifecycle `EventType` triggers.
 - **[Translations](forms/09-translations.md)**, **[Media](forms/10-media.md)**, & **[URIs](forms/11-uri.md)**: `TranslationCatalog`, `LocalizedString`, `MediaRef`, and `jr://` URIs.
 - **[Submission Configuration](forms/12-submission.md)**: `SubmissionConfig`.
-- **[Experimental Features](forms/13-experimental.md)**: Extension ranges, `experimental_` field naming, and `google.protobuf.Any` custom payloads.
+- **[Experimental Features](forms/13-experimental.md)**: Extension ranges, `experimental_` field naming, and `google.protobuf.Struct` custom payloads.
 - **[Compact Representation](forms/14-compact-representation.md)**: Compact SMS/text serialization.
 - **[Future Roadmap](forms/15-future.md)**: Streaming submission protocol, CEL expressions, bidirectional converters, columnar ingestion, and WebAssembly runtime.
 - **[Client Audit Logs](forms/17-client-audit-logs.md)**: Question-level interaction telemetry (`AuditConfig`, `AuditLog`).

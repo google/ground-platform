@@ -30,7 +30,7 @@ class SpannerSchemaTest {
     assertTrue("openforis.collectone.v1.earthengine.Expression" in bundled)
     assertTrue("google.type.Date" in bundled)
     assertTrue("google.protobuf.Timestamp" in bundled)
-    assertTrue("google.protobuf.Any" in bundled)
+    assertTrue("google.protobuf.Struct" in bundled)
 
     val mapEntries = mutableSetOf<String>()
     val fieldRefs = mutableMapOf<String, List<String>>()
@@ -55,8 +55,10 @@ class SpannerSchemaTest {
     }
 
     val createStmt = SpannerSchema.statements.first { it.startsWith("CREATE PROTO BUNDLE") }
-    assertTrue("`google.protobuf.Any`" in createStmt)
     assertTrue("`google.protobuf.Struct`" in createStmt)
-    assertFalse(createStmt.contains("google.protobuf.Any,"), "SQL keywords must be backtick-quoted")
+    assertFalse(
+      createStmt.contains("google.protobuf.Struct,"),
+      "SQL keywords must be backtick-quoted",
+    )
   }
 }

@@ -28,6 +28,44 @@ import org.openforis.collectone.proto.forms.ViewDef
 class ProtoJsonUnitTest {
 
   @Test
+  fun customExtensions_roundTripThroughProtoJsonAndTextProto() {
+    val extensions =
+      mapOf(
+        "vendor" to
+          mapOf(
+            "name" to "acme",
+            "weight" to 2.5,
+            "enabled" to true,
+            "note" to null,
+            "tags" to listOf("a", 1.0, false, null, mapOf("k" to "v"), listOf("nested")),
+          ),
+        "empty" to emptyMap<String, Any?>(),
+      )
+    val formDef =
+      FormDef(
+        form_id = "f",
+        custom_extensions = extensions,
+        view =
+          ViewDef(
+            components =
+              listOf(
+                ViewComponent(
+                  control = ControlDef(field_ref = "q", custom_extensions = mapOf("widget" to "x"))
+                )
+              )
+          ),
+      )
+
+    val json = ProtoJsonSerializer.serializeFormDef(formDef)
+    assertContains(json, "\"customExtensions\"")
+    assertEquals(formDef, ProtoJsonSerializer.deserializeFormDef(json))
+    assertEquals(
+      formDef,
+      TextProtoSerializer.deserializeFormDef(TextProtoSerializer.serializeFormDef(formDef)),
+    )
+  }
+
+  @Test
   fun testFormDefXmlJsonRoundTrip() {
     val sampleXml =
       """

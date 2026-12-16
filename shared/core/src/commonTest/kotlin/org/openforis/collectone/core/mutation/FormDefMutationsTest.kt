@@ -15,13 +15,11 @@
  */
 package org.openforis.collectone.core.mutation
 
-import com.squareup.wire.AnyMessage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import okio.ByteString.Companion.encodeUtf8
 import org.openforis.collectone.proto.forms.ActionDef
 import org.openforis.collectone.proto.forms.ActionType
 import org.openforis.collectone.proto.forms.AuditConfig
@@ -56,8 +54,7 @@ import org.openforis.collectone.proto.forms.TranslationCatalog
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.forms.ViewDef
 
-private fun ext(tag: String) =
-  AnyMessage(typeUrl = "type.googleapis.com/example.$tag", value = tag.encodeUtf8())
+private fun ext(tag: String) = mapOf("example" to tag)
 
 private fun str(value: String) = LocalizedString(value_ = value)
 
@@ -122,7 +119,7 @@ class FormDefMutationsTest {
         version = "1",
         default_language = "en",
         sort_order = 4,
-        custom_extensions = listOf(ext("old")),
+        custom_extensions = ext("old"),
       )
 
     assertEquals(
@@ -139,7 +136,7 @@ class FormDefMutationsTest {
           version = "2",
           default_language = "fr",
           sort_order = 9,
-          custom_extensions = listOf(ext("new")),
+          custom_extensions = ext("new"),
           model = ModelDef(submission = SubmissionConfig(method = "POST")),
           view = ViewDef(components = listOf(ctrl("q1"))),
         ),
@@ -150,7 +147,7 @@ class FormDefMutationsTest {
     assertEquals("2", full.version)
     assertEquals("fr", full.default_language)
     assertEquals(9, full.sort_order)
-    assertEquals(listOf(ext("new")), full.custom_extensions)
+    assertEquals(ext("new"), full.custom_extensions)
     assertEquals(SubmissionConfig(method = "POST"), full.model?.submission)
     assertEquals(listOf("q1"), full.view?.components?.map { it.control?.field_ref })
   }
@@ -424,7 +421,7 @@ class FormDefMutationsTest {
             listOf(EntityDeclaration(id = "e1", dataset = "trees", create_condition = "true()")),
           audit_config = AuditConfig(location_priority = "low"),
           submission = SubmissionConfig(method = "GET"),
-          custom_extensions = listOf(ext("old")),
+          custom_extensions = ext("old"),
         )
       )
     val up =
@@ -444,7 +441,7 @@ class FormDefMutationsTest {
         translations = TranslationCatalog(listOf(LanguageTranslation(language = "en"))),
         audit_config = AuditConfig(location_priority = "high"),
         submission = SubmissionConfig(method = "POST"),
-        custom_extensions = listOf(ext("new")),
+        custom_extensions = ext("new"),
       )
 
     val model = requireNotNull(FormDefMutations.mergeForm(base, FormDef(model = up)).model)
@@ -457,7 +454,7 @@ class FormDefMutationsTest {
     assertEquals(listOf("en"), model.translations?.languages?.map { it.language })
     assertEquals("high", model.audit_config?.location_priority)
     assertEquals("POST", model.submission?.method)
-    assertEquals(listOf(ext("new")), model.custom_extensions)
+    assertEquals(ext("new"), model.custom_extensions)
   }
 }
 

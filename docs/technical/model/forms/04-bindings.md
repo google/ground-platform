@@ -129,7 +129,7 @@ The following fields are supported on `FieldBinding`:
 | `max_pixels` | `int32` | Maximum long-edge pixel resolution for image attachments; images are resized proportionally on capture. |
 | `preload` | `PreloadType` | Preloader provider type for automated metadata extraction. See [Preload Attributes](#preload-attributes). |
 | `preload_param` | `string` | Parameter passed to the preloader (e.g., `"start"`, `"end"`, `"deviceid"`, `"username"`). |
-| `custom_extensions` | `repeated google.protobuf.Any` | Typed extension messages for proprietary, vendor, or experimental binding attributes (currently dropped by client codecs; see [Experimental Features](13-experimental.md)). |
+| `custom_extensions` | `google.protobuf.Struct` | Extension data for proprietary, vendor, or experimental binding attributes, keyed by extension name (see [Experimental Features](13-experimental.md)). |
 | `foreign_attributes` | `repeated ForeignAttribute` | Unmodeled `<bind>` attributes (foreign-namespace attributes such as `collectone:concept` and unprefixed unknown attributes such as `saveIncomplete`), kept for round-trip fidelity. See [Foreign Attributes](#foreign-attributes). |
 | `id` | `string` | Stable identifier for sparse mutation addressing (defaults to `field_path` when unset). |
 

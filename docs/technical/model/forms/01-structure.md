@@ -35,8 +35,8 @@ form-level metadata (`form_id`, `title`, `version`, `default_language`,
         upon submission.
     *   **`audit_config`**: Audit logging configuration.
     *   **`submission`**: Submission endpoint and transmission policies.
-    *   **`custom_extensions`**: Typed `google.protobuf.Any` extension payloads
-        (currently dropped by client codecs; see
+    *   **`custom_extensions`**: Extension data as a `google.protobuf.Struct`
+        (see
         [Introduction](00-introduction.md#round-trip-compatibility-and-metadata-preservation)).
     *   **`xforms_version`** and **`entities_version`**: Optional non-default
         ODK XForms and ODK Entities specification version strings from

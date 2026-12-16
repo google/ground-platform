@@ -18,7 +18,7 @@ syntax = "proto3";
 
 package openforis.collectone.v1.forms;
 
-import "google/protobuf/any.proto";
+import "google/protobuf/struct.proto";
 import "shared/protos/forms/model_def.proto";
 import "shared/protos/forms/view_def.proto";
 
@@ -50,13 +50,14 @@ message FormDef {
   // order.
   ViewDef view = 6;
 
-  // Typed extension payloads for custom, vendor, or experimental form-level
-  // metadata. Clients are expected to preserve all metadata and extension
-  // payloads even if they do not support all features of the XForms specification.
-  // Not yet supported by the client codecs: reading and writing `Any` payloads
-  // needs a type registry, so ProtoJSON and textproto drop them, and
-  // `ProtoFieldCoverageTest` excludes them from field coverage.
-  repeated google.protobuf.Any custom_extensions = 7;
+  // Extension data for custom, vendor, or experimental form-level metadata,
+  // keyed by extension name. Clients are expected to preserve all metadata
+  // and extension payloads even if they do not support all features of the
+  // XForms specification.
+  // A `google.protobuf.Struct` is plain JSON-like data: unlike
+  // `google.protobuf.Any`, it needs no type registry, so the client codecs
+  // read and write it.
+  google.protobuf.Struct custom_extensions = 7;
 
   // Display order of this form within its parent survey (0-based).
   int32 sort_order = 8;

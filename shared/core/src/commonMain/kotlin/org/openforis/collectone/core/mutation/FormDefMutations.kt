@@ -65,7 +65,7 @@ internal object FormDefMutations {
     if (up.version.isNotEmpty()) f = f.copy(version = up.version)
     if (up.default_language.isNotEmpty()) f = f.copy(default_language = up.default_language)
     if (up.sort_order != 0) f = f.copy(sort_order = up.sort_order)
-    if (up.custom_extensions.isNotEmpty()) f = f.copy(custom_extensions = up.custom_extensions)
+    if (!up.custom_extensions.isNullOrEmpty()) f = f.copy(custom_extensions = up.custom_extensions)
     if (up.model != null) {
       f = f.copy(model = f.model?.let { mergeModel(it, up.model) } ?: up.model)
     }
@@ -324,7 +324,7 @@ internal object FormDefMutations {
     }
     if (up.audit_config != null) m = m.copy(audit_config = up.audit_config)
     if (up.submission != null) m = m.copy(submission = up.submission)
-    if (up.custom_extensions.isNotEmpty()) m = m.copy(custom_extensions = up.custom_extensions)
+    if (!up.custom_extensions.isNullOrEmpty()) m = m.copy(custom_extensions = up.custom_extensions)
     return mergeModelVersionsAndAttrs(m, up)
   }
 
