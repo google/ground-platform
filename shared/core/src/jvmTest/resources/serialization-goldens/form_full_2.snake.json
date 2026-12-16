@@ -9,17 +9,17 @@
         "title": "title-value",
         "fields": [
           {
+            "id": "id-value",
             "name": "name-value",
             "type": "TYPE_STRING",
             "fields": [
               {
+                "id": "id-value",
                 "name": "name-value",
                 "type": "TYPE_STRING",
-                "id": "id-value",
                 "sort_order": 7
               }
             ],
-            "id": "id-value",
             "sort_order": 7
           }
         ]
@@ -50,6 +50,7 @@
     ],
     "bindings": [
       {
+        "id": "id-value",
         "field_path": "field_path-value",
         "type": "TYPE_STRING",
         "read_only": true,
@@ -66,29 +67,29 @@
         "read_only_expression": "read_only_expression-value",
         "foreign_attributes": [
           {
+            "id": "id-value",
             "namespace_uri": "namespace_uri-value",
             "qualified_name": "qualified_name-value",
-            "value": "value-value",
-            "id": "id-value"
+            "value": "value-value"
           }
-        ],
-        "id": "id-value"
+        ]
       }
     ],
     "actions": [
       {
+        "id": "id-value",
         "events": [
           "EVENT_INSTANCE_FIRST_LOAD"
         ],
         "type": "ACTION_SET_VALUE",
         "target_field": "target_field-value",
         "value_expression": "value_expression-value",
-        "id": "id-value",
         "sort_order": 7
       }
     ],
     "entities": [
       {
+        "id": "id-value",
         "dataset": "dataset-value",
         "entity_id_expression": "entity_id_expression-value",
         "label_expression": "label_expression-value",
@@ -101,12 +102,11 @@
         },
         "property_mappings": [
           {
+            "id": "id-value",
             "entity_property": "entity_property-value",
-            "source_field_path": "source_field_path-value",
-            "id": "id-value"
+            "source_field_path": "source_field_path-value"
           }
-        ],
-        "id": "id-value"
+        ]
       }
     ],
     "metadata": {
@@ -124,6 +124,7 @@
   "view": {
     "components": [
       {
+        "id": "id-value",
         "control": {
           "field_ref": "field_ref-value",
           "type": "CONTROL_INPUT",
@@ -131,9 +132,9 @@
             "text": "text-value",
             "outputs": [
               {
+                "id": "id-value",
                 "placeholder_id": "placeholder_id-value",
-                "value_expression": "value_expression-value",
-                "id": "id-value"
+                "value_expression": "value_expression-value"
               }
             ]
           },
@@ -141,23 +142,24 @@
             "text": "text-value",
             "outputs": [
               {
+                "id": "id-value",
                 "placeholder_id": "placeholder_id-value",
-                "value_expression": "value_expression-value",
-                "id": "id-value"
+                "value_expression": "value_expression-value"
               }
             ]
           },
           "appearance": "appearance-value",
           "choices": [
             {
+              "id": "id-value",
               "value": "value-value",
               "label": {
                 "text": "text-value",
                 "outputs": [
                   {
+                    "id": "id-value",
                     "placeholder_id": "placeholder_id-value",
-                    "value_expression": "value_expression-value",
-                    "id": "id-value"
+                    "value_expression": "value_expression-value"
                   }
                 ]
               },
@@ -165,7 +167,6 @@
                 "properties-value": "properties-value"
               },
               "parent_value": "parent_value-value",
-              "id": "id-value",
               "sort_order": 7
             }
           ],
@@ -190,13 +191,13 @@
           },
           "actions": [
             {
+              "id": "id-value",
               "events": [
                 "EVENT_INSTANCE_FIRST_LOAD"
               ],
               "type": "ACTION_SET_VALUE",
               "target_field": "target_field-value",
               "value_expression": "value_expression-value",
-              "id": "id-value",
               "sort_order": 7
             }
           ],
@@ -205,7 +206,6 @@
           },
           "parent_question_key": "parent_question_key-value"
         },
-        "id": "id-value",
         "sort_order": 7
       }
     ]

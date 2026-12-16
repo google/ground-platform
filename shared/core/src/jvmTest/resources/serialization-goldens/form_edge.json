@@ -66,6 +66,7 @@
   "view": {
     "components": [
       {
+        "id": "c1",
         "control": {
           "choices": [
             {
@@ -84,8 +85,7 @@
           "geoConfig": {
             "accuracyThresholdMeters": 5.0
           }
-        },
-        "id": "c1"
+        }
       },
       {}
     ]

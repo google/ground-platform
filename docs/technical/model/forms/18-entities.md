@@ -59,20 +59,24 @@ message EntitySyncMetadata {
 
 // Mapping between a form field and a property in an Entity Dataset.
 message EntityPropertyMapping {
+  // Stable identifier for sparse mutation addressing (defaults to
+  // `entity_property` when unset).
+  string id = 3;
+
   // Destination property name in the Entity Dataset.
   string entity_property = 1;
 
   // Source field path in the form primary instance.
   string source_field_path = 2;
-
-  // Stable identifier for sparse mutation addressing (defaults to
-  // `entity_property` when unset).
-  string id = 3;
 }
 
 // Configuration declaring how a form submission creates or updates an entity
 // in a persistent server-side or offline Entity Dataset.
 message EntityDeclaration {
+  // Stable identifier for sparse mutation addressing (defaults to `dataset`
+  // when unset).
+  string id = 8;
+
   // Name of the target Entity Dataset (e.g., "trees", "households").
   string dataset = 1;
 
@@ -96,10 +100,6 @@ message EntityDeclaration {
 
   // Explicit mappings transferring form fields to entity dataset properties.
   repeated EntityPropertyMapping property_mappings = 7;
-
-  // Stable identifier for sparse mutation addressing (defaults to `dataset`
-  // when unset).
-  string id = 8;
 }
 ```
 

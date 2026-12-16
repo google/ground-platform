@@ -1,1 +1,1 @@
-RecordInstance{form_id=, form_version=, data_=RecordNode{fields={a=FieldValue{scalar_value=TypedValue{int32_value=1}}, b=FieldValue{list_value=TypedValueList{values=[TypedValue{string_value=x}]}}, c=FieldValue{node_value=RecordNode{id=, sort_order=0}}}, id=, sort_order=0}}
+RecordInstance{form_id=, form_version=, data_=RecordNode{id=, fields={a=FieldValue{scalar_value=TypedValue{int32_value=1}}, b=FieldValue{list_value=TypedValueList{values=[TypedValue{string_value=x}]}}, c=FieldValue{node_value=RecordNode{id=, sort_order=0}}}, sort_order=0}}

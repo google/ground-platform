@@ -9,17 +9,17 @@
         "title": "title-value",
         "fields": [
           {
+            "id": "id-value",
             "name": "name-value",
             "type": "TYPE_STRING",
             "fields": [
               {
+                "id": "id-value",
                 "name": "name-value",
                 "type": "TYPE_STRING",
-                "id": "id-value",
                 "sortOrder": 7
               }
             ],
-            "id": "id-value",
             "sortOrder": 7
           }
         ]
@@ -42,6 +42,7 @@
     ],
     "bindings": [
       {
+        "id": "id-value",
         "fieldPath": "field_path-value",
         "type": "TYPE_STRING",
         "readOnly": true,
@@ -58,29 +59,29 @@
         "readOnlyExpression": "read_only_expression-value",
         "foreignAttributes": [
           {
+            "id": "id-value",
             "namespaceUri": "namespace_uri-value",
             "qualifiedName": "qualified_name-value",
-            "value": "value-value",
-            "id": "id-value"
+            "value": "value-value"
           }
-        ],
-        "id": "id-value"
+        ]
       }
     ],
     "actions": [
       {
+        "id": "id-value",
         "events": [
           "EVENT_INSTANCE_FIRST_LOAD"
         ],
         "type": "ACTION_SET_VALUE",
         "targetField": "target_field-value",
         "literalValue": 2.25,
-        "id": "id-value",
         "sortOrder": 7
       }
     ],
     "entities": [
       {
+        "id": "id-value",
         "dataset": "dataset-value",
         "entityIdExpression": "entity_id_expression-value",
         "labelExpression": "label_expression-value",
@@ -93,12 +94,11 @@
         },
         "propertyMappings": [
           {
+            "id": "id-value",
             "entityProperty": "entity_property-value",
-            "sourceFieldPath": "source_field_path-value",
-            "id": "id-value"
+            "sourceFieldPath": "source_field_path-value"
           }
-        ],
-        "id": "id-value"
+        ]
       }
     ],
     "metadata": {
@@ -116,6 +116,7 @@
   "view": {
     "components": [
       {
+        "id": "id-value",
         "control": {
           "fieldRef": "field_ref-value",
           "type": "CONTROL_INPUT",
@@ -123,9 +124,9 @@
             "text": "text-value",
             "outputs": [
               {
+                "id": "id-value",
                 "placeholderId": "placeholder_id-value",
-                "valueExpression": "value_expression-value",
-                "id": "id-value"
+                "valueExpression": "value_expression-value"
               }
             ]
           },
@@ -133,23 +134,24 @@
             "text": "text-value",
             "outputs": [
               {
+                "id": "id-value",
                 "placeholderId": "placeholder_id-value",
-                "valueExpression": "value_expression-value",
-                "id": "id-value"
+                "valueExpression": "value_expression-value"
               }
             ]
           },
           "appearance": "appearance-value",
           "choices": [
             {
+              "id": "id-value",
               "value": "value-value",
               "label": {
                 "text": "text-value",
                 "outputs": [
                   {
+                    "id": "id-value",
                     "placeholderId": "placeholder_id-value",
-                    "valueExpression": "value_expression-value",
-                    "id": "id-value"
+                    "valueExpression": "value_expression-value"
                   }
                 ]
               },
@@ -157,7 +159,6 @@
                 "properties-value": "properties-value"
               },
               "parentValue": "parent_value-value",
-              "id": "id-value",
               "sortOrder": 7
             }
           ],
@@ -182,13 +183,13 @@
           },
           "actions": [
             {
+              "id": "id-value",
               "events": [
                 "EVENT_INSTANCE_FIRST_LOAD"
               ],
               "type": "ACTION_SET_VALUE",
               "targetField": "target_field-value",
               "literalValue": 2.25,
-              "id": "id-value",
               "sortOrder": 7
             }
           ],
@@ -197,7 +198,6 @@
           },
           "parentQuestionKey": "parent_question_key-value"
         },
-        "id": "id-value",
         "sortOrder": 7
       }
     ]

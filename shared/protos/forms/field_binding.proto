@@ -57,6 +57,10 @@ enum PreloadType {
 // Used when building dynamic primary instance records or validating inputs at
 // runtime.
 message FieldDefinition {
+  // Stable identifier for sparse mutation addressing (defaults to `name` when
+  // unset).
+  string id = 6;
+
   // Field identifier matching the property name in the record data model.
   string name = 1;
 
@@ -73,10 +77,6 @@ message FieldDefinition {
   // Custom compiled message type name (held out of the MVP).
   reserved 5;
   reserved "type_name";
-
-  // Stable identifier for sparse mutation addressing (defaults to `name` when
-  // unset).
-  string id = 6;
 
   // Display/schema order of this field within its parent container (0-based).
   int32 sort_order = 7;
@@ -154,6 +154,10 @@ message SecondaryInstance {
 // (https://getodk.github.io/xforms-spec/#bindings,
 // https://getodk.github.io/xforms-spec/#bind-attributes).
 message FieldBinding {
+  // Stable identifier for sparse mutation addressing (defaults to `field_path`
+  // when unset).
+  string id = 18;
+
   // Relative or absolute path to the target field within the primary instance
   // (e.g., "firstname", "person/age", "/household/person/age").
   string field_path = 1;
@@ -224,15 +228,15 @@ message FieldBinding {
   // (e.g., `collectone:concept`, or another tool's extension), preserved so they
   // round-trip through XForms and XLSForm (`bind::<prefix>:<name>` columns).
   repeated ForeignAttribute foreign_attributes = 17;
-
-  // Stable identifier for sparse mutation addressing (defaults to `field_path`
-  // when unset).
-  string id = 18;
 }
 
 // An XML attribute in a namespace ProtoForms doesn't model, preserved as
 // written for round-trip fidelity.
 message ForeignAttribute {
+  // Stable identifier for sparse mutation addressing (defaults to
+  // `qualified_name` when unset).
+  string id = 4;
+
   // Namespace URI (e.g., "http://openforis.org/collect-one/xforms").
   string namespace_uri = 1;
 
@@ -240,8 +244,4 @@ message ForeignAttribute {
   string qualified_name = 2;
 
   string value = 3;
-
-  // Stable identifier for sparse mutation addressing (defaults to
-  // `qualified_name` when unset).
-  string id = 4;
 }

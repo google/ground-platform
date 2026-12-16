@@ -21,6 +21,7 @@ model {
   secondary_instances {
     id: "list"
     rows {
+      id: "r1"
       fields {
         key: "name"
         value {
@@ -29,7 +30,6 @@ model {
           }
         }
       }
-      id: "r1"
       sort_order: 2
     }
   }
@@ -68,6 +68,7 @@ model {
 }
 view {
   components {
+    id: "c1"
     control {
       choices {
         value: "v"
@@ -90,7 +91,6 @@ view {
         accuracy_threshold_meters: 5.0
       }
     }
-    id: "c1"
   }
   components {
   }

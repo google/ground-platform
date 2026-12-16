@@ -131,6 +131,10 @@ message EntityDatasetDef {
 
 // Schema definition for an individual property in an Entity Dataset.
 message EntityPropertyDefinition {
+  // Stable identifier for sparse mutation addressing (defaults to `name` when
+  // unset).
+  string id = 6;
+
   // Property name matching CSV column header or GeoJSON property key
   // (Guardrail: max 255 characters).
   string name = 1;
@@ -147,10 +151,6 @@ message EntityPropertyDefinition {
   // Dictionary concept reference (held out of the MVP).
   reserved 5;
   reserved "concept_ref";
-
-  // Stable identifier for sparse mutation addressing (defaults to `name` when
-  // unset).
-  string id = 6;
 
   // Display/column order of this property within the dataset (0-based).
   int32 sort_order = 7;

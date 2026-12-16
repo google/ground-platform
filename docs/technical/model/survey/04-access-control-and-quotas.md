@@ -42,6 +42,8 @@ message CachedProfile {
 }
 
 message AclEntry {
+  string id = 7;
+
   string user_id = 1;
   Role role = 2;
   enum InvitationStatus {
@@ -53,7 +55,6 @@ message AclEntry {
   string email = 4;
   string invite_token = 5;
   CachedProfile profile = 6;
-  string id = 7;
   int32 sort_order = 8;
 }
 
