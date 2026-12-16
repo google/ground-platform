@@ -99,11 +99,11 @@ message FieldValue {
 // A hierarchical container of field values representing a root form record or
 // a nested node.
 message RecordNode {
-  // Populated field values keyed by their field name within this scope.
-  map<string, FieldValue> fields = 1;
-
   // Stable identifier for sparse mutation addressing (e.g., lookup row ID).
   string id = 2;
+
+  // Populated field values keyed by their field name within this scope.
+  map<string, FieldValue> fields = 1;
 
   // Display/collection order of this node within an inline lookup table
   // (0-based).
