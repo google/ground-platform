@@ -38,6 +38,7 @@ import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.SubmissionFieldEntryDef
 import org.openforis.collectone.proto.data.SubmissionMutation
 import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.data.SyncStatus
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.proto.forms.TypedValue
@@ -154,7 +155,7 @@ fun buildBalloonMutateDataRequest(
               collector_name = collectorName,
               collector_email = config.collectorEmail,
               record = result.recordInstance,
-              sync_status_key = "SYNCED",
+              sync_status = SyncStatus.SYNC_STATUS_SYNCED,
               field_entries = entries,
               client_updated_at = nowInstant,
             ),
