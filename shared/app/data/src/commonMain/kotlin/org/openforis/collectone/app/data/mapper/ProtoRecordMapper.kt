@@ -37,6 +37,7 @@ import org.openforis.collectone.proto.data.SubmissionFieldEntryDef
 import org.openforis.collectone.proto.data.SubmissionGeometryPolygonDef
 import org.openforis.collectone.proto.data.SubmissionMediaDef
 import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.data.SyncStatus as ProtoSyncStatus
 import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.proto.forms.TypedValue
 
@@ -74,7 +75,7 @@ object ProtoRecordMapper {
       perimeter_meters = entity.perimeterMeters.toDouble(),
       color = entity.colorArgb.toProtoColorOrNull(),
       singular_type_label = entity.typeNoun,
-      sync_status_key = entity.syncStatus.name,
+      sync_status = syncStatusToProto(entity.syncStatus),
     )
 
   /** Maps [proto] to a map feature. */
@@ -82,8 +83,7 @@ object ProtoRecordMapper {
     proto: EntityRecord,
     submissions: List<SubmissionPreviewItem>,
   ): GeospatialEntityItem {
-    val fallbackSyncStatus =
-      SyncStatus.entries.firstOrNull { it.name == proto.sync_status_key } ?: SyncStatus.SYNCED
+    val fallbackSyncStatus = syncStatusFromProto(proto.sync_status)
     return GeospatialEntityItem(
       id = proto.entity_id,
       label = proto.label,
@@ -144,7 +144,7 @@ object ProtoRecordMapper {
       collector_name = submission.collectorName,
       collector_email = submission.collectorEmail,
       target_type_label = submission.targetTypeNoun,
-      sync_status_key = submission.syncStatus.name,
+      sync_status = syncStatusToProto(submission.syncStatus),
       location =
         submission.location?.let {
           GeoPoint(
@@ -205,8 +205,7 @@ object ProtoRecordMapper {
           )
         },
       targetTypeNoun = proto.target_type_label.takeUnless { it in LEGACY_TYPE_NOUNS }.orEmpty(),
-      syncStatus =
-        SyncStatus.entries.firstOrNull { it.name == proto.sync_status_key } ?: SyncStatus.SYNCED,
+      syncStatus = syncStatusFromProto(proto.sync_status),
       location =
         validGeoPoint?.let { LatLng(it.latitude, it.longitude) }
           ?: LegacySubmissionGeometry.locationOf(proto),
@@ -318,6 +317,23 @@ object ProtoRecordMapper {
       completedTimestamp = proto.completed_timestamp?.let(::mutationTime),
       payloadSummary = proto.payload_summary,
     )
+
+  /** The stored form of [status]. */
+  fun syncStatusToProto(status: SyncStatus): ProtoSyncStatus =
+    when (status) {
+      SyncStatus.SYNCED -> ProtoSyncStatus.SYNC_STATUS_SYNCED
+      SyncStatus.UPLOADING -> ProtoSyncStatus.SYNC_STATUS_UPLOADING
+      SyncStatus.FAILED -> ProtoSyncStatus.SYNC_STATUS_FAILED
+    }
+
+  /** The sync status [proto] stands for; a record without one reads as synced. */
+  fun syncStatusFromProto(proto: ProtoSyncStatus): SyncStatus =
+    when (proto) {
+      ProtoSyncStatus.SYNC_STATUS_UNSPECIFIED,
+      ProtoSyncStatus.SYNC_STATUS_SYNCED -> SyncStatus.SYNCED
+      ProtoSyncStatus.SYNC_STATUS_UPLOADING -> SyncStatus.UPLOADING
+      ProtoSyncStatus.SYNC_STATUS_FAILED -> SyncStatus.FAILED
+    }
 
   /** The mutation log text of a proto timestamp (`MutationLogItem` keeps its times as text). */
   private fun mutationTime(instant: Instant): String = formatMutationTime(instant.toKotlinInstant())

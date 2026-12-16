@@ -103,7 +103,8 @@ package convention with a 1:1 subpackage mapping.
         organization lifecycle, member management, and quotas.
 -   **[`data/`](data/)** (`openforis.collectone.v1.data`):
     -   `entity_record.proto`: Persistent, versioned geospatial/tabular entity
-        records (`EntityRecord`).
+        records (`EntityRecord`), and the `SyncStatus` of entity and submission
+        records.
     -   `submission_record.proto`: Finalized survey submission transactions
         (`SubmissionRecord`).
     -   `data_service.proto`: `DataService` gRPC definition for entity and

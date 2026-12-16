@@ -25,6 +25,14 @@ versioned entity instance within an Entity Dataset (`EntityDatasetDef`).
 ## Schema Definition
 
 ```protobuf
+// Whether a record's latest local change has reached the server.
+enum SyncStatus {
+  SYNC_STATUS_UNSPECIFIED = 0;  // Read as synced.
+  SYNC_STATUS_SYNCED = 1;
+  SYNC_STATUS_UPLOADING = 2;
+  SYNC_STATUS_FAILED = 3;
+}
+
 message PlotLock {
   string entity_id = 1;
   string locked_by_user_id = 2;
@@ -82,7 +90,7 @@ message EntityRecord {
   reserved 24, 25, 26;  // coordinates_label, normalized_x, normalized_y
   google.type.Color color = 27;
   string singular_type_label = 28;
-  string sync_status_key = 29;
+  SyncStatus sync_status = 29;
 
   // Exposed to XForms / ProtoForms XPath expressions and `entity_saveto` bindings
   // under the reserved system property name "geometry".
@@ -123,7 +131,7 @@ bookkeeping and workflow state:
 *   **Sync & Display Metadata**: `survey_id = 13`, `commit_timestamp = 14`,
     `dataset_name = 18`, `layer_id = 19`, `area_hectares = 22`,
     `perimeter_meters = 23`, `color = 27`, `singular_type_label = 28`, and
-    `sync_status_key = 29` (fields `21`, `24`, `25`, and `26` are reserved legacy
+    `sync_status = 29` (fields `21`, `24`, `25`, and `26` are reserved legacy
     display/normalized fields).
 
 ## Geometry Size

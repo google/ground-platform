@@ -26,6 +26,7 @@ import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionMutation
 import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.data.SyncStatus
 import org.openforis.collectone.server.data.CollectOneStoreWriter
 import org.openforis.collectone.server.web.invalidArgumentQuotingRequest
 
@@ -221,7 +222,7 @@ internal class DataMutationApplier(
             audit_info = existing.audit_info,
             revision = existing.revision + 1L,
             is_deleted = true,
-            sync_status_key = "SYNCED",
+            sync_status = SyncStatus.SYNC_STATUS_SYNCED,
           )
         isEntityWholeUpsert ->
           emUpsert.copy(
@@ -229,7 +230,7 @@ internal class DataMutationApplier(
             dataset_id = em.dataset_id.ifBlank { emUpsert.dataset_id },
             survey_id = surveyId,
             revision = existing.revision + 1L,
-            sync_status_key = "SYNCED",
+            sync_status = SyncStatus.SYNC_STATUS_SYNCED,
           )
         else ->
           // A patch can't move the record: the merge copies the upsert's IDs, so they're set back.
@@ -238,7 +239,7 @@ internal class DataMutationApplier(
               entity_id = targetId,
               survey_id = surveyId,
               revision = existing.revision + 1L,
-              sync_status_key = "SYNCED",
+              sync_status = SyncStatus.SYNC_STATUS_SYNCED,
             )
       }
     val updated = withValidatedSpatialIdentity(mutated, stored)
@@ -368,7 +369,7 @@ internal class DataMutationApplier(
             audit_info = existing.audit_info,
             revision = existing.revision + 1L,
             is_deleted = true,
-            sync_status_key = "SYNCED",
+            sync_status = SyncStatus.SYNC_STATUS_SYNCED,
           )
         isSubmissionWholeUpsert ->
           identities.keepingHidden(
@@ -378,7 +379,7 @@ internal class DataMutationApplier(
               form_id = sm.form_id.ifBlank { smUpsert.form_id },
               survey_id = surveyId,
               revision = existing.revision + 1L,
-              sync_status_key = "SYNCED",
+              sync_status = SyncStatus.SYNC_STATUS_SYNCED,
             ),
           )
         else ->
@@ -390,7 +391,7 @@ internal class DataMutationApplier(
                 submission_id = targetId,
                 survey_id = surveyId,
                 revision = existing.revision + 1L,
-                sync_status_key = "SYNCED",
+                sync_status = SyncStatus.SYNC_STATUS_SYNCED,
               ),
           )
       }.copy(server_updated_at = tx.now)

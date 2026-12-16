@@ -25,6 +25,7 @@ import org.openforis.collectone.core.proto.ProtoColors.toProtoColor
 import org.openforis.collectone.proto.common.Geometry
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.data.SyncStatus
 import org.openforis.collectone.proto.forms.ControlDef
 import org.openforis.collectone.proto.forms.ControlType
 import org.openforis.collectone.proto.forms.FieldBinding
@@ -68,7 +69,7 @@ class MutationDiffsTest {
       entity.copy(
         revision = 7L,
         commit_timestamp = ofEpochSecond(10L, 0L),
-        sync_status_key = "synced",
+        sync_status = SyncStatus.SYNC_STATUS_SYNCED,
         is_deleted = true,
       )
 

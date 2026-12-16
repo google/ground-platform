@@ -23,11 +23,11 @@ import org.openforis.collectone.app.data.mapper.survey.SurveyOverviewMapper
 import org.openforis.collectone.app.data.sync.rebaseRecords
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
-import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.UserSettings
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.data.SyncStatus as ProtoSyncStatus
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyOverview
 import org.openforis.collectone.proto.survey.SurveyState
@@ -63,12 +63,14 @@ internal fun LocalStoreTransaction.applyInitialSyncSnapshot(
   // items, then rebase any pending outbox mutations on top.
   val entityDeltas =
     snapshot.entities.values.flatMap { list ->
-      if (trackOutbox) list.records.map { it.copy(sync_status_key = SyncStatus.SYNCED.name) }
+      if (trackOutbox)
+        list.records.map { it.copy(sync_status = ProtoSyncStatus.SYNC_STATUS_SYNCED) }
       else list.records
     }
   val submissionDeltas =
     snapshot.submissions.values.flatMap { list ->
-      if (trackOutbox) list.records.map { it.copy(sync_status_key = SyncStatus.SYNCED.name) }
+      if (trackOutbox)
+        list.records.map { it.copy(sync_status = ProtoSyncStatus.SYNC_STATUS_SYNCED) }
       else list.records
     }
   entityDeltas.forEach { putEntityBase(it.survey_id, it.entity_id, it) }

@@ -18,6 +18,7 @@ package org.openforis.collectone.core.mutation
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.data.SyncStatus
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordNode
 
@@ -58,7 +59,9 @@ public object DataMutations {
     if (delete.perimeter_meters != 0.0) r = r.copy(perimeter_meters = 0.0)
     if (delete.color != null) r = r.copy(color = null)
     if (delete.singular_type_label.isNotEmpty()) r = r.copy(singular_type_label = "")
-    if (delete.sync_status_key.isNotEmpty()) r = r.copy(sync_status_key = "")
+    if (delete.sync_status != SyncStatus.SYNC_STATUS_UNSPECIFIED) {
+      r = r.copy(sync_status = SyncStatus.SYNC_STATUS_UNSPECIFIED)
+    }
     return r
   }
 
@@ -97,7 +100,8 @@ public object DataMutations {
     if (upsert.singular_type_label.isNotEmpty()) {
       r = r.copy(singular_type_label = upsert.singular_type_label)
     }
-    if (upsert.sync_status_key.isNotEmpty()) r = r.copy(sync_status_key = upsert.sync_status_key)
+    if (upsert.sync_status != SyncStatus.SYNC_STATUS_UNSPECIFIED)
+      r = r.copy(sync_status = upsert.sync_status)
     return r
   }
 
@@ -130,7 +134,9 @@ public object DataMutations {
     if (delete.collector_name.isNotEmpty()) r = r.copy(collector_name = "")
     if (delete.collector_email.isNotEmpty()) r = r.copy(collector_email = "")
     if (delete.target_type_label.isNotEmpty()) r = r.copy(target_type_label = "")
-    if (delete.sync_status_key.isNotEmpty()) r = r.copy(sync_status_key = "")
+    if (delete.sync_status != SyncStatus.SYNC_STATUS_UNSPECIFIED) {
+      r = r.copy(sync_status = SyncStatus.SYNC_STATUS_UNSPECIFIED)
+    }
     if (delete.location != null) r = r.copy(location = null)
     if (delete.field_entries.isNotEmpty()) {
       r =
@@ -215,7 +221,8 @@ public object DataMutations {
     if (upsert.target_type_label.isNotEmpty()) {
       r = r.copy(target_type_label = upsert.target_type_label)
     }
-    if (upsert.sync_status_key.isNotEmpty()) r = r.copy(sync_status_key = upsert.sync_status_key)
+    if (upsert.sync_status != SyncStatus.SYNC_STATUS_UNSPECIFIED)
+      r = r.copy(sync_status = upsert.sync_status)
     if (upsert.location != null) r = r.copy(location = upsert.location)
     if (upsert.field_entries.isNotEmpty()) {
       r =

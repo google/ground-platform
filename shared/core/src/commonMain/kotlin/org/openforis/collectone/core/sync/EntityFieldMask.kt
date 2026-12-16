@@ -14,6 +14,7 @@
 package org.openforis.collectone.core.sync
 
 import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.SyncStatus
 
 /**
  * Applies `ListEntitiesRequest.field_mask` (and `ScopeCursor.field_mask`) to [EntityRecord]s.
@@ -73,7 +74,7 @@ public object EntityFieldMask {
       "perimeter_meters",
       "color",
       "singular_type_label",
-      "sync_status_key",
+      "sync_status",
     )
 
   /**
@@ -187,7 +188,8 @@ public object EntityFieldMask {
       perimeter_meters = mask.keepOr("perimeter_meters", record.perimeter_meters, 0.0),
       color = mask.keepOr("color", record.color, null),
       singular_type_label = mask.keepOr("singular_type_label", record.singular_type_label, ""),
-      sync_status_key = mask.keepOr("sync_status_key", record.sync_status_key, ""),
+      sync_status =
+        mask.keepOr("sync_status", record.sync_status, SyncStatus.SYNC_STATUS_UNSPECIFIED),
       geometry = if (keepGeometry) record.geometry else null,
     )
   }

@@ -24,7 +24,7 @@ import org.openforis.collectone.app.data.datasource.local.store.SyncState
 import org.openforis.collectone.app.data.datasource.local.store.SyncTokens
 import org.openforis.collectone.app.data.mapper.OutboxStateMapper
 import org.openforis.collectone.app.domain.error.DomainError
-import org.openforis.collectone.app.domain.model.SyncStatus
+import org.openforis.collectone.proto.data.SyncStatus as ProtoSyncStatus
 import org.openforis.collectone.proto.userdata.ClientSyncState
 import org.openforis.collectone.proto.userdata.PendingMutationRecord
 import org.openforis.collectone.proto.userdata.SurveyBaseRecord
@@ -72,14 +72,14 @@ object ClientSyncStateCodec {
       tx.putEntityBase(
         it.survey_id,
         it.entity_id,
-        it.copy(sync_status_key = SyncStatus.SYNCED.name),
+        it.copy(sync_status = ProtoSyncStatus.SYNC_STATUS_SYNCED),
       )
     }
     saved.submission_bases.forEach {
       tx.putSubmissionBase(
         it.survey_id,
         it.submission_id,
-        it.copy(sync_status_key = SyncStatus.SYNCED.name),
+        it.copy(sync_status = ProtoSyncStatus.SYNC_STATUS_SYNCED),
       )
     }
     tx.putSyncState(

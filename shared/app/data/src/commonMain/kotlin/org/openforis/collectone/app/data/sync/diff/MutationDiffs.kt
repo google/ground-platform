@@ -18,6 +18,7 @@ package org.openforis.collectone.app.data.sync.diff
 import org.openforis.collectone.proto.common.Geometry
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.data.SyncStatus
 import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.proto.survey.SurveyDef
 
@@ -201,7 +202,7 @@ object MutationDiffs {
     r.copy(
       revision = 0L,
       commit_timestamp = null,
-      sync_status_key = "",
+      sync_status = SyncStatus.SYNC_STATUS_UNSPECIFIED,
       is_deleted = false,
       audit_info = null,
     )

@@ -102,7 +102,7 @@ message SubmissionRecord {
   string collector_email = 19;
   reserved 20;  // timestamp_label
   string target_type_label = 21;
-  string sync_status_key = 22;
+  SyncStatus sync_status = 22;  // Defined in entity_record.proto.
   reserved 23 to 25;  // coordinates_label, normalized_x, normalized_y
   repeated SubmissionFieldEntryDef field_entries = 26;
   repeated SubmissionGeometryPolygonDef geometry_polygons = 27;
@@ -121,7 +121,7 @@ message SubmissionRecord {
     so it is excluded from consensus rollups and exports.
 *   **Denormalized Preview & Sync Fields (`16–22`, `26–27`)**: `entity_label`,
     `form_title`, `collector_name`, `collector_email`, `target_type_label`,
-    `sync_status_key`, `field_entries` (`SubmissionFieldEntryDef`), and
+    `sync_status`, `field_entries` (`SubmissionFieldEntryDef`), and
     `geometry_polygons` (`SubmissionGeometryPolygonDef`, carrying canonical
     `openforis.collectone.v1.common.Geometry` overlays captured inside the form)
     accelerate list cards, map rendering, and offline previews.
