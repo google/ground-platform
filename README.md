@@ -102,7 +102,7 @@ layers under form menus:
 
 -   **Map features**:
     -   *XForms Concept*: Geospatial Entity Lists (**Map layers**,
-        `EntityDatasetDef` with `type = GEOSPATIAL`) attached to the survey.
+        `EntityDatasetDef` with `type = ENTITY_TYPE_GEOSPATIAL`) attached to the survey.
     -   *Field Interaction*: Represents the target locations/features on the
         map. Tapping a site pin opens its current status, submission history,
         and launches available actions (e.g., `[ + Inspect Site ]`, `[ + Update
