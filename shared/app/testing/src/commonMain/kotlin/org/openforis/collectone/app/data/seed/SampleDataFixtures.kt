@@ -46,11 +46,12 @@ fun LocalStoreTransaction.writeSampleData() {
         SampleSurveyEditorData.MEKONG_DELTA_SURVEY_ID -> SampleSurveyEditorData.mekongDeltaSharing()
         else -> null
       }
+    val formsById = forms.associate { it.id to SampleSurveysData.builtInFallbackFormForForm(it) }
     putSurveyConfig(
       surveyId,
       SurveyConfig(
-        primaryForm = SampleSurveysData.exampleFormForSurveyId(surveyId).formDefinition,
-        formsById = forms.associate { it.id to SampleSurveysData.builtInFallbackFormForForm(it) },
+        primaryForm = forms.firstOrNull()?.let { formsById[it.id] },
+        formsById = formsById,
         collaborators = customSharing?.collaborators.orEmpty(),
         ownerProfile = customSharing?.ownerProfile,
       ),

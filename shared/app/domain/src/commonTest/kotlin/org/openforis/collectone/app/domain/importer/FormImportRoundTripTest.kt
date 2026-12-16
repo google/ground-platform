@@ -34,7 +34,6 @@ import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.app.domain.model.editor.TextPattern
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.core.forms.media.ChoiceImages
-import org.openforis.collectone.ui.WorkbenchExampleForm
 
 /** `EditorForm` → published form definition → [FormImport] → the same Form. */
 class FormImportRoundTripTest {
@@ -380,40 +379,7 @@ class FormImportRoundTripTest {
   }
 
   @Test
-  fun exampleFormsAndCustomChoices_preserveColorsAndImagesAcrossRoundTrip() {
-    var totalChoicesWithColor = 0
-    var totalChoicesWithImage = 0
-    for (example in WorkbenchExampleForm.entries) {
-      val imported =
-        assertNotNull(
-            FormImport.fromFormDefinition(example.formDefinition, example.id, example.title),
-            example.id,
-          )
-          .form
-      val manualChoiceQuestions =
-        imported.questions.filter { it.type.hasChoices && !it.usesDatasetChoices }
-      for (question in manualChoiceQuestions) {
-        val hasColors = question.choices.any { it.colorHex != null }
-        val hasImages = question.choices.any { it.image != null }
-        assertTrue(
-          !(hasColors && hasImages),
-          "${example.id} question ${question.name} must not mix colors and images",
-        )
-        for (choice in question.choices) {
-          assertTrue(
-            choice.colorHex == null || choice.image == null,
-            "${example.id} choice ${choice.value} must not have both color and image",
-          )
-          if (choice.colorHex != null) totalChoicesWithColor++
-          if (choice.image != null) totalChoicesWithImage++
-        }
-      }
-      val roundTripped = roundTrip(imported)
-      assertSameQuestions(imported, roundTripped)
-    }
-    assertTrue(totalChoicesWithColor > 0, "Expected example forms to contain choices with color")
-    assertTrue(totalChoicesWithImage > 0, "Expected example forms to contain choices with image")
-
+  fun customChoices_preserveColorsAndImagesAcrossRoundTrip() {
     val sampleIcon = assertNotNull(ChoiceImages.lookup("jr://images/commodity_type-coffee.png"))
     val customImage = EditorChoiceImage(mimeType = sampleIcon.mimeType, base64 = sampleIcon.base64)
     val base = FormEditorSamples.shadeTreeVisit()

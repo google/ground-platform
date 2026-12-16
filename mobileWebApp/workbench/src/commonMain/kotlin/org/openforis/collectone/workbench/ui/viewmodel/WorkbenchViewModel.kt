@@ -42,7 +42,6 @@ import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.ui.WorkbenchExampleForm
 import org.openforis.collectone.workbench.ui.DEFAULT_WORKBENCH_FORM_DEF
 import org.openforis.collectone.workbench.ui.state.WorkbenchEvent
 import org.openforis.collectone.workbench.ui.state.WorkbenchUiState
@@ -76,13 +75,6 @@ interface WorkbenchActions {
 
   /** [updateAirplaneMode] with the opposite of the current state. */
   fun toggleAirplaneMode()
-
-  /**
-   * Opens the stored survey whose primary form is [example]'s (nothing happens when no survey uses
-   * it) and, when [launchImmediately], starts that form. The workbench's form follows once the
-   * survey is active (see `onSurveyActivated`).
-   */
-  fun selectWorkbenchExampleForm(example: WorkbenchExampleForm, launchImmediately: Boolean = false)
 
   /**
    * Restores the default example form ([DEFAULT_WORKBENCH_FORM_DEF]), first switching back to its
@@ -147,7 +139,6 @@ class WorkbenchViewModel(
   private data class Session(
     val deviceFormFactor: DeviceFormFactor = DeviceFormFactor.MOBILE,
     val deviceOrientation: DeviceOrientation = DeviceFormFactor.MOBILE.defaultOrientation,
-    val selectedWorkbenchExampleForm: WorkbenchExampleForm? = WorkbenchExampleForm.ALL_FIELD_TYPES,
     val customFormDef: FormDef = DEFAULT_WORKBENCH_FORM_DEF,
     val dataResetCount: Int = 0,
   )
@@ -191,7 +182,6 @@ class WorkbenchViewModel(
       deviceFormFactor = session.deviceFormFactor,
       deviceOrientation = session.deviceOrientation,
       isAirplaneMode = !data.isOnline,
-      selectedWorkbenchExampleForm = session.selectedWorkbenchExampleForm,
       customFormDef = session.customFormDef,
       dataResetCount = session.dataResetCount,
       activeSurveyId = data.activeSurveyId,
@@ -214,10 +204,9 @@ class WorkbenchViewModel(
    */
   fun onSurveyActivated(surveyId: String) {
     val primaryForm = data.value.surveyConfigs[surveyId]?.primaryForm ?: return
-    val example = WorkbenchExampleForm.entries.firstOrNull { it.formDefinition == primaryForm }
     val formDef = primaryForm.proto
-    session.update { it.copy(selectedWorkbenchExampleForm = example, customFormDef = formDef) }
-    emit(WorkbenchEvent.CustomFormDefChanged(formDef = formDef, isPreset = example != null))
+    session.update { it.copy(customFormDef = formDef) }
+    emit(WorkbenchEvent.CustomFormDefChanged(formDef = formDef, isPreset = false))
   }
 
   override fun selectDeviceFormFactor(formFactor: DeviceFormFactor) {
@@ -264,36 +253,11 @@ class WorkbenchViewModel(
     updateAirplaneMode(!ui.isAirplaneMode)
   }
 
-  override fun selectWorkbenchExampleForm(
-    example: WorkbenchExampleForm,
-    launchImmediately: Boolean,
-  ) {
-    val targetSurveyId = ui.surveyIdForExampleForm(example) ?: return
-    emit(WorkbenchEvent.ExampleSurveySelected(targetSurveyId, launchImmediately))
-    session.update { it.copy(selectedWorkbenchExampleForm = example) }
-    val current = ui
-    val activeSurvey =
-      current.surveys.firstOrNull { it.id == current.activeSurveyId }
-        ?: current.surveys.firstOrNull()
-    if (activeSurvey != null) {
-      emit(
-        WorkbenchEvent.Notice(
-          "Switched to survey \"${activeSurvey.title}\" (${current.entities.size} entities, ${current.allSubmissions.size} preloaded submissions)."
-        )
-      )
-    }
-  }
-
   override fun resetDefaultExampleForm() {
     if (ui.activeSurveyId != DEFAULT_EXAMPLE_SURVEY_ID) {
       emit(WorkbenchEvent.DefaultSurveyRestored(DEFAULT_EXAMPLE_SURVEY_ID))
     }
-    session.update {
-      it.copy(
-        selectedWorkbenchExampleForm = WorkbenchExampleForm.ALL_FIELD_TYPES,
-        customFormDef = DEFAULT_WORKBENCH_FORM_DEF,
-      )
-    }
+    session.update { it.copy(customFormDef = DEFAULT_WORKBENCH_FORM_DEF) }
     emit(WorkbenchEvent.CustomFormDefChanged(formDef = DEFAULT_WORKBENCH_FORM_DEF, isPreset = true))
   }
 

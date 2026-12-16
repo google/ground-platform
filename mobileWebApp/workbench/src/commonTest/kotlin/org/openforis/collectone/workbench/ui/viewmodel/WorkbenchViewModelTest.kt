@@ -28,7 +28,6 @@ import org.openforis.collectone.app.domain.model.DeviceFormFactor
 import org.openforis.collectone.app.domain.model.DeviceOrientation
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.testing.takeReceivedItems
-import org.openforis.collectone.ui.WorkbenchExampleForm
 import org.openforis.collectone.workbench.ui.DEFAULT_WORKBENCH_FORM_DEF
 import org.openforis.collectone.workbench.ui.state.WorkbenchEvent
 
@@ -80,34 +79,13 @@ class WorkbenchViewModelTest {
   }
 
   @Test
-  fun selectWorkbenchExampleForm_andResetDefault_emitExpectedEvents() = runTest {
+  fun onSurveyActivated_andResetDefault_emitExpectedEvents() = runTest {
     val f = Fixture()
     f.viewModel.events.test {
-      f.viewModel.selectWorkbenchExampleForm(
-        WorkbenchExampleForm.SAMPLE_PLOTS_FOREST_ASSESSMENT,
-        launchImmediately = true,
-      )
-      assertEquals(
-        WorkbenchExampleForm.SAMPLE_PLOTS_FOREST_ASSESSMENT,
-        f.uiState.selectedWorkbenchExampleForm,
-      )
-      assertTrue(
-        takeReceivedItems()
-          .contains(
-            WorkbenchEvent.ExampleSurveySelected(
-              surveyId = "00000034-c088-5ab9-8b98-e6bccb3dca71",
-              launchImmediately = true,
-            )
-          )
-      )
-
-      // Switch active survey in repository, then reset the default example form
+      // Switch active survey in repository, then reset the default form.
       runNow { f.surveyRepository.setActiveSurveyId("00000034-c088-5ab9-8b98-e6bccb3dca71") }
       f.viewModel.onSurveyActivated("00000034-c088-5ab9-8b98-e6bccb3dca71")
-      assertEquals(
-        WorkbenchExampleForm.SAMPLE_PLOTS_FOREST_ASSESSMENT,
-        f.uiState.selectedWorkbenchExampleForm,
-      )
+      takeReceivedItems()
 
       f.viewModel.resetDefaultExampleForm()
       val resetEvents = takeReceivedItems()
@@ -121,7 +99,6 @@ class WorkbenchViewModelTest {
           WorkbenchEvent.CustomFormDefChanged(DEFAULT_WORKBENCH_FORM_DEF, isPreset = true)
         )
       )
-      assertEquals(WorkbenchExampleForm.ALL_FIELD_TYPES, f.uiState.selectedWorkbenchExampleForm)
       assertEquals(DEFAULT_WORKBENCH_FORM_DEF, f.uiState.customFormDef)
     }
   }

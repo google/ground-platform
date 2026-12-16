@@ -33,7 +33,6 @@ import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.testing.takeReceivedItems
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.proto.forms.DataType
-import org.openforis.collectone.ui.WorkbenchExampleForm
 
 /**
  * Multiplatform unit tests for [DataCollectionViewModel], [DataCollectionUiState], and the QR code
@@ -404,7 +403,19 @@ class DataCollectionViewModelActionsTest {
     assertEquals(1L, f.uiState.openForm.entityRefFramingEpoch)
 
     // Custom FormDef relaunch keeps the picked feature; reset preserves customFormDef.
-    val customDef = WorkbenchExampleForm.ALL_FIELD_TYPES.formDefinition.proto
+    val customDef =
+      org.openforis.collectone.core.forms.serialization.TextProtoSerializer.deserializeFormDef(
+        """
+        form_id: "custom_form"
+        title: "Custom Form"
+        version: "1"
+        model {
+          primary_instance { record_schema { name: "data" fields { name: "location" type: TYPE_GEOPOINT } } }
+          bindings { field_path: "/data/location" type: TYPE_GEOPOINT }
+        }
+        view { components { control { field_ref: "/data/location" type: CONTROL_INPUT label { text: "Location" } } } }
+        """
+      )
     f.viewModel.updateCustomFormDef(customDef, isPreset = true)
     assertEquals(customDef, f.uiState.openForm.customFormDef)
     assertEquals(target.id, f.uiState.openForm.activeDataCollectionEntityId)
@@ -454,7 +465,19 @@ class DataCollectionViewModelActionsTest {
     }
     assertNull(f.uiState.activeDataCollectionForm)
 
-    val customDef = WorkbenchExampleForm.ALL_FIELD_TYPES.formDefinition.proto
+    val customDef =
+      org.openforis.collectone.core.forms.serialization.TextProtoSerializer.deserializeFormDef(
+        """
+        form_id: "custom_form"
+        title: "Custom Form"
+        version: "1"
+        model {
+          primary_instance { record_schema { name: "data" fields { name: "location" type: TYPE_GEOPOINT } } }
+          bindings { field_path: "/data/location" type: TYPE_GEOPOINT }
+        }
+        view { components { control { field_ref: "/data/location" type: CONTROL_INPUT label { text: "Location" } } } }
+        """
+      )
     f.viewModel.updateCustomFormDef(customDef, isPreset = true)
 
     assertEquals(customDef, f.uiState.openForm.customFormDef)

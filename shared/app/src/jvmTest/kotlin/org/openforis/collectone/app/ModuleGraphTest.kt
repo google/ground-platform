@@ -177,7 +177,7 @@ class ModuleGraphTest {
   @Test
   fun dataTestFixturesBuildOnlyOnData() {
     assertEquals(
-      setOf(":shared:app:data", ":shared:ui:testing"),
+      setOf(":shared:app:data"),
       module(":shared:app:testing").allDependencies,
     )
   }

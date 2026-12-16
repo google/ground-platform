@@ -67,9 +67,7 @@ flowchart TD
   domain --> geometry[":shared:map:geometry"]
   map --> geometry
   ui --> core
-  workbench --> examples[":shared:ui:testing"]
   testing[":shared:app:testing"] -.->|data-level fixtures| data
-  testing -.-> examples
   uitesting[":shared:app:ui-testing"] -.->|app-level fixtures| app
   uitesting -.-> testing
 ```
@@ -79,16 +77,12 @@ module may also declare a module it already reaches through another one
 (`:shared:app` and `:shared:mobile` name `:shared:core`, `:shared:ui`, and
 `:shared:map` directly, for example). The solid edges between the `shared/`
 modules are `api` dependencies, so each module re-exports what it builds on and
-the modules above `:shared:app` keep compiling against the same classes. Three groups use `implementation` instead: `:shared:app:onboarding` depends on
+the modules above `:shared:app` keep compiling against the same classes. Two groups use `implementation` instead: `:shared:app:onboarding` depends on
 `:shared:app:data` with `implementation` (only its Koin module reads the initial
-sync state), `:mobileWebApp:workbench`
-depends on `:shared:ui:testing` with `implementation` (while re-exporting
-`:shared:mobile` with `api`), and the hosts use
+sync state), and the hosts use
 `implementation` because nothing builds on them.
 
-`:shared:ui:testing` holds the example forms (`WorkbenchExampleForm`, in `ExampleFormsCatalog.kt`).
-The workbench's production code uses it for its example form presets; everywhere else
-it is a test dependency. `devTools/launchpad/` (the local development launchpad)
+`devTools/launchpad/` (the local development launchpad)
 is a Node script, not a Gradle module, so it isn't in the graph.
 
 `:shared:app:ui-common` doesn't build on `:shared:app:data`: the profile
@@ -117,9 +111,8 @@ each module's Gradle dependencies and Compose usage:
 | `:shared:app:listsearch` | `:shared:app:ui-common` | Yes (no views) |
 | `:shared:app` | all of the above | Yes |
 | `:shared:web:domain` | `:shared:app:domain` | No |
-| `:shared:app:testing` | `:shared:app:data`, `:shared:ui:testing` | — |
+| `:shared:app:testing` | `:shared:app:data` | — |
 | `:shared:app:ui-testing` | `:shared:app`, `:shared:app:testing` | — |
-| `:shared:ui:testing` | `:shared:core` | — |
 
 Packages keep their names across modules: `di` and `client.pdf` are split
 between modules, so imports don't change when code moves down a module.
@@ -279,7 +272,7 @@ for the detailed per-module package and class breakdown:
     and data, `:shared:app:dashboard`, `:shared:app:settings`, and
     `:shared:app:listsearch` on `:shared:app:ui-common` only,
     `:shared:app:onboarding` on `:shared:app:ui-common` and data, and
-    `:shared:app:testing` on data and `:shared:ui:testing` only (nothing pins what
+    `:shared:app:testing` on data only (nothing pins what
     `:shared:mobile` or the hosts build on). `shared/web`'s
     `ModuleGraphTest` parses the `build.gradle.kts` files under `shared/web` to
     pin the web modules the same way: `:shared:web:domain` only on
@@ -288,9 +281,7 @@ for the detailed per-module package and class breakdown:
     module on the modules below it, and no module but the hosts on the shell
     (`:shared:web`). Both check dependencies by source set and fail when a
     production source set (not `*Test`) depends on a test fixture module
-    (`:shared:app:testing`, `:shared:app:ui-testing`, `:shared:web:testing`);
-    `:shared:ui:testing` is intentionally excluded because
-    `:mobileWebApp:workbench` depends on it from `commonMain`.
+    (`:shared:app:testing`, `:shared:app:ui-testing`, `:shared:web:testing`).
 -   **`LayerDependencyArchitectureTest`** (Konsist) checks the rules that remain
     inside a module: `shared/app`'s checks no Compose imports in `domain` or
     `data`, no `di` in `data/`, only `di/` imports `data/` in the presentation

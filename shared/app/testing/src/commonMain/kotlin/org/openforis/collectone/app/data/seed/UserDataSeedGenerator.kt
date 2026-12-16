@@ -68,7 +68,7 @@ object UserDataSeedGenerator {
               when (surveyId) {
                 AllQuestionTypesShowcaseData.SURVEY_ID ->
                   AllQuestionTypesShowcaseData.allQuestionTypesFormDefinition
-                else -> BackendStaticSurveysData.exampleFormForSurveyId(surveyId).formDefinition
+                else -> forms.firstOrNull()?.let { formsById[it.id] }
               },
             formsById = formsById,
           )

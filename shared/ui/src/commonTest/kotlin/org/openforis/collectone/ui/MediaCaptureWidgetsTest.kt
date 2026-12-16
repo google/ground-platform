@@ -39,7 +39,39 @@ import org.openforis.collectone.ui.resources.forms_media_unavailable_photo
 class MediaCaptureWidgetsTest {
 
   private fun controllerForExampleForm(): FormRunnerViewModel =
-    FormRunnerViewModel(formDef = WorkbenchExampleForm.ALL_FIELD_TYPES.formDefinition.proto)
+    FormRunnerViewModel(
+      formDef =
+        org.openforis.collectone.core.forms.serialization.TextProtoSerializer.deserializeFormDef(
+          """
+          form_id: "media_test"
+          title: "Media Test"
+          version: "1"
+          model {
+            primary_instance {
+              record_schema {
+                name: "data"
+                fields { name: "leaf_voucher_photo" type: TYPE_BINARY }
+              }
+            }
+            bindings {
+              field_path: "/data/leaf_voucher_photo"
+              type: TYPE_BINARY
+              max_pixels: 1600
+            }
+          }
+          view {
+            components {
+              control {
+                field_ref: "/data/leaf_voucher_photo"
+                type: CONTROL_UPLOAD
+                media_type: "image/*"
+                label { text: "Leaf Voucher Photo" }
+              }
+            }
+          }
+          """
+        )
+    )
 
   private fun mediaSteps(controller: FormRunnerViewModel) =
     controller.steps

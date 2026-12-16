@@ -21,7 +21,6 @@ import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailGenerator
 import org.openforis.collectone.core.forms.model.FormDefinition
-import org.openforis.collectone.ui.WorkbenchExampleForm
 
 /** Hardcoded sample surveys, forms, and example form presets for the sample data. */
 object BackendStaticSurveysData {
@@ -160,32 +159,6 @@ object BackendStaticSurveysData {
       "00000033-6b50-51cd-ac94-baea2ea06d65" -> "organizer@example.org"
       "00000035-caf4-571e-b907-f506f92666ab" -> "linh.tran@example.org"
       else -> SIGNED_IN_EMAIL
-    }
-
-  /** Maps a [WorkbenchExampleForm] to its canonical Example Survey ID. */
-  fun surveyIdForExampleForm(example: WorkbenchExampleForm): String =
-    when (example) {
-      WorkbenchExampleForm.SINGLE_POINT_LAND_USE -> "00000036-1a1c-5c51-997f-28b67d813aa3"
-      WorkbenchExampleForm.SAMPLE_PLOTS_FOREST_ASSESSMENT -> "00000034-c088-5ab9-8b98-e6bccb3dca71"
-      WorkbenchExampleForm.COMMODITY_PERIMETER_AND_CENTER -> "00000031-ffc6-5c8e-934c-d14ec07533ad"
-      WorkbenchExampleForm.HOUSEHOLD_SURVEY_PAST_INDIVIDUALS ->
-        "00000032-8d62-5717-8074-f4917e0cd76d"
-      WorkbenchExampleForm.ALL_FIELD_TYPES -> "00000033-6b50-51cd-ac94-baea2ea06d65"
-      WorkbenchExampleForm.GOOGLE_EARTH_PLOT_INTERPRETATION ->
-        BackendStaticEntitiesData.GOOGLE_EARTH_SURVEY_ID
-    }
-
-  /** Maps an Example Survey ID to its corresponding [WorkbenchExampleForm]. */
-  fun exampleFormForSurveyId(surveyId: String): WorkbenchExampleForm =
-    when (surveyId) {
-      "00000036-1a1c-5c51-997f-28b67d813aa3" -> WorkbenchExampleForm.SINGLE_POINT_LAND_USE
-      "00000034-c088-5ab9-8b98-e6bccb3dca71" -> WorkbenchExampleForm.SAMPLE_PLOTS_FOREST_ASSESSMENT
-      "00000031-ffc6-5c8e-934c-d14ec07533ad" -> WorkbenchExampleForm.COMMODITY_PERIMETER_AND_CENTER
-      "00000032-8d62-5717-8074-f4917e0cd76d" ->
-        WorkbenchExampleForm.HOUSEHOLD_SURVEY_PAST_INDIVIDUALS
-      BackendStaticEntitiesData.GOOGLE_EARTH_SURVEY_ID ->
-        WorkbenchExampleForm.GOOGLE_EARTH_PLOT_INTERPRETATION
-      else -> WorkbenchExampleForm.ALL_FIELD_TYPES
     }
 
   /** Returns the preloaded entity count for [surveyId] without allocating entity lists. */

@@ -17,7 +17,6 @@ import org.openforis.collectone.app.data.seed.backend.BackendStaticSurveysData
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.core.forms.model.FormDefinition
-import org.openforis.collectone.ui.WorkbenchExampleForm
 
 /**
  * Facade delegating to [BackendStaticSurveysData] (static sample data moved out of the client and
@@ -33,12 +32,6 @@ object SampleSurveysData {
 
   fun defaultSampleSurveys(): List<SurveyPreviewItem> =
     BackendStaticSurveysData.defaultSampleSurveys()
-
-  fun surveyIdForExampleForm(example: WorkbenchExampleForm): String =
-    BackendStaticSurveysData.surveyIdForExampleForm(example)
-
-  fun exampleFormForSurveyId(surveyId: String): WorkbenchExampleForm =
-    BackendStaticSurveysData.exampleFormForSurveyId(surveyId)
 
   fun preloadedEntityCountForSurvey(surveyId: String): Int =
     BackendStaticSurveysData.preloadedEntityCountForSurvey(surveyId)

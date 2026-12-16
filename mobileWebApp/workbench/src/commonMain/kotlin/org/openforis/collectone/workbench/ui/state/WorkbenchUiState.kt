@@ -20,7 +20,6 @@ import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.ui.WorkbenchExampleForm
 import org.openforis.collectone.workbench.ui.DEFAULT_WORKBENCH_FORM_DEF
 
 /**
@@ -31,7 +30,6 @@ data class WorkbenchUiState(
   val deviceFormFactor: DeviceFormFactor = DeviceFormFactor.MOBILE,
   val deviceOrientation: DeviceOrientation = DeviceFormFactor.MOBILE.defaultOrientation,
   val isAirplaneMode: Boolean = false,
-  val selectedWorkbenchExampleForm: WorkbenchExampleForm? = WorkbenchExampleForm.ALL_FIELD_TYPES,
   val customFormDef: FormDef = DEFAULT_WORKBENCH_FORM_DEF,
   val dataResetCount: Int = 0,
   val activeSurveyId: String = "",
@@ -65,13 +63,6 @@ data class WorkbenchUiState(
   /** All submissions (entity-attached and standalone) in the active survey. */
   val allSubmissions: List<SubmissionPreviewItem>
     get() = entities.flatMap { it.submissions } + standaloneSubmissions
-
-  /**
-   * ID of the stored survey whose primary [FormDefinition] is [example]'s, or `null` if no stored
-   * survey uses it.
-   */
-  fun surveyIdForExampleForm(example: WorkbenchExampleForm): String? =
-    surveys.firstOrNull { surveyConfigs[it.id]?.primaryForm == example.formDefinition }?.id
 }
 
 /**
@@ -84,13 +75,6 @@ sealed interface WorkbenchEvent {
    * any) refreshes with it.
    */
   data class CustomFormDefChanged(val formDef: FormDef, val isPreset: Boolean) : WorkbenchEvent
-
-  /**
-   * An example survey was chosen in the workbench panel; open [surveyId] and optionally launch its
-   * form immediately.
-   */
-  data class ExampleSurveySelected(val surveyId: String, val launchImmediately: Boolean) :
-    WorkbenchEvent
 
   /**
    * The user clicked "Reset Default" while on another survey; open [surveyId]

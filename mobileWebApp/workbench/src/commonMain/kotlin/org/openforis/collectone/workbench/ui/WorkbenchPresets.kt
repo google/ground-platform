@@ -13,12 +13,53 @@
  */
 package org.openforis.collectone.workbench.ui
 
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ControlType
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.FieldDefinition
 import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.ui.WorkbenchExampleForm
+import org.openforis.collectone.proto.forms.LabelDef
+import org.openforis.collectone.proto.forms.ModelDef
+import org.openforis.collectone.proto.forms.PrimaryInstance
+import org.openforis.collectone.proto.forms.RecordSchema
+import org.openforis.collectone.proto.forms.ViewComponent
+import org.openforis.collectone.proto.forms.ViewDef
 
 /**
- * Form definition the workbench starts from (the `All field types` example form). A developer
+ * Default form definition the workbench starts from when no survey form is active. A developer
  * tooling input, not survey data: survey forms live in the LocalStore.
  */
-val DEFAULT_WORKBENCH_FORM_DEF: FormDef
-  get() = WorkbenchExampleForm.ALL_FIELD_TYPES.formDefinition.proto
+val DEFAULT_WORKBENCH_FORM_DEF: FormDef =
+  FormDef(
+    form_id = "workbench_default",
+    title = "Workbench Default Form",
+    version = "1",
+    model =
+      ModelDef(
+        primary_instance =
+          PrimaryInstance(
+            record_schema =
+              RecordSchema(
+                name = "data",
+                title = "Workbench Default Form",
+                fields = listOf(FieldDefinition(name = "notes", type = DataType.TYPE_STRING)),
+              )
+          ),
+        bindings = listOf(FieldBinding(field_path = "/data/notes", type = DataType.TYPE_STRING)),
+      ),
+    view =
+      ViewDef(
+        components =
+          listOf(
+            ViewComponent(
+              control =
+                ControlDef(
+                  field_ref = "/data/notes",
+                  type = ControlType.CONTROL_INPUT,
+                  label = LabelDef(text = "Notes"),
+                )
+            )
+          )
+      ),
+  )

@@ -37,7 +37,6 @@ import org.openforis.collectone.proto.forms.SecondaryInstance
 import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.forms.ViewDef
-import org.openforis.collectone.ui.WorkbenchExampleForm
 
 /**
  * Form definitions of the sample forms, for sample data and tests: the workbench example forms for
@@ -49,18 +48,8 @@ object SampleFallbackForms : FallbackFormProvider {
     AllQuestionTypesShowcaseData.formDefinitionFor(form.id)?.let {
       return it
     }
-    when (form.id) {
-      "form-single-point-land-use" ->
-        return WorkbenchExampleForm.SINGLE_POINT_LAND_USE.formDefinition
-      "form-sample-plots-forest" ->
-        return WorkbenchExampleForm.SAMPLE_PLOTS_FOREST_ASSESSMENT.formDefinition
-      "form-commodity-perimeter-center" ->
-        return WorkbenchExampleForm.COMMODITY_PERIMETER_AND_CENTER.formDefinition
-      "form-household-past-individuals" ->
-        return WorkbenchExampleForm.HOUSEHOLD_SURVEY_PAST_INDIVIDUALS.formDefinition
-      "form-google-earth-interpretation" ->
-        return WorkbenchExampleForm.GOOGLE_EARTH_PLOT_INTERPRETATION.formDefinition
-      "form-coffee-parcel" -> return WorkbenchExampleForm.ALL_FIELD_TYPES.formDefinition
+    if (form.id == "form-single-point-land-use") {
+      return singlePointLandUseForm()
     }
     val safeFormId = form.id.replace('-', '_')
     val choiceQuestions = SampleFormChoiceQuestions.choiceQuestionsForForm(form.id)
@@ -236,4 +225,43 @@ object SampleFallbackForms : FallbackFormProvider {
       )
     )
   }
+
+  private fun singlePointLandUseForm(): FormDefinition =
+    FormDefinition(
+      org.openforis.collectone.core.forms.serialization.TextProtoSerializer.deserializeFormDef(
+        """
+        form_id: "single_point_land_use"
+        title: "Simple Point & Land Use Observation"
+        version: "1"
+        model {
+          primary_instance {
+            record_schema {
+              name: "data"
+              title: "Simple Point & Land Use Observation"
+              fields { name: "sample_point" type: TYPE_GEOPOINT }
+              fields { name: "land_use" type: TYPE_SELECT_ONE }
+              fields { name: "observer_note" type: TYPE_STRING }
+            }
+          }
+          bindings { field_path: "/data/sample_point" type: TYPE_GEOPOINT required_expression: "true()" entity_saveto: "geometry" }
+          bindings { field_path: "/data/land_use" type: TYPE_SELECT_ONE required_expression: "true()" entity_saveto: "land_use" }
+          bindings { field_path: "/data/observer_note" type: TYPE_STRING entity_saveto: "observer_note" }
+          entities { dataset: "land_use_observations" create_condition: "true()" label_expression: "/data/land_use" }
+        }
+        view {
+          components { control { field_ref: "/data/sample_point" type: CONTROL_INPUT appearance: "placement-map" label { text: "Sample Point" } } }
+          components {
+            control {
+              field_ref: "/data/land_use"
+              type: CONTROL_SELECT_ONE
+              label { text: "Land Use" }
+              choices { value: "primary_forest" label { text: "Primary Forest" } }
+              choices { value: "agroforestry" label { text: "Agroforestry" } }
+            }
+          }
+          components { control { field_ref: "/data/observer_note" type: CONTROL_INPUT label { text: "Observer Note" } } }
+        }
+        """
+      )
+    )
 }

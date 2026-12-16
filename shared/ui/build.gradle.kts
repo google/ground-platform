@@ -43,7 +43,6 @@ kotlin {
     val commonTest by getting {
       dependencies {
         implementation(kotlin("test"))
-        implementation(projects.shared.ui.testing)
       }
     }
     val jvmTest by getting {

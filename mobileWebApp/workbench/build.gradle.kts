@@ -26,7 +26,6 @@ kotlin {
     val commonMain by getting {
       dependencies {
         api(projects.shared.mobile)
-        implementation(projects.shared.ui.testing)
         implementation(libs.compose.runtime)
         implementation(libs.compose.foundation)
         implementation(libs.compose.material3)

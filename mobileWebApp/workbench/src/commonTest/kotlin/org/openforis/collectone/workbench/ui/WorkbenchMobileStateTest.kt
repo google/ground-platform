@@ -185,11 +185,10 @@ class WorkbenchMobileStateTest {
       state.viewModels.dataCollection.uiState.value.openForm.activeDataCollectionFormId,
     )
     val controller = state.viewModels.dataCollection.activeFormRunner.value!!
-    assertEquals("EUDR & Shade-Tree Field Survey", controller.formState.formDef.title)
+    assertEquals("Workbench Default Form", controller.formState.formDef.title)
 
     // Modify an answer via FormRunnerViewModel before finalizing
-    controller.updateString("/data/dominant_shade_species", "Cordia africana & Grevillea")
-    controller.updateInt("/data/surviving_saplings_count", 196)
+    controller.updateString("/data/notes", "Cordia africana & Grevillea")
 
     // Finalize and submit recordInstance
     state.viewModels.dataCollection.completeActiveFormSubmission(
@@ -208,16 +207,10 @@ class WorkbenchMobileStateTest {
       }
     assertEquals(4, updatedEntity.submissions.size)
     val latestSubmission = updatedEntity.submissions.first()
-    assertEquals("EUDR & Shade-Tree Field Survey", latestSubmission.formTitle)
+    assertEquals("Workbench Default Form", latestSubmission.formTitle)
     assertTrue(
       latestSubmission.fields.any {
-        it.questionName == "dominant_shade_species" &&
-          it.answerValue == "Cordia africana & Grevillea"
-      }
-    )
-    assertTrue(
-      latestSubmission.fields.any {
-        it.questionName == "surviving_saplings_count" && it.answerValue == "196"
+        it.questionName == "notes" && it.answerValue == "Cordia africana & Grevillea"
       }
     )
     assertTrue(state.notices.notice.value?.contains("Submitted") == true)

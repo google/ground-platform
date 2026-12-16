@@ -51,8 +51,39 @@ class LikertScaleWidgetTest {
   }
 
   @Test
-  fun likertSelectOneControl_updatesSelectionAndFormatsExampleCatalogLabels() {
-    val formDef = WorkbenchExampleForm.ALL_FIELD_TYPES.formDefinition.proto
+  fun likertSelectOneControl_updatesSelectionAndFormatsLabels() {
+    val formDef =
+      org.openforis.collectone.core.forms.serialization.TextProtoSerializer.deserializeFormDef(
+        """
+        form_id: "likert_test"
+        title: "Likert Test"
+        version: "1"
+        model {
+          primary_instance {
+            record_schema {
+              name: "data"
+              fields { name: "canopy_health_rating" type: TYPE_SELECT_ONE }
+            }
+          }
+          bindings { field_path: "/data/canopy_health_rating" type: TYPE_SELECT_ONE }
+        }
+        view {
+          components {
+            control {
+              field_ref: "/data/canopy_health_rating"
+              type: CONTROL_SELECT_ONE
+              appearance: "likert"
+              label { text: "Canopy Health" }
+              choices { value: "1" label { text: "1 - Severe Dieback" } }
+              choices { value: "2" label { text: "2 - Moderate Stress" } }
+              choices { value: "3" label { text: "3 - Acceptable" } }
+              choices { value: "4" label { text: "4 - Vigorous Crown" } }
+              choices { value: "5" label { text: "5 - Optimal Closed Canopy" } }
+            }
+          }
+        }
+        """
+      )
     val controller = FormRunnerViewModel(formDef = formDef)
     val likertStep =
       controller.steps.filterIsInstance<FormWizardStep.QuestionStep>().first {

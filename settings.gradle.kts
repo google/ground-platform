@@ -95,10 +95,6 @@ includeIfPresent(":server")
 if (!serverOnly) {
   includeIfPresent(":shared:ui")
 
-  // Test fixtures (the example forms) for the tests of shared/ui and the modules built on it, the
-  // sample data, and the mobile workbench.
-  includeIfPresent(":shared:ui:testing")
-
   includeIfPresent(":shared:map")
 
   // The map's geometry types (LatLng, LngLatBounds, Geometry) without Compose, for the domain

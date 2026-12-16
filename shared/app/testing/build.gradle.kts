@@ -24,7 +24,6 @@ kotlin {
     val commonMain by getting {
       dependencies {
         api(projects.shared.app.data)
-        api(projects.shared.ui.testing)
         api(libs.kotlinx.coroutines.core)
         api(libs.kotlinx.coroutines.test)
         api(libs.turbine)

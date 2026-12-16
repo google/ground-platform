@@ -34,8 +34,8 @@ import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.core.model.EntityPropertyKeys
 import org.openforis.collectone.map.GeometryType
+import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.ui.FormRunnerViewModel
-import org.openforis.collectone.ui.WorkbenchExampleForm
 
 /**
  * Fixtures are built outside `runNow` on purpose: the view model's `Dispatchers.Unconfined` scope
@@ -368,7 +368,7 @@ class DataCollectionViewModelTest {
   @Test
   fun reset_keepsCustomFormDef() {
     val f = DataCollectionFixture()
-    val formDef = WorkbenchExampleForm.ALL_FIELD_TYPES.formDefinition.proto
+    val formDef = FormDef(form_id = "custom_form", title = "Custom Form")
     f.viewModel.updateCustomFormDef(formDef, isPreset = true)
     f.viewModel.launchFormForEntity("00000009-1699-51bb-b7a3-f90a60bedd4d", "form-eudr-baseline")
     f.sharing.openEntityQrCode("00000009-1699-51bb-b7a3-f90a60bedd4d")
