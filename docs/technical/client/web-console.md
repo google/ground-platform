@@ -553,11 +553,11 @@ lists:
         owner; Managers of the organization inherit Survey organizer access.
         Clearing the organization while general access is "Anyone in the
         organization" falls back to Restricted and says so.
--   **Purposes** (`/purposes`): Edits the survey's Purpose Packs and programs
+-   **Purposes** (`/surveys/<id>/editor/purposes`): Edits the survey's Purpose Packs and programs
     with the same cards and chips as the Survey Creation Wizard. Changing them
     doesn't add or remove Forms; their templates' standard fields rank first in
     the Form editor's label suggestions (`FormLibraryContext.purposeConceptIds`).
--   **Imagery sources** (`/imagery-sources`): Selects and manages the imagery
+-   **Imagery sources** (`/surveys/<id>/editor/imagery-sources`): Selects and manages the imagery
     overlays available to collectors on this survey's map.
 -   **Sharing** (`/surveys/<id>/editor/sharing`,
     `sharing/SurveySharingPane.kt`,
