@@ -138,19 +138,19 @@ discard it (`isPromptingUnsavedDraft`).
     organization the user belongs to, or personal), and start method: **From
     scratch**, **Copy existing survey**, or **Import XForms** / Collect Earth
     `.cep` project.
-2.  **Mode & purpose** (`/mode-and-purpose`): Collection mode (Field survey vs.
+2.  **Mode & purpose** (`/surveys/new/mode-and-purpose`): Collection mode (Field survey vs.
     desk / interpretation modes), Purpose Packs from the organization and global
     libraries, starter templates (asking before replacing already-edited Forms),
     and optional program chips (such as **EU Deforestation Regulation (EUDR)**).
-3.  **Survey area** (`/survey-area`): Draw or upload the survey area
+3.  **Survey area** (`/surveys/new/survey-area`): Draw or upload the survey area
     boundary; optional and skippable when the chosen collection mode does not
     require a survey area.
-4.  **Map features** (`/map-features`): Freeform field creation, importing a Map
+4.  **Map features** (`/surveys/new/map-features`): Freeform field creation, importing a Map
     layer, or probabilistic sample plot generation—including the EUDR > 4 ha
     polygon guardrail and optional plot field-validation review setup.
-5.  **Form questions** (`/form-questions`): Embedded Form editor with variant
+5.  **Form questions** (`/surveys/new/form-questions`): Embedded Form editor with variant
     compatibility checks (mobile and web).
-6.  **Sharing** (`/sharing`): General access permissions and collector consent.
+6.  **Sharing** (`/surveys/new/sharing`): General access permissions and collector consent.
     Finishing opens either the Web Dashboard or the full **Survey editor**.
 
 ## Web Dashboard Page (`/surveys/<id>/dashboard`)
@@ -200,8 +200,8 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     `PlatformMediaCaptureHandler`, which honours the organizer's per-question
     source mode (**Capture only** vs **Capture or upload**, the ODK `new`
     appearance). A **capture** request is served by, in order: the native
-    camera app via HTML Media Capture (`<input type="file"
-    capture>`) on mobile browsers (`prefersFileInputCapture()`: coarse pointer
+    camera app via HTML Media Capture (`<input type="file" capture>`) on
+    mobile browsers (`prefersFileInputCapture()`: coarse pointer
     or Android / iOS user agent); otherwise an in-page live capture overlay
     (`openLive()`: `getUserMedia`) on desktop browsers, with
     a live camera preview, **Capture**,
@@ -256,8 +256,9 @@ the map and its floating cards, and the `datatable` subpackage holds the data ta
 
 Open the survey editor from **Manage survey** in the web dashboard header's
 **`⋮`** overflow menu, or deep-link directly to `/surveys/<id>/editor`
-(`/surveys/<id>/editor/purposes`, `/sharing`,
-`/forms/<key>`, or `/datasets/<key>`). `SurveyEditorTopBar` has no back arrow in
+(`/surveys/<id>/editor/purposes`, `/surveys/<id>/editor/sharing`,
+`/surveys/<id>/editor/forms/<key>`, or `/surveys/<id>/editor/datasets/<key>`).
+`SurveyEditorTopBar` has no back arrow in
 the header's navigation icon slot; leave the editor via **Close**, **Discard**,
 **Save changes** / **Republish**, or the Collect One logo. Reopening a survey
 with a saved working copy prompts **Continue editing** or **Discard**
@@ -273,7 +274,8 @@ lists:
         owner; Managers of the organization inherit Survey organizer access.
         Clearing the organization while general access is "Anyone in the
         organization" falls back to Restricted and says so.
--   **Sharing** (`/sharing`, `sharing/SurveySharingPane.kt`,
+-   **Sharing** (`/surveys/<id>/editor/sharing`,
+    `sharing/SurveySharingPane.kt`,
     `sharing/SurveyAccessPermissions.kt`, `sharing/SurveyShareLinkCard.kt`):
     -   **General access sliders**: `GeneralAccessPermissionSliders` provides
         Google Groups-style stepped sliders for **Who can view data** and **Who
