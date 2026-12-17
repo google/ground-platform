@@ -252,7 +252,8 @@ photo-interpretation into the same platform as field collection.
 - **Automated/AI classification (initial CEO-parity release).** No model
   inference, auto-labeling, or plot recommendation in the initial release; the
   platform captures human interpretation first, with AI-assisted sampling and
-  Active Inference tracked in [Future Work](future-work.md).
+  Active Inference tracked in [#2816](https://github.com/google/ground-platform/issues/2816) and
+  [#2822](https://github.com/google/ground-platform/issues/2822).
 - **Direct database streaming integrations** (Earth Engine feature tables,
   BigQuery, Google Sheets) and **general-purpose BI dashboards** beyond the
   visual classification QA/QC views and the **MAP impact dashboards** below.
