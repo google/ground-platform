@@ -263,35 +263,46 @@ for the detailed per-module package and class breakdown:
     subprojects by the `collectone.module.graph` convention plugin
     (`ModuleGraphConventionPlugin.kt`, passed via
     `-Dcollectone.moduleGraphFile`). It pins what each `shared/app` module
-    builds on: `:shared:app:domain` only on `:shared:core` and
-    `:shared:map:geometry`, `:shared:app:data` only on `:shared:app:domain`
-    (neither applies Compose), `:shared:app:resources` on nothing,
-    `:shared:app:ui-common` on the domain, strings, and `:shared:ui` (not data),
-    `:shared:app:map` on `:shared:app:ui-common` and `:shared:map`,
-    `:shared:app:datacollection` on the map feature, `:shared:app:ui-common`,
-    and data, `:shared:app:dashboard`, `:shared:app:settings`, and
-    `:shared:app:listsearch` on `:shared:app:ui-common` only,
-    `:shared:app:onboarding` on `:shared:app:ui-common` and data, and
-    `:shared:app:testing` on data only (nothing pins what
-    `:shared:mobile` or the hosts build on). `shared/web`'s
-    `ModuleGraphTest` parses the `build.gradle.kts` files under `shared/web` to
-    pin the web modules the same way: `:shared:web:domain` only on
-    `:shared:app:domain` (without Compose), `:shared:web:resources` on nothing,
-    `:shared:web:ui-common` on the domain and strings but not data, each feature
-    module on the modules below it, and no module but the hosts on the shell
-    (`:shared:web`). Both check dependencies by source set and fail when a
-    production source set (not `*Test`) depends on a test fixture module
-    (`:shared:app:testing`, `:shared:app:ui-testing`, `:shared:web:testing`).
+    builds on:
+    -   `:shared:app:domain`: only `:shared:core` and `:shared:map:geometry`.
+    -   `:shared:app:data`: only `:shared:app:domain` (neither applies
+        Compose).
+    -   `:shared:app:resources`: nothing.
+    -   `:shared:app:ui-common`: the domain, strings, and `:shared:ui` (not
+        data).
+    -   `:shared:app:map`: `:shared:app:ui-common` and `:shared:map`.
+    -   `:shared:app:datacollection`: the map feature, `:shared:app:ui-common`,
+        and data.
+    -   `:shared:app:dashboard`, `:shared:app:settings`, and
+        `:shared:app:listsearch`: `:shared:app:ui-common` only.
+    -   `:shared:app:onboarding`: `:shared:app:ui-common` and data.
+    -   `:shared:app:testing`: data only.
+
+    Nothing pins what `:shared:mobile` or the hosts build on.
+
+    `shared/web`'s `ModuleGraphTest` parses the `build.gradle.kts` files under
+    `shared/web` to pin the web modules the same way:
+    -   `:shared:web:domain`: only `:shared:app:domain` (without Compose).
+    -   `:shared:web:resources`: nothing.
+    -   `:shared:web:ui-common`: the domain and strings, but not data.
+    -   Each feature module: the modules below it.
+    -   The shell (`:shared:web`): no module but the hosts builds on it.
+
+    Both check dependencies by source set and fail when a production source
+    set (not `*Test`) depends on a test fixture module (`:shared:app:testing`,
+    `:shared:app:ui-testing`, `:shared:web:testing`).
 -   **`LayerDependencyArchitectureTest`** (Konsist) checks the rules that remain
-    inside a module: `shared/app`'s checks no Compose imports in `domain` or
-    `data`, no `di` in `data/`, only `di/` imports `data/` in the presentation
-    modules, and views reach neither `data/` nor `client/`. `shared/web`'s `LayerDependencyArchitectureTest` checks every
-    web module: no `app.data` imports, a pure `domain/`, views that reach
-    neither clients nor importers, and each ViewModel and UI state in its
-    feature's package (`ui.<feature>`, no shared `ui.viewmodel` or `ui.state`).
-    `shared/mobile`'s `LayerDependencyArchitectureTest` checks that mobile code
-    never imports `app.data`, views never reach `app.client`, and mobile never
-    imports the web console, workbench, or devTools.
+    inside a module:
+    -   **`shared/app`**: no Compose imports in `domain` or `data`, no `di` in
+        `data/`, only `di/` imports `data/` in the presentation modules, and
+        views reach neither `data/` nor `client/`.
+    -   **`shared/web`** (every web module): no `app.data` imports, a pure
+        `domain/`, views that reach neither clients nor importers, and each
+        ViewModel and UI state in its feature's package (`ui.<feature>`, no
+        shared `ui.viewmodel` or `ui.state`).
+    -   **`shared/mobile`**: mobile code never imports `app.data`, views never
+        reach `app.client`, and mobile never imports the web console,
+        workbench, or devTools.
 -   **Build configuration flags (`settings.gradle.kts`)**:
     -   `-Pcollectone.serverOnly=true`: includes only `:shared:core` and
         `:server`, letting backend builds and container images run without
