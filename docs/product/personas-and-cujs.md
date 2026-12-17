@@ -895,5 +895,3 @@ and are the most valuable ones to add.
     the role and sharing model in full.
 *   [Web Console Features](../technical/client/web-console.md): page-by-page
     behavior behind the web journeys.
-*   [Future Work](future-work.md): the roadmap behind several planned
-    journeys.
