@@ -194,7 +194,8 @@ sequenceDiagram
     Field->>Field: Uses Wayfinding HUD (bearing & distance) to hike to Plot #1042
 
     Note over Field,Lead: Step 3: In-Situ Ground-Truthing & Closed-Loop Resolution
-    Field->>Platform: Records under-canopy GPS boundary, 4 cardinal photos, & Ground Truth ("Shade-Grown Cocoa")
+    Field->>Field: Records under-canopy GPS boundary, 4 cardinal photos, & Ground Truth ("Shade-Grown Cocoa") offline
+    Field->>Platform: Syncs the completed validation when back online
     Note right of Platform: Plot #1042 automatically updates:<br/>• Status: "Field Verified"<br/>• Map Pin: Green Check ("✓")
     Platform->>Lead: Displays side-by-side Satellite View + Field Photos for final QA & team calibration
 ```
@@ -319,7 +320,7 @@ flowchart LR
 ```
 
 1. **Phase 1 — Desk-to-Field Validation Loop (Immediate Priority)**:
-   * **Built**: Shared plot tables across the Web Console and Mobile App, state-preserving plot flagging and confidence (`0–100%`), the desk-to-field plot review workflow (`ORG-6`, `DSK-2`), and the 100,000 generated sample plot quota (`max_generated_entities`).
+   * **Built**: Shared plot tables across the Web Console and Mobile App, state-preserving plot flagging and confidence (`0–100%`), the desk-to-field plot review workflow (journeys `ORG-6` and `DSK-2` in [`personas-and-cujs.md`](personas-and-cujs.md)), the 100,000 generated sample plot quota (`max_generated_entities`), and the 50,000 vertices per polygon ring quota (`max_area_vertices`).
    * **Partial**: Server-side 5-minute active `PlotLock` (`AcquirePlotLock` / `ReleasePlotLock`) and its gRPC client are built; web client UI wiring remains planned.
    * **Planned**: Selective mobile sync (downloading only flagged field-validation plots in the user's region).
 2. **Phase 2 — Full Multi-Interpreter & Sub-Plot Campaign Parity**:
