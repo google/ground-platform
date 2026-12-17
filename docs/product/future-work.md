@@ -183,9 +183,9 @@ resource quota, underpinned by a sustainable foundation-based financial model:
     non-profit-friendly, cost-recovery rates, without needing to apply for
     formal institutional sponsorship.
 *   **Foundation Model for Payment Processing**: Leverage an open-source or
-    non-profit foundation structure (such as an Open Foris legal entity, a
+    non-profit foundation structure (for example, an Open Foris legal entity, a
     501(c)(3) fiscal sponsor, or an established open-source software foundation
-    like Open Collective or the Linux Foundation) to provide the formal legal
+    such as Open Collective or the Linux Foundation) to provide the formal legal
     and banking rails necessary for the project to accept credit card payments,
     invoices, wire transfers, and purchase orders from international
     non-profits.
@@ -215,7 +215,7 @@ to support automated alerts and crowdsourced campaigns:
 ### Automated and Manual Task Assignment & Management
 
 Integrating dynamic external triggers—such as deforestation alerts (e.g.,
-WHISP), areas of low model certainty, and plots requiring visual classification
+Whisp), areas of low model certainty, and plots requiring visual classification
 validation—into structured field workflows:
 
 1.  **Dynamic Entity Ingestion & Triggers**: Automated backend pipelines and
@@ -254,11 +254,12 @@ through engagement layers that integrate with task distribution:
 
 ## Autonomous Task Assignment & Collective Active Inference
 
-Open Foris Collect One will evolve beyond a passive data collection utility into
-an intelligent, distributed sensor network. The next major architectural phase
-will introduce dynamic crowdsourcing driven by Active Inference models. By
-treating field users as a sensory periphery and the platform as a centralized
-generative model, Collect One will autonomously optimize data collection to
+Open Foris Collect One is envisioned to evolve beyond a passive data collection
+utility into an intelligent, distributed sensor network. The next major
+architectural phase may introduce dynamic crowdsourcing driven by Active
+Inference models. By treating field users as a sensory periphery and the
+platform as a centralized generative model, Collect One could autonomously
+optimize data collection to
 minimize spatial and environmental uncertainty (Epistemic Foraging).
 
 1.  **Epistemic Foraging & Uncertainty Mapping**
@@ -271,7 +272,7 @@ minimize spatial and environmental uncertainty (Epistemic Foraging).
         where "ground truth" data is most needed.
     *   **Technical Bridge**: Requires an architectural layer to pass Collect
         One's spatial state to external cognitive inference engines (e.g.,
-        Python-based `pymdp` or PyMCP environments) to perform the uncertainty
+        Python-based `pymdp` environments) to perform the uncertainty
         analysis.
 2.  **Dynamic Crowdsourced Task Assignment (The "Policy" Layer)**
     *   **Objective**: Route human data collectors to high-uncertainty zones
@@ -309,9 +310,10 @@ minimize spatial and environmental uncertainty (Epistemic Foraging).
 
 ### Epistemic Foraging & EU Deforestation Regulation (EUDR) Compliance
 
-Open Foris Collect One will evolve from a passive geospatial utility into an
-active, algorithmic sensing network. By integrating Active Inference, the
-platform will autonomously direct crowdsourced field data collection to resolve
+Open Foris Collect One is envisioned to evolve from a passive geospatial utility
+into an active, algorithmic sensing network. By integrating Active Inference,
+the platform could autonomously direct crowdsourced field data collection to
+resolve
 spatial uncertainty. This architecture is specifically designed to defend local
 communities against algorithmic exclusion ahead of the upcoming EUDR enforcement
 deadlines.
