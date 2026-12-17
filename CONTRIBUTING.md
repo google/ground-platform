@@ -60,6 +60,9 @@ bash buildLogic/scripts/license-check.sh --check
 ./gradlew detekt
 bash buildLogic/scripts/detekt-baseline-guard.sh --check
 
+# Verify there is no `!!` in production Kotlin sources
+bash buildLogic/scripts/no-non-null-assert-check.sh --check
+
 # Run JVM unit tests (or target specific modules, e.g. :shared:core:jvmTest)
 ./gradlew jvmTest :server:test
 ```
