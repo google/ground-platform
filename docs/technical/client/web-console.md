@@ -1,0 +1,505 @@
+<!--
+  Copyright 2026 The Collect One Authors.
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+# Web Console Features
+
+The pages of the Open Foris Collect One web console ([`shared/web`](../../../shared/web/),
+hosted by [`webApp`](../../../webApp/)). Paths in this document are relative to
+`org/openforis/collectone/web/` in the common source sets of the web modules (the
+shell in `shared/web` and the feature modules under it, such as
+`shared/web/surveyeditor`; see [modules.md](modules.md#web-console-modules)) for
+web-only code and to `org/openforis/collectone/app/` in the common source sets of `shared/app`
+(map, data collection), `shared/app/domain` (domain), and `shared/app/data` (data
+and clients) for code both apps share.
+
+## Navigation and URLs
+
+Every page has its own URL, so a link to it can be shared, the browser's Back and
+Forward buttons move between pages, and reloading keeps the page:
+
+| Path | Page |
+| --- | --- |
+| `/surveys` (or `/`) | Web Surveys page |
+| `/surveys/<id>/dashboard` (or `/surveys/<id>`) | Web Dashboard of survey `<id>` |
+| `/surveys/<id>/editor[/purposes \| /sharing \| /forms/<key> \| /datasets/<key>]` | Survey editor, on a section |
+| `/surveys/new[/<step>]`, `/organizations/<id>/surveys/new[/<step>]` | Survey Creation Wizard |
+| `/organizations` | Organizations directory |
+| `/organizations/<id>[/<tab>]` | Organization page, on a tab |
+| `/admin[/<tab>]` | Admin panel |
+
+Tabs, wizard steps, and editor sections are URL segments named after them
+(`/organizations/<id>/members`, `/surveys/new/survey-area`); a page's
+default part has none. Switching tabs, steps, or sections updates the URL in
+place; opening another page adds a browser history entry.
+
+-   **Routes**: Each page is a `@Serializable` route (`navigation/WebRoute.kt`) and a
+    destination of the type-safe Compose Multiplatform `NavHost` in
+    `WebConsoleNavHost.kt`. `navigation/WebUrls.kt` maps routes to paths and back,
+    and `navigation/RouteSegments.kt` names tabs, steps, and sections.
+-   **Moving between pages**: Pages ask `WebPageNavigation` (`open`, `returnTo`,
+    `update`) for page changes; `WebNavigator` applies them to the back stack.
+    ViewModel outcomes (opening an organization, publishing or closing the Survey
+    editor, finishing or canceling the wizard) become page changes in
+    `navigation/NavigationRequest.kt`.
+-   **Browser history**: `BrowserHistoryBinding` writes each page's URL and stores
+    the whole back stack with its history entry, so Back, Forward, and reloading
+    restore it. `webApp` binds it to the browser window (`WindowBrowserHistory`);
+    tests use `MemoryBrowserHistory`.
+-   **Access**: `navigation/WebRouteGuard.kt` decides whether the signed-in user
+    can see a page. A link to a survey, organization, or page that doesn't exist,
+    or to the admin panel for someone who isn't a platform administrator, opens
+    the surveys list with a notice; an unlisted organization's page opens the
+    organizations list for non-members, and the Survey editor of a survey the
+    user can't manage opens its dashboard. Missing data only counts as missing
+    once the initial sync finished.
+-   **Invitations and earlier links**: Invitation emails link to
+    `/#join/<surveyId>/<token>` and `/#org-join/<organizationId>/<token>`; the URL
+    keeps the invitation until the user signs in and it's accepted, then the survey
+    dashboard or organization page opens. Hashes of earlier console versions
+    (`/#organizations`, `/#organization/<id>`, ...) still open their pages; their survey
+    pages named no survey, so they open the surveys list.
+-   **Hosting**: Firebase Hosting (`webApp/firebase.json`) and the dev server serve
+    `index.html` for every page path, and its `<base href="/">` resolves the
+    bundle's relative URLs against the site root.
+-   **Header menu**: `WebAppHeader` (`ui/header/WebAppHeader.kt`)
+    places global navigation and tools inside its top-right **`⋮` overflow menu**
+    (`WebHeaderOverflowMenu`): page-specific actions (such as **Manage survey**
+    on the Web Dashboard), **Manage organizations**, **Admin panel** (platform
+    administrators only), and **About**. The user avatar card holds only account info and
+    **Sign out**.
+
+## Web Surveys Page (`/surveys`)
+
+The web console's landing page (`/surveys`). Web pages are gated behind a simple
+**Sign in with Google** card while the user is signed out, and then behind the
+**Terms of Service** card (`WebTermsOfServicePage`) until the signed-in user
+accepts them; the page's URL stays, so it opens once they sign in and accept.
+
+-   **Terms after every sign-in**: the console asks for the terms after every
+    sign-in, including signing in again after signing out, and as another
+    account. **Decline** signs the user out and returns to the sign-in card.
+    The acceptance lasts until signing out: it's kept in the browser's
+    `localStorage` (`webConsoleSignedInSessionStore`), so reloading the page
+    while Firebase keeps the session doesn't ask again. Invitation links are
+    redeemed only after the terms are accepted. Asking only on a user's first
+    sign-in (keeping the acceptance per user on the server) is a follow-up.
+
+-   **Survey cards**: Every survey the signed-in user can open, grouped into a
+    section per **Organization** (with its logo and the user's role: *You
+    manage* or *Member*) followed by **Personal surveys**. Each card shows the
+    map thumbnail, title, location, description, an access chip (*Owner*,
+    *Organization manager*, *Organization member*, or *Shared with you*), and
+    the feature count. Clicking a card opens it in the Web dashboard.
+-   **Search and filters**: Free-text search over title, description,
+    location, and organization name, plus filter chips for **All**, **My
+    surveys**, and one chip per organization the user belongs to.
+-   **Closed surveys**: Closed and archived surveys carry a *Closed* /
+    *Archived* label; closed surveys sort last in each section, directly before
+    the **Create survey** card.
+-   **Create survey**: Clicking any **Create survey** card (at the end of each
+    member organization section and Personal surveys) or the empty-state
+    **Create survey** button navigates to `CreateSurveyRoute` (`/surveys/new` or
+    `/organizations/<id>/surveys/new`) and opens the 6-step **Survey Creation
+    Wizard** (see [Survey Creation Wizard](#survey-creation-wizard-surveysnew)).
+    `CreateSurveyDialog` (`ui/surveys/CreateSurveyDialog.kt`, backed by
+    `CreateSurveyUseCase`) remains only as a fallback when
+    `onOpenCreateSurveyWizard` is not supplied.
+-   The Web dashboard and Survey editor redirect here when there is no survey
+    to open, and **Sign out** from any web page returns here.
+
+## Survey Creation Wizard (`/surveys/new`)
+
+Opened from **Create survey** on the Web Surveys page (or deep-linked at
+`/surveys/new[/<step>]` or `/organizations/<id>/surveys/new[/<step>]`). Built in
+`:shared:web:wizard` (`CreateSurveyWizardPage.kt`), driven by
+`CreateSurveyWizardViewModel` and its four step ViewModels
+(`WizardSessionViewModel`, `WizardOverviewViewModel`,
+`WizardMapFeaturesViewModel`, and `WizardSharingViewModel`) over the session's
+shared `SurveyDraftEditingRepository`. `CreateSurveyWizardUiState` groups screen
+state into `progress` plus one immutable sub-state per step (`overview`,
+`area`, `mapFeatures`, `formQuestions`, and `sharing`). If an
+unfinished wizard draft exists, the wizard prompts to continue editing or
+discard it (`isPromptingUnsavedDraft`).
+
+1.  **Overview** (`/surveys/new`): Title, description, organization (any
+    organization the user belongs to, or personal), and start method: **From
+    scratch**, **Copy existing survey**, or **Import XForms** / Collect Earth
+    `.cep` project.
+2.  **Mode & purpose** (`/mode-and-purpose`): Collection mode (Field survey vs.
+    desk / interpretation modes), Purpose Packs from the organization and global
+    libraries, starter templates (asking before replacing already-edited Forms),
+    and optional program chips (such as **EU Deforestation Regulation (EUDR)**).
+3.  **Survey area** (`/survey-area`): Draw or upload the survey area
+    boundary; optional and skippable when the chosen collection mode does not
+    require a survey area.
+4.  **Map features** (`/map-features`): Freeform field creation, importing a Map
+    layer, or probabilistic sample plot generation—including the EUDR > 4 ha
+    polygon guardrail and optional plot field-validation review setup.
+5.  **Form questions** (`/form-questions`): Embedded Form editor with variant
+    compatibility checks (mobile and web).
+6.  **Sharing** (`/sharing`): General access permissions and collector consent.
+    Finishing opens either the Web Dashboard or the full **Survey editor**.
+
+## Web Dashboard Page (`/surveys/<id>/dashboard`)
+
+Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboard`.
+
+-   **Top toolbar** (`ui/header/WebTopToolbar.kt`): Displays Collect One
+    branding, the active survey title as a **survey switcher** dropdown (recent
+    surveys plus **All surveys…**) with its
+    location and read-only `SurveyStatusBadge` pill, and the
+    right-hand controls. For users who can manage the survey, **Manage survey**
+    (which opens the **Survey editor**) lives inside the top-right **`⋮`**
+    overflow menu alongside **About**.
+-   **Left panel**: The searchable list of map features. Each map
+    feature is a single line: a geometry icon (point, line, or polygon), its label, and its marker circle (filled
+    with the `marker-color`, holding the `marker-symbol`). Hover a row to see its status text. A small
+    chevron tab centered on the panel's right edge collapses it; when collapsed,
+    the same tab at the map's left edge expands it. Drag the panel's right
+    separator (8 dp, with a drag handle beside the tab) to resize it (240–560 dp,
+    300 dp by default).
+-   **Map**: The live survey map fills the main area. Selecting a map feature
+    (in the list, on the map, or in a table) fits the whole feature into the
+    uncovered part of the map (points stop at about 16z). Click empty map to clear the
+    selection. A `BasemapPreviewCard` sits in the upper-left corner and opens
+    the `LayersControlDialog` modal (basemap type and map layer visibility); the scale bar stays in the lower-left.
+-   **Details card**: The selected feature's details float in the upper-right
+    corner (`WebEntityDetailsCard`) in two tabs. **Data** shows a compact
+    status chip (`marker-symbol` and status text on the `marker-color`), the
+    feature's **Collect data** buttons (one per form linked to its dataset,
+    disabled once completed), then its properties arranged vertically, with
+    references to other records shown as links and media properties rendered
+    inline via `MediaFieldPreview` and `SubmissionMediaLoader`. **Show in table**
+    opens the bottom table on the feature's row (and docks the right-hand card
+    into a compact top-right pill). **History**
+    lists its submissions grouped by form; opening one
+    (`SubmissionFullDetailsCard`) shows it in the tab in a document-style view
+    with photo previews (upright EXIF-oriented thumbnails with a lightbox, via
+    `MediaFieldPreview`). Opening the bottom data table docks the right-hand
+    details card into its top-right pill, and expanding the right-hand panel
+    docks the bottom data table, so only one of the two is visible at a time.
+    The docked data table bar and the other map overlays stay left of the card
+    and follow its edge as it opens and closes, so the card can run the map's
+    full height.
+-   **Media capture on web** (`ui/common/MediaCapture.kt`,
+    `shared/app/ui-common/src/wasmJsMain/resources/media-capture-bridge.js`): Photo
+    questions use the shared `MediaCaptureWidget` with
+    `PlatformMediaCaptureHandler`, which honours the organizer's per-question
+    source mode (**Capture only** vs **Capture or upload**, the ODK `new`
+    appearance). A **capture** request is served by, in order: the native
+    camera app via HTML Media Capture (`<input type="file"
+    capture>`) on mobile browsers (`prefersFileInputCapture()`: coarse pointer
+    or Android / iOS user agent); otherwise an in-page live capture overlay
+    (`openLive()`: `getUserMedia`) on desktop browsers, with
+    a live camera preview, **Capture**,
+    **Switch camera** when several cameras exist, and a **Use** / **Retake**
+    confirm step (photos are JPEG, downscaled to `orx:max-pixels`); otherwise
+    the request
+    fails with "This browser can't capture a photo directly." A capture
+    request is never degraded to a file picker, so **Capture only** holds on
+    desktop browsers where the `capture` attribute is ignored. The plain file
+    picker (`open()` without `capture`) is used only for **Choose from device**
+    on questions that allow uploads. `chooseCapturePath` is the pure decision
+    function. The Android app uses the same handler over its native
+    bridge (system camera, system photo picker; see
+    `androidApp/README.md`). Uploads of any other type (a document, or audio
+    and video in forms that declare them) can't be answered: the question is
+    shown as unsupported and skipped. Only the JVM (tests,
+    previews) and a page without the bridge script fall back to the shared
+    `SimulatedMediaCaptureHandler`; the apps never attach simulated media.
+-   **Attribute table**: A collapsible panel docks to the bottom of the map with
+    the same gutter on either side, clear of the left panel's collapse tab, with
+    one tab per map layer and the selected
+    record highlighted. The first column is a compact status chip. It never
+    opens on its own: expand it with its arrow button, a tab, or the card's
+    **Show in table** button; expanding it docks the right-hand panel into a
+    top-right pill so the table gets the full map width, and expanding the
+    right-hand panel (or selecting a record, layer, or form) docks the table.
+    Click a row to select that record. Submissions are never shown in tables,
+    since their data can be hierarchical.
+-   **Export** (download button in the table header,
+    `ui/dashboard/DashboardExportMenu.kt`):
+    -   **Selected layer**: **Download CSV**, plus **Download GeoJSON**
+        for Map layers, and the export profiles enabled by the
+        survey's purposes (their Purpose Packs' `exportProfileIds`), such as
+        **EUDR GeoJSON** for surveys with the EUDR due diligence purpose
+        (`ExportSurveyDataUseCase`). When lazy-loaded entity properties are
+        enabled, exports run asynchronously through `EntityTableRepository`.
+    A profile's output fields are found
+    through concept links: a property that inherited the field's concept, or
+    the property a linked question saves to; geometry concepts use the feature
+    geometry. EUDR GeoJSON writes WGS84 coordinates with 6 decimal places,
+    boundaries as polygons and point plots as points, and select answers as
+    their standard codes. When fields aren't linked, a dialog lists them (and
+    point plots over 4 ha) before **Export anyway**; an unlinked area falls
+    back to each plot's mapped area. The seeded Kenya coffee survey links its
+    parcels' owner to **Producer name**, so its EUDR export shows the warning
+    for **Commodity** and **Country**.
+
+Code lives in `ui/dashboard`: `WebDashboardPage.kt` is the entry point, `DashboardMapArea.kt` lays out
+the map and its floating cards, and the `datatable` subpackage holds the data tables panel.
+
+## Survey Editor Page (`/surveys/<id>/editor`)
+
+Open the survey editor from **Manage survey** in the web dashboard header's
+**`⋮`** overflow menu, or deep-link directly to `/surveys/<id>/editor`
+(`/surveys/<id>/editor/purposes`, `/sharing`,
+`/forms/<key>`, or `/datasets/<key>`). `SurveyEditorTopBar` has no back arrow in
+the header's navigation icon slot; leave the editor via **Close**, **Discard**,
+**Save changes** / **Republish**, or the Collect One logo. Reopening a survey
+with a saved working copy prompts **Continue editing** or **Discard**
+(`isPromptingWorkingCopy`). The left-hand navigation (`SurveyNavigation.kt`)
+lists:
+
+-   **Survey details**: Title, description, survey ID, organization,
+    survey area, **Delete survey**
+    (moves the survey to Trash and emits `SurveyEditorEvent.Deleted`), and
+    summary cards that link to each section.
+    -   **Organization** moves the survey into one of the organizations the
+        signed-in user belongs to, or keeps it personal. The owner stays the
+        owner; Managers of the organization inherit Survey organizer access.
+        Clearing the organization while general access is "Anyone in the
+        organization" falls back to Restricted and says so.
+-   **Sharing** (`/sharing`, `sharing/SurveySharingPane.kt`,
+    `sharing/SurveyAccessPermissions.kt`, `sharing/SurveyShareLinkCard.kt`):
+    -   **General access sliders**: `GeneralAccessPermissionSliders` provides
+        Google Groups-style stepped sliders for **Who can view data** and **Who
+        can collect data** across *Contributors & organizers*, *Invited people*,
+        *Anyone in the organization* (shown only when the survey belongs to an
+        organization; an organization-only policy without one is flagged as a
+        publish-blocking issue), and *Anyone*. These mirror `acl.proto`.
+    -   **Discovery, share link, and QR code**: When open to *Anyone*, a **Who
+        can find this survey** selector switches between *Public* and *Unlisted*
+        (anyone with the link), and `SurveyShareLinkAndQrCard` displays the
+        share link (`<origin>/surveys/<id>`), **Copy link**, and a **Show QR
+        code** dialog. On phones, `survey-link-redirect.js` redirects
+        `/surveys/<id>` to `open-survey.html`, which hands off to
+        `collectone://surveys/<id>` in the native mobile app or falls back to
+        install / mobile web.
+    -   **Collector consent**: `CollectorConsentCard` toggles informed consent
+        and edits the custom consent text shown to collectors before collecting
+        data.
+    -   **People & invitations**: Invite people by email with a role (Viewer,
+        Data collector, Survey organizer), change or remove roles, and view the
+        read-only **Organization managers** card for organization surveys. Who
+        may open the editor is resolved by `domain/model/editor/SurveyAccess.kt`
+        (owner → accepted access list → organization Manager → organization
+        member under the organization policy → anyone under link/public), and
+        the dashboard only shows **Manage survey** to people who can manage the
+        active survey. Each pending invite gets a link
+        (`<origin>/#join/<surveyId>/<token>`) via `PendingInviteLinkRow` with
+        **Copy link** and **New link** actions; until accepted, the person is
+        listed by email with an **Invited** badge. The sample data draws
+        placeholder portraits (`avatar:<n>`) instead of loading real photo URLs.
+-   **Forms**, **Map layers**: Headings list the survey's
+    items. Use **+** to add a new one, and drag items to reorder them within
+    their heading (screen readers get **Move up** / **Move down** actions).
+    -   **+** next to **Forms** adds a new blank Form and opens it.
+    -   A dataset linked to a Form (`FormDatasetLinks.newLinkedDataset`) has
+        an `id` key, one property per answer, and the Form's kind of
+        geometry. A Map layer's primary geometry question becomes each
+        feature's geometry, so it gets no property of its own. Features are
+        labeled by the first name-like free-text answer, else an identifier
+        (`*_id`, `*_code`), else the first single choice or free text, else the
+        key (`FormDatasetLinks.labelPropertyFor`).
+    -   **Save as template** in the Form editor toolbar (also in its **⋮**
+        menu, where it's disabled with the reason for non-Managers and
+        personal surveys) saves a copy of the Form, with its standard field
+        links and choice codes, to the survey organization's library as a
+        Draft template `org.<organizationId>.<name>` (unique; `_2`, `_3`, …
+        when taken). "All users" Managers can save to the global library
+        instead, which drops links to organization fields. The template then
+        appears in the organization's **Templates** tab and in **From
+        template…**.
+    -   Each **Map layer** opens an entity editor with:
+        -   An interactive map with a live Satellite / Terrain basemap (web
+            builds). Drag to pan; scroll, double-click, or use **+ / −** to
+            zoom; **Fit** frames all features. Click a feature to select it
+            (synced with the table). Drag the selected feature's vertices to
+            reshape it, drag its ○ midpoint handles to insert a vertex, or drag
+            inside it to move it. **Add point / line / polygon** draws a new
+            feature by clicking on the map; double-click (or click the first
+            polygon vertex) to finish.
+        -   An editable feature table, including geometry as `lat, lng; …`.
+        -   Style controls for color, stroke, fill, and default visibility,
+            alongside dataset settings (ID, key and label properties, adding
+            in the field) and property schema editing, mirroring
+            `EntityDatasetDef` / `EntityRecord`.
+
+**Survey lifecycle (`SURVEY_STATE_DRAFT`, `SURVEY_STATE_PUBLISHED`, `SURVEY_STATE_CLOSED`, `SURVEY_STATE_ARCHIVED`) and delete**
+(`SurveyLifecycleUseCase`, `details/SurveyLifecycleMenu.kt`, mirroring
+`SurveyDef.state`): people who can manage the survey click the
+**`SurveyStatusBadgeMenu`** pill next to the survey title in the top bar (also
+shown in Survey details) to transition between states—publishing a Draft,
+switching back to Draft, closing a Published survey, archiving, or reopening
+(destructive transitions ask for confirmation and note that unpublished changes
+are discarded). The primary header button (`SurveyEditorUiState.saveActionLabel`)
+reads **Save changes** for `SURVEY_STATE_DRAFT` surveys and **Republish** for `SURVEY_STATE_PUBLISHED`
+surveys. Closed and archived surveys are read-only: a banner explains why with a
+**Reopen** button (also in the top bar), edits are ignored, saving/republishing
+stays disabled, and the dashboard's **Collect data** button and the mobile `+`
+FAB are hidden. **Delete survey** in **Survey details** moves the survey to
+Trash and emits `SurveyEditorEvent.Deleted`. Leaving the published state stamps
+the survey's closed time. Archiving a closed survey keeps its closed time;
+reopening clears it.
+
+The editor edits the same survey the rest of the app runs on. The Forms, Map
+layers, and map features it shows are **derived** from the survey's runtime data
+(`domain/model/editor/derivation/SurveyEditorDerivation.kt`): each `FormPreviewItem` is
+imported back from its published form definition (`domain/importer/FormImport.kt`), each
+`MapLayerItem` becomes a Map layer dataset whose rows are the layer's map
+features (row key = map feature ID, with `id` and `label` properties plus the
+feature's other properties). Surveys never edited before therefore open with
+all their Forms and layers. Saving **projects** the draft back
+(`SurveyEditorProjection.kt`): Forms, Map layer styles, and map features are
+written to the store in one transaction, keeping each map feature's Submissions
+and removing only the rows the editor deleted since the draft was opened. The
+saved draft is stored per survey for what the runtime does not hold (sharing
+people, Data tables); when it is reopened its Map layer
+rows are refreshed from the current map features so field edits show up too.
+
+The editor's models are pure Kotlin in `shared/app/domain`'s
+`domain/model/editor/` (`SurveyEditorDraft.kt`, `SurveyEditorModels.kt`,
+`derivation/SurveyEditorDerivation.kt`, `SurveyEditorProjection.kt`,
+`SurveyAccess.kt`, `FormDatasetLinks.kt`) and `shared/web/domain`'s
+`domain/model/editor/` (`MapLayerImporter.kt`), so repositories and the local data store depend only on
+the domain. The page is driven by the decomposed `SurveyEditorViewModels` bundle
+(`ui/surveyeditor/`: `SurveyEditorViewModel`, `SurveyDetailsViewModel`,
+`SurveySharingViewModel`, `SurveyDatasetsViewModel`, and `SurveyFormsViewModel`),
+exposing a `StateFlow` of
+`SurveyEditorUiState`—grouped into three immutable sub-states (`survey`,
+`context`, and `session`)—and implementing `SurveyEditorActions`;
+the Compose screens in `ui/surveyeditor/` (`SurveyEditorPage.kt`, and in its
+subpackages `dataset/EntityDatasetEditor.kt`,
+`layermap/InteractiveLayerMap.kt`, and
+`layermap/LayerEditorGeometry.kt`) take `(uiState, actions)`
+and hold only transient UI state such as dialogs and the selected table row.
+`SurveyEditorDestination` (`destinations/SurveyDestinations.kt`) is the thin shell that
+collects the view model and renders the shared `WebAppHeader`. Drag-to-reorder for the
+navigation and the flow canvas shares `ui/formeditor/canvas/DragReorder.kt`.
+
+The draft being edited lives outside the view models, in the web session's
+`SurveyDraftEditingRepository` (`shared/web/domain`, kept in memory by
+`InMemorySurveyDraftEditingRepository`; one per session, from
+`surveyEditorModule`). It observes the active survey's draft through
+`SurveyEditorRepository` and shows it live until the first edit, after which its
+editing session holds the working copy (`isDirty`), so edits made elsewhere do
+not overwrite in-progress work; it applies every edit as one update, keeps the
+datasets' undo history, and autosaves the working copy. The view models read and
+change the draft through it. **Save changes** / **Republish** saves the working
+copy with `saveDraft(surveyId, draft, previous = opened)` and emits
+`SurveyEditorEvent.Published`; **Discard** / **Close** throws it away and emits
+`SurveyEditorEvent.Closed`; **Delete survey** emits `SurveyEditorEvent.Deleted`;
+the app shell returns to the dashboard (or surveys list on delete).
+Switching the active survey resets the session. Invites go
+through `InviteCollaboratorUseCase`. The map inside the Map layer editor only
+needs `MapFeatureEditor` (add a feature, replace its vertices), which
+`SurveyEditorActions` extends.
+
+The layer editor map is an `AppMap` from
+`shared/map`, like the survey map. Features are drawn as map style layers;
+vertex and midpoint handles, labels, and the in-progress drawing are a draw-only
+Compose overlay placed with `MapCameraState.project`. Vertex and feature drags
+are claimed through a `MapDragHandler`; all other drags pan the map. Click
+hit-testing stays in the editor (`hitTestFeature`) so polygons select by
+containment and lines and points by a 12 dp tolerance. Without a Mapbox renderer
+(JVM desktop) the map module's `PreviewMap` draws a grid instead of imagery.
+
+### Form Editor
+
+Selecting a Form opens the visual Form editor in `ui/formeditor/`
+(`FormEditorPage.kt`, which composes `FormEditorToolbar.kt`, the flow canvas in
+`canvas/`, the question and Form properties in `properties/`, the
+choices editor in `choices/`, `FormPreviewOverlay.kt`, and the save-to logic in
+`saveto/`); its models
+are pure Kotlin in `domain/model/editor/` (`EditorForm.kt`, `EditorQuestion.kt`, `FormIds.kt`), its validation
+rules in `domain/validation/rules/` (`ValidationRules.kt`), and its XForms generator in
+`domain/exporter/xforms/` (`EditorXFormsGenerator.kt`). The screens take `(uiState: FormEditorUiState, actions: FormEditorActions)` (plus
+`FormPreviewUiState`), provided by a decomposed `FormEditorViewModels` bundle
+per Form (`FormEditorViewModel`, `FormQuestionsViewModel`,
+`FormChoicesViewModel`, `FormSaveToViewModel`, and
+`FormPreviewViewModel`) that `SurveyEditorViewModel.formEditor(key)` creates
+over the survey draft (and caches until the survey changes). Edits to a Form's
+questions are written back into the draft, and the ViewModels keep the Form's
+linked Map layer in step with its questions (`FormDatasetLinks`).
+`FormEditorUiState` holds only plain immutable values—selection,
+undo/redo stacks, and Advanced-section
+toggles (enforced by `StateOwnershipArchitectureTest.uiStatesHoldNoViewModels`);
+the live preview runner is kept separately on
+`FormPreviewViewModel.previewController` (`StateFlow<FormRunnerViewModel?>`).
+`FormEditorViewModels.standalone(initialForm, datasets)` builds one over a plain
+Form for tests:
+
+-   **Flow canvas**: Shows a mini preview of every question screen, from
+    `Start` to `Review & submit`. Arrows show each possible transition. Solid
+    arrows mean the next screen is always shown, dashed arrows lead to a
+    conditional screen, and arcs show where screens get skipped when their
+    display logic is false. The canvas chrome
+    shows the potential path count, estimated completion time
+    (`estimatedCompletionMinutes`), and a respondent fatigue warning
+    (`isFatigueWarning`) when the longest path exceeds 10 questions.
+-   **Undo/redo**: Authors can rewind or replay edits with **Undo** / **Redo**
+    (`undoStack`, `redoStack`).
+-   **Dataset choices, cascading selects, and CSV import**: Select questions
+    support `ChoiceSource` (manual choices or a Map layer),
+    cascading choice filters driven by earlier answers, and bulk CSV choice
+    import (`ImportChoicesDialog`).
+-   **Properties panel**: Edits the selected question's type, label, hint,
+    name, required flag, choices, and display logic (`relevant`).
+-   **Geometry questions**: **Point**, **Line**, and **Polygon** question types
+    (`EditorQuestionType.isGeometry`) bind to XForms `geopoint`, `geotrace`,
+    and `geoshape`. The first geometry question becomes a new map feature's
+    geometry, and its type sets the linked Map layer's point / line / polygon
+    kind. Each geometry question has a **Capture** setting
+    (`GeometryCapture`): **GPS only** (the default; no body `appearance`, so
+    the shared form runner locks the answer to the device's GPS fix or walk)
+    or **GPS or draw on map** (`appearance="placement-map"`, letting
+    collectors place or draw the geometry on the map as well).
+-   **Media questions**: The **Photo** question type
+    (`EditorQuestionType.isMedia`) binds to XForms `binary` and renders as an
+    `<upload mediatype="image/*">` control. Each photo
+    question has a **Media source** setting (`MediaSource`): **Capture or
+    upload** (the ODK default; no body `appearance`, so the shared form runner
+    offers the camera and "Choose from device") or **Capture
+    only** (`appearance="new"`, so collectors must take a fresh photo
+    and can't upload an existing file). Switching to any other type resets
+    the setting. A form that declares a video or audio upload opens in the
+    editor with that question as a Photo question and a note saying so.
+-   **Add / delete / duplicate / reorder**: Use **Add question**, which inserts
+    after the selected screen, plus the actions in the panel. Drag a screen
+    card along the canvas to reorder it: other screens slide aside to show
+    where it lands, and the canvas scrolls at its edges. The `←` / `→`
+    buttons on the selected card also move it one step.
+-   **Preview flow**: Runs the generated Form in a device frame with the shared
+    `MobileFormRunner`. The side panel lists the current path, which updates as
+    display logic changes.
+-   **Form properties**: Click `Start`, `Review & submit`, or empty canvas
+    (or **Form settings** in the toolbar) to edit the Form itself. The **Advanced**
+    section at the bottom holds the Form's save-to logic
+    (`domain/model/editor/FormSaveToModels.kt`, `saveto/FormSaveToEditor.kt`). Advanced sections start
+    collapsed (or open when customized or invalid). Expanding or collapsing one
+    does the same to all of them for the rest of the session.
+-   **Save-to logic**: By default each submission adds a new map feature (if
+    the Form has a Point, Line, or Polygon question) to the Form's linked Map
+    layer. Choose **Update existing map feature** to
+    pick another Map layer, how the feature is found (the feature
+    the Form was opened from, via `/data/target_entity`, or a question's answer
+    matched against a property), and which questions update which properties.
+    Switching to updates deletes the Form's linked dataset if it has no
+    features yet, otherwise it's kept and unlinked. The generator emits an ODK
+    XForms Entities declaration (`entities:entity` with `create="1"` or
+    `update="1"`, plus `entities:saveto` binds). Previews and published Forms
+    embed the target's features in its secondary instance.
