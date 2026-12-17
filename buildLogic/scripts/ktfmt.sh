@@ -91,11 +91,11 @@ if [[ ${#files[@]} -eq 0 ]]; then
 fi
 
 if [[ "${mode}" == "fix" ]]; then
-  java -jar "${jar}" --google-style --quiet "${files[@]}"
+  printf '%s\0' "${files[@]}" | xargs -0 java -jar "${jar}" --google-style --quiet
   exit 0
 fi
 
-if ! java -jar "${jar}" --google-style --dry-run --set-exit-if-changed "${files[@]}"; then
+if ! printf '%s\0' "${files[@]}" | xargs -0 java -jar "${jar}" --google-style --dry-run --set-exit-if-changed; then
   echo >&2
   echo "The files above are not formatted with ktfmt (Google style)." >&2
   echo "Run 'buildLogic/scripts/ktfmt.sh --fix' to fix them." >&2

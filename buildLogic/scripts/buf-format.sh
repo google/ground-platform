@@ -63,7 +63,7 @@ case "${os}-${arch}" in
   Darwin-x86_64) asset="buf-Darwin-x86_64" sha="ff78d0ebf34180ebfa81d370275851ec630fcb088bf33e213fd723d0fd7444a6" ;;
   Darwin-arm64) asset="buf-Darwin-arm64" sha="6e6df0fef4522e4e43dfe7c341873c3f2c29ceb45a9dfa5e0bad5580b8b2022f" ;;
   *)
-    echo "error: unsupported platform ${os}-${arch}." >&2
+    echo "error: unsupported platform ${os}-${arch}. On Windows, run this script from WSL." >&2
     exit 1
     ;;
 esac
