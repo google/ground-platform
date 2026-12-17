@@ -1,0 +1,299 @@
+# Copyright 2026 The Collect One Authors.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [c1, wip/c1-mvp]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          persist-credentials: false
+
+      - name: Check Kotlin formatting (ktfmt)
+        run: bash buildLogic/scripts/ktfmt.sh --check
+
+      - name: Check proto formatting (buf)
+        if: ${{ !cancelled() && (hashFiles('shared/protos/**/*.proto') != '' || github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp') }}
+        run: bash buildLogic/scripts/buf-format.sh --check --require-protos
+
+      - name: Check license headers
+        if: ${{ !cancelled() }}
+        run: bash buildLogic/scripts/license-check.sh --check
+
+      # Fails when a detekt-baseline.xml lists more findings than its committed count in
+      # buildLogic/detekt-baseline-counts.txt.
+      - name: Check detekt baselines did not grow
+        if: ${{ !cancelled() }}
+        run: bash buildLogic/scripts/detekt-baseline-guard.sh --check
+
+      # Fails when any production Kotlin file (`src/main/kotlin/`, `src/*Main/kotlin/`) uses `!!`.
+      - name: Check no non-null assertions (!!) in main Kotlin sources
+        if: ${{ !cancelled() }}
+        run: bash buildLogic/scripts/no-non-null-assert-check.sh --check
+
+  # The unit tests of the build logic (the proto schema handler). They need none of the modules.
+  build-logic:
+    name: build logic tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Run build logic tests
+        run: ./gradlew :buildLogic:test --console=plain
+
+  # The server tests that need the Spanner emulator. Its unit tests (in-memory fake store) run with
+  # the coverage report in kmp-tests.
+  server:
+    name: server Spanner tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          persist-credentials: false
+
+      - name: Require server module on full-tree branches
+        if: ${{ hashFiles('server/build.gradle.kts') == '' && (github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp') }}
+        run: |
+          echo "::error::Expected server/build.gradle.kts is missing on wip/c1-mvp; refusing to silently skip server Spanner tests."
+          exit 1
+
+      # The Gradle build downloads its own JDK 21 toolchain; this JDK only runs Gradle. Passing
+      # `-Pcollectone.serverOnly=true` configures only `:shared:core` and `:server`, without an
+      # Android SDK.
+      - name: Set up JDK
+        if: ${{ hashFiles('server/build.gradle.kts') != '' }}
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Cache the Spanner emulator
+        if: ${{ hashFiles('server/build.gradle.kts') != '' }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/collect-one/spanner-emulator
+          key: spanner-emulator-${{ runner.os }}-${{ hashFiles('server/scripts/spanner-emulator.sh') }}
+
+      # Starts its own Spanner emulator from server/scripts/spanner-emulator.sh.
+      - name: Run Spanner tests
+        if: ${{ hashFiles('server/build.gradle.kts') != '' }}
+        run: ./gradlew -Pcollectone.serverOnly=true -Pcollectone.requireAllModules=${{ github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp' }} :server:spannerTest --console=plain
+
+      - name: Upload test reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: server-test-reports
+          path: server/build/reports/tests
+
+  # JVM unit tests (including the golden-screenshot tests) of every Kotlin Multiplatform module and
+  # the server's unit tests, with their merged coverage report (Kover), and detekt on the modules
+  # that apply it (every module with production code; see the collectone.detekt convention plugin).
+  # The Playwright goldens run in goldens.yml.
+  kmp-tests:
+    name: jvm tests, coverage, and detekt
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          persist-credentials: false
+
+      - name: Require KMP and server modules on full-tree branches
+        if: ${{ github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp' }}
+        run: |
+          missing=0
+          for path in \
+            shared/core/build.gradle.kts \
+            shared/app/data/build.gradle.kts \
+            shared/web/build.gradle.kts \
+            server/build.gradle.kts; do
+            if [ ! -f "$path" ]; then
+              echo "::error::Expected $path is missing on wip/c1-mvp; refusing to silently skip tests or coverage checks."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      # The Gradle build downloads its own JDK 21 toolchain; this JDK only runs Gradle. The runner
+      # image provides the Android SDK (ANDROID_HOME) that the Android targets need.
+      - name: Set up JDK
+        if: ${{ hashFiles('shared/**/build.gradle.kts', 'server/build.gradle.kts') != '' }}
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      # The Kover reports (of the JVM tests only, the jvmTests variant) reuse the instrumented test
+      # runs; per-module `koverVerifyJvmTests` tasks enforce each critical module's floor, and
+      # `:koverVerifyJvmTests` fails when the merged line coverage drops below the minimum in the
+      # root build.gradle.kts (checked once the full module tree is present).
+      - name: Run JVM unit tests, coverage, and detekt
+        if: ${{ hashFiles('shared/**/build.gradle.kts', 'server/build.gradle.kts') != '' }}
+        run: |
+          TASKS="jvmTest detekt :koverXmlReportJvmTests :koverHtmlReportJvmTests"
+          if [ -f shared/core/build.gradle.kts ]; then
+            TASKS="$TASKS :shared:core:koverVerifyJvmTests"
+          fi
+          if [ -f shared/app/data/build.gradle.kts ]; then
+            TASKS="$TASKS :shared:app:data:koverVerifyJvmTests"
+          fi
+          if [ -f server/build.gradle.kts ]; then
+            TASKS="$TASKS :server:test :server:koverVerifyJvmTests"
+          fi
+          if [ -f shared/web/build.gradle.kts ] && [ -f server/build.gradle.kts ]; then
+            TASKS="$TASKS :koverVerifyJvmTests"
+          fi
+          ./gradlew -Pcollectone.requireAllModules=${{ github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp' }} $TASKS --continue --console=plain
+
+      - name: Summarize coverage
+        if: ${{ !cancelled() && hashFiles('build/reports/kover/reportJvmTests.xml') != '' }}
+        shell: python
+        run: |
+          import os
+          import xml.etree.ElementTree as ET
+
+          report = ET.parse("build/reports/kover/reportJvmTests.xml").getroot()
+          rows = []
+          for counter in report.findall("counter"):
+              covered, missed = int(counter.get("covered")), int(counter.get("missed"))
+              total = covered + missed
+              percent = 100 * covered / total if total else 100
+              rows.append(f"| {counter.get('type').title()} | {percent:.2f}% | {covered} / {total} |")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write("### Coverage (all modules)\n\n| Counter | Covered | Count |\n|---|---|---|\n")
+              summary.write("\n".join(rows) + "\n")
+
+      - name: Upload coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-report
+          path: build/reports/kover/htmlJvmTests
+          if-no-files-found: warn
+
+      - name: Upload test reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jvm-test-reports
+          # build/reports/goldens holds the rendered screenshots of golden tests that failed.
+          path: |
+            **/build/reports/tests
+            **/build/reports/goldens
+
+  # Compiles the Android app (and the Android targets of the shared modules it depends on) and runs
+  # its unit tests. The jvm tests above cover the shared code on the JVM target only.
+  android:
+    name: android compile and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          persist-credentials: false
+
+      - name: Require Android module on full-tree branches
+        if: ${{ hashFiles('androidApp/build.gradle.kts') == '' && (github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp') }}
+        run: |
+          echo "::error::Expected androidApp/build.gradle.kts is missing on wip/c1-mvp; refusing to silently skip Android build and unit tests."
+          exit 1
+
+      # The Gradle build downloads its own JDK 21 toolchain; this JDK only runs Gradle. The runner
+      # image provides the Android SDK (ANDROID_HOME).
+      - name: Set up JDK
+        if: ${{ hashFiles('androidApp/build.gradle.kts') != '' }}
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Compile the Android app and run its unit tests
+        if: ${{ hashFiles('androidApp/build.gradle.kts') != '' }}
+        run: ./gradlew -Pcollectone.requireAllModules=${{ github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp' }} :androidApp:compileDebugKotlinAndroid :androidApp:testDebugUnitTest --console=plain
+
+      - name: Upload test reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-test-reports
+          path: androidApp/build/reports/tests
+
+  # Compiles the Wasm targets of the browser apps (and of the shared modules they depend on), which
+  # the jvm tests above don't build. Compilation only: no bundling and no wasm-opt.
+  wasm:
+    name: wasm compile
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          persist-credentials: false
+
+      - name: Require Wasm app modules on full-tree branches
+        if: ${{ github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp' }}
+        run: |
+          missing=0
+          for path in webApp/build.gradle.kts mobileWebApp/build.gradle.kts; do
+            if [ ! -f "$path" ]; then
+              echo "::error::Expected $path is missing on wip/c1-mvp; refusing to silently skip Wasm compilation."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      # The Gradle build downloads its own JDK 21 toolchain; this JDK only runs Gradle. The runner
+      # image provides the Android SDK (ANDROID_HOME) that configuring the Android targets needs.
+      - name: Set up JDK
+        if: ${{ hashFiles('webApp/build.gradle.kts', 'mobileWebApp/build.gradle.kts') != '' }}
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Compile the web console for Wasm
+        if: ${{ hashFiles('webApp/build.gradle.kts') != '' }}
+        run: ./gradlew -Pcollectone.requireAllModules=${{ github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp' }} :webApp:compileKotlinWasmJs --console=plain
+
+      - name: Compile the mobile web app for Wasm
+        if: ${{ !cancelled() && hashFiles('mobileWebApp/build.gradle.kts') != '' }}
+        run: ./gradlew -Pcollectone.requireAllModules=${{ github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp' }} :mobileWebApp:compileKotlinWasmJs --console=plain
