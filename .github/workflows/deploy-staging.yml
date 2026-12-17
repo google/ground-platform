@@ -214,6 +214,10 @@ jobs:
                   out.write(f"{k}: {json.dumps(v)}\n")
           PY
 
+          # --no-cpu-throttling: the server works outside requests (Whisp and
+          # AgStack lookups, invite emails, topic notifications, the daily trash
+          # purge). By default Cloud Run limits the CPU between requests, which
+          # can stall that work even on the instance that is always running.
           DEPLOY_ARGS=(
             run deploy "${SERVICE_NAME}"
             --image "${IMAGE}"
@@ -222,6 +226,7 @@ jobs:
             --min-instances 1
             --max-instances 1
             --memory 1Gi
+            --no-cpu-throttling
             --env-vars-file "${SERVER_ENV_FILE}"
             --allow-unauthenticated
           )
