@@ -60,7 +60,7 @@ val serverOnly =
     ?.trim() == "true"
 
 // `-Pcollectone.requireAllModules=true` fails configuration when any declared module is missing on
-// disk (passed by CI on `wip/baobab`, where the full module tree is committed). Left false by
+// disk (passed by CI on `wip/c1-mvp`, where the full module tree is committed). Left false by
 // default so incremental `c1` review slices build cleanly before later modules land.
 val requireAllModules =
   providers.gradleProperty("collectone.requireAllModules").orNull?.trim() == "true"
@@ -132,7 +132,7 @@ if (!serverOnly) {
   // The onboarding feature (sign-in, survey directory, first sync).
   includeIfPresent(":shared:app:onboarding")
 
-  // The dashboard feature (surveys, organizations, sync).
+  // The dashboard feature (surveys, sync).
   includeIfPresent(":shared:app:dashboard")
 
   // Test fixtures for the tests of shared/app and the modules built on it: data-level ones (sample
