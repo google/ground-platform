@@ -1,0 +1,270 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+
+package openforis.collectone.v1.forms;
+
+import "google/protobuf/struct.proto";
+import "shared/protos/forms/model_def.proto";
+
+option java_package = "org.openforis.collectone.proto.forms";
+
+// Interactive UI widgets and question display types available in the form view.
+enum ControlType {
+  // Numeric slider and choice ranking widgets (held out of the MVP).
+  reserved 4, 7;
+  reserved "CONTROL_RANGE", "CONTROL_RANK";
+
+  // Unspecified control type.
+  CONTROL_TYPE_UNSPECIFIED = 0;
+
+  // Free-form text, numeric, date/time, or geospatial coordinate input field.
+  CONTROL_TYPE_INPUT = 1;
+
+  // Single-choice selection widget (radio buttons, dropdown menu, or
+  // autocomplete).
+  CONTROL_TYPE_SELECT_ONE = 2;
+
+  // Multiple-choice selection widget (checkboxes or multi-select list).
+  CONTROL_TYPE_SELECT_MULTIPLE = 3;
+
+  // Photo attachment uploader (camera capture or an existing picture).
+  CONTROL_TYPE_UPLOAD = 5;
+
+  // Simple acknowledgement button or read-only informational note.
+  CONTROL_TYPE_TRIGGER = 6;
+}
+
+// Dynamic output interpolation fragment embedded within a question label or
+// hint string (replacing XForms `<output value="..."/>`).
+message OutputFragment {
+  // Stable identifier for sparse mutation addressing (defaults to
+  // `placeholder_id` when unset).
+  string id = 3;
+
+  // Placeholder identifier within the label text (e.g., "${person_name}" or
+  // "{0}").
+  string placeholder_id = 1;
+
+  // Expression evaluated at runtime whose formatted string result replaces the
+  // placeholder.
+  string value_expression = 2;
+}
+
+// Question label/hint text supporting static strings and dynamic output
+// expressions.
+message LabelDef {
+  // Static text content.
+  string text = 1;
+
+  // Translation lookup key (held out of the MVP).
+  reserved 2;
+  reserved "text_id";
+
+  // Dynamic output expressions interpolated into the rendered text string.
+  repeated OutputFragment outputs = 3;
+}
+
+// Static choice item option within a select_one or select_multiple control.
+//
+// Inherited from ODK XForms: see Body Elements (select1 / select)
+// (https://getodk.github.io/xforms-spec/#body-elements).
+message ChoiceItem {
+  // Stable identifier for sparse mutation addressing (defaults to `value` when
+  // unset).
+  string id = 5;
+
+  // Underlying machine-readable value stored in the data record when selected.
+  string value = 1;
+
+  // Human-readable label and/or media displayed for this option.
+  LabelDef label = 2;
+
+  // Optional custom properties attached to this choice option for cascading
+  // filters.
+  map<string, string> properties = 3;
+
+  // Optional parent choice value unlocking this option in a cascading select.
+  string parent_value = 4;
+
+  // Display order of this choice item within its parent selection list
+  // (0-based).
+  int32 sort_order = 6;
+}
+
+// Dynamic choice itemset query populating options from a SecondaryInstance
+// dataset.
+//
+// Inherited from ODK XForms: see Body Elements (itemset)
+// (https://getodk.github.io/xforms-spec/#body-elements).
+message ItemsetDef {
+  // Identifier of the SecondaryInstance dataset to query (e.g., "cities").
+  string instance_id = 1;
+
+  // Filter expression selecting a subset of rows from the dataset (e.g.,
+  // "country = /household/country").
+  string nodeset_filter = 2;
+
+  // Column/property name in the dataset row providing the option's stored
+  // value.
+  string value_ref = 3;
+
+  // Column/property name in the dataset row providing the option's displayed
+  // label.
+  string label_ref = 4;
+
+  // When true, choice options are shuffled into a random order each time the
+  // question is displayed to prevent order bias.
+  bool randomize = 5;
+
+  // Optional expression or field reference supplying a deterministic PRNG seed
+  // for reproducible randomization.
+  string random_seed_expression = 6;
+
+  // Optional custom element path inside the secondary instance when not using
+  // the default `root/item` hierarchy (e.g., `"counties/county"`).
+  string nodeset_path = 7;
+}
+
+// Configuration parameters for geospatial capture controls (geopoint, geotrace,
+// geoshape).
+//
+// Matches XForms accuracy attributes on `<input>` and XLSForm parameters.
+// Inherited from ODK XForms: see Body Attributes and Bind Attributes
+// (https://getodk.github.io/xforms-spec/#body-attributes,
+// https://getodk.github.io/xforms-spec/#bind-attributes).
+message GeoConfig {
+  // Target horizontal accuracy threshold in meters for auto-acceptance.
+  // Once sensor accuracy meets or beats this threshold, the capture dialog
+  // automatically accepts the reading and closes.
+  // Corresponds to XForms `<input accuracyThreshold="...">` and XLSForm
+  // `capture-accuracy` / `body::accuracyThreshold`.
+  double accuracy_threshold_meters = 1;
+
+  // Accuracy warning threshold and mock accuracy setting (held out of the MVP).
+  reserved 2, 3;
+  reserved "warning_threshold_meters", "allow_mock_accuracy";
+}
+
+// Configuration for launching an external Android/iOS application or custom URI
+// intent to capture data for a question.
+message IntentConfig {
+  // Platform intent URI or action string (e.g.,
+  // "org.opendatakit.sensors.PULSE_OXIMETER").
+  string intent_uri = 1;
+
+  // Key-value parameters passed as intent extras when launching the external
+  // application. Keyed by extra name, valued by XPath/expression or literal.
+  map<string, string> parameters = 2;
+
+  // Mapping from returned intent result keys to target field paths in the
+  // primary instance.
+  map<string, string> response_mappings = 3;
+}
+
+// Single interactive form control widget displayed in the user interface.
+//
+// Inherited from ODK XForms: see Body Elements
+// (https://getodk.github.io/xforms-spec/#body-elements).
+message ControlDef {
+  // Slider bounds of range controls (held out of the MVP).
+  reserved 8;
+  reserved "range_config";
+
+  // Target field path in the primary instance bound to this UI control.
+  string field_ref = 1;
+
+  // Type of UI widget to render.
+  ControlType type = 2;
+
+  // Primary prompt label displayed above the control.
+  LabelDef label = 3;
+
+  // Secondary helper hint displayed below the label.
+  LabelDef hint = 4;
+
+  // Space-separated appearance tokens customizing widget layout and behavior
+  // (e.g., "minimal", "quick", "likert", "multiline", "thousands-sep",
+  // "image-map").
+  string appearance = 5;
+
+  // Static list of selectable choice options (for SELECT_ONE, SELECT_MULTIPLE).
+  repeated ChoiceItem choices = 6;
+
+  // Dynamic itemset query populating choices from a secondary instance.
+  ItemsetDef itemset = 7;
+
+  // Accepted MIME media types for upload controls (e.g., "image/*",
+  // "image/png"). Only image types are supported.
+  string media_type = 9;
+
+  // External app intent launch configuration.
+  IntentConfig intent = 10;
+
+  // Lifecycle actions triggered specifically by UI interactions on this control
+  // (e.g., setvalue on xforms-value-changed).
+  repeated ActionDef actions = 11;
+
+  // Extension data for custom UI widget configurations, keyed by extension
+  // name.
+  // A `google.protobuf.Struct` is plain JSON-like data: unlike
+  // `google.protobuf.Any`, it needs no type registry, so the client codecs
+  // read and write it.
+  google.protobuf.Struct custom_extensions = 12;
+
+  // Geospatial capture parameters (when bound to a GEOPOINT, GEOTRACE, or
+  // GEOSHAPE field).
+  GeoConfig geo_config = 13;
+
+  // Optional parent question key/name whose selection controls this question's
+  // choice options (cascading select).
+  string parent_question_key = 14;
+
+  // Unmodeled control attributes (held out of the MVP; tracked in #2768).
+  reserved 15;
+  reserved "foreign_attributes";
+}
+
+// Polymorphic UI element within the form view hierarchy.
+message ViewComponent {
+  // Stable identifier for sparse mutation addressing (defaults to the nested
+  // component's `field_ref` when unset).
+  string id = 4;
+
+  // Group and repeat containers (held out of the MVP).
+  reserved 2, 3;
+  reserved "group", "repeat";
+
+  // Unmodeled XForms XML body element (held out of the MVP).
+  reserved 6;
+  reserved "raw_element";
+
+  // The specific UI component variant.
+  oneof component {
+    // Interactive question control widget.
+    ControlDef control = 1;
+  }
+
+  // Display order of this component within the view (0-based).
+  int32 sort_order = 5;
+}
+
+// Complete user interface presentation definition for a form.
+message ViewDef {
+  // Ordered sequence of controls.
+  repeated ViewComponent components = 1;
+}
