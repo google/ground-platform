@@ -25,7 +25,7 @@ Canonical non-code assets shared across the Collect One clients and backend.
     `pame.textproto`, `timber.textproto`). Each file is a
     `openforis.collectone.v1.library.LibraryBundle` message defining shared
     concepts, form templates, Purpose Packs, and export profiles (see
-    [`docs/technical/model/library/`](../../docs/technical/model/library/00-introduction.md)).
+    [Library Model Introduction](../../docs/technical/model/library/00-introduction.md)).
 -   **`logo.svg`** & **`app_icon.png`**: Shared visual brand assets.
 
 ## Regenerating Global Library Seeds
