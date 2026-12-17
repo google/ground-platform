@@ -42,7 +42,7 @@ steps, success criteria, and how much of it exists in the code today.
     | :--- | :--- |
     | **Built** | The screens, logic, and backend calls for every step exist. |
     | **Partial** | The main path exists; the gaps are listed. |
-    | **Planned** | Described in the [PRD](prd.md) or [CEO integration](ceo-integration.md) but not found in the client code. |
+    | **Planned** | Described in the [PRD](prd.md) but not found in the client code. |
 
     Status comes from reading the source, UI strings, and existing docs at
     commit `b8d63bb56`. It was not confirmed by walking each journey in a
@@ -887,13 +887,9 @@ and are the most valuable ones to add.
 
 *   [Product Requirements](prd.md): what each surface must do, and scale and
     quota targets.
-*   [Collect Earth Online Integration](ceo-integration.md): the desk-to-field
-    journey in narrative form, and the CEO capability inventory.
 *   [Terminology](terminology.md): names used here and their equivalents in
     other tools.
 *   [Access Control Lists and Quotas](../technical/model/survey/04-access-control-and-quotas.md):
     the role and sharing model in full.
 *   [Web Console Features](../technical/client/web-console.md): page-by-page
     behavior behind the web journeys.
-*   [Future Work](future-work.md): the roadmap behind several planned
-    journeys.
