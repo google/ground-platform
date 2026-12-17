@@ -212,7 +212,7 @@ Open Foris Collect One integrates **Collect Earth Online (CEO)** directly into t
 
 ### Tiered Quota Limits
 
-Usage is governed at the organization and user level across two tiers *(see [Future Work](future-work.md#paid-quota-expansion--foundation-payment-model) for foundation-supported quota expansion)*:
+Usage is governed at the organization and user level across two tiers *(see [#2820](https://github.com/google/ground-platform/issues/2820) for foundation-supported quota expansion)*:
 
 <!-- mdformat off -->
 
@@ -243,7 +243,7 @@ Usage is governed at the organization and user level across two tiers *(see [Fut
 
 ## Not in Scope & Future Work
 
-To keep Open Foris Collect One focused on cross-platform reliability, XLSForm compatibility, and visual classification parity, the following items are **out of scope for the initial release** and deferred to **[Future Work](future-work.md)**:
+To keep Open Foris Collect One focused on cross-platform reliability, XLSForm compatibility, and visual classification parity, the following items are **out of scope for the initial release** and tracked as **[feature requests](https://github.com/google/ground-platform/issues)**:
 
 *   **Direct Database Streaming (P3)**: Live two-way sync with Google Sheets, BigQuery, or Earth Engine feature tables (use CSV/GeoJSON/Shapefile exports, webhooks, or REST APIs instead).
 *   **Custom Mobile Tile Services & Offline Drone Rasters (P3)**: Custom WMS/XYZ layers are supported in the Web Console for visual classification, while Mobile App offline basemaps standardize on built-in vector and satellite tiles (no sideloaded MBTiles, COGs, or UAV orthomosaics on mobile).

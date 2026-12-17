@@ -68,8 +68,6 @@ open-source platform.
         overlays, outcome events, and attribution rubric).
     -   [`website-outline.md`](product/website-outline.md): Public documentation
         and portal outline.
-    -   [`future-work.md`](product/future-work.md): Future roadmap and
-        extensibility plans.
 -   **[`technical/`](technical/)**:
     -   [`onboarding.md`](technical/onboarding.md): End-to-end software engineer
         onboarding guide covering platform goals, user workflows, KMP & Cloud
