@@ -110,14 +110,10 @@ open-source platform.
             (`FormDef`, `RecordInstance`) specification and XForms mapping.
         -   [`survey/`](technical/model/survey/00-introduction.md): Survey
             definitions (`SurveyDef`), entity datasets, map configurations, and
-            ACL/quotas.
+            access control.
         -   [`data/`](technical/model/data/01-entity-records.md): Operational
             entity, submission, and audit record specifications, plus
-            [impact events and survey outcomes](technical/model/data/04-impact-events.md)
-            and [vector geometry](technical/model/data/05-geometry.md).
-        -   [`library/`](technical/model/library/00-introduction.md):
-            Organization libraries—concepts (the dictionary), form templates,
-            Purpose Packs, and export profiles.
+            [vector geometry](technical/model/data/05-geometry.md).
 -   **[`ux/`](ux/)**:
     -   [`content-guidelines.md`](ux/content-guidelines.md): Open Foris Collect
         One UX writing standards, voice and tone, domain terminology, and
