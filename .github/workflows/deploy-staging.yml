@@ -48,6 +48,10 @@ jobs:
     name: Detect affected targets
     if: ${{ github.repository == 'google/ground-platform' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # To read earlier runs of this workflow and their jobs.
+      actions: read
     outputs:
       server: ${{ steps.filter.outputs.server }}
       web: ${{ steps.filter.outputs.web }}
@@ -64,8 +68,11 @@ jobs:
         id: filter
         env:
           EVENT_NAME: ${{ github.event_name }}
-          BEFORE_SHA: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
           HEAD_SHA: ${{ github.sha }}
+          # How many earlier runs to search for each target's last successful deploy.
+          RUN_LOOKBACK: 50
           INPUT_SERVER: ${{ inputs.deploy_server }}
           INPUT_WEB: ${{ inputs.deploy_web }}
           INPUT_MOBILE: ${{ inputs.deploy_mobile }}
@@ -77,38 +84,58 @@ jobs:
             exit 0
           fi
 
-          if [[ -z "${BEFORE_SHA}" || "${BEFORE_SHA}" == "0000000000000000000000000000000000000000" ]] \
-            || ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
-            echo "server=true" >> "${GITHUB_OUTPUT}"
-            echo "web=true" >> "${GITHUB_OUTPUT}"
-            echo "mobile=true" >> "${GITHUB_OUTPUT}"
-            exit 0
-          fi
-
-          CHANGED="$(git diff --name-only "${BEFORE_SHA}" "${HEAD_SHA}")"
-          echo "Changed files:"
-          echo "${CHANGED}"
-
           COMMON_RE='^(buildLogic/|gradle/|build\.gradle\.kts$|gradle\.properties$|settings\.gradle\.kts$|\.github/workflows/deploy-staging\.yml$)'
-          SERVER_RE="^((server|shared/protos|shared/core)/)|${COMMON_RE}"
-          WEB_RE="^((webApp|shared/web|shared/app|shared/assets|shared/core|shared/map|shared/protos|shared/ui)/)|${COMMON_RE}"
-          MOBILE_RE="^((mobileWebApp|shared/mobile|shared/app|shared/assets|shared/core|shared/map|shared/protos|shared/ui)/)|${COMMON_RE}"
+          declare -A TARGET_RE=(
+            [server]="^((server|shared/protos|shared/core)/)|${COMMON_RE}"
+            [web]="^((webApp|shared/web|shared/app|shared/assets|shared/core|shared/map|shared/protos|shared/ui)/)|${COMMON_RE}"
+            [mobile]="^((mobileWebApp|shared/mobile|shared/app|shared/assets|shared/core|shared/map|shared/protos|shared/ui)/)|${COMMON_RE}"
+          )
+          # The `name` of each target's deploy job below. Keep the two in step.
+          declare -A TARGET_JOB=(
+            [server]="Build and deploy server"
+            [web]="Build and deploy web console (Wasm)"
+            [mobile]="Build and deploy mobile web workbench (Wasm)"
+          )
 
-          if grep -qE "${SERVER_RE}" <<< "${CHANGED}"; then
-            echo "server=true" >> "${GITHUB_OUTPUT}"
-          else
-            echo "server=false" >> "${GITHUB_OUTPUT}"
-          fi
-          if grep -qE "${WEB_RE}" <<< "${CHANGED}"; then
-            echo "web=true" >> "${GITHUB_OUTPUT}"
-          else
-            echo "web=false" >> "${GITHUB_OUTPUT}"
-          fi
-          if grep -qE "${MOBILE_RE}" <<< "${CHANGED}"; then
-            echo "mobile=true" >> "${GITHUB_OUTPUT}"
-          else
-            echo "mobile=false" >> "${GITHUB_OUTPUT}"
-          fi
+          # Each target is compared with the commit it was last deployed from, not
+          # with the previous push. Otherwise a push that doesn't touch a target
+          # whose last deploy failed would skip it, and the run would be green
+          # while that target stays behind the others. The commit a target was
+          # last deployed from is the head of the newest completed run of this
+          # workflow on this branch in which the target's deploy job succeeded.
+          declare -A DEPLOYED_SHA=()
+          while read -r run_id run_sha; do
+            [[ -n "${run_id}" ]] || continue
+            succeeded="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}/jobs?per_page=100" \
+              --jq '.jobs[] | select(.conclusion == "success") | .name')"
+            for target in server web mobile; do
+              if [[ -z "${DEPLOYED_SHA[${target}]:-}" ]] \
+                && grep -qxF "${TARGET_JOB[${target}]}" <<< "${succeeded}"; then
+                DEPLOYED_SHA[${target}]="${run_sha}"
+              fi
+            done
+            if (( ${#DEPLOYED_SHA[@]} == 3 )); then
+              break
+            fi
+          done < <(gh api \
+            "repos/${GITHUB_REPOSITORY}/actions/workflows/deploy-staging.yml/runs?branch=${BRANCH}&status=completed&per_page=${RUN_LOOKBACK}" \
+            --jq '.workflow_runs[] | "\(.id) \(.head_sha)"')
+
+          # A target with no successful deploy among the last RUN_LOOKBACK runs,
+          # or whose deployed commit isn't in this checkout, is deployed.
+          for target in server web mobile; do
+            base="${DEPLOYED_SHA[${target}]:-}"
+            if [[ -z "${base}" ]] || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+              echo "${target}: no earlier successful deploy found; deploying"
+              echo "${target}=true" >> "${GITHUB_OUTPUT}"
+            elif git diff --name-only "${base}" "${HEAD_SHA}" | grep -qE "${TARGET_RE[${target}]}"; then
+              echo "${target}: changed since ${base}, its last successful deploy; deploying"
+              echo "${target}=true" >> "${GITHUB_OUTPUT}"
+            else
+              echo "${target}: unchanged since ${base}, its last successful deploy; skipping"
+              echo "${target}=false" >> "${GITHUB_OUTPUT}"
+            fi
+          done
 
   deploy-server:
     name: Build and deploy server
