@@ -53,9 +53,6 @@ open-source platform.
         Open Foris Collect One objective, why FAO and SIG are uniting Ground and
         CEO with Google's support, key improvements over Ground 1.0 and legacy
         CEO, scope, and roles.
-    -   [`ceo-integration.md`](product/ceo-integration.md): Collect Earth Online
-        (CEO) functional inventory, desk-to-field plot flagging integration
-        architecture, and specification delta analysis.
     -   [`terminology.md`](product/terminology.md): Open Foris Collect One
         terminology and cross-platform parity with CEO, ODK, KoboToolbox,
         XLSForm, Survey123, and Open Foris Arena.

@@ -308,8 +308,7 @@ plot-level questions) and sample-level answers in
 
 The **Plot review** section under a generated layer's sample design (web
 Survey editor) sets up a desk-to-field review of its plots
-(`PlotReviewWorkflow`), following the base case journey in
-[`ceo-integration.md`](../../../product/ceo-integration.md):
+(`PlotReviewWorkflow`):
 
 | Form | Availability | Questions (and the plot properties they update) | Status rules (first match wins) |
 | :--- | :--- | :--- | :--- |
