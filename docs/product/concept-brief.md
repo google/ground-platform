@@ -27,7 +27,7 @@ evolution and convergence of **Open Foris Ground** and **Collect Earth Online
 (CEO)**—and the modern cloud- and mobile-native successor to legacy desktop
 **Collect Earth**. By uniting **Collect Earth Online** (desk-based statistical
 sample design and satellite visual classification), **Ground** (offline-first
-mobile field verification), and—as longer-term vision beyond the initial
+mobile field verification), and—as a longer-term vision beyond the initial
 CEO-parity release—**cloud + on-device AI** on a single data model, Open Foris
 Collect One creates a continuous **ground-to-cloud feedback loop** co-maintained
 by the **Food and Agriculture Organization of the United Nations (FAO)** and
@@ -393,6 +393,6 @@ explicitly rather than assuming:
 
 ## Open Questions
 
-1. **Imagery cost and keys** — Planet NICFI, Earth Engine, and commercial tile
-   services carry per-institution credentials and quota implications that the
-   current Organization quota model does not yet represent.
+- **Imagery cost and keys** — Planet NICFI, Earth Engine, and commercial tile
+  services carry per-institution credentials and quota implications that the
+  current Organization quota model does not yet represent.
