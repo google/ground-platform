@@ -1,0 +1,152 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+
+package openforis.collectone.v1.data;
+
+import "google/protobuf/timestamp.proto";
+import "google/type/color.proto";
+import "shared/protos/common/audit_info.proto";
+import "shared/protos/common/geometry.proto";
+import "shared/protos/forms/types.proto";
+
+option java_package = "org.openforis.collectone.proto.data";
+
+// Whether a record's latest local change has reached the server.
+enum SyncStatus {
+  // No status was recorded; read as synced.
+  SYNC_STATUS_UNSPECIFIED = 0;
+
+  // The server holds the record's latest change.
+  SYNC_STATUS_SYNCED = 1;
+
+  // A local change is waiting to be uploaded or is being uploaded.
+  SYNC_STATUS_UPLOADING = 2;
+
+  // The server rejected the record's latest change.
+  SYNC_STATUS_FAILED = 3;
+}
+
+// A persistent, versioned entity record within an Entity Dataset.
+message EntityRecord {
+  // Unique entity UUID (RFC 4122 v4).
+  string entity_id = 1;
+
+  // Entity Dataset ID to which this entity belongs (`EntityDatasetDef.id`).
+  string dataset_id = 2;
+
+  // Version of the record, incremented on every write to the entity,
+  // including deletes. Clients keep the copy with the higher revision;
+  // `EntityMutation.base_revision` refers to it.
+  int64 revision = 3;
+
+  // Human-readable entity label.
+  string label = 4;
+
+  // Legacy geometry, superseded by `geometry` (field 30). Readers fall back to
+  // it for rows written before `geometry` existed; writers leave it unset.
+  oneof legacy_geometry {
+    openforis.collectone.v1.forms.GeoPoint point = 5;
+    openforis.collectone.v1.forms.GeoTrace trace = 6;
+    openforis.collectone.v1.forms.GeoShape shape = 7;
+  }
+
+  // Key-value attribute properties stored for this entity.
+  map<string, openforis.collectone.v1.forms.TypedValue> properties = 8;
+
+  // Audit metadata recording creation and last modification.
+  // Server-owned: the server stamps it on each write that creates or changes
+  // the entity (who from the authenticated caller, when from its clock) and
+  // ignores any value a mutation carries.
+  openforis.collectone.v1.common.AuditInfo audit_info = 9;
+
+  // True if registered opportunistically by a field collector on mobile.
+  bool is_field_created = 10;
+
+  // Soft deletion status flag.
+  bool is_deleted = 11;
+
+  // S2 cell token for spatial viewport queries (held out of the MVP).
+  reserved 12;
+  reserved "s2_cell_token";
+
+  // Survey identifier (`SurveyDef.survey_id`) owning this entity.
+  string survey_id = 13;
+
+  // Authoritative server commit timestamp of the last write. For display only:
+  // clients compare versions, not timestamps, to tell which copy is newer
+  // (`docs/technical/sync-engine.md`, "Sync Tokens").
+  google.protobuf.Timestamp commit_timestamp = 14;
+
+  // Active plot lease, QA/QC rollup, and unresolved conflicts (held out of the
+  // MVP).
+  reserved 15, 16, 17;
+  reserved "active_lock", "quality_rollup", "unresolved_conflicts";
+
+  // Human-readable dataset display name (e.g., "Smallholder Coffee Parcels").
+  string dataset_name = 18;
+
+  // Map layer ID rendering this entity (e.g., "layer-coffee-parcels").
+  string layer_id = 19;
+
+  // AgStack GeoID or spatial asset hash identifier.
+  string geo_id = 20;
+
+  // Formerly a stored geometry kind label (e.g., "Polygon"). Clients name the
+  // type of `geometry` in the user's language; rows that still carry it are
+  // decoded as described in `docs/technical/model/data/05-geometry.md`.
+  reserved 21;
+  reserved "geometry_type_label";
+
+  // Computed or recorded area in hectares.
+  double area_hectares = 22;
+
+  // Computed or recorded perimeter in meters.
+  double perimeter_meters = 23;
+
+  // Formerly a stored coordinates label (e.g., "0.4182°S, 36.9481°E"). Clients
+  // format the coordinates of `geometry` instead.
+  reserved 24;
+  reserved "coordinates_label";
+
+  // Formerly the feature's normalized position (`[0.0, 1.0]`) in its survey's
+  // sample map. Clients place features by `geometry`; rows that still carry it
+  // are decoded as described in `docs/technical/model/data/05-geometry.md`.
+  reserved 25, 26;
+  reserved "normalized_x", "normalized_y";
+
+  // Default color for map rendering. Unset means no color is set; the client
+  // falls back to its default. An unset `alpha` means opaque.
+  google.type.Color color = 27;
+
+  // The survey author's singular noun for this entity's type (e.g., "Coffee
+  // Parcel"), or empty when the author gave none; clients then use a generic
+  // noun in the user's language. Rows written by older clients may hold their
+  // English fallback "Location", which clients read as empty.
+  string singular_type_label = 28;
+
+  // Synchronization status of the record.
+  SyncStatus sync_status = 29;
+
+  // Spatial geometry of this geospatial entity (if type is
+  // ENTITY_TYPE_GEOSPATIAL), in the canonical GeoJSON form
+  // (`docs/technical/model/data/05-geometry.md`). Unset
+  // for records without geometry (rows of a Data table). Exposed to XForms /
+  // ProtoForms XPath expressions and `entity_saveto` bindings under the
+  // reserved system property name `"geometry"`.
+  openforis.collectone.v1.common.Geometry geometry = 30;
+}
