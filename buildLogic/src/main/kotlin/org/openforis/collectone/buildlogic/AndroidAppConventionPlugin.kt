@@ -49,10 +49,10 @@ class AndroidAppConventionPlugin : Plugin<Project> {
       }
       val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
       dependencies.add("coreLibraryDesugaring", libs.findLibrary("desugar-jdk-libs").get())
-      // Compose Multiplatform 1.12.0 bundles AndroidX AARs whose metadata declares minCompileSdk=37
-      // /
-      // minAgpVersion=9.1.0, even though no API > 35 is called at runtime. Disable the strict AAR
-      // metadata gate so the APK assembles cleanly with Android SDK 35 and AGP 8.5.2.
+      // Compose Multiplatform (`compose-multiplatform` in the version catalog) bundles AndroidX
+      // AARs whose metadata declares a newer minCompileSdk and minAgpVersion than this build uses,
+      // even though no newer API is called at runtime. Disable the strict AAR metadata gate so the
+      // APK assembles with the compile SDK in `AndroidConfig` and the catalog's AGP version.
       tasks
         .matching { it.name.startsWith("check") && it.name.endsWith("AarMetadata") }
         .configureEach { enabled = false }
