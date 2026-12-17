@@ -60,11 +60,9 @@ generates Kotlin classes matching the repository's `org.openforis.collectone.*`
 package convention with a 1:1 subpackage mapping.
 
 -   **[`common/`](common/)** (`openforis.collectone.v1.common`): Leaf value types
-    shared across `survey`, `data`, and `library` without package cycles:
+    shared across `survey` and `data` without package cycles:
     -   `audit_info.proto`: Resource creation and modification metadata
         (`AuditInfo`).
-    -   `concept_ref.proto`: Concept link reference (`ConceptRef`) attached to
-        form questions and entity properties.
     -   `geometry.proto`: Canonical WGS 84 GeoJSON vector geometry (`Geometry`,
         `Position`, and coordinate lists).
 -   **[`forms/`](forms/)** (`openforis.collectone.v1.forms`):
@@ -83,24 +81,16 @@ package convention with a 1:1 subpackage mapping.
 -   **[`survey/`](survey/)** (`openforis.collectone.v1.survey`):
     -   `survey_def.proto`: `SurveyDef` root container, `SurveyOverview`,
         and `SurveyState`.
-    -   `form_launch_config.proto`: `FormLaunchConfig`, `FormAvailability`,
-        and a form's template origin and concept links.
+    -   `form_launch_config.proto`: `FormLaunchConfig` and
+        `FormAvailability`.
     -   `entity_dataset_def.proto`: `EntityDatasetDef`, its properties and
         rows, and `GeometryStyle`.
     -   `map_config.proto`: `MapConfig` and `LayerDef`.
     -   `acl.proto`: Access control lists (`SurveyAcl`, `AclEntry`, `Role`),
-        survey access policies (`SharingPolicy`, `PeerDataVisibility`), and
-        organization quota definitions (`QuotaTier`, `QuotaLimits`).
-    -   `organization.proto`: Multi-tenant `Organization` (the counterpart of a
-        Collect Earth Online institution) and its memberships
-        (`OrganizationMember`, `OrganizationRole`, `MembershipStatus`).
-        Surveys reference one via `SurveyDef.organization_id`; its Managers
-        inherit `ROLE_SURVEY_ORGANIZER` access to every survey in it.
+        and survey access policies (`SharingPolicy`, `PeerDataVisibility`).
     -   `survey_service.proto`: `SurveyService` gRPC definition for survey
         discovery, offline definition retrieval, ACL queries, and idempotent
         batched survey mutations (`MutateSurvey`).
-    -   `organization_service.proto`: `OrganizationService` gRPC definition for
-        organization lifecycle, member management, and quotas.
 -   **[`data/`](data/)** (`openforis.collectone.v1.data`):
     -   `entity_record.proto`: Persistent, versioned geospatial/tabular entity
         records (`EntityRecord`), and the `SyncStatus` of entity and submission
@@ -123,31 +113,11 @@ package convention with a 1:1 subpackage mapping.
     -   `mutation_log.proto`: `MutationLogRecord`, the `ListMutationLogs` and
         `GetAppliedMutations` requests and responses, and
         `AppliedMutationWatermark`.
--   **[`library/`](library/)** (`openforis.collectone.v1.library`): Organization
-    libraries (see
-    [`docs/technical/model/library/`](../../docs/technical/model/library/)).
-    -   `concept.proto`: Dictionary concepts (`ConceptDef`), code lists
-        (`CodeList`, `CodeListItem`), multilingual `LocalizedText`, and the
-        `Aggregation`, `PrivacyClass`, `Pillar`, and `LibraryStatus` enums.
-    -   `template.proto`: Reusable form templates (`FormTemplateDef`).
-    -   `purpose_pack.proto`: Survey-creation purposes (`PurposePackDef`) and
-        export profiles (`ExportProfileDef`).
-    -   `library_settings.proto`: Per-organization settings
-        (`OrganizationLibrarySettings`), such as hidden global entries.
-    -   `library_bundle.proto`: `LibraryBundle`, the top-level message of the
-        global seed files (`shared/assets/library/<vocabulary>.textproto`) and
-        of library imports and exports.
-    -   `library_service.proto`: `LibraryService` gRPC definition for listing
-        and mutating organization library concepts, templates, and settings.
 -   **[`sync/`](sync/)** (`openforis.collectone.v1.sync`):
     -   `sync_service.proto`: `SyncService` gRPC definition. `SyncChanges`
-        catches up several sync scopes (organizations, libraries, survey
-        overviews, each survey's entities and submissions) in one
-        call, with the same sync tokens as the `List*` RPCs.
--   **[`feedback/`](feedback/)** (`openforis.collectone.v1.feedback`):
-    -   `feedback_service.proto`: `FeedbackService` gRPC definition for
-        in-app feedback submission (including platform/version metadata and
-        optional screenshots) and admin triage.
+        catches up several sync scopes (survey overviews, each survey's
+        entities and submissions) in one call, with the same sync tokens as the
+        `List*` RPCs.
 -   **[`userdata/`](userdata/)** (`openforis.collectone.v1.userdata`):
     -   `client_sync_state.proto`: Persisted client sync state and outbox
         record messages.
@@ -176,9 +146,8 @@ Because UUIDs are always known upfront, **`create`, `update`, and `delete`
 mutations use sparse instances of the domain proto itself (`T delete` and `T
 upsert`)**:
 
--   When the backend receives a mutation (`SurveyMutation`,
-    `OrganizationMutation`, `LibraryMutation`, `EntityMutation`, or
-    `SubmissionMutation`) targeting a UUID that does not yet exist in storage,
+-   When the backend receives a mutation (`SurveyMutation`, `EntityMutation`,
+    or `SubmissionMutation`) targeting a UUID that does not yet exist in storage,
     it automatically initializes a new record with that client-defined UUID and
     applies the sparse `delete` mask followed by the sparse `upsert` tree.
 -   If the record already exists—including when an offline mobile client retries
@@ -224,9 +193,8 @@ delete), upsert)`:
     -   **Scalar field** set to any non-default value in `delete` → clears the
         field on `base` to its proto3 default (`""`, `false`, `0`,
         `UNSPECIFIED`).
-    -   **Repeated value list** (e.g., `purpose_ids`,
-        `program_ids`, `hidden_global_entry_ids`, or
-        geometry vertices) non-empty in `delete` → clears the list to `[]`.
+    -   **Repeated value list** (e.g., geometry vertices) non-empty in `delete`
+        → clears the list to `[]`.
     -   **Map entry** `k -> v` in `delete`: if `v` is a primitive or an empty
         message, removes key `k` from the map; if `v` is a message with child
         fields set, recurses into `v`.
@@ -247,8 +215,7 @@ delete), upsert)`:
 
 ### Soft-Deleting Root Entities
 
-Root entities (`SurveyDef`, `Organization`, `OrganizationLibraryRecord`,
-`EntityRecord`, and `SubmissionRecord`) can only ever be soft-deleted, so root
+Root entities (`SurveyDef`, `EntityRecord`, and `SubmissionRecord`) can only ever be soft-deleted, so root
 deletion and restoration are ordinary `upsert` and `delete` field mutations:
 
 -   **Surveys (Trash)**: Setting `upsert.trash_time` (in `SurveyMutation`) moves
@@ -258,7 +225,7 @@ deletion and restoration are ordinary `upsert` and `delete` field mutations:
     purges them 30 days after `trash_time`. Clients can't hard-delete surveys,
     and `SURVEY_STATE_DELETED` is only a server tombstone marker on
     `SurveyOverview`.
--   **Organizations, libraries, entities, and submissions (`is_deleted`)**:
+-   **Entities and submissions (`is_deleted`)**:
     Setting `upsert.is_deleted = true` soft-deletes the record into a tombstone
     so delta syncs report the deletion. Setting `delete.is_deleted = true`
     clears `is_deleted` to restore a soft-deleted record.
