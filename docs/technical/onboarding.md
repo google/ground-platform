@@ -96,7 +96,7 @@ flowchart LR
   Sub ==>|"appends timeline & updates state via save_to"| Entity
 ```
 
-- **Entity-only map**: The map renders **Map features** (`ENTITY_TYPE_GEOSPATIAL` `EntityRecord`s) exclusively—never raw submission geometries—so longitudinal revisits and multi-interpreter checks never duplicate pins on the map.
+- **Entity-only map**: Map layers are always **Map features** (`ENTITY_TYPE_GEOSPATIAL` `EntityRecord`s), never a standing layer of raw submission geometries, so longitudinal revisits and multi-interpreter checks never duplicate pins on the map. The geometry answers of a submission are drawn only while that submission or its form is open.
 - **Automatic `1 Form → 1 Map Layer` provisioning**: When an organizer creates a spatial form in the Survey Designer, Collect One automatically provisions a backing `EntityDatasetDef`, configures the form's `EntityDeclaration` (`create_condition`), and keeps top-level question `save_to` bindings synchronized with dataset properties.
 - **Desk-to-field plot review loop**: Sample plots generated in the wizard or Survey Editor live in a geospatial `EntityDatasetDef`. Desk interpreters classify plots on imagery in the Web Console or Google Earth (`✓` desk verified), and low-confidence or ambiguous plots are automatically or manually flagged (`!`) for **field data collectors** to verify offline on mobile.
 

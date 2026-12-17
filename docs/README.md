@@ -152,8 +152,10 @@ details.
 
 ### Map UI & Field Workflow (Entity-Only Map)
 
--   **Entities Only on the Map**: The map exclusively renders **Map features**
-    (`ENTITY_TYPE_GEOSPATIAL` Map layers), never separate raw submission geometry layers.
+-   **Entity Layers Only**: Map layers are always **Map features**
+    (`ENTITY_TYPE_GEOSPATIAL` datasets); submissions never form a separate
+    standing layer. The geometry answers of a submission are drawn on the map
+    while that submission or its form is open.
 -   **Submissions in the Feature Timeline**: Tapping a map feature opens its
     current status card, chronological `SubmissionRecord` history, and available
     follow-up actions (e.g., `[ + Inspect Plot ]`, `[ + Update Info ]`).

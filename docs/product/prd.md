@@ -136,7 +136,7 @@ To support both single-visit surveys and multi-year monitoring campaigns (such a
     *   **Take Offline Workflow**: Collectors select target map areas before leaving connectivity to pre-cache multi-zoom vector and satellite basemaps alongside survey forms, map layers, and data tables.
     *   **Storage Protection**: The app monitors available device storage, warns before space is exhausted, and lets users safely clear local copies of photos that have already synced to the cloud.
 *   **Feature-First Map Navigation & Wayfinding**:
-    *   **Unified Entity-Only Map**: The map exclusively renders **Map features** (spatial entities with live workflow status badges `○` / `◐` / `✓`), eliminating clutter or duplicate pins from raw form submissions.
+    *   **Unified Entity-Only Map**: Map layers are always **Map features** (spatial entities with live workflow status badges `○` / `◐` / `✓`), eliminating clutter or duplicate pins from raw form submissions. The geometry answers of a submission are drawn on the map only while that submission or its form is open.
     *   **Line-of-Sight Wayfinding**: Selecting a target map feature displays a live compass heading, bearing, and "as-the-crow-flies" distance to guide collectors under dense canopy where road routing fails.
     *   **Direct Action Launch & Submission Timeline**: Tapping a map feature marker opens its current attributes, chronological submission history, and one-tap buttons to launch linked follow-up forms or register a new map feature on the spot.
 *   **Real-Time Spatial HUD & Capture Guardrails**:
