@@ -66,7 +66,7 @@ async function recordObservation(page: Page): Promise<void> {
   await tap(page, page.getByRole('button', { name: 'Capture location' }));
   await expect(page.getByText(/Location captured/)).toBeVisible();
   await tap(page, page.getByRole('button', { name: 'Next', exact: true }));
-  await tap(page, page.getByRole('button', { name: 'Grazing Pasture / Grassland', exact: true }));
+  await tap(page, page.getByRole('button', { name: 'Agroforestry', exact: true }));
   await tap(page, page.getByRole('button', { name: 'Next', exact: true }));
   await tap(page, page.getByRole('button', { name: 'Review', exact: true }));
   await tap(page, page.getByRole('button', { name: 'Submit', exact: true }));
