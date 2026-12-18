@@ -592,9 +592,9 @@ sync state behind it is kept on the device
     (`SurveyEditorDraft`) when there is one, refreshed from the survey's current
     map features, and otherwise derives one from the survey's Forms, Map layers,
     and map features. Saving stores the draft and projects it onto the survey
-    in the same transaction: Forms (and their XForms in
-    `SurveyConfig.formXmlById`), Map layer styles, map features (Submissions
-    kept), and the title and description shown in the survey list. The seed
+    in the same transaction: Forms (in `SurveyConfig.formsById`), Map layer
+    styles, map features (Submissions kept), and the title and description shown
+    in the survey list. The seed
     only stores drafts for the two sample surveys with extras that cannot be
     derived (`SampleSurveyEditorData`: sharing people, survey area,
     languages, Data tables).
