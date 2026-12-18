@@ -60,8 +60,13 @@ const closedSurvey = 'Household Panel Survey (Past Individuals)';
 
 /** Opens [closedSurvey] from Download survey. */
 async function openClosedSurvey(page: Page): Promise<void> {
-  await tap(page, page.getByRole('checkbox', { name: 'Closed', exact: true }));
-  await tap(page, page.getByRole('button', { name: `Open ${closedSurvey}` }));
+  const card = page.getByRole('button', { name: `Open ${closedSurvey}` });
+  // A tap while the screen is still settling can miss the chip, so tap until the filter applies.
+  await expect(async () => {
+    await tap(page, page.getByRole('checkbox', { name: 'Closed', exact: true }));
+    await expect(card).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
+  await tap(page, card);
 }
 
 test('a reload at the survey reopens the survey that was open', async ({ page }) => {
