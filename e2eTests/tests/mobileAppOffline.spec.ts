@@ -66,7 +66,8 @@ async function recordObservation(page: Page): Promise<void> {
   await tap(page, page.getByRole('button', { name: 'Capture location' }));
   await expect(page.getByText(/Location captured/)).toBeVisible();
   await tap(page, page.getByRole('button', { name: 'Next', exact: true }));
-  await tap(page, page.getByRole('button', { name: 'Agroforestry', exact: true }));
+  // The land-use choice both trees have; its label is longer on wip/baobab.
+  await tap(page, page.getByRole('button', { name: /^Agroforestry\b/ }));
   await tap(page, page.getByRole('button', { name: 'Next', exact: true }));
   await tap(page, page.getByRole('button', { name: 'Review', exact: true }));
   await tap(page, page.getByRole('button', { name: 'Submit', exact: true }));
