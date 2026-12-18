@@ -72,7 +72,7 @@ outbox.
     (`SyncStateStore` is its interface). The Koin `dataModule` binds
     `LocalStore` to a `PersistentLocalStore` over it when the host's
     `platformModule(localDatabase = ...)` provides a `SqlDriverFactory` (the
-    Android app, the mobile app in the browser, and iOS); hosts without one
+    Android app and the mobile app in the browser); hosts without one
     (the web console, tests, the workbench's in-memory runs) keep everything
     in memory with `InMemoryLocalStore`. The restore and write-through start
     once per graph, when its `AppDataHolder` starts the initial sync; sessions
@@ -247,8 +247,8 @@ submission's record does store attachment metadata in
 type, SHA-256 hash, duration, and pixel dimensions), and media questions can
 also save into `PropertyType.MEDIA` entity properties.
 
--   **While a form is open**: the Android and iOS apps capture into files (and
-    copy picked files into files) in a `media_capture` directory, and the
+-   **While a form is open**: the Android app captures into files (and
+    copies picked files into files) in a `media_capture` directory, and the
     form's attachments read from them (`FileMediaContent`). Replacing or
     removing an answer, or closing the form without submitting, deletes the
     file; files left by a process that died are deleted when the next one
@@ -372,7 +372,7 @@ doesn't pass a database and keeps its outbox in memory by design
     first migration is `1.sqm`, from version 1 to 2); the database version is
     the number of migrations plus one. On open, a database with an older version
     runs the migrations from its version, and `user_version` is updated in the
-    same transaction. Android and iOS drivers run them while opening; the JVM
+    same transaction. The Android driver runs them while opening; the JVM
     and browser drivers run them in `openLocalDatabase`. A database newer than
     the app fails to open.
 -   **Keep the outbox**: migrations must keep `outbox_mutation` and the bases
