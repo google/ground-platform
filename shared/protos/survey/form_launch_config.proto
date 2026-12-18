@@ -1,0 +1,87 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+
+package openforis.collectone.v1.survey;
+
+import "shared/protos/forms/view_def.proto";
+
+option java_package = "org.openforis.collectone.proto.survey";
+
+// Configures how a form is surfaced and launched by data collectors in the
+// survey UI.
+//
+// Decouples survey-level workflow entry points and CTA labels from the
+// portable, XForms-compatible `FormDef` schema.
+message FormLaunchConfig {
+  // Target form identifier (`FormDef.form_id`).
+  string form_id = 1;
+
+  // Label for the call-to-action (CTA) button used to start collecting data
+  // for this form (e.g., "Register Plot", "Record Harvest"). Falls back to
+  // `FormDef.title` if unset.
+  openforis.collectone.v1.forms.LabelDef cta_label = 2;
+
+  // Call-to-action button icon (held out of the MVP).
+  reserved 3;
+  reserved "cta_icon";
+
+  // Optional Entity Dataset identifier (`EntityDatasetDef.id`). When set,
+  // surfaces this CTA on the detail card / bottom sheet of entities in the
+  // specified dataset (pre-linking the new submission to the selected entity)
+  // rather than as a standalone top-level map action.
+  string target_entity_dataset_id = 4;
+
+  // Platform availability (`availability`), held out of the MVP.
+  reserved 5;
+  reserved "availability";
+
+  // Human-readable form title for catalog/list previews.
+  string title = 6;
+
+  // Human-readable form description for catalog/list previews.
+  string description = 7;
+
+  // Form version string.
+  string version = 8;
+
+  // Human-readable display name of `target_entity_dataset_id`.
+  string target_dataset_name = 9;
+
+  // The survey author's singular noun for the features of
+  // `target_entity_dataset_id` (e.g., "Coffee Parcel"), or empty when the
+  // author gave none; clients then use a generic noun in the user's language.
+  string target_type_noun = 14;
+
+  // Number of questions in the form.
+  int32 question_count = 10;
+
+  // Whether collecting this form requires selecting or creating an entity.
+  bool requires_entity = 11;
+
+  // Editor key (held out of the MVP).
+  reserved 12;
+  reserved "editor_key";
+
+  // Display order of this launch action within the survey or entity detail
+  // card (0-based).
+  int32 sort_order = 13;
+
+  // "Open in Google Earth" (`open_in_google_earth`), held out of the MVP.
+  reserved 15;
+  reserved "open_in_google_earth";
+}
