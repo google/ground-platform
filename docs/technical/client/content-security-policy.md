@@ -16,10 +16,8 @@
 
 # Content Security Policy of the Web Apps
 
-The web console (`webApp`), the mobile app for the web (`mobileWebApp`), and the
-form that Google Earth shows in a placemark's balloon (`balloonFormApp`, served
-by the web console's site under `/balloon/`) are served with a
-Content-Security-Policy. It comes in two tiers:
+The web console (`webApp`) and the mobile app for the web (`mobileWebApp`) are
+served with a Content-Security-Policy. It comes in two tiers:
 
 -   An **enforced** policy (`Content-Security-Policy`), for what could be
     verified by running the apps: which scripts run, and who may frame the
@@ -49,13 +47,7 @@ Hosting has to send the same headers.
 The app policy is on every path, not only on pages, because hosting serves
 `index.html` for any path that has no file. It is the first entry of
 `hosting.headers`, and the entries for `/debug` and `/debug/**` come after it: when several entries set the same header for
-a path, Firebase Hosting sends the value of the last one. Keep that order. After
-a deployment, check it with
-`curl -sI https://<site>/balloon/balloon-form.html | grep -i content-security`,
-which must not show `frame-ancestors`.
-
-A page with both a header policy and a `<meta>` policy (`balloon-auth.html`)
-must satisfy both: each one can only restrict further.
+a path, Firebase Hosting sends the value of the last one. Keep that order.
 
 ### App Policy (Web Console and Mobile App)
 
@@ -93,47 +85,6 @@ Hosts in `connect-src`:
 | `https://fonts.gstatic.com` | Fonts Compose downloads for scripts and symbols the bundled fonts lack | Compose Multiplatform |
 | `https://api.mapbox.com`, `https://*.tiles.mapbox.com`, `https://events.mapbox.com` | Mapbox styles, tiles, fonts, offline area names, survey thumbnails, and Mapbox GL JS's usage events | `shared/map`, `shared/app/data/.../places` |
 
-### Balloon Form Policy (`/balloon/**`)
-
-Enforced: `script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri
-'none'; form-action 'none'`.
-
-There is no `frame-ancestors`, on purpose: Google Earth shows the form in a
-frame inside the balloon's own sandboxed frame, and exported KML files can be
-opened in any Earth client, so the framing pages can't be listed. The form
-keeps nothing in the browser and identifies the viewer only by what the KML
-file or the sign-in handoff gives it.
-
-In a sandboxed frame the page has an opaque origin (`null`). In `script-src`,
-`'self'` still matches the site the page was loaded from (checked in Chromium,
-Firefox and WebKit), so the page's scripts run there. In `connect-src` it does
-not in WebKit: the report-only policy logs the page's own fonts and WebAssembly
-modules there. An enforced `connect-src` for this page therefore has to name the
-site's origin instead of `'self'`.
-
-Report-only: `connect-src 'self' data: blob: https://*.run.app
-https://fonts.gstatic.com; img-src 'self' data: blob:; style-src 'self'
-'unsafe-inline'; font-src 'self' data:; media-src 'none'; frame-src 'none';
-worker-src 'none'`.
-
-### Sign-In Page for Google Earth
-
-Unchanged: `webApp/firebase.json` sends `Content-Security-Policy:
-frame-ancestors 'none'; base-uri 'none'; object-src 'none'` alongside
-`X-Frame-Options: DENY`, and `webApp/src/wasmJsMain/resources/balloon-auth.html`
-adds `<meta http-equiv="Content-Security-Policy" content="connect-src 'self'
-@BACKEND_ORIGIN@ https://identitytoolkit.googleapis.com
-https://securetoken.googleapis.com; base-uri 'none'; object-src 'none'" />`. The
-build writes the backend's origin, from `USER_DATA_SERVICE_URL`, in place of
-`@BACKEND_ORIGIN@` (`WasmAppConventionPlugin`). This is the mechanism for any
-policy value that differs between deployments: a header in `firebase.json` is
-the same for every deployment, a `<meta>` policy is written by the build.
-`/balloon-auth.html` uses an inline `<script>` block, which runs only because
-its response header omits `script-src`; by contrast, `/balloon/balloon-auth.html`
-(`balloonFormApp/src/wasmJsMain/resources/balloon-auth.html`) is served under
-`/balloon/**` and loads an external `balloon-auth-redirect.js` script to comply
-with the strict Balloon form policy.
-
 ## The Server's Debug Pages
 
 A deployment may route `/debug` and `/debug/**` on the web console's site to the
@@ -170,8 +121,8 @@ To enforce them:
 
 1.  Move `connect-src` and `frame-src` into a `<meta>` policy in the pages'
     `index.html`, with the server's origin (`@BACKEND_ORIGIN@`) and the auth
-    domain (from `FIREBASE_WEB_CONFIG`) written by the build, like
-    `balloon-auth.html`. The integration tests point the bundles at their own
+    domain (from `FIREBASE_WEB_CONFIG`) written by the build (`WasmAppConventionPlugin`).
+    The integration tests point the bundles at their own
     server, so [`serve-apps.mjs`](../../../e2eTests/harness/serve-apps.mjs)
     then has to write that origin too.
 2.  Before that, use a real deployment with the browser console open (sign in
