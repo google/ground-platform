@@ -108,7 +108,7 @@ The presentation tier adheres to strict **Model-View-ViewModel (MVVM)** with uni
 
 To keep the architecture lean and avoid redundant boilerplate forwarding classes:
 
-- **Simple CRUD Operations**: A ViewModel can call Repository interfaces directly for basic reads, writes, updates, and deletes (e.g., `surveyRepository.getSurvey(id)`, `draftRepository.deleteDraft(id)`, or observing `surveyRepository.surveyFlow`). Creating a Use Case that merely forwards a single method call to a repository adds no architectural value.
+- **Simple CRUD Operations**: A ViewModel can call Repository interfaces directly for basic reads, writes, updates, and deletes (e.g., `surveyRepository.getSurveys()`, `surveyEditorRepository.discardWorkingCopy(surveyId)`, or observing `surveyRepository.observeSurveys()`). Creating a Use Case that merely forwards a single method call to a repository adds no architectural value.
 - **Complex Operations (Use Cases Required)**: Anything more complicated than simple CRUD **must** be encapsulated in a dedicated **Use Case** class in the Domain Layer. Examples include:
   - Combining or orchestrating multiple repositories (e.g., `CompleteFormSubmissionUseCase` coordinating the submission's answered fields, local entity mutations, and offline sync queueing).
   - Business rules, geometric computations, or algorithmic transformations (e.g., `ClusterMapFeaturesUseCase`, `ComputeWayfindingNavigationUseCase`).
@@ -140,22 +140,22 @@ sequenceDiagram
     participant UC as UseCase (Domain)
     participant Repo as Repository (Data)
 
-    User->>View: Interacts (e.g., tap "Capture Plot Boundary")
-    View->>VM: onStartPolygonTracking()
+    User->>View: Interacts (e.g., tap "Submit")
+    View->>VM: onSubmitForm()
     activate VM
-    VM->>VM: Update StateFlow (isTracking = true)
-    View-->>User: Renders Loading / Tracking HUD
-    VM->>UC: startTrackingUseCase()
+    VM->>VM: Update StateFlow (submitting = true)
+    View-->>User: Renders saving indicator
+    VM->>UC: CompleteFormSubmissionUseCase(...)
     activate UC
-    UC->>Repo: startLocationStream()
+    UC->>Repo: upsertEntities(...)
     activate Repo
-    Repo-->>UC: Flow<LocationFix>
+    Repo-->>UC: Updated entities & queued mutation
     deactivate Repo
-    UC-->>VM: Flow<LocationFix>
+    UC-->>VM: Submission result
     deactivate UC
-    VM->>VM: Update StateFlow (points, enclosedArea, accuracy)
+    VM->>VM: Update StateFlow (openForm = null)
     deactivate VM
-    View-->>User: Renders updated polygon on map
+    View-->>User: Closes form and updates map
 ```
 
 ### MVVM Rules
@@ -326,7 +326,7 @@ In Clean Architecture, a device service wrapper represents an external framework
 
 ```mermaid
 flowchart LR
-    UC["Domain Layer<br/><b>LocationTrackingUseCase</b>"]
+    UC["Domain Layer<br/><b>ComputeWayfindingNavigationUseCase</b>"]
     REPO["Data Layer<br/><b>LocationRepositoryImpl</b>"]
     DS["Data Source Layer<br/><b>DeviceLocationDataSource</b>"]
     CLIENT["System Framework Wrapper<br/><b>LocationClient</b>"]
@@ -385,7 +385,7 @@ flowchart TD
 
 ### Presentation / UI Infrastructure (For Foreground UI Utilities)
 - **Scope**: Visual platform interactions that do not produce domain data—such as opening the system share sheet, launching an external navigation intent (Google Maps), triggering native haptic feedback, or displaying OS runtime permission prompts.
-- **Communication Path**: `View` / `ViewModel` → `UiPlatformLauncher` / `HapticFeedbackClient`.
+- **Communication Path**: `View` / `ViewModel` → illustrative platform utility (e.g., `UiPlatformLauncher` / `HapticFeedbackClient`).
 - **Reason**: These are presentation/framework concerns that have no domain business logic and do not pass through the data layer.
 
 
