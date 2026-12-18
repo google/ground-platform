@@ -316,7 +316,7 @@ lists:
         feature's geometry, so it gets no property of its own. Features are
         labeled by the first name-like free-text answer, else an identifier
         (`*_id`, `*_code`), else the first single choice or free text, else the
-        key (`FormDatasetLinks.labelPropertyFor`).
+        key.
     -   **Save as template** in the Form editor toolbar (also in its **⋮**
         menu, where it's disabled with the reason for non-Managers and
         personal surveys) saves a copy of the Form, with its standard field
