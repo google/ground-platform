@@ -52,13 +52,24 @@ async function expectSurveyShown(page: Page, title: string): Promise<void> {
   expect(new URL(page.url()).hash).toBe('#survey');
 }
 
+/**
+ * A survey on the device that isn't the first one, which a reload showed before it kept the open
+ * survey. It is closed, so Download survey lists it under the Closed filter, not the default Open.
+ */
+const closedSurvey = 'Household Panel Survey (Past Individuals)';
+
+/** Opens [closedSurvey] from Download survey. */
+async function openClosedSurvey(page: Page): Promise<void> {
+  await tap(page, page.getByRole('checkbox', { name: 'Closed', exact: true }));
+  await tap(page, page.getByRole('button', { name: `Open ${closedSurvey}` }));
+}
+
 test('a reload at the survey reopens the survey that was open', async ({ page }) => {
-  // Not the first survey on the device, which a reload showed before it kept the open survey.
-  const survey = 'Household Panel Survey (Past Individuals)';
+  const survey = closedSurvey;
   await page.goto('/?chrome=0');
   await tap(page, page.getByRole('button', { name: 'Sign in with Google' }));
   await acceptTermsOfService(page);
-  await tap(page, page.getByRole('button', { name: `Open ${survey}` }));
+  await openClosedSurvey(page);
   await expectSurveyShown(page, survey);
 
   await page.reload();
@@ -82,9 +93,9 @@ async function signIn(page: Page): Promise<void> {
 }
 
 test('a relaunch opens the survey that was open', async ({ page }) => {
-  const survey = 'Household Panel Survey (Past Individuals)';
+  const survey = closedSurvey;
   await signIn(page);
-  await tap(page, page.getByRole('button', { name: `Open ${survey}` }));
+  await openClosedSurvey(page);
   await expectSurveyShown(page, survey);
 
   await relaunch(page);
