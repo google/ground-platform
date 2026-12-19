@@ -84,7 +84,8 @@ message LayerDef {
   // Plural domain noun for features in this layer (e.g., "parcels", "plots").
   string plural_item_label = 10;
 
-  // Optional form title when linked to a form geometry source.
+  // Optional form title when linked to a form geometry source. Denormalized
+  // from FormDef.title and populated during survey publication.
   string form_title = 11;
 
   // Stack/z-order of this layer within `MapConfig.layers` (0-based,

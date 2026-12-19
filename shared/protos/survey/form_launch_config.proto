@@ -25,32 +25,33 @@ option java_package = "org.openforis.collectone.proto.survey";
 // Configures how a form is surfaced and launched by data collectors in the
 // survey UI.
 //
-// Decouples survey-level workflow entry points and CTA labels from the
-// portable, XForms-compatible `FormDef` schema.
+// Decouples survey-level workflow entry points and collect data button labels
+// from the portable, XForms-compatible `FormDef` schema.
 message FormLaunchConfig {
   // Target form identifier (`FormDef.form_id`).
   string form_id = 1;
 
-  // Label for the call-to-action (CTA) button used to start collecting data
-  // for this form (e.g., "Register Plot", "Record Harvest"). Falls back to
+  // Label for the collect data button used to start collecting data for this
+  // form (e.g., "Register Plot", "Record Harvest"). Falls back to
   // `FormDef.title` if unset.
-  openforis.collectone.v1.forms.LabelDef cta_label = 2;
+  openforis.collectone.v1.forms.LabelDef collect_data_button_label = 2;
 
-  // Call-to-action button icon (held out of the MVP).
+  // Collect data button icon (held out of the MVP).
   reserved 3;
-  reserved "cta_icon";
+  reserved "collect_data_button_icon";
 
   // Optional Entity Dataset identifier (`EntityDatasetDef.id`). When set,
-  // surfaces this CTA on the detail card / bottom sheet of entities in the
-  // specified dataset (pre-linking the new submission to the selected entity)
-  // rather than as a standalone top-level map action.
+  // surfaces this collect data button on the detail card / bottom sheet of
+  // entities in the specified dataset (pre-linking the new submission to the
+  // selected entity) rather than as a standalone top-level map action.
   string target_entity_dataset_id = 4;
 
   // Platform availability (`availability`), held out of the MVP.
   reserved 5;
   reserved "availability";
 
-  // Human-readable form title for catalog/list previews.
+  // Human-readable form title for catalog/list previews. Denormalized from
+  // FormDef.title and populated during survey publication.
   string title = 6;
 
   // Human-readable form description for catalog/list previews.
