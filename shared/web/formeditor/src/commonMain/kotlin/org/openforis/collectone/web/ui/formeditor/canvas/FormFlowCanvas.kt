@@ -234,7 +234,10 @@ private fun FlowCanvasBoard(
     )
     FlowConditionPills(uiState = uiState, edges = edges, layout = layout)
     LaunchButtonNode(
-      text = form.effectiveCtaLabel.ifBlank { stringResource(Res.string.formeditor_untitled_form) },
+      text =
+        form.effectiveCollectDataButtonLabel.ifBlank {
+          stringResource(Res.string.formeditor_untitled_form)
+        },
       modifier = Modifier.offset(layout.x(0), layout.top(0)),
       isSelected = uiState.isFormSelected,
       onClick = selectionActions::selectForm,

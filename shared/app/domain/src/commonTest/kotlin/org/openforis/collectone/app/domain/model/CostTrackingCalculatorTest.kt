@@ -272,7 +272,7 @@ class CostTrackingCalculatorTest {
       targetDatasetId = "",
       targetDatasetName = "",
       questionCount = questions,
-      ctaLabel = "",
+      collectDataButtonLabel = "",
     )
 
   private fun entity(

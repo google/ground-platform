@@ -86,7 +86,7 @@ class ProtoSurveyMapperRoundTripTest {
         targetDatasetId = "monitoring_plots",
         targetDatasetName = "Monitoring plots",
         questionCount = 12,
-        ctaLabel = "Visit plot",
+        collectDataButtonLabel = "Visit plot",
         requiresEntity = true,
         availability = FormAvailability.MOBILE,
         // Derived on read from the target dataset of a Form that requires a map feature.

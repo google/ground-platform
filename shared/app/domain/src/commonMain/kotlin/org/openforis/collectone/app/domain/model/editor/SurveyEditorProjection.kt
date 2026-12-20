@@ -98,7 +98,7 @@ object SurveyEditorProjection {
         targetDatasetId = target?.id.orEmpty(),
         targetDatasetName = target?.displayName.orEmpty(),
         questionCount = form.questions.size,
-        ctaLabel = form.effectiveCtaLabel,
+        collectDataButtonLabel = form.effectiveCollectDataButtonLabel,
         requiresEntity = updates,
         availability = form.availability,
         hasEntitySelectQuestion = hasEntitySelect,

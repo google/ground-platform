@@ -78,7 +78,7 @@ interface FormSettingsActions {
    * Sets the custom label shown on buttons that start data collection for this Form, in the
    * language being edited ([FormEditorUiState.activeLanguage]).
    */
-  fun updateCtaLabel(ctaLabel: String)
+  fun updateCollectDataButtonLabel(collectDataButtonLabel: String)
 
   /** Sets where collectors can open this Form (mobile, web, both, or neither). */
   fun updateAvailability(availability: FormAvailability)

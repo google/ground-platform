@@ -34,7 +34,7 @@ class FormEligibilityTest {
       targetDatasetId = targetDatasetId,
       targetDatasetName = targetDatasetId,
       questionCount = 1,
-      ctaLabel = "",
+      collectDataButtonLabel = "",
       availability = availability,
       hasEntitySelectQuestion = hasEntitySelectQuestion,
     )

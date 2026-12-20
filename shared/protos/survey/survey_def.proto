@@ -97,11 +97,12 @@ message SurveyDef {
   google.protobuf.Struct custom_extensions = 16;
 
   // Multi-lingual translation catalog for survey-level UI strings (such as
-  // form launch CTAs, survey title/description, map layer labels, and entity
-  // dataset titles).
+  // collect data button labels, survey title/description, map layer labels,
+  // and entity dataset titles).
   openforis.collectone.v1.forms.TranslationCatalog translations = 17;
 
-  // Survey-specific launch and CTA configurations for forms in `forms`.
+  // Survey-specific launch and collect data button configurations for forms in
+  // `forms`.
   repeated FormLaunchConfig form_launch_configs = 18;
 
   // Purpose Packs selected for this survey ("What will this data be used

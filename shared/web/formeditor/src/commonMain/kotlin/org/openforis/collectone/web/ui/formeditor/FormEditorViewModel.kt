@@ -35,7 +35,7 @@ import org.openforis.collectone.app.domain.model.editor.QuestionKeyAllocator
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.structure.withTemplateUpdate
 import org.openforis.collectone.app.domain.model.editor.withAvailability
-import org.openforis.collectone.app.domain.model.editor.withCtaLabelIn
+import org.openforis.collectone.app.domain.model.editor.withCollectDataButtonLabelIn
 import org.openforis.collectone.app.domain.model.editor.withOpenInGoogleEarth
 import org.openforis.collectone.app.domain.model.editor.withTitleIn
 import org.openforis.collectone.app.domain.model.library.LibraryConcept
@@ -202,11 +202,13 @@ class FormEditorViewModel(
     draftEditing.mutateForm(formKey) { it.withTitleIn(activeLang, defaultLang, title) }
   }
 
-  override fun updateCtaLabel(ctaLabel: String) {
+  override fun updateCollectDataButtonLabel(collectDataButtonLabel: String) {
     val library = libraryFlow.value
     val activeLang = draftEditing.activeLanguage(formKey, library)
     val defaultLang = draftEditing.defaultLanguage(library)
-    draftEditing.mutateForm(formKey) { it.withCtaLabelIn(activeLang, defaultLang, ctaLabel) }
+    draftEditing.mutateForm(formKey) {
+      it.withCollectDataButtonLabelIn(activeLang, defaultLang, collectDataButtonLabel)
+    }
   }
 
   override fun updateAvailability(availability: FormAvailability) =

@@ -133,7 +133,7 @@ class MobileEntitiesTest {
 
     assertEquals(
       listOf("Register baseline parcel", "Interview household"),
-      forms.map { it.ctaLabel },
+      forms.map { it.collectDataButtonLabel },
     )
   }
 

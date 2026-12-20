@@ -33,7 +33,7 @@ class ResolveFormDefForLaunchUseCaseTest {
       targetDatasetId = "",
       targetDatasetName = "",
       questionCount = 0,
-      ctaLabel = "Visit",
+      collectDataButtonLabel = "Visit",
     )
   private val storedForm = FormDefinition(FormDef(form_id = "stored"))
   private val fallbackForm = FormDefinition(FormDef(form_id = "fallback"))

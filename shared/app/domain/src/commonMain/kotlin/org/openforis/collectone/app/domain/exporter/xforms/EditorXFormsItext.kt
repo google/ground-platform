@@ -16,7 +16,7 @@ package org.openforis.collectone.app.domain.exporter.xforms
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
-import org.openforis.collectone.app.domain.model.editor.ctaLabelIn
+import org.openforis.collectone.app.domain.model.editor.collectDataButtonLabelIn
 import org.openforis.collectone.app.domain.model.editor.titleIn
 import org.openforis.collectone.proto.forms.LanguageTranslation
 import org.openforis.collectone.proto.forms.LocalizedString
@@ -71,7 +71,7 @@ internal object EditorXFormsItext {
   internal const val FORM_TITLE_TEXT_ID = "form_title"
 
   /** itext id of the Form's translated button label; unreferenced, like [FORM_TITLE_TEXT_ID]. */
-  internal const val FORM_CTA_LABEL_TEXT_ID = "form_cta_label"
+  internal const val FORM_CTA_LABEL_TEXT_ID = "form_collect_data_button_label"
 
   /**
    * The itext strings of [form] in its default language: labels, hints, and choice labels, and the
@@ -81,8 +81,8 @@ internal object EditorXFormsItext {
     if (form.titleTranslations.any { it.value.isNotBlank() }) {
       put(FORM_TITLE_TEXT_ID, LocalizedString(value_ = form.title))
     }
-    if (form.ctaLabelTranslations.any { it.value.isNotBlank() }) {
-      put(FORM_CTA_LABEL_TEXT_ID, LocalizedString(value_ = form.ctaLabel))
+    if (form.collectDataButtonLabelTranslations.any { it.value.isNotBlank() }) {
+      put(FORM_CTA_LABEL_TEXT_ID, LocalizedString(value_ = form.collectDataButtonLabel))
     }
     form.questions.forEach { question ->
       put(questionLabelId(form, question), LocalizedString(value_ = question.label))
@@ -122,7 +122,7 @@ internal object EditorXFormsItext {
       .takeIf { it.isNotBlank() }
       ?.let { put(FORM_TITLE_TEXT_ID, LocalizedString(value_ = it)) }
     form
-      .ctaLabelIn(lang, defaultLanguage)
+      .collectDataButtonLabelIn(lang, defaultLanguage)
       .takeIf { it.isNotBlank() }
       ?.let { put(FORM_CTA_LABEL_TEXT_ID, LocalizedString(value_ = it)) }
     form.questions.forEach { question ->

@@ -266,7 +266,7 @@ object GlobalLibrarySeedData {
     title: LocalizedText,
     description: LocalizedText,
     questions: List<Pair<EditorQuestion, LibraryConcept>>,
-    ctaLabel: String = "",
+    collectDataButtonLabel: String = "",
   ) =
     FormTemplate(
       id = id,
@@ -277,7 +277,7 @@ object GlobalLibrarySeedData {
         EditorForm(
           formId = id,
           title = title.text,
-          ctaLabel = ctaLabel,
+          collectDataButtonLabel = collectDataButtonLabel,
           questions = questions.map { (q, c) -> q.copy(conceptLink = ConceptLink.to(c)) },
         ),
       status = LibraryStatus.STABLE,
@@ -585,7 +585,7 @@ object GlobalLibrarySeedData {
     val c = coreConcepts()
     return template(
       id = "producer_profile",
-      ctaLabel = "Register producer",
+      collectDataButtonLabel = "Register producer",
       title =
         text(
           "Producer & farm registration",
@@ -973,7 +973,7 @@ object GlobalLibrarySeedData {
     val c = coreConcepts()
     return template(
       id = "eudr_plot_registration",
-      ctaLabel = "Check EUDR compliance",
+      collectDataButtonLabel = "Check EUDR compliance",
       title =
         text(
           "Deforestation compliance plot check",
@@ -1049,7 +1049,7 @@ object GlobalLibrarySeedData {
     val c = coreConcepts()
     return template(
       id = "uk_frc_plot_registration",
-      ctaLabel = "Check UK FRC legality",
+      collectDataButtonLabel = "Check UK FRC legality",
       title =
         text(
           "UK forest risk commodity legality check",
@@ -1385,7 +1385,7 @@ object GlobalLibrarySeedData {
     val c = coreConcepts()
     return template(
       id = "ferm_monitoring_wave",
-      ctaLabel = "Monitor restoration site",
+      collectDataButtonLabel = "Monitor restoration site",
       title =
         text(
           "Ecosystem restoration site check",
@@ -1677,7 +1677,7 @@ object GlobalLibrarySeedData {
     val c = coreConcepts()
     return template(
       id = "protected_area_patrol",
-      ctaLabel = "Log patrol",
+      collectDataButtonLabel = "Log patrol",
       title =
         text(
           "Protected area patrol & threat check",
@@ -1954,7 +1954,7 @@ object GlobalLibrarySeedData {
     val c = coreConcepts()
     return template(
       id = "community_land_mapping",
-      ctaLabel = "Map community land",
+      collectDataButtonLabel = "Map community land",
       title =
         text(
           "Community land & resource mapping",
@@ -2540,7 +2540,7 @@ object GlobalLibrarySeedData {
     val c = coreConcepts()
     return template(
       id = "lulc_ground_truth",
-      ctaLabel = "Record land cover",
+      collectDataButtonLabel = "Record land cover",
       title =
         text(
           "Land cover & crop reference observation",
@@ -2598,7 +2598,7 @@ object GlobalLibrarySeedData {
     val l = lulcConcepts()
     return template(
       id = "deforestation_activity_assessment",
-      ctaLabel = "Assess forest change",
+      collectDataButtonLabel = "Assess forest change",
       title =
         text(
           "Forest change & activity data plot",
@@ -2682,7 +2682,7 @@ object GlobalLibrarySeedData {
     val c = coreConcepts()
     return template(
       id = "forest_carbon_inventory_plot",
-      ctaLabel = "Survey inventory plot",
+      collectDataButtonLabel = "Survey inventory plot",
       title =
         text(
           "Forest carbon & biomass inventory plot",
@@ -3051,7 +3051,7 @@ object GlobalLibrarySeedData {
     val c = coreConcepts()
     return template(
       id = "timber_harvest_felling",
-      ctaLabel = "Check timber harvest",
+      collectDataButtonLabel = "Check timber harvest",
       title =
         text(
           "Timber harvest & chain-of-custody check",

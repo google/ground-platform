@@ -31,9 +31,9 @@ data class EditorForm(
   val availability: FormAvailability = FormAvailability.MOBILE,
   /**
    * Custom label shown on buttons that start data collection for this Form. When blank, buttons
-   * fall back to [title] via [effectiveCtaLabel].
+   * fall back to [title] via [effectiveCollectDataButtonLabel].
    */
-  val ctaLabel: String = "",
+  val collectDataButtonLabel: String = "",
   /** Sections (groups of questions) configured in this form. */
   val sections: List<EditorSection> = emptyList(),
   /**
@@ -55,8 +55,8 @@ data class EditorForm(
    * Translations of [title] by language code. [title] itself is in the survey's default language.
    */
   val titleTranslations: Map<String, String> = emptyMap(),
-  /** Translations of [ctaLabel] by language code. */
-  val ctaLabelTranslations: Map<String, String> = emptyMap(),
+  /** Translations of [collectDataButtonLabel] by language code. */
+  val collectDataButtonLabelTranslations: Map<String, String> = emptyMap(),
 ) {
   /** All questions known to this Form, both active and soft-deleted. */
   val allQuestions: List<EditorQuestion>
@@ -109,8 +109,8 @@ data class EditorForm(
   }
 
   /** Label shown on buttons that start data collection for this Form. */
-  val effectiveCtaLabel: String
-    get() = ctaLabel.trim().ifEmpty { title }
+  val effectiveCollectDataButtonLabel: String
+    get() = collectDataButtonLabel.trim().ifEmpty { title }
 
   /**
    * Language codes present in the non-blank translations of the Form's title or button label, or of
@@ -119,7 +119,7 @@ data class EditorForm(
   val translationLanguages: List<String>
     get() =
       (titleTranslations.filterValues { it.isNotBlank() }.keys +
-          ctaLabelTranslations.filterValues { it.isNotBlank() }.keys +
+          collectDataButtonLabelTranslations.filterValues { it.isNotBlank() }.keys +
           questions.flatMap { q ->
             q.labelTranslations.filterValues { it.isNotBlank() }.keys +
               q.hintTranslations.filterValues { it.isNotBlank() }.keys +

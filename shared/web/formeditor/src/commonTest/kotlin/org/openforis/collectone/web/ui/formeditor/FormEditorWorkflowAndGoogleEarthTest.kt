@@ -35,20 +35,20 @@ import org.openforis.collectone.web.ui.surveyeditor.ui
 class FormEditorWorkflowAndGoogleEarthTest {
 
   @Test
-  fun state_updateCtaLabelOverridesButtonLabelAndFallsBackToTitleWhenBlank() {
+  fun state_updateCollectDataButtonLabelOverridesButtonLabelAndFallsBackToTitleWhenBlank() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
-    assertEquals("", state.ui.form.ctaLabel)
-    assertEquals("Shade Tree Farm Visit", state.ui.form.effectiveCtaLabel)
+    assertEquals("", state.ui.form.collectDataButtonLabel)
+    assertEquals("Shade Tree Farm Visit", state.ui.form.effectiveCollectDataButtonLabel)
 
-    state.editor.updateCtaLabel("Record shade visit")
-    assertEquals("Record shade visit", state.ui.form.ctaLabel)
-    assertEquals("Record shade visit", state.ui.form.effectiveCtaLabel)
+    state.editor.updateCollectDataButtonLabel("Record shade visit")
+    assertEquals("Record shade visit", state.ui.form.collectDataButtonLabel)
+    assertEquals("Record shade visit", state.ui.form.effectiveCollectDataButtonLabel)
 
     state.editor.updateTitle("Updated Shade Tree Visit")
-    assertEquals("Record shade visit", state.ui.form.effectiveCtaLabel)
+    assertEquals("Record shade visit", state.ui.form.effectiveCollectDataButtonLabel)
 
-    state.editor.updateCtaLabel("   ")
-    assertEquals("Updated Shade Tree Visit", state.ui.form.effectiveCtaLabel)
+    state.editor.updateCollectDataButtonLabel("   ")
+    assertEquals("Updated Shade Tree Visit", state.ui.form.effectiveCollectDataButtonLabel)
   }
 
   @Test
@@ -111,10 +111,10 @@ class FormEditorWorkflowAndGoogleEarthTest {
     assertTrue(state.ui.canRedo)
 
     // Making a new edit after undo clears the remaining redo stack.
-    state.editor.updateCtaLabel("Fresh CTA")
+    state.editor.updateCollectDataButtonLabel("Fresh label")
     assertFalse(state.ui.canRedo)
     assertTrue(state.ui.redoStack.isEmpty())
-    assertEquals("Fresh CTA", state.ui.form.ctaLabel)
+    assertEquals("Fresh label", state.ui.form.collectDataButtonLabel)
   }
 
   @Test

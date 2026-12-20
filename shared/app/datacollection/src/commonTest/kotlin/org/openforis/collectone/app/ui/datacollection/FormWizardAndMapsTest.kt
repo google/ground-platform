@@ -120,7 +120,7 @@ class FormWizardAndMapsTest {
       targetDatasetId = if (requiresEntity) "plots" else "",
       targetDatasetName = if (requiresEntity) "Plots" else "",
       questionCount = 3,
-      ctaLabel = "Check",
+      collectDataButtonLabel = "Check",
       requiresEntity = requiresEntity,
     )
 

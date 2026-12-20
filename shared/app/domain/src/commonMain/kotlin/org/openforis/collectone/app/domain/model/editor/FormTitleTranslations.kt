@@ -36,24 +36,30 @@ fun EditorForm.withTitleIn(language: String, defaultLanguage: String, value: Str
   }
 
 /**
- * The custom button label authored for [language]: [EditorForm.ctaLabel] when [language] is blank
- * or [defaultLanguage], else its translation, or "" when none has been entered.
+ * The custom button label authored for [language]: [EditorForm.collectDataButtonLabel] when
+ * [language] is blank or [defaultLanguage], else its translation, or "" when none has been entered.
  */
-fun EditorForm.ctaLabelIn(language: String, defaultLanguage: String = "default"): String =
+fun EditorForm.collectDataButtonLabelIn(
+  language: String,
+  defaultLanguage: String = "default",
+): String =
   if (isDefaultEditorLanguage(language, defaultLanguage)) {
-    ctaLabel
+    collectDataButtonLabel
   } else {
-    lookupEditorTranslation(ctaLabelTranslations, language).orEmpty()
+    lookupEditorTranslation(collectDataButtonLabelTranslations, language).orEmpty()
   }
 
 /** A copy with the custom button label for [language] set to [value]. */
-fun EditorForm.withCtaLabelIn(
+fun EditorForm.withCollectDataButtonLabelIn(
   language: String,
   defaultLanguage: String,
   value: String,
 ): EditorForm =
   if (isDefaultEditorLanguage(language, defaultLanguage)) {
-    copy(ctaLabel = value)
+    copy(collectDataButtonLabel = value)
   } else {
-    copy(ctaLabelTranslations = updateEditorTranslationMap(ctaLabelTranslations, language, value))
+    copy(
+      collectDataButtonLabelTranslations =
+        updateEditorTranslationMap(collectDataButtonLabelTranslations, language, value)
+    )
   }

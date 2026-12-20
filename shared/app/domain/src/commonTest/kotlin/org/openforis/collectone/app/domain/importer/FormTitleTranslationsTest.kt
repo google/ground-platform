@@ -22,9 +22,9 @@ import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.app.domain.model.editor.ctaLabelIn
+import org.openforis.collectone.app.domain.model.editor.collectDataButtonLabelIn
 import org.openforis.collectone.app.domain.model.editor.titleIn
-import org.openforis.collectone.app.domain.model.editor.withCtaLabelIn
+import org.openforis.collectone.app.domain.model.editor.withCollectDataButtonLabelIn
 import org.openforis.collectone.app.domain.model.editor.withTitleIn
 
 /** The Form's title and button label are translatable, like question labels. */
@@ -33,7 +33,7 @@ class FormTitleTranslationsTest {
     EditorForm(
       formId = "f1",
       title = "Tree survey",
-      ctaLabel = "Measure a tree",
+      collectDataButtonLabel = "Measure a tree",
       questions =
         listOf(
           EditorQuestion(
@@ -50,11 +50,11 @@ class FormTitleTranslationsTest {
     val translated =
       form
         .withTitleIn("fr", "en", "Inventaire des arbres")
-        .withCtaLabelIn("fr", "en", "Mesurer un arbre")
+        .withCollectDataButtonLabelIn("fr", "en", "Mesurer un arbre")
     assertEquals("Tree survey", translated.title)
     assertEquals("Tree survey", translated.titleIn("en", "en"))
     assertEquals("Inventaire des arbres", translated.titleIn("fr", "en"))
-    assertEquals("Mesurer un arbre", translated.ctaLabelIn("fr", "en"))
+    assertEquals("Mesurer un arbre", translated.collectDataButtonLabelIn("fr", "en"))
     assertEquals("", translated.titleIn("es", "en"))
     assertEquals(listOf("fr"), translated.translationLanguages)
     // The default language edits the title itself and leaves the translations alone.
@@ -70,12 +70,12 @@ class FormTitleTranslationsTest {
     val translated =
       form
         .withTitleIn("fr", "en", "Inventaire des arbres")
-        .withCtaLabelIn("fr", "en", "Mesurer un arbre")
+        .withCollectDataButtonLabelIn("fr", "en", "Mesurer un arbre")
     val definition = EditorXFormsGenerator.compile(translated, defaultLanguage = "en")
     val imported =
       assertNotNull(FormImport.fromFormDefinition(definition, "f1", "Tree survey")).form
     assertEquals(mapOf("fr" to "Inventaire des arbres"), imported.titleTranslations)
-    assertEquals(mapOf("fr" to "Mesurer un arbre"), imported.ctaLabelTranslations)
+    assertEquals(mapOf("fr" to "Mesurer un arbre"), imported.collectDataButtonLabelTranslations)
   }
 
   @Test
@@ -84,6 +84,6 @@ class FormTitleTranslationsTest {
     val imported =
       assertNotNull(FormImport.fromFormDefinition(definition, "f1", "Tree survey")).form
     assertTrue(imported.titleTranslations.isEmpty())
-    assertTrue(imported.ctaLabelTranslations.isEmpty())
+    assertTrue(imported.collectDataButtonLabelTranslations.isEmpty())
   }
 }

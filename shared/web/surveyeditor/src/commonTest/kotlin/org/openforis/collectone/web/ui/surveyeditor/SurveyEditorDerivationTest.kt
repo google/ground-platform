@@ -50,8 +50,8 @@ class SurveyEditorDerivationTest {
       assertEquals(forms.map { it.id }, draft.forms.map { it.form.formId }, survey.id)
       assertEquals(forms.map { it.title }, draft.forms.map { it.form.title }, survey.id)
       assertEquals(
-        forms.map { it.ctaLabel },
-        draft.forms.map { it.form.effectiveCtaLabel },
+        forms.map { it.collectDataButtonLabel },
+        draft.forms.map { it.form.effectiveCollectDataButtonLabel },
         survey.id,
       )
       assertEquals(

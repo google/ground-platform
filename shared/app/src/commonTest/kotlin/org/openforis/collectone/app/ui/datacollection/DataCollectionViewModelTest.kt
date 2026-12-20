@@ -244,7 +244,7 @@ class DataCollectionViewModelTest {
         targetDatasetId = entity.datasetId,
         targetDatasetName = entity.datasetName,
         questionCount = 3,
-        ctaLabel = "Collect",
+        collectDataButtonLabel = "Collect",
         availability = org.openforis.collectone.app.domain.model.FormAvailability.BOTH,
         hasEntitySelectQuestion = true,
       )
@@ -257,7 +257,7 @@ class DataCollectionViewModelTest {
         targetDatasetId = entity.datasetId,
         targetDatasetName = entity.datasetName,
         questionCount = 3,
-        ctaLabel = "Collect",
+        collectDataButtonLabel = "Collect",
         availability = org.openforis.collectone.app.domain.model.FormAvailability.BOTH,
         hasEntitySelectQuestion = false,
       )

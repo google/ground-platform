@@ -44,7 +44,7 @@ internal object PlotReviewFormTemplates {
         ),
       saveTo = EditorSaveTo(mode = SaveToMode.UPDATE, targetDatasetId = layer.id),
       availability = FormAvailability.WEB,
-      ctaLabel = "Check plot on imagery",
+      collectDataButtonLabel = "Check plot on imagery",
     )
 
   internal fun newFieldForm(formId: String, title: String, layer: EntityDataset): EditorForm {
@@ -91,7 +91,7 @@ internal object PlotReviewFormTemplates {
         ),
       saveTo = EditorSaveTo(mode = SaveToMode.UPDATE, targetDatasetId = layer.id),
       availability = FormAvailability.MOBILE,
-      ctaLabel = "Verify plot in field",
+      collectDataButtonLabel = "Verify plot in field",
     )
   }
 

@@ -255,7 +255,7 @@ fun SurveyRecordsUiStates.submissionGroupsOf(
             targetDatasetId = entity.datasetId,
             targetDatasetName = entity.datasetName,
             questionCount = first.fields.size,
-            ctaLabel = first.formTitle,
+            collectDataButtonLabel = first.formTitle,
             targetTypeNoun = entity.typeNoun,
           )
       FormSubmissionsGroup(form = form, submissions = submissions)

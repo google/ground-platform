@@ -86,14 +86,14 @@ class MainSurveyOverlaysInteractionTest {
     val form =
       assertNotNull(
         state.viewModels.dataCollection.uiState.value.mobileForms.firstOrNull {
-          it.ctaLabel.isNotBlank()
+          it.collectDataButtonLabel.isNotBlank()
         },
-        "the sample survey has a form with a CTA label",
+        "the sample survey has a form with a collect data button label",
       )
 
     val titleBounds = test.onNodeWithText(form.title).getUnclippedBoundsInRoot()
-    val ctaBounds = test.onNodeWithText(form.ctaLabel).getUnclippedBoundsInRoot()
-    assertEquals(titleBounds.left, ctaBounds.left)
+    val buttonBounds = test.onNodeWithText(form.collectDataButtonLabel).getUnclippedBoundsInRoot()
+    assertEquals(titleBounds.left, buttonBounds.left)
   }
 
   @Test

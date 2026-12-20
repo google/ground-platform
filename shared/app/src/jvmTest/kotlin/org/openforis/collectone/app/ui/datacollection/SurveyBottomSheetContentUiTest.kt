@@ -479,12 +479,12 @@ class SurveyBottomSheetContentUiTest {
       val navigate = onNodeWithContentDescription("Navigate").getUnclippedBoundsInRoot()
       val share = onNodeWithContentDescription("Share").getUnclippedBoundsInRoot()
       assertTrue(navigate.right <= share.left, "Navigate ($navigate) sits left of Share ($share)")
-      val formCta =
+      val formButtonLabel =
         session.viewModels.dataCollection.uiState.value
           .formsForEntity(entity, onWeb = false)
           .first()
-          .ctaLabel
-      val formButton = onNodeWithText(formCta, substring = true).getUnclippedBoundsInRoot()
+          .collectDataButtonLabel
+      val formButton = onNodeWithText(formButtonLabel, substring = true).getUnclippedBoundsInRoot()
       assertTrue(
         formButton.top >= navigate.bottom,
         "form trigger ($formButton) sits under the header's Navigate ($navigate)",

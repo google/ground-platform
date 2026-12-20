@@ -52,7 +52,7 @@ class ProtoSurveyEditorRoundTripTest {
         targetDatasetId = "monitoring_plots",
         targetDatasetName = "Monitoring plots",
         questionCount = 0,
-        ctaLabel = "Visit plot",
+        collectDataButtonLabel = "Visit plot",
       )
     )
 

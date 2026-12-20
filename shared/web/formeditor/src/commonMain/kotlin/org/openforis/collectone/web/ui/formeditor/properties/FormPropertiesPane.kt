@@ -40,7 +40,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
-import org.openforis.collectone.app.domain.model.editor.ctaLabelIn
+import org.openforis.collectone.app.domain.model.editor.collectDataButtonLabelIn
 import org.openforis.collectone.app.domain.model.editor.titleIn
 import org.openforis.collectone.app.domain.validation.EditorIssue
 import org.openforis.collectone.app.ui.common.displayMessage
@@ -158,8 +158,8 @@ private fun FormTitleFields(uiState: FormEditorUiState, settingsActions: FormSet
     modifier = Modifier.fillMaxWidth(),
   )
   OutlinedTextField(
-    value = form.ctaLabelIn(activeLang, defaultLang),
-    onValueChange = settingsActions::updateCtaLabel,
+    value = form.collectDataButtonLabelIn(activeLang, defaultLang),
+    onValueChange = settingsActions::updateCollectDataButtonLabel,
     enabled = !uiState.isReadOnly,
     label = {
       Text(
@@ -171,7 +171,7 @@ private fun FormTitleFields(uiState: FormEditorUiState, settingsActions: FormSet
       // What the button shows while this field is empty: the default-language label, or the title.
       Text(
         if (isDefaultLang) form.title.ifBlank { untitled }
-        else form.effectiveCtaLabel.ifBlank { untitled }
+        else form.effectiveCollectDataButtonLabel.ifBlank { untitled }
       )
     },
     supportingText = { Text(stringResource(Res.string.formeditor_button_label_help)) },

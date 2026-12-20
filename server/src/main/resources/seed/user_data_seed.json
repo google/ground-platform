@@ -13623,7 +13623,7 @@
         "formLaunchConfigs": [
           {
             "formId": "form-single-point-land-use",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Collect Point & Land Use"
             },
             "targetEntityDatasetId": "land_use_observations",
@@ -15375,7 +15375,7 @@
         "formLaunchConfigs": [
           {
             "formId": "form-sample-plots-forest",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Assess Forest Sample Plot"
             },
             "targetEntityDatasetId": "sample_plots",
@@ -17209,7 +17209,7 @@
         "formLaunchConfigs": [
           {
             "formId": "form-commodity-perimeter-center",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Map Plot Perimeter & Center"
             },
             "targetEntityDatasetId": "commodity_plots",
@@ -19282,7 +19282,7 @@
         "formLaunchConfigs": [
           {
             "formId": "form-household-past-individuals",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Conduct Household Follow-Up"
             },
             "targetEntityDatasetId": "past_individuals",
@@ -23628,7 +23628,7 @@
         "formLaunchConfigs": [
           {
             "formId": "form-eudr-baseline",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Register baseline parcel"
             },
             "targetEntityDatasetId": "coffee_parcels",
@@ -23643,7 +23643,7 @@
           },
           {
             "formId": "form-household-interview",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Interview household"
             },
             "targetEntityDatasetId": "coffee_parcels",
@@ -23658,7 +23658,7 @@
           },
           {
             "formId": "form-shade-canopy-audit",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Record canopy audit"
             },
             "targetEntityDatasetId": "shade_monitoring_plots",
@@ -23673,7 +23673,7 @@
           },
           {
             "formId": "form-deforestation-alert",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Validate alert"
             },
             "targetEntityDatasetId": "shade_monitoring_plots",
@@ -23688,7 +23688,7 @@
           },
           {
             "formId": "form-water-quality",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Inspect water effluent"
             },
             "targetEntityDatasetId": "washing_stations",
@@ -23703,7 +23703,7 @@
           },
           {
             "formId": "form-pest-disease-sighting",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Log field sighting"
             },
             "title": "Opportunistic Berry Borer & Rust Sighting",
@@ -27484,7 +27484,7 @@
         "formLaunchConfigs": [
           {
             "formId": "form-eudr-baseline",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Register baseline parcel"
             },
             "targetEntityDatasetId": "coffee_parcels",
@@ -27499,7 +27499,7 @@
           },
           {
             "formId": "form-household-interview",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Interview household"
             },
             "targetEntityDatasetId": "coffee_parcels",
@@ -27514,7 +27514,7 @@
           },
           {
             "formId": "form-shade-canopy-audit",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Record canopy audit"
             },
             "targetEntityDatasetId": "shade_monitoring_plots",
@@ -27529,7 +27529,7 @@
           },
           {
             "formId": "form-deforestation-alert",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Validate alert"
             },
             "targetEntityDatasetId": "shade_monitoring_plots",
@@ -27544,7 +27544,7 @@
           },
           {
             "formId": "form-water-quality",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Inspect water effluent"
             },
             "targetEntityDatasetId": "washing_stations",
@@ -27559,7 +27559,7 @@
           },
           {
             "formId": "form-pest-disease-sighting",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Log field sighting"
             },
             "title": "Opportunistic Berry Borer & Rust Sighting",
@@ -31446,7 +31446,7 @@
         "formLaunchConfigs": [
           {
             "formId": "form-all-question-types",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Test All Question Types"
             },
             "title": "All Question Types (Skippable)",
@@ -31456,7 +31456,7 @@
           },
           {
             "formId": "form-validation-checks",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Test Validation Checks"
             },
             "title": "Validation Checks Showcase",
@@ -32957,7 +32957,7 @@
         "formLaunchConfigs": [
           {
             "formId": "form-google-earth-interpretation",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Interpret Sample Plot"
             },
             "targetEntityDatasetId": "interpretation_plots",
@@ -36883,7 +36883,7 @@
         "formLaunchConfigs": [
           {
             "formId": "form-eudr-baseline",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Register baseline parcel"
             },
             "targetEntityDatasetId": "coffee_parcels",
@@ -36898,7 +36898,7 @@
           },
           {
             "formId": "form-household-interview",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Interview household"
             },
             "targetEntityDatasetId": "coffee_parcels",
@@ -36913,7 +36913,7 @@
           },
           {
             "formId": "form-shade-canopy-audit",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Record canopy audit"
             },
             "targetEntityDatasetId": "shade_monitoring_plots",
@@ -36928,7 +36928,7 @@
           },
           {
             "formId": "form-deforestation-alert",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Validate alert"
             },
             "targetEntityDatasetId": "shade_monitoring_plots",
@@ -36943,7 +36943,7 @@
           },
           {
             "formId": "form-water-quality",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Inspect water effluent"
             },
             "targetEntityDatasetId": "washing_stations",
@@ -36958,7 +36958,7 @@
           },
           {
             "formId": "form-pest-disease-sighting",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Log field sighting"
             },
             "title": "Opportunistic Berry Borer & Rust Sighting",
@@ -40272,7 +40272,7 @@
         "formLaunchConfigs": [
           {
             "formId": "form-eudr-baseline",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Register baseline parcel"
             },
             "targetEntityDatasetId": "coffee_parcels",
@@ -40287,7 +40287,7 @@
           },
           {
             "formId": "form-household-interview",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Interview household"
             },
             "targetEntityDatasetId": "coffee_parcels",
@@ -40302,7 +40302,7 @@
           },
           {
             "formId": "form-shade-canopy-audit",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Record canopy audit"
             },
             "targetEntityDatasetId": "shade_monitoring_plots",
@@ -40317,7 +40317,7 @@
           },
           {
             "formId": "form-deforestation-alert",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Validate alert"
             },
             "targetEntityDatasetId": "shade_monitoring_plots",
@@ -40332,7 +40332,7 @@
           },
           {
             "formId": "form-water-quality",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Inspect water effluent"
             },
             "targetEntityDatasetId": "washing_stations",
@@ -40347,7 +40347,7 @@
           },
           {
             "formId": "form-pest-disease-sighting",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Log field sighting"
             },
             "title": "Opportunistic Berry Borer & Rust Sighting",
@@ -42696,7 +42696,7 @@
         "formLaunchConfigs": [
           {
             "formId": "form-template-producer-profile",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Register producer"
             },
             "targetEntityDatasetId": "producer_farm_registration",
@@ -44304,7 +44304,7 @@
         "formLaunchConfigs": [
           {
             "formId": "form-template-eudr-plot-registration",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Check EUDR compliance"
             },
             "targetEntityDatasetId": "deforestation_compliance_plot_check",
@@ -45532,7 +45532,7 @@
         "formLaunchConfigs": [
           {
             "formId": "form-template-uk-frc-plot-registration",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Check UK FRC legality"
             },
             "targetEntityDatasetId": "uk_forest_risk_commodity_legality_check",
@@ -47280,7 +47280,7 @@
         "formLaunchConfigs": [
           {
             "formId": "form-template-ferm-monitoring-wave",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Monitor restoration site"
             },
             "targetEntityDatasetId": "ecosystem_restoration_site_check",
@@ -49246,7 +49246,7 @@
         "formLaunchConfigs": [
           {
             "formId": "form-template-protected-area-patrol",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Log patrol"
             },
             "targetEntityDatasetId": "protected_area_patrol_threat_check",
@@ -51088,7 +51088,7 @@
         "formLaunchConfigs": [
           {
             "formId": "form-template-community-land-mapping",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Map community land"
             },
             "targetEntityDatasetId": "community_land_resource_mapping",
@@ -52988,7 +52988,7 @@
         "formLaunchConfigs": [
           {
             "formId": "form-template-lulc-ground-truth",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Record land cover"
             },
             "targetEntityDatasetId": "land_cover_crop_reference_observation",
@@ -55530,7 +55530,7 @@
         "formLaunchConfigs": [
           {
             "formId": "form-template-deforestation-activity-assessment",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Assess forest change"
             },
             "targetEntityDatasetId": "forest_change_activity_data_plot",
@@ -57396,7 +57396,7 @@
         "formLaunchConfigs": [
           {
             "formId": "form-template-forest-carbon-inventory-plot",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Survey inventory plot"
             },
             "targetEntityDatasetId": "forest_carbon_biomass_inventory_plot",
@@ -58262,7 +58262,7 @@
         "formLaunchConfigs": [
           {
             "formId": "form-template-timber-harvest-felling",
-            "ctaLabel": {
+            "collectDataButtonLabel": {
               "text": "Check timber harvest"
             },
             "targetEntityDatasetId": "timber_harvest_chain_of_custody_check",

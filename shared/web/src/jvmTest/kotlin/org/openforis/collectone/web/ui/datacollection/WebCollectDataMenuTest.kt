@@ -149,7 +149,7 @@ class WebCollectDataMenuTest {
           targetDatasetId = "whisp_test",
           targetDatasetName = "Whisp test",
           questionCount = 2,
-          ctaLabel = "Whisp test",
+          collectDataButtonLabel = "Whisp test",
           requiresEntity = false,
           availability = FormAvailability.BOTH,
         )
@@ -162,7 +162,7 @@ class WebCollectDataMenuTest {
           targetDatasetId = "gps_sites",
           targetDatasetName = "GPS sites",
           questionCount = 3,
-          ctaLabel = "Field GPS Check",
+          collectDataButtonLabel = "Field GPS Check",
           requiresEntity = false,
           availability = FormAvailability.MOBILE,
         )
@@ -208,7 +208,7 @@ class WebCollectDataMenuTest {
           targetDatasetId = "whisp_test",
           targetDatasetName = "Whisp test",
           questionCount = 2,
-          ctaLabel = "Whisp test",
+          collectDataButtonLabel = "Whisp test",
           requiresEntity = false,
           availability = FormAvailability.BOTH,
         )
@@ -221,7 +221,7 @@ class WebCollectDataMenuTest {
           targetDatasetId = "canopy",
           targetDatasetName = "Canopy",
           questionCount = 4,
-          ctaLabel = "Canopy audit",
+          collectDataButtonLabel = "Canopy audit",
           requiresEntity = false,
           availability = FormAvailability.WEB,
         )
@@ -234,7 +234,7 @@ class WebCollectDataMenuTest {
           targetDatasetId = "gps_sites",
           targetDatasetName = "GPS sites",
           questionCount = 3,
-          ctaLabel = "Field GPS Check",
+          collectDataButtonLabel = "Field GPS Check",
           requiresEntity = false,
           availability = FormAvailability.MOBILE,
         )

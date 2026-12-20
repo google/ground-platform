@@ -33,7 +33,7 @@ import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.seed.FormEditorSamples
 import org.openforis.collectone.app.domain.model.editor.EditorValidation
 import org.openforis.collectone.app.domain.model.editor.TextPattern
-import org.openforis.collectone.app.domain.model.editor.ctaLabelIn
+import org.openforis.collectone.app.domain.model.editor.collectDataButtonLabelIn
 import org.openforis.collectone.app.domain.model.editor.titleIn
 import org.openforis.collectone.app.domain.validation.rules.ValidationRules
 import org.openforis.collectone.web.ui.formeditor.properties.AdvancedDisclosure
@@ -203,13 +203,13 @@ class FormEditorPropertiesPanelTest {
 
       runOnIdle {
         state.editor.updateTitle("Visite de ferme")
-        state.editor.updateCtaLabel("Enregistrer une visite")
+        state.editor.updateCollectDataButtonLabel("Enregistrer une visite")
       }
       waitForIdle()
       val translated = state.ui.form
       assertEquals("Shade Tree Farm Visit", translated.title)
       assertEquals("Visite de ferme", translated.titleIn("fr", "en"))
-      assertEquals("Enregistrer une visite", translated.ctaLabelIn("fr", "en"))
+      assertEquals("Enregistrer une visite", translated.collectDataButtonLabelIn("fr", "en"))
       onNodeWithText("Visite de ferme").assertExists()
 
       runOnIdle {

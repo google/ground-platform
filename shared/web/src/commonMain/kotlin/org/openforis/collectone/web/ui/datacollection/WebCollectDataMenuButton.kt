@@ -189,7 +189,7 @@ private fun CollectDataFormMenuItem(
     text = {
       Column {
         Text(
-          text = form.ctaLabel.ifBlank { form.title },
+          text = form.collectDataButtonLabel.ifBlank { form.title },
           style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,

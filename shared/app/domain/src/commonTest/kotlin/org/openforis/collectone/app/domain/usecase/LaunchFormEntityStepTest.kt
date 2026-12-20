@@ -34,7 +34,7 @@ class LaunchFormEntityStepTest {
       targetDatasetId = targetDatasetId,
       targetDatasetName = targetDatasetId,
       questionCount = 0,
-      ctaLabel = "",
+      collectDataButtonLabel = "",
     )
 
   private fun entity(id: String, datasetId: String) =

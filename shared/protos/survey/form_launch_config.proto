@@ -57,33 +57,34 @@ message FormAvailability {
 // Configures how a form is surfaced and launched by data collectors in the
 // survey UI.
 //
-// Decouples survey-level workflow entry points and multilingual CTA labels
-// from the portable, XForms-compatible `FormDef` schema.
+// Decouples survey-level workflow entry points and multilingual collect data
+// button labels from the portable, XForms-compatible `FormDef` schema.
 message FormLaunchConfig {
   // Target form identifier (`FormDef.form_id`).
   string form_id = 1;
 
-  // Multilingual label for the call-to-action (CTA) button used to start
-  // collecting data for this form (e.g., "Register Plot", "Record Harvest").
+  // Multilingual label for the collect data button used to start collecting
+  // data for this form (e.g., "Register Plot", "Record Harvest").
   // Supports inline text (`LabelDef.text`) and localized catalog lookups
   // (`LabelDef.text_id` referencing `SurveyDef.translations`).
   // Falls back to `FormDef.title` if unset.
-  openforis.collectone.v1.forms.LabelDef cta_label = 2;
+  openforis.collectone.v1.forms.LabelDef collect_data_button_label = 2;
 
-  // Optional Material Symbols or vector icon identifier displayed on the CTA
-  // button (e.g., "add_location_alt", "forest").
-  string cta_icon = 3;
+  // Optional Material Symbols or vector icon identifier displayed on the
+  // collect data button (e.g., "add_location_alt", "forest").
+  string collect_data_button_icon = 3;
 
   // Optional Entity Dataset identifier (`EntityDatasetDef.id`). When set,
-  // surfaces this CTA on the detail card / bottom sheet of entities in the
-  // specified dataset (pre-linking the new submission to the selected entity)
-  // rather than as a standalone top-level map action.
+  // surfaces this collect data button on the detail card / bottom sheet of
+  // entities in the specified dataset (pre-linking the new submission to the
+  // selected entity) rather than as a standalone top-level map action.
   string target_entity_dataset_id = 4;
 
   // Platforms where the form can be opened. Unset means all platforms.
   FormAvailability availability = 5;
 
-  // Human-readable form title for catalog/list previews.
+  // Human-readable form title for catalog/list previews. Denormalized from
+  // FormDef.title and populated during survey publication.
   string title = 6;
 
   // Human-readable form description for catalog/list previews.

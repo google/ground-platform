@@ -462,7 +462,7 @@ class DataCollectionViewModelActionsTest {
         targetDatasetId = target.datasetId,
         targetDatasetName = target.datasetName,
         questionCount = 1,
-        ctaLabel = "Go",
+        collectDataButtonLabel = "Go",
         availability = FormAvailability.WEB,
         hasEntitySelectQuestion = false,
       )

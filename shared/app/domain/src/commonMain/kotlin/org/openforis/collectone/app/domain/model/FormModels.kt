@@ -55,7 +55,7 @@ data class FormPreviewItem(
   val targetDatasetId: String,
   val targetDatasetName: String,
   val questionCount: Int,
-  val ctaLabel: String,
+  val collectDataButtonLabel: String,
   val requiresEntity: Boolean = targetDatasetId.isNotBlank(),
   /** Platforms the Form can be collected on. */
   val availability: FormAvailability = FormAvailability.BOTH,

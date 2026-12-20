@@ -117,7 +117,8 @@ internal class FormDefImporter(private val formDef: FormDef) {
         sections = sections.map { it.copy(relevance = relevanceOfSection(it)) },
         deletedQuestions = importDeletedQuestions(),
         titleTranslations = translationsForTextId(EditorXFormsItext.FORM_TITLE_TEXT_ID),
-        ctaLabelTranslations = translationsForTextId(EditorXFormsItext.FORM_CTA_LABEL_TEXT_ID),
+        collectDataButtonLabelTranslations =
+          translationsForTextId(EditorXFormsItext.FORM_CTA_LABEL_TEXT_ID),
       )
     return ImportedForm(
       form = withImportedValidationMessages(form),

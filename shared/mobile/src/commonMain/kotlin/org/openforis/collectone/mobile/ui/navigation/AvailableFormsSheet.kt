@@ -215,7 +215,7 @@ private fun AvailableFormRow(
       )
       Spacer(modifier = Modifier.width(6.dp))
       Text(
-        text = form.ctaLabel,
+        text = form.collectDataButtonLabel,
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.Bold,
         maxLines = 1,

@@ -517,16 +517,16 @@ class SurveyEditorPublishingAndLinkingTest {
   }
 
   @Test
-  fun formEditor_updateCtaLabelUpdatesDraft() {
+  fun formEditor_updateCollectDataButtonLabelUpdatesDraft() {
     val state = surveyEditorViewModel()
     val formKey = state.ui.forms.first().key
     val formEditor = state.formEditor(formKey)
 
-    formEditor.editor.updateCtaLabel("Start shade tree audit")
+    formEditor.editor.updateCollectDataButtonLabel("Start shade tree audit")
     assertTrue(state.ui.hasUnpublishedChanges)
     assertEquals(
       "Start shade tree audit",
-      state.ui.forms.first { it.key == formKey }.form.effectiveCtaLabel,
+      state.ui.forms.first { it.key == formKey }.form.effectiveCollectDataButtonLabel,
     )
   }
 }

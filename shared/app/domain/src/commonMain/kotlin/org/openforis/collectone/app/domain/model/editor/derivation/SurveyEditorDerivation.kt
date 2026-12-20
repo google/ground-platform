@@ -130,7 +130,8 @@ object SurveyEditorDerivation {
         FormConceptLinkSync.applyLinks(
           imported.form.copy(
             title = form.title.ifBlank { imported.form.title },
-            ctaLabel = form.ctaLabel.takeIf { it != form.title }.orEmpty(),
+            collectDataButtonLabel =
+              form.collectDataButtonLabel.takeIf { it != form.title }.orEmpty(),
             openInGoogleEarth = form.openInGoogleEarth && form.availability.includesWeb,
           ),
           conceptLinks.firstOrNull { it.form_id == form.id },
@@ -378,7 +379,8 @@ object SurveyEditorDerivation {
               )
             ),
           availability = form.availability,
-          ctaLabel = form.ctaLabel.takeIf { it != form.title }.orEmpty(),
+          collectDataButtonLabel =
+            form.collectDataButtonLabel.takeIf { it != form.title }.orEmpty(),
           openInGoogleEarth = form.openInGoogleEarth && form.availability.includesWeb,
         ),
       notes = listOf("The XForms of \"${form.title}\" couldn't be parsed."),
