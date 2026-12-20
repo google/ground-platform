@@ -105,7 +105,8 @@ message FormLaunchConfig {
   string description = 7;
   string version = 8;
 
-  // Human-readable display name of `target_entity_dataset_id`.
+  // Human-readable display name of `target_entity_dataset_id`. Denormalized
+  // from EntityDatasetDef.display_name and populated during survey publication.
   string target_dataset_name = 9;
 
   // Number of questions in the form.
