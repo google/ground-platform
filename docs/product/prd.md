@@ -248,4 +248,4 @@ To keep Open Foris Collect One focused on cross-platform reliability, XLSForm co
 *   **Direct Database Streaming (P3)**: Live two-way sync with Google Sheets, BigQuery, or Earth Engine feature tables (use CSV/GeoJSON/Shapefile exports, webhooks, or REST APIs instead).
 *   **Custom Mobile Tile Services & Offline Drone Rasters (P3)**: Custom WMS/XYZ layers are supported in the Web Console for visual classification, while Mobile App offline basemaps standardize on built-in vector and satellite tiles (no sideloaded MBTiles, COGs, or UAV orthomosaics on mobile).
 *   **Dynamic On-Map Heatmaps & Custom BI Charts (P3)**: Beyond the built-in **MAP Impact Dashboards**, **Per-Plot Spectral Time Series**, and **Visual Classification QA/QC Dashboards**, ad-hoc statistical charting is left to external GIS/BI tools.
-*   **Refreshed Public Website**: See the **[Website Outline](website-outline.md)** document for the proposed `groundplatform.org` structure and copy strategy.
+*   **Refreshed Public Website**: See the **[Website Outline](website-outline.md)** document for the proposed `openforis.org/collect-one` structure and copy strategy.
