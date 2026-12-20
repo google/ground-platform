@@ -18,11 +18,11 @@
 
 ## Global Navigation & Sitemap
 
-The website `groundplatform.org` serves as a lightweight, GitHub-driven, shared
-home for technical developers, survey organizers, remote-sensing interpreters,
-and field data collectors using **Open Foris Collect One**—the natural evolution
-of **Open Foris Ground** and **Collect Earth Online (CEO)** co-maintained by
-**FAO** and **SIG** in collaboration with **Google**:
+The website `openforis.org/collect-one` serves as a lightweight, GitHub-driven,
+shared home for technical developers, survey organizers, remote-sensing
+interpreters, and field data collectors using **Open Foris Collect One**—the
+natural evolution of **Open Foris Ground** and **Collect Earth Online (CEO)**
+co-maintained by **FAO** and **SIG** in collaboration with **Google**:
 
 *   **Header Navigation**:
     *   **Features**: Direct link to XLSForm parity, Map-first, Offline
