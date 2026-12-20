@@ -93,7 +93,8 @@ message FormLaunchConfig {
   // Form version string.
   string version = 8;
 
-  // Human-readable display name of `target_entity_dataset_id`.
+  // Human-readable display name of `target_entity_dataset_id`. Denormalized
+  // from EntityDatasetDef.display_name and populated during survey publication.
   string target_dataset_name = 9;
 
   // The survey author's singular noun for the features of
