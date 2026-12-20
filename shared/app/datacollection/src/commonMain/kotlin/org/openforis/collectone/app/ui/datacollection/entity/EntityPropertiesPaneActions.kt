@@ -143,8 +143,8 @@ private fun DataCollectionLaunchersRow(
         Spacer(modifier = Modifier.width(6.dp))
         Text(
           text =
-            if (isEnabled) form.ctaLabel
-            else stringResource(Res.string.app_form_action_completed, form.ctaLabel),
+            if (isEnabled) form.collectDataButtonLabel
+            else stringResource(Res.string.app_form_action_completed, form.collectDataButtonLabel),
           style = MaterialTheme.typography.labelLarge,
           maxLines = 1,
           softWrap = false,

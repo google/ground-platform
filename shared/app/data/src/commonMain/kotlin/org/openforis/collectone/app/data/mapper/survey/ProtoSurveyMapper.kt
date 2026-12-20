@@ -100,7 +100,7 @@ object ProtoSurveyMapper {
   private fun formLaunchConfigToProto(f: FormPreviewItem): FormLaunchConfig =
     FormLaunchConfig(
       form_id = f.id,
-      cta_label = LabelDef(text = f.ctaLabel),
+      collect_data_button_label = LabelDef(text = f.collectDataButtonLabel),
       target_entity_dataset_id = f.targetDatasetId,
       title = f.title,
       description = f.description,
@@ -174,7 +174,7 @@ object ProtoSurveyMapper {
         targetDatasetId = lc.target_entity_dataset_id,
         targetDatasetName = lc.target_dataset_name,
         questionCount = lc.question_count,
-        ctaLabel = lc.cta_label?.text.orEmpty(),
+        collectDataButtonLabel = lc.collect_data_button_label?.text.orEmpty(),
         requiresEntity = lc.requires_entity,
         hasEntitySelectQuestion = hasEntitySelect,
         targetTypeNoun = lc.target_type_noun,

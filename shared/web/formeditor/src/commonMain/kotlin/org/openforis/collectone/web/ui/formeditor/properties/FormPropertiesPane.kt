@@ -105,8 +105,8 @@ private fun FormTitleFields(uiState: FormEditorUiState, settingsActions: FormSet
     modifier = Modifier.fillMaxWidth(),
   )
   OutlinedTextField(
-    value = form.ctaLabel,
-    onValueChange = settingsActions::updateCtaLabel,
+    value = form.collectDataButtonLabel,
+    onValueChange = settingsActions::updateCollectDataButtonLabel,
     enabled = !uiState.isReadOnly,
     label = { Text(stringResource(Res.string.formeditor_button_label)) },
     // What the button shows while this field is empty: the title.

@@ -64,7 +64,7 @@ interface FormSettingsActions {
   fun updateTitle(title: String)
 
   /** Sets the custom label shown on buttons that start data collection for this Form. */
-  fun updateCtaLabel(ctaLabel: String)
+  fun updateCollectDataButtonLabel(collectDataButtonLabel: String)
 
   /** Sets where collectors can open this Form (mobile, web, both, or neither). */
 

@@ -22,7 +22,7 @@ data class FormPreviewItem(
   val targetDatasetId: String,
   val targetDatasetName: String,
   val questionCount: Int,
-  val ctaLabel: String,
+  val collectDataButtonLabel: String,
   val requiresEntity: Boolean = targetDatasetId.isNotBlank(),
   /** Whether the Form contains an entity selection question targeting the dataset. */
   val hasEntitySelectQuestion: Boolean = false,

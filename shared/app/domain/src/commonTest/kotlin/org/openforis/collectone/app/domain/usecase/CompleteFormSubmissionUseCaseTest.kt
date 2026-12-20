@@ -750,7 +750,7 @@ class CompleteFormSubmissionUseCaseTest {
       targetDatasetId = targetDatasetId,
       targetDatasetName = "",
       questionCount = 2,
-      ctaLabel = "Visit",
+      collectDataButtonLabel = "Visit",
       requiresEntity = requiresEntity,
     )
 

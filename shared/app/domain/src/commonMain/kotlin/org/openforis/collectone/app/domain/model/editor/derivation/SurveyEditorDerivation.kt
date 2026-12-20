@@ -115,7 +115,8 @@ object SurveyEditorDerivation {
       var editor =
         imported.form.copy(
           title = form.title.ifBlank { imported.form.title },
-          ctaLabel = form.ctaLabel.takeIf { it != form.title }.orEmpty(),
+          collectDataButtonLabel =
+            form.collectDataButtonLabel.takeIf { it != form.title }.orEmpty(),
         )
       val targetId = form.targetDatasetId.ifBlank { null }
       val target = datasets.indexOfFirst { it.id == targetId }.takeIf { it >= 0 }
@@ -321,7 +322,8 @@ object SurveyEditorDerivation {
                   "This Form's XForms definition couldn't be read. Its questions aren't shown.",
               )
             ),
-          ctaLabel = form.ctaLabel.takeIf { it != form.title }.orEmpty(),
+          collectDataButtonLabel =
+            form.collectDataButtonLabel.takeIf { it != form.title }.orEmpty(),
         ),
       notes = listOf("The XForms of \"${form.title}\" couldn't be parsed."),
     )

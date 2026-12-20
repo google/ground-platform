@@ -562,7 +562,7 @@ class SubmissionCollaboratorsTest {
       targetDatasetId = targetDatasetId,
       targetDatasetName = "",
       questionCount = 1,
-      ctaLabel = "Visit",
+      collectDataButtonLabel = "Visit",
       requiresEntity = requiresEntity,
     )
 

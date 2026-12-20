@@ -135,7 +135,12 @@ private fun FormGroupHeader(form: FormPreviewItem, showFormActionSubtitle: Boole
       }
       if (showFormActionSubtitle) {
         Text(
-          text = stringResource(Res.string.app_form_action_subtitle, form.ctaLabel, form.version),
+          text =
+            stringResource(
+              Res.string.app_form_action_subtitle,
+              form.collectDataButtonLabel,
+              form.version,
+            ),
           style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
           color = MaterialTheme.colorScheme.primary,
         )

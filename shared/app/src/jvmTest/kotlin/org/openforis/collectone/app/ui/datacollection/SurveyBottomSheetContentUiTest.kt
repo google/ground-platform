@@ -379,9 +379,12 @@ class SurveyBottomSheetContentUiTest {
       onNodeWithText("Loaded survey", substring = true).assertDoesNotExist()
 
       val share = onNodeWithContentDescription("Share").getUnclippedBoundsInRoot()
-      val formCta =
-        session.viewModels.dataCollection.uiState.value.formsForEntity(entity).first().ctaLabel
-      val formButton = onNodeWithText(formCta, substring = true).getUnclippedBoundsInRoot()
+      val formButtonLabel =
+        session.viewModels.dataCollection.uiState.value
+          .formsForEntity(entity)
+          .first()
+          .collectDataButtonLabel
+      val formButton = onNodeWithText(formButtonLabel, substring = true).getUnclippedBoundsInRoot()
       assertTrue(
         formButton.top >= share.bottom,
         "form trigger ($formButton) sits under the header's Share ($share)",

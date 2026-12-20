@@ -95,7 +95,8 @@ message SurveyDef {
   reserved 17;
   reserved "translations";
 
-  // Survey-specific launch and CTA configurations for forms in `forms`.
+  // Survey-specific launch and collect data button configurations for forms in
+  // `forms`.
   repeated FormLaunchConfig form_launch_configs = 18;
 
   // Purpose packs, programs, and concept links (held out of the MVP).

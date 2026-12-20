@@ -27,7 +27,7 @@ class FormEstimatedDurationTest {
       targetDatasetId = "",
       targetDatasetName = "",
       questionCount = questionCount,
-      ctaLabel = "",
+      collectDataButtonLabel = "",
     )
 
   @Test

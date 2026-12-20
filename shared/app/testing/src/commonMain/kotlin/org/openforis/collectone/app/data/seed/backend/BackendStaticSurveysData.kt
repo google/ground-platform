@@ -200,7 +200,7 @@ object BackendStaticSurveysData {
             targetDatasetName = "Land Use Observations",
             targetTypeNoun = "Land Use Observation",
             questionCount = 3,
-            ctaLabel = "Collect Point & Land Use",
+            collectDataButtonLabel = "Collect Point & Land Use",
             requiresEntity = false,
             hasEntitySelectQuestion = false,
           )
@@ -217,7 +217,7 @@ object BackendStaticSurveysData {
             targetDatasetName = "Permanent Forest Sample Plots",
             targetTypeNoun = "Permanent Forest Sample Plot",
             questionCount = 9,
-            ctaLabel = "Assess Forest Sample Plot",
+            collectDataButtonLabel = "Assess Forest Sample Plot",
             hasEntitySelectQuestion = true,
           )
         )
@@ -233,7 +233,7 @@ object BackendStaticSurveysData {
             targetDatasetName = "Commodity Plots",
             targetTypeNoun = "Commodity Plot",
             questionCount = 6,
-            ctaLabel = "Map Plot Perimeter & Center",
+            collectDataButtonLabel = "Map Plot Perimeter & Center",
             requiresEntity = false,
             hasEntitySelectQuestion = false,
           )
@@ -250,7 +250,7 @@ object BackendStaticSurveysData {
             targetDatasetName = "Preloaded Past Household Individuals",
             targetTypeNoun = "Preloaded Past Household Individual",
             questionCount = 11,
-            ctaLabel = "Conduct Household Follow-Up",
+            collectDataButtonLabel = "Conduct Household Follow-Up",
             hasEntitySelectQuestion = true,
           )
         )
@@ -266,7 +266,7 @@ object BackendStaticSurveysData {
             targetDatasetName = "Satellite Interpretation Sample Plots",
             targetTypeNoun = "Satellite Interpretation Sample Plot",
             questionCount = 7,
-            ctaLabel = "Interpret Sample Plot",
+            collectDataButtonLabel = "Interpret Sample Plot",
             requiresEntity = true,
             hasEntitySelectQuestion = true,
           )
@@ -292,7 +292,7 @@ object BackendStaticSurveysData {
         targetDatasetName = "Smallholder Coffee Parcels",
         targetTypeNoun = "Coffee Parcel",
         questionCount = 8,
-        ctaLabel = "Register baseline parcel",
+        collectDataButtonLabel = "Register baseline parcel",
         hasEntitySelectQuestion = true,
       ),
       FormPreviewItem(
@@ -305,7 +305,7 @@ object BackendStaticSurveysData {
         targetDatasetName = "Smallholder Coffee Parcels",
         targetTypeNoun = "Coffee Parcel",
         questionCount = 6,
-        ctaLabel = "Interview household",
+        collectDataButtonLabel = "Interview household",
         hasEntitySelectQuestion = true,
       ),
       FormPreviewItem(
@@ -318,7 +318,7 @@ object BackendStaticSurveysData {
         targetDatasetName = "Shade Tree Monitoring Plots",
         targetTypeNoun = "Shade Tree Monitoring Plot",
         questionCount = 11,
-        ctaLabel = "Record canopy audit",
+        collectDataButtonLabel = "Record canopy audit",
         hasEntitySelectQuestion = true,
       ),
       FormPreviewItem(
@@ -331,7 +331,7 @@ object BackendStaticSurveysData {
         targetDatasetName = "Shade Tree Monitoring Plots",
         targetTypeNoun = "Shade Tree Monitoring Plot",
         questionCount = 5,
-        ctaLabel = "Validate alert",
+        collectDataButtonLabel = "Validate alert",
         hasEntitySelectQuestion = true,
       ),
       FormPreviewItem(
@@ -344,7 +344,7 @@ object BackendStaticSurveysData {
         targetDatasetName = "Cooperative Washing Stations",
         targetTypeNoun = "Cooperative Washing Station",
         questionCount = 6,
-        ctaLabel = "Inspect water effluent",
+        collectDataButtonLabel = "Inspect water effluent",
         hasEntitySelectQuestion = true,
       ),
       FormPreviewItem(
@@ -356,7 +356,7 @@ object BackendStaticSurveysData {
         targetDatasetId = "",
         targetDatasetName = "",
         questionCount = 5,
-        ctaLabel = "Log field sighting",
+        collectDataButtonLabel = "Log field sighting",
         hasEntitySelectQuestion = false,
       ),
     )

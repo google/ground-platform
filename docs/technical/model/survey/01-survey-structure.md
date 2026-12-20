@@ -64,12 +64,12 @@ Survey organizers control general access via `SurveyAcl.sharing_policy` and
     *   `PEER_DATA_VISIBILITY_OWN_ONLY`: Field collectors can only view their own collected
         submissions and entities to preserve respondent confidentiality.
 
-## Form Launch & Multilingual CTA Configuration (`FormLaunchConfig`)
+## Form Launch & Multilingual Collect Data Button Configuration (`FormLaunchConfig`)
 
 While XForms (`FormDef`) defines a single static `<h:title>` and has no
 native concept of a data-collection launch button, Open Foris Collect One layers
 survey-specific form entry points, platform availability, and multilingual
-Call-to-Action (CTA) labels onto `SurveyDef` via `FormLaunchConfig` (in
+collect data button labels onto `SurveyDef` via `FormLaunchConfig` (in
 `survey/form_launch_config.proto`) and `SurveyDef.translations`:
 
 ```protobuf
@@ -85,15 +85,15 @@ message FormLaunchConfig {
   // Target form identifier (`FormDef.form_id`).
   string form_id = 1;
 
-  // Multilingual label for the CTA button used to start collecting data
+  // Multilingual label for the collect data button used to start collecting data
   // (e.g., "Register Plot", "Record Harvest"). References `SurveyDef.translations`
   // via `LabelDef.text_id`, or falls back to `LabelDef.text` / `FormDef.title`.
-  openforis.collectone.v1.forms.LabelDef cta_label = 2;
+  openforis.collectone.v1.forms.LabelDef collect_data_button_label = 2;
 
-  // Optional Material Symbols or vector icon identifier for the CTA button.
-  string cta_icon = 3;
+  // Optional Material Symbols or vector icon identifier for the collect data button.
+  string collect_data_button_icon = 3;
 
-  // Optional: Binds this CTA to the bottom sheet of entities in the specified
+  // Optional: Binds this collect data button to the bottom sheet of entities in the specified
   // Entity Dataset (`EntityDatasetDef.id`), pre-linking new submissions.
   string target_entity_dataset_id = 4;
 
@@ -151,7 +151,7 @@ Beyond its core identity (`survey_id`, `title`, `description`, `organization_id`
 | Field(s) | Purpose |
 | :--- | :--- |
 | `custom_extensions = 16` | Extension data as a `google.protobuf.Struct`, keyed by extension name (reserved for future/vendor extensions). |
-| `translations = 17`, `form_launch_configs = 18` | Survey-level multilingual catalog and per-form launch CTAs. |
+| `translations = 17`, `form_launch_configs = 18` | Survey-level multilingual catalog and per-form collect data buttons. |
 | `purpose_ids = 19`, `program_ids = 20`, `other_purpose = 33` | Selected Purpose Packs, reporting programs/frameworks, and free-text description when `"other"` is chosen. |
 | `form_concept_links = 21`, `form_template_origins = 39` | Authoritative dictionary concept links per form and internal template-origin provenance. |
 | `outcome = 22`, `closed_at = 24` | Organizer's `SurveyOutcome` ("What happened with this data?") and close/archive timestamp (`25` reserved). |
@@ -198,14 +198,14 @@ translations {
     language: "en"
     is_default: true
     strings {
-      key: "register_plot_cta"
+      key: "register_plot_button"
       value { value: "Register New Plot" }
     }
   }
   languages {
     language: "sw"
     strings {
-      key: "register_plot_cta"
+      key: "register_plot_button"
       value { value: "Sajili Shamba Jipya" }
     }
   }
@@ -228,11 +228,11 @@ forms {
 
 form_launch_configs {
   form_id: "plot_registration"
-  cta_label {
-    text_id: "register_plot_cta"
+  collect_data_button_label {
+    text_id: "register_plot_button"
     text: "Register New Plot"
   }
-  cta_icon: "add_location_alt"
+  collect_data_button_icon: "add_location_alt"
 }
 
 entity_datasets {

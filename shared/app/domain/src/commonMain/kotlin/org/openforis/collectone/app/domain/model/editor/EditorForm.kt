@@ -29,9 +29,9 @@ data class EditorForm(
    */
   /**
    * Custom label shown on buttons that start data collection for this Form. When blank, buttons
-   * fall back to [title] via [effectiveCtaLabel].
+   * fall back to [title] via [effectiveCollectDataButtonLabel].
    */
-  val ctaLabel: String = "",
+  val collectDataButtonLabel: String = "",
   /**
    * Questions that have been flagged as deleted. They are omitted from the form's active view
    * controls so collectors no longer see them once synced, while their model schema/bindings and
@@ -50,8 +50,8 @@ data class EditorForm(
   fun canReferTo(source: EditorQuestion): Boolean = source.type != EditorQuestionType.NOTE
 
   /** Label shown on buttons that start data collection for this Form. */
-  val effectiveCtaLabel: String
-    get() = ctaLabel.trim().ifEmpty { title }
+  val effectiveCollectDataButtonLabel: String
+    get() = collectDataButtonLabel.trim().ifEmpty { title }
 
   fun indexOf(key: String): Int = questions.indexOfFirst { it.key == key }
 

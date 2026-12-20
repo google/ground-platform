@@ -222,7 +222,7 @@ class SubmissionFlowUiTest {
             targetDatasetId = "sample_plots",
             targetDatasetName = "Sample Plots",
             questionCount = 1,
-            ctaLabel = "Record visit",
+            collectDataButtonLabel = "Record visit",
           ),
         submissions = entity.submissions,
       )
@@ -400,7 +400,7 @@ class SubmissionFlowUiTest {
                 targetDatasetId = "sample_plots",
                 targetDatasetName = "Sample Plots",
                 questionCount = 1,
-                ctaLabel = "Collect plot data",
+                collectDataButtonLabel = "Collect plot data",
               ),
             isEnabled = true,
           )

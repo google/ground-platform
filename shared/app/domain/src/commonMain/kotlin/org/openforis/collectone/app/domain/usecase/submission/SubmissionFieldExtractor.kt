@@ -109,7 +109,7 @@ internal class SubmissionFieldExtractor(
   ): SubmissionFieldEntry =
     SubmissionFieldEntry(
       questionName = "organizer_action_cta",
-      questionLabel = "Completed Form Action (${form.ctaLabel})",
+      questionLabel = "Completed Form Action (${form.collectDataButtonLabel})",
       // Stored in the record, so in English whatever the UI language.
       answerValue =
         if (gnssAccuracy != null) {

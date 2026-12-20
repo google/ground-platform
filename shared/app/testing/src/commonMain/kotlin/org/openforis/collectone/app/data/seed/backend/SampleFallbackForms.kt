@@ -202,7 +202,8 @@ object SampleFallbackForms : FallbackFormProvider {
                     ControlDef(
                       field_ref = "/data/organizer_action_cta",
                       type = ControlType.CONTROL_TYPE_INPUT,
-                      label = LabelDef(text = "Completed Form Action (${form.ctaLabel})"),
+                      label =
+                        LabelDef(text = "Completed Form Action (${form.collectDataButtonLabel})"),
                     )
                 )
               ) +

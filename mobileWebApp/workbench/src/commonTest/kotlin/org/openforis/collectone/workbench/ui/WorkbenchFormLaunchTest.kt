@@ -53,7 +53,7 @@ class WorkbenchFormLaunchTest {
       targetDatasetId = targetDatasetId.orEmpty(),
       targetDatasetName = targetDatasetId.orEmpty(),
       questionCount = 1,
-      ctaLabel = "",
+      collectDataButtonLabel = "",
     )
 
   private fun ui(

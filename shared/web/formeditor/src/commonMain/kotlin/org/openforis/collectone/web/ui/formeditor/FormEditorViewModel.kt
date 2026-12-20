@@ -141,8 +141,8 @@ class FormEditorViewModel(
     draftEditing.mutateForm(formKey) { it.copy(title = title) }
   }
 
-  override fun updateCtaLabel(ctaLabel: String) {
-    draftEditing.mutateForm(formKey) { it.copy(ctaLabel = ctaLabel) }
+  override fun updateCollectDataButtonLabel(collectDataButtonLabel: String) {
+    draftEditing.mutateForm(formKey) { it.copy(collectDataButtonLabel = collectDataButtonLabel) }
   }
 
   // --- Undo / Redo ---

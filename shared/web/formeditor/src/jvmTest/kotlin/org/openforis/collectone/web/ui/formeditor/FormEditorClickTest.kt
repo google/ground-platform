@@ -68,7 +68,7 @@ class FormEditorClickTest {
     assertTrue(state.ui.isFormSettingsSelected)
 
     runOnIdle {
-      state.editor.updateCtaLabel("Record farm visit")
+      state.editor.updateCollectDataButtonLabel("Record farm visit")
       state.editor.select("q1")
     }
     waitForIdle()

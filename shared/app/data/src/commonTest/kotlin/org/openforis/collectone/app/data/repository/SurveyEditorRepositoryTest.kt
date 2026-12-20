@@ -240,14 +240,14 @@ class SurveyEditorRepositoryTest {
   }
 
   @Test
-  fun saveDraft_projectsCustomAndDefaultFormCtaLabels() {
+  fun saveDraft_projectsCustomAndDefaultFormCollectDataButtonLabels() {
     val surveyId = "00000033-6b50-51cd-ac94-baea2ea06d65"
     val opened = draft(surveyId)
     val firstForm = opened.forms[0].form
     val secondForm = opened.forms[1].form
     // Seeded forms start with their custom button labels derived from FormPreviewItem.
-    assertEquals("Register baseline parcel", firstForm.ctaLabel)
-    assertEquals("Interview household", secondForm.ctaLabel)
+    assertEquals("Register baseline parcel", firstForm.collectDataButtonLabel)
+    assertEquals("Interview household", secondForm.collectDataButtonLabel)
 
     val edited =
       opened.copy(
@@ -255,9 +255,12 @@ class SurveyEditorRepositoryTest {
           opened.forms.mapIndexed { index, entry ->
             when (index) {
               // Update custom button label on the first form.
-              0 -> entry.copy(form = entry.form.copy(ctaLabel = "Start parcel registration"))
+              0 ->
+                entry.copy(
+                  form = entry.form.copy(collectDataButtonLabel = "Start parcel registration")
+                )
               // Clear custom button label on the second form so it falls back to its title.
-              1 -> entry.copy(form = entry.form.copy(ctaLabel = ""))
+              1 -> entry.copy(form = entry.form.copy(collectDataButtonLabel = ""))
               else -> entry
             }
           }
@@ -267,11 +270,11 @@ class SurveyEditorRepositoryTest {
     val projectedForms = runNow { store.transaction { forms(surveyId) } }
     assertEquals(
       "Start parcel registration",
-      projectedForms.first { it.id == firstForm.formId }.ctaLabel,
+      projectedForms.first { it.id == firstForm.formId }.collectDataButtonLabel,
     )
     assertEquals(
       secondForm.title,
-      projectedForms.first { it.id == secondForm.formId }.ctaLabel,
+      projectedForms.first { it.id == secondForm.formId }.collectDataButtonLabel,
     )
   }
 }
