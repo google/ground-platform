@@ -127,7 +127,7 @@ Dialogs interrupt the user to prevent data loss or confirm high-impact actions. 
    * ✅ *"If you leave now, the answers you entered for this submission will be lost."*
    * ❌ *"Unsaved data will not be persisted to the server."*
 3. **Buttons**: Pair an explicit action verb with a clear dismissal.
-   * ✅ `[ Discard ]` and `[ Keep editing ]`
+   * ✅ `[ Discard changes ]` and `[ Keep editing ]`
    * ❌ `[ OK ]` and `[ Cancel ]`
 
 ### Error Messages
@@ -183,8 +183,8 @@ Use standard, short status descriptors:
   * Error message bodies explaining next steps
   * Instructional notes with two or more sentences
 * **Avoid exclamation points**: Exclamation points can feel alarming or overly cheerful. Deliver messages with calm professionalism.
-  * ✅ *"Welcome to Collect One."* / *"All submissions synced."*
-  * ❌ *"Welcome to Collect One!"* / *"Sync completed successfully!"*
+  * ✅ *"Welcome to Ground."* / *"All submissions synced."*
+  * ❌ *"Welcome to Ground!"* / *"Sync completed successfully!"*
 
 ### Contractions
 * Use natural, common contractions (*"can't"*, *"don't"*, *"you're"*, *"it's"*) in explanatory text, dialogs, helper text, and empty states to maintain a friendly, approachable tone.
