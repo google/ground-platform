@@ -77,7 +77,7 @@ fun SidePanelSeparator(
   val interactionSource = remember { MutableInteractionSource() }
   val isHovered by interactionSource.collectIsHoveredAsState()
   val isDragged by interactionSource.collectIsDraggedAsState()
-  val isActive = enabled && (isHovered || isDragged)
+  val isDragging = enabled && isDragged
   val currentWidthDp by rememberUpdatedState(widthDp)
   var unclampedWidthDp by remember { mutableStateOf(widthDp) }
   val direction = if (panelOnRight) -1f else 1f
@@ -101,9 +101,9 @@ fun SidePanelSeparator(
   val backgroundColor by
     animateColorAsState(targetValue = targetColor, label = "sidePanelSeparatorBackground")
 
-  DisposableEffect(isActive) {
-    if (isActive) showPlatformHorizontalResizeCursor(true)
-    onDispose { if (isActive) showPlatformHorizontalResizeCursor(false) }
+  DisposableEffect(isDragging) {
+    if (isDragging) showPlatformHorizontalResizeCursor(true)
+    onDispose { if (isDragging) showPlatformHorizontalResizeCursor(false) }
   }
 
   Box(
