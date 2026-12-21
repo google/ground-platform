@@ -93,7 +93,7 @@
   <string name="surveyeditor_header_draft_saved">Đã lưu bản nháp</string>
   <string name="surveyeditor_header_all_changes_published">Đã xuất bản tất cả thay đổi</string>
   <!-- Button that discards pending survey edits. -->
-  <string name="surveyeditor_header_discard">Hủy bỏ</string>
+  <string name="surveyeditor_header_discard">Hủy bỏ thay đổi</string>
   <string name="surveyeditor_header_discard_unsaved_title">Hủy bỏ các thay đổi chưa lưu?</string>
   <string name="surveyeditor_header_discard_unpublished_title">Hủy bỏ các thay đổi chưa xuất bản?</string>
   <string name="surveyeditor_header_discard_unsaved_message">Các thay đổi bạn thực hiện kể từ lần lưu bản nháp gần nhất sẽ bị mất.</string>

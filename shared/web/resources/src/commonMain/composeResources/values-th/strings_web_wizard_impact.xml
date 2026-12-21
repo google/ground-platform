@@ -331,7 +331,7 @@
   <string name="wizard_save_failed">บันทึกแบบสำรวจไม่ได้ จึงยังเปิดค้างไว้ที่นี่ %1$s</string>
   <string name="wizard_discard_title">ทิ้งแบบสำรวจใช่ไหม</string>
   <string name="wizard_discard_body">หากออกตอนนี้ แบบสำรวจนี้และการเปลี่ยนแปลงทั้งหมดที่คุณทำจะสูญหาย</string>
-  <string name="wizard_discard">ทิ้ง</string>
+  <string name="wizard_discard">ทิ้งแบบสำรวจ</string>
   <string name="wizard_keep_editing">แก้ไขต่อ</string>
   <string name="wizard_working_copy_prompt_title">แก้ไขฉบับร่างที่ยังไม่ได้บันทึกต่อหรือไม่?</string>
   <string name="wizard_working_copy_prompt_body">คุณมีฉบับร่างแบบสำรวจที่ยังไม่ได้บันทึกซึ่งกำลังดำเนินการอยู่ คุณต้องการแก้ไขต่อ หรือละทิ้งและเริ่มแบบสำรวจใหม่?</string>

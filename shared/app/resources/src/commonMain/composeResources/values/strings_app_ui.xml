@@ -51,7 +51,7 @@
   <string name="app_media_recording_failed">Couldn't start recording. Check that no other app is using the microphone, then try again.</string>
   <string name="app_discard_collected_data_title">Discard collected data?</string>
   <string name="app_discard_collected_data_message">You have unsaved responses in this form. Discard them and close?</string>
-  <string name="app_discard_collected_data_confirm">Discard changes</string>
+  <string name="app_discard_collected_data_confirm">Discard data</string>
   <string name="app_discard_collected_data_keep">Keep editing</string>
   <!-- Device preview caption. %1$s = form factor (Mobile/Tablet), %2$s = orientation (Portrait/Landscape), %3$s = dimensions such as “404 × 764 dp”. -->
   <string name="app_device_frame_viewport">Viewport: %1$s • %2$s (%3$s)</string>

@@ -331,7 +331,7 @@
   <string name="wizard_save_failed">Không lưu được khảo sát nên khảo sát vẫn đang mở ở đây. %1$s</string>
   <string name="wizard_discard_title">Hủy bỏ khảo sát?</string>
   <string name="wizard_discard_body">Nếu bạn rời đi bây giờ, khảo sát này và mọi thay đổi bạn đã thực hiện sẽ bị mất.</string>
-  <string name="wizard_discard">Hủy bỏ</string>
+  <string name="wizard_discard">Hủy bỏ khảo sát</string>
   <string name="wizard_keep_editing">Tiếp tục chỉnh sửa</string>
   <string name="wizard_working_copy_prompt_title">Tiếp tục chỉnh sửa bản nháp chưa lưu?</string>
   <string name="wizard_working_copy_prompt_body">Bạn có một bản nháp khảo sát chưa lưu đang thực hiện. Bạn có muốn tiếp tục chỉnh sửa hay hủy bỏ nó và bắt đầu một khảo sát mới?</string>

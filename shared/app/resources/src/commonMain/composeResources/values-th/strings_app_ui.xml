@@ -513,7 +513,7 @@
   <string name="app_risk_no_nonzero_layers">ไม่พบการทับซ้อน (0 ในทุกชั้นข้อมูล)</string>
   <string name="app_discard_collected_data_title">ทิ้งข้อมูลที่เก็บรวบรวมหรือไม่</string>
   <string name="app_discard_collected_data_message">คุณมีคำตอบที่ยังไม่ได้บันทึกในแบบฟอร์มนี้ ต้องการทิ้งและปิดหรือไม่</string>
-  <string name="app_discard_collected_data_confirm">ทิ้ง</string>
+  <string name="app_discard_collected_data_confirm">ทิ้งข้อมูล</string>
   <string name="app_discard_collected_data_keep">แก้ไขต่อ</string>
   <plurals name="app_upload_status_failed">
     <item quantity="other">อัปโหลดไม่สำเร็จ %1$d รายการ</item>

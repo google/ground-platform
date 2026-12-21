@@ -516,7 +516,7 @@
   <string name="app_risk_no_nonzero_layers">No se detectó superposición (0 en todas las capas).</string>
   <string name="app_discard_collected_data_title">¿Descartar los datos recopilados?</string>
   <string name="app_discard_collected_data_message">Tienes respuestas sin guardar en este formulario. ¿Descartarlas y cerrar?</string>
-  <string name="app_discard_collected_data_confirm">Descartar</string>
+  <string name="app_discard_collected_data_confirm">Descartar datos</string>
   <string name="app_discard_collected_data_keep">Seguir editando</string>
   <plurals name="app_upload_status_failed">
     <item quantity="one">No se pudo subir %1$d elemento</item>

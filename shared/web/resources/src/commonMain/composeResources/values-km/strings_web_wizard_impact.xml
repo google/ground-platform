@@ -331,7 +331,7 @@
   <string name="wizard_save_failed">មិនអាចរក្សាទុកការស្ទង់មតិបានទេ ដូច្នេះវានៅតែបើកនៅទីនេះ។ %1$s</string>
   <string name="wizard_discard_title">បោះបង់ការស្ទង់មតិ?</string>
   <string name="wizard_discard_body">ប្រសិនបើអ្នកចាកចេញឥឡូវនេះ ការស្ទង់មតិនេះ និងការផ្លាស់ប្តូរណាមួយដែលអ្នកបានធ្វើ នឹងត្រូវបាត់បង់។</string>
-  <string name="wizard_discard">បោះបង់ចោល</string>
+  <string name="wizard_discard">បោះបង់ការស្ទង់មតិ</string>
   <string name="wizard_keep_editing">បន្តកែ</string>
   <string name="wizard_working_copy_prompt_title">បន្តកែសម្រួលសេចក្តីព្រាងដែលមិនទាន់រក្សាទុក?</string>
   <string name="wizard_working_copy_prompt_body">អ្នកមានសេចក្តីព្រាងការស្ទង់មតិដែលមិនទាន់រក្សាទុកកំពុងដំណើរការ។ តើអ្នកចង់បន្តកែសម្រួលវា ឬបោះចោលវា ហើយចាប់ផ្តើមការស្ទង់មតិថ្មី?</string>

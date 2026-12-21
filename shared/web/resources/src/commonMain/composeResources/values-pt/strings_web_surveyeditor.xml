@@ -97,7 +97,7 @@
   <string name="surveyeditor_header_draft_saved">Rascunho salvo</string>
   <string name="surveyeditor_header_all_changes_published">Todas as alterações publicadas</string>
   <!-- Button that discards pending survey edits. -->
-  <string name="surveyeditor_header_discard">Descartar</string>
+  <string name="surveyeditor_header_discard">Descartar alterações</string>
   <string name="surveyeditor_header_discard_unsaved_title">Descartar alterações não salvas?</string>
   <string name="surveyeditor_header_discard_unpublished_title">Descartar alterações não publicadas?</string>
   <string name="surveyeditor_header_discard_unsaved_message">As alterações feitas desde a última vez que este rascunho foi salvo serão perdidas.</string>

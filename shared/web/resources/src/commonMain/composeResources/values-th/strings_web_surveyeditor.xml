@@ -93,7 +93,7 @@
   <string name="surveyeditor_header_draft_saved">บันทึกฉบับร่างแล้ว</string>
   <string name="surveyeditor_header_all_changes_published">เผยแพร่การเปลี่ยนแปลงทั้งหมดแล้ว</string>
   <!-- Button that discards pending survey edits. -->
-  <string name="surveyeditor_header_discard">ละทิ้ง</string>
+  <string name="surveyeditor_header_discard">ละทิ้งการเปลี่ยนแปลง</string>
   <string name="surveyeditor_header_discard_unsaved_title">ละทิ้งการเปลี่ยนแปลงที่ยังไม่ได้บันทึกหรือไม่?</string>
   <string name="surveyeditor_header_discard_unpublished_title">ละทิ้งการเปลี่ยนแปลงที่ยังไม่เผยแพร่หรือไม่?</string>
   <string name="surveyeditor_header_discard_unsaved_message">การเปลี่ยนแปลงที่คุณทำหลังจากบันทึกฉบับร่างนี้ครั้งล่าสุดจะสูญหาย</string>

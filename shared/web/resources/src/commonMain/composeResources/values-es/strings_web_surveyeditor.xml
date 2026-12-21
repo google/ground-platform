@@ -97,7 +97,7 @@
   <string name="surveyeditor_header_draft_saved">Borrador guardado</string>
   <string name="surveyeditor_header_all_changes_published">Todos los cambios publicados</string>
   <!-- Button that discards pending survey edits. -->
-  <string name="surveyeditor_header_discard">Descartar</string>
+  <string name="surveyeditor_header_discard">Descartar cambios</string>
   <string name="surveyeditor_header_discard_unsaved_title">¿Descartar los cambios sin guardar?</string>
   <string name="surveyeditor_header_discard_unpublished_title">¿Descartar los cambios no publicados?</string>
   <string name="surveyeditor_header_discard_unsaved_message">Se perderán los cambios que haya hecho desde la última vez que se guardó este borrador.</string>
