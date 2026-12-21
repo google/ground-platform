@@ -44,7 +44,7 @@
   <string name="wizard_save_failed">Couldn't save your survey, so it's still open here. %1$s</string>
   <string name="wizard_discard_title">Discard survey?</string>
   <string name="wizard_discard_body">If you leave now, this survey and any changes you've made will be lost.</string>
-  <string name="wizard_discard">Discard</string>
+  <string name="wizard_discard">Discard changes</string>
   <string name="wizard_keep_editing">Keep editing</string>
   <string name="wizard_working_copy_prompt_title">Continue editing unsaved draft?</string>
   <string name="wizard_working_copy_prompt_body">You have an unsaved survey draft in progress. Would you like to continue editing it or discard it and start a new survey?</string>
