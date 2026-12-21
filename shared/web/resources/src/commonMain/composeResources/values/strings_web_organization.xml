@@ -21,7 +21,7 @@
   <string name="org_save">Save</string>
   <string name="org_close">Close</string>
   <string name="org_ok">OK</string>
-  <string name="org_discard">Discard</string>
+  <string name="org_discard">Discard changes</string>
   <string name="org_dismiss">Dismiss</string>
   <string name="org_show">Show</string>
   <string name="org_hide">Hide</string>
@@ -497,7 +497,7 @@
   <string name="org_country_with_code">%1$s (%2$s)</string>
   <string name="org_template_discard_title">Discard changes to this template?</string>
   <string name="org_template_discard_body">Your edits to its form, description, and purposes haven't been saved.</string>
-  <string name="org_template_discard">Discard</string>
+  <string name="org_template_discard">Discard changes</string>
   <string name="org_template_keep_editing">Keep editing</string>
 
   <!-- Admin panel: mobile client version policy -->

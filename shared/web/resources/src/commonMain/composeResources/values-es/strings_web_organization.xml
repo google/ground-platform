@@ -21,7 +21,7 @@
   <string name="org_save">Guardar</string>
   <string name="org_close">Cerrar</string>
   <string name="org_ok">Aceptar</string>
-  <string name="org_discard">Descartar</string>
+  <string name="org_discard">Descartar cambios</string>
   <string name="org_dismiss">Descartar</string>
   <string name="org_show">Mostrar</string>
   <string name="org_hide">Ocultar</string>
@@ -494,7 +494,7 @@
   <string name="org_country_with_code">%1$s (%2$s)</string>
   <string name="org_template_discard_title">¿Descartar los cambios de esta plantilla?</string>
   <string name="org_template_discard_body">Los cambios en su formulario, descripción y propósitos no se han guardado.</string>
-  <string name="org_template_discard">Descartar</string>
+  <string name="org_template_discard">Descartar cambios</string>
   <string name="org_template_keep_editing">Seguir editando</string>
 
   <!-- Admin panel: mobile client version policy -->

@@ -21,7 +21,7 @@
   <string name="org_save">Enregistrer</string>
   <string name="org_close">Fermer</string>
   <string name="org_ok">OK</string>
-  <string name="org_discard">Abandonner</string>
+  <string name="org_discard">Abandonner les modifications</string>
   <string name="org_dismiss">Ignorer</string>
   <string name="org_show">Afficher</string>
   <string name="org_hide">Masquer</string>
@@ -494,7 +494,7 @@
   <string name="org_country_with_code">%1$s (%2$s)</string>
   <string name="org_template_discard_title">Abandonner les modifications de ce modèle ?</string>
   <string name="org_template_discard_body">Vos modifications de son formulaire, de sa description et de ses finalités n’ont pas été enregistrées.</string>
-  <string name="org_template_discard">Abandonner</string>
+  <string name="org_template_discard">Abandonner les modifications</string>
   <string name="org_template_keep_editing">Continuer la modification</string>
 
   <!-- Admin panel: mobile client version policy -->

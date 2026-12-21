@@ -161,7 +161,7 @@
   <string name="web_close_form">Close form</string>
   <string name="web_discard_form_title">Discard form responses?</string>
   <string name="web_discard_form_message">You are currently filling out a form. Leaving now will discard any unsaved answers.</string>
-  <string name="web_discard_form_confirm">Discard</string>
+  <string name="web_discard_form_confirm">Discard data</string>
   <string name="web_discard_form_cancel">Keep editing</string>
   <string name="web_sign_in">Sign in</string>
   <string name="web_sign_in_tagline">Map ecosystems, design field surveys, and verify ground observations with your organization.</string>

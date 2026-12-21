@@ -203,9 +203,9 @@ surveys in it and find them in their list.
         specified*); **Country** is a searchable dropdown over the ISO 3166-1
         alpha-2 list (`domain/model/Countries.kt`) that filters by name or code
         and shows plain text like *Kenya (KE)*. Managers edit them in place with
-        **Save** / **Discard** and can **Delete organization** (its surveys
-        become personal surveys of their owners; no data is deleted); everyone
-        else sees them read-only. Two impact cards appear here:
+        **Save** / **Discard changes** and can **Delete organization** (its
+        surveys become personal surveys of their owners; no data is deleted);
+        everyone else sees them read-only. Two impact cards appear here:
         `PublishedNumbersCard` explains the anonymous totals published for the
         organization and links straight to `/impact/<id>`, and
         `PlatformNumbersCard` has the **Keep our data out of platform totals**

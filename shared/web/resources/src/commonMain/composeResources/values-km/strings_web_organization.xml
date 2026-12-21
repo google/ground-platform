@@ -21,7 +21,7 @@
   <string name="org_save">រក្សាទុក</string>
   <string name="org_close">បិទ</string>
   <string name="org_ok">យល់ព្រម</string>
-  <string name="org_discard">បោះបង់ចោល</string>
+  <string name="org_discard">បោះបង់ការផ្លាស់ប្ដូរ</string>
   <string name="org_dismiss">បោះបង់ការជូនដំណឹង</string>
   <string name="org_show">បង្ហាញ</string>
   <string name="org_hide">លាក់</string>
@@ -481,7 +481,7 @@
   <string name="org_country_with_code">%1$s (%2$s)</string>
   <string name="org_template_discard_title">បោះបង់ការផ្លាស់ប្ដូរលើគំរូនេះឬ?</string>
   <string name="org_template_discard_body">ការកែសម្រួលសំណុំបែបបទ ការពិពណ៌នា និងគោលបំណងរបស់វា មិនទាន់បានរក្សាទុកទេ។</string>
-  <string name="org_template_discard">បោះបង់</string>
+  <string name="org_template_discard">បោះបង់ការផ្លាស់ប្ដូរ</string>
   <string name="org_template_keep_editing">បន្តកែសម្រួល</string>
 
   <!-- Admin panel: mobile client version policy -->

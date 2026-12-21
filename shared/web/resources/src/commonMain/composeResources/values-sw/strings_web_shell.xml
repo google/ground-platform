@@ -197,7 +197,7 @@
   <string name="web_entity_tab_risk_analysis">Uchambuzi wa hatari</string>
   <string name="web_discard_form_title">Tupa majibu ya fomu?</string>
   <string name="web_discard_form_message">Unajaza fomu kwa sasa. Kuondoka sasa kutatupa majibu yoyote ambayo hayajahifadhiwa.</string>
-  <string name="web_discard_form_confirm">Tupa</string>
+  <string name="web_discard_form_confirm">Tupa data</string>
   <string name="web_discard_form_cancel">Endelea kuhariri</string>
   <string name="web_open_mobile_app">Simu</string>
 </resources>

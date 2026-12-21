@@ -234,7 +234,7 @@ class DashboardFloatingCardLayoutTest {
       // side panel (since it was open before starting data collection).
       onNodeWithContentDescription("Close form").performClick()
       waitForIdle()
-      onNodeWithText("Discard").performClick()
+      onNodeWithText("Discard data").performClick()
       waitForIdle()
       assertFalse(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
       assertFalse(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesOpen)
@@ -281,7 +281,7 @@ class DashboardFloatingCardLayoutTest {
       // Confirming discards the form and selects the other feature.
       onNodeWithText(otherEntity.label).performClick()
       waitForIdle()
-      onNodeWithText("Discard").performClick()
+      onNodeWithText("Discard data").performClick()
       waitForIdle()
       assertFalse(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
       assertEquals(

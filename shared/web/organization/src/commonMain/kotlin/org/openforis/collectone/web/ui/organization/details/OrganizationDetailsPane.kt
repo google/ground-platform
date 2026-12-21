@@ -64,8 +64,8 @@ import org.openforis.collectone.web.ui.organization.organizationTypeText
 
 /**
  * Name, description, website, type, country, and directory listing (the synthetic `"All users"`
- * organization has no type or country). Managers edit them in place and **Save** (or **Discard**)
- * their changes, and can delete the organization; everyone else sees them read-only.
+ * organization has no type or country). Managers edit them in place and **Save** (or **Discard
+ * changes**), and can delete the organization; everyone else sees them read-only.
  */
 @Composable
 internal fun DetailsPane(

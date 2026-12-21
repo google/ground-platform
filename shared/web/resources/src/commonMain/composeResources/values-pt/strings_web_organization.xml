@@ -21,7 +21,7 @@
   <string name="org_save">Salvar</string>
   <string name="org_close">Fechar</string>
   <string name="org_ok">OK</string>
-  <string name="org_discard">Descartar</string>
+  <string name="org_discard">Descartar alterações</string>
   <string name="org_dismiss">Dispensar</string>
   <string name="org_show">Mostrar</string>
   <string name="org_hide">Ocultar</string>
@@ -497,7 +497,7 @@
   <string name="org_country_with_code">%1$s (%2$s)</string>
   <string name="org_template_discard_title">Descartar as alterações deste modelo?</string>
   <string name="org_template_discard_body">Suas alterações no formulário, na descrição e nas finalidades não foram salvas.</string>
-  <string name="org_template_discard">Descartar</string>
+  <string name="org_template_discard">Descartar alterações</string>
   <string name="org_template_keep_editing">Continuar editando</string>
 
   <!-- Admin panel: mobile client version policy -->

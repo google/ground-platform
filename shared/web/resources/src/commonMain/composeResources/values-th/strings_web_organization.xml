@@ -21,7 +21,7 @@
   <string name="org_save">บันทึก</string>
   <string name="org_close">ปิด</string>
   <string name="org_ok">ตกลง</string>
-  <string name="org_discard">ทิ้ง</string>
+  <string name="org_discard">ทิ้งการเปลี่ยนแปลง</string>
   <string name="org_dismiss">ปิด</string>
   <string name="org_show">แสดง</string>
   <string name="org_hide">ซ่อน</string>
@@ -481,7 +481,7 @@
   <string name="org_country_with_code">%1$s (%2$s)</string>
   <string name="org_template_discard_title">ทิ้งการเปลี่ยนแปลงของเทมเพลตนี้หรือไม่</string>
   <string name="org_template_discard_body">การแก้ไขแบบฟอร์ม คำอธิบาย และวัตถุประสงค์ของเทมเพลตยังไม่ได้บันทึก</string>
-  <string name="org_template_discard">ทิ้ง</string>
+  <string name="org_template_discard">ทิ้งการเปลี่ยนแปลง</string>
   <string name="org_template_keep_editing">แก้ไขต่อ</string>
 
   <!-- Admin panel: mobile client version policy -->

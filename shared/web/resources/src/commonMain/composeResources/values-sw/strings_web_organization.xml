@@ -21,7 +21,7 @@
   <string name="org_save">Hifadhi</string>
   <string name="org_close">Funga</string>
   <string name="org_ok">Sawa</string>
-  <string name="org_discard">Tupa</string>
+  <string name="org_discard">Tupa mabadiliko</string>
   <string name="org_dismiss">Ondoa</string>
   <string name="org_show">Onyesha</string>
   <string name="org_hide">Ficha</string>
@@ -494,7 +494,7 @@
   <string name="org_country_with_code">%1$s (%2$s)</string>
   <string name="org_template_discard_title">Ungependa kutupa mabadiliko ya kiolezo hiki?</string>
   <string name="org_template_discard_body">Mabadiliko yako kwenye fomu, maelezo na madhumuni yake hayajahifadhiwa.</string>
-  <string name="org_template_discard">Tupa</string>
+  <string name="org_template_discard">Tupa mabadiliko</string>
   <string name="org_template_keep_editing">Endelea kuhariri</string>
 
   <!-- Admin panel: mobile client version policy -->

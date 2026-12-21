@@ -192,7 +192,7 @@
   <string name="web_entity_tab_risk_analysis">การวิเคราะห์ความเสี่ยง</string>
   <string name="web_discard_form_title">ละทิ้งคำตอบในแบบฟอร์มหรือไม่?</string>
   <string name="web_discard_form_message">คุณกำลังกรอกแบบฟอร์มอยู่ การออกตอนนี้จะละทิ้งคำตอบที่ยังไม่ได้บันทึก</string>
-  <string name="web_discard_form_confirm">ละทิ้ง</string>
+  <string name="web_discard_form_confirm">ละทิ้งข้อมูล</string>
   <string name="web_discard_form_cancel">แก้ไขต่อ</string>
   <string name="web_open_mobile_app">มือถือ</string>
 </resources>
