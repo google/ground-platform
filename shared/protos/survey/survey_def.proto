@@ -1,0 +1,332 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+
+package openforis.collectone.v1.survey;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "google/type/color.proto";
+import "shared/protos/common/audit_info.proto";
+import "shared/protos/common/geometry.proto";
+import "shared/protos/forms/form_def.proto";
+import "shared/protos/survey/acl.proto";
+import "shared/protos/survey/entity_dataset_def.proto";
+import "shared/protos/survey/form_launch_config.proto";
+import "shared/protos/survey/map_config.proto";
+
+option java_package = "org.openforis.collectone.proto.survey";
+
+// Top-level Collect One Survey Definition.
+//
+// A Survey is the root organizational container in Collect One, grouping
+// together one or more hierarchical Form definitions, preloaded entity
+// registries, and export configurations.
+message SurveyDef {
+  // Globally unique identifier for this survey definition (RFC 4122 v4 UUID).
+  string survey_id = 1;
+
+  // Human-readable survey title displayed in the Web Console and Mobile App.
+  string title = 2;
+
+  // Detailed description of the survey's goals and scope (Guardrail: max 255
+  // characters).
+  string description = 3;
+
+  // Multi-tenant organization identifier (held out of the MVP).
+  reserved 4;
+  reserved "organization_id";
+
+  // User ID (e.g., Firebase Auth UID) of the primary survey owner/creator.
+  string owner_id = 5;
+
+  // Current lifecycle state of this survey definition.
+  SurveyState state = 6;
+
+  // Sequential version release string (e.g., "2026091401" or "1.0.0").
+  // Published versions are preserved as immutable snapshots.
+  string version = 7;
+
+  // Hierarchical ProtoForms form definitions contained within this survey.
+  repeated openforis.collectone.v1.forms.FormDef forms = 8;
+
+  reserved 9, 10;
+  reserved "sharing_policy", "peer_data_visibility";
+
+  // Preloaded and field-created Entity Datasets (tabular registries and
+  // geospatial entity lists).
+  repeated EntityDatasetDef entity_datasets = 11;
+
+  // Map visualization, default viewport, and ordered layer stack settings.
+  MapConfig map_config = 12;
+
+  // Form content languages (held out of the MVP).
+  reserved 13, 14;
+  reserved "default_language", "supported_languages";
+
+  // Audit metadata recording survey creation and modification provenance.
+  // Server-owned: the server stamps it on each write that creates or changes
+  // the saved revision or working copy (who from the authenticated caller,
+  // when from its clock) and ignores any value a mutation carries.
+  openforis.collectone.v1.common.AuditInfo audit_info = 15;
+
+  // Extension data for custom, vendor, or experimental survey-level metadata,
+  // keyed by extension name.
+  // A `google.protobuf.Struct` is plain JSON-like data: unlike
+  // `google.protobuf.Any`, it needs no type registry, so the client codecs
+  // read and write it.
+  google.protobuf.Struct custom_extensions = 16;
+
+  // Survey-level translation catalog (held out of the MVP).
+  reserved 17;
+  reserved "translations";
+
+  // Survey-specific launch and collect data button configurations for forms in
+  // `forms`.
+  repeated FormLaunchConfig form_launch_configs = 18;
+
+  // Purpose packs, programs, and concept links (held out of the MVP).
+  reserved 19, 20, 21;
+  reserved "purpose_ids", "program_ids", "form_concept_links";
+
+  // Survey outcome answer (held out of the MVP).
+  reserved 22;
+  reserved "outcome";
+
+  // Authoritative server commit timestamp of the last write. For display only:
+  // clients compare versions, not timestamps, to tell which copy is newer
+  // (`docs/technical/sync-engine.md`, "Sync Tokens").
+  google.protobuf.Timestamp commit_timestamp = 23;
+
+  // Timestamp when the survey was closed or archived.
+  google.protobuf.Timestamp closed_at = 24;
+
+  // Was `closed_at_iso`, a text copy of `closed_at`; clients format
+  // `closed_at` themselves.
+  reserved 25;
+  reserved "closed_at_iso";
+
+  // Sequential number of the latest saved revision, incremented each time the
+  // working copy is saved (`SurveyMutation.save_working_copy`). On a working
+  // copy, the number of the saved revision it edits. Server-owned: a new
+  // survey starts at 1, and the server ignores any value a mutation carries.
+  int64 saved_revision_number = 26;
+
+  // Geographic location summary label shown in the survey catalog (e.g.,
+  // "Nyeri County, Kenya").
+  string location_label = 27;
+
+  // Was `coordinates_label`, a text summary of the coordinates; clients show
+  // the centroid of `map_config.survey_area` instead.
+  reserved 28;
+  reserved "coordinates_label";
+
+  // Was `offline_size_label`, a hand-written placeholder for the offline
+  // package size; nothing computes a real size yet.
+  reserved 29;
+  reserved "offline_size_label";
+
+  // Whether the survey package is marked as downloaded for offline use by
+  // default. Mobile clients add such surveys to a new install's downloaded set;
+  // which surveys a device has downloaded is never stored on the server.
+  bool is_downloaded = 30;
+
+  // Visual map thumbnail theme name (e.g., "HIGHLAND_AGRI", "SAVANNA").
+  string thumbnail_theme = 31;
+
+  // Precomputed or catalog entity count for summary display.
+  int32 entity_count = 32;
+
+  // Free-text purpose description (held out of the MVP).
+  reserved 33;
+  reserved "other_purpose";
+
+  // Primary form ID used by the form runner when launching the survey's default
+  // form.
+  string primary_form_id = 34;
+
+  // Serialized XForms XML definitions keyed by form ID (held out of the MVP).
+  reserved 35;
+  reserved "xforms_xml_by_form_id";
+
+  // Monotonic version of the whole survey record: the saved revision, the
+  // working copy, and the ACL share one counter, which the server increments on
+  // every write to any of them (`MutateSurvey`, `AcceptSurveyInvite`) and
+  // stamps on all three. Clients keep the copy with the higher
+  // `record_version` (`docs/technical/sync-engine.md`, "Sync Tokens");
+  // `commit_timestamp` is for display only. Unrelated to `version` and
+  // `saved_revision_number`, which identify the saved revision collectors use
+  // and don't change on working-copy edits.
+  int64 record_version = 36;
+
+  // When the survey was moved to Trash (`SurveyMutation.upsert.trash_time`);
+  // unset when it isn't trashed. Trashed surveys disappear from survey lists and
+  // stop syncing until restored (`SurveyMutation.delete.trash_time`), and are
+  // purged automatically 30 days after this time. Independent of `state`, which
+  // a restore leaves unchanged.
+  google.protobuf.Timestamp trash_time = 37;
+
+  // Tiered quota limits (held out of the MVP).
+  reserved 38;
+  reserved "quota_limits";
+
+  // Library form template origins (held out of the MVP).
+  reserved 39;
+  reserved "form_template_origins";
+}
+
+// Lightweight survey overview listed by `SurveyService.ListSurveyOverviews`
+// for rendering the survey catalog and list cards without transferring full
+// form schemas, lookup tables, or working copies. A change in `version` tells
+// clients holding a downloaded copy to re-fetch it with `GetSurvey`.
+message SurveyOverview {
+  // Globally unique identifier for this survey (`SurveyDef.survey_id`).
+  string survey_id = 1;
+
+  // Human-readable survey title.
+  string title = 2;
+
+  // Detailed description of the survey's goals and scope.
+  string description = 3;
+
+  // Multi-tenant organization identifier (held out of the MVP).
+  reserved 4;
+  reserved "organization_id";
+
+  // User ID or email of the primary survey owner/creator.
+  string owner_id = 5;
+
+  // Current lifecycle state of this survey.
+  SurveyState state = 6;
+
+  // Latest version string.
+  string version = 7;
+
+  // Sequential number of the latest saved revision.
+  int64 saved_revision_number = 8;
+
+  // Geographic location summary label shown in the survey catalog (e.g.,
+  // "Nyeri County, Kenya").
+  string location_label = 9;
+
+  // Was `coordinates_label`, a text summary of the coordinates; clients show
+  // the centroid of `survey_area` instead.
+  reserved 10;
+  reserved "coordinates_label";
+
+  // Was `offline_size_label`, a hand-written placeholder for the offline
+  // package size; nothing computes a real size yet.
+  reserved 11;
+  reserved "offline_size_label";
+
+  // Copied from `SurveyDef.is_downloaded`: whether the survey is marked as
+  // downloaded for offline use by default.
+  bool is_downloaded = 12;
+
+  // Visual map thumbnail theme name (e.g., "HIGHLAND_AGRI", "SAVANNA").
+  string thumbnail_theme = 13;
+
+  // Precomputed or catalog entity count for summary display.
+  int32 entity_count = 14;
+
+  // Survey area boundary (`survey_area`) (held out of the MVP).
+  reserved 15;
+  reserved "survey_area";
+
+  // Survey outcome answer (held out of the MVP).
+  reserved 16;
+  reserved "outcome";
+
+  // Timestamp when the survey was closed or archived.
+  google.protobuf.Timestamp closed_at = 17;
+
+  // Was `closed_at_iso`, a text copy of `closed_at`.
+  reserved 18;
+  reserved "closed_at_iso";
+
+  // Later of the survey's and its ACL's commit timestamps. For display only;
+  // compare `record_version` to tell which copy is newer.
+  google.protobuf.Timestamp commit_timestamp = 19;
+
+  // Whether the survey has a working copy with unsaved edits. Clients only call
+  // `GetSurvey` with `working_copy = true` when this is set.
+  bool has_working_copy = 20;
+
+  // Access summary shown on catalog cards (copied from `SurveyAcl`).
+  SharingPolicy sharing_policy = 21;
+  PeerDataVisibility peer_data_visibility = 22;
+  bool collector_consent_required = 23;
+  string collector_consent_text = 24;
+
+  // The survey's `SurveyDef.record_version`. Changes whenever the overview or
+  // anything it summarizes (the saved revision, `has_working_copy`, access)
+  // changes, so clients can tell a newer overview from an older one.
+  int64 record_version = 25;
+
+  // The survey's `SurveyDef.trash_time`; set when the survey is in Trash.
+  google.protobuf.Timestamp trash_time = 26;
+
+  // What people with access through `sharing_policy` can do (copied from
+  // `SurveyAcl.default_role`, with `ROLE_UNSPECIFIED` resolved to
+  // `ROLE_VIEWER`). Clients hide data collection for `ROLE_VIEWER`.
+  Role default_role = 27;
+
+  // Tiered quota limits (held out of the MVP).
+  reserved 28;
+  reserved "quota_limits";
+
+  // Map feature geometries and resolved RGB colors (capped at 150) so catalog
+  // card thumbnails render map features before the full survey is downloaded.
+  repeated SurveyThumbnailFeature thumbnail_features = 29;
+}
+
+// Map feature geometry and resolved RGB color included on `SurveyOverview`
+// (capped at 150) so catalog card thumbnails render map features before the
+// full survey is downloaded.
+message SurveyThumbnailFeature {
+  string entity_id = 1;
+  openforis.collectone.v1.common.Geometry geometry = 2;
+  // Resolved color of the feature. Unset means no color is set; the client
+  // falls back to its default. An unset `alpha` means opaque.
+  google.type.Color color = 3;
+}
+
+// Lifecycle state of a Survey definition.
+enum SurveyState {
+  // Unspecified lifecycle state.
+  SURVEY_STATE_UNSPECIFIED = 0;
+
+  // Staged in draft mode for creation, refinement, and testing without
+  // affecting ongoing field operations.
+  SURVEY_STATE_DRAFT = 1;
+
+  // Published release active for mobile synchronization and field/desk
+  // data collection.
+  SURVEY_STATE_PUBLISHED = 2;
+
+  // Closed survey: collection ended; submissions and entities are read-only.
+  SURVEY_STATE_CLOSED = 3;
+
+  // Retired survey no longer active for new field data collection.
+  SURVEY_STATE_ARCHIVED = 4;
+
+  // Server-only tombstone marker on `SurveyOverview.state`: the survey was
+  // trashed or purged, or the caller lost access, so clients remove it.
+  // Clients never set it; they move surveys to Trash with
+  // `SurveyMutation.upsert.trash_time`.
+  SURVEY_STATE_DELETED = 5;
+}
