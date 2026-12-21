@@ -102,8 +102,9 @@ fun SidePanelSeparator(
     animateColorAsState(targetValue = targetColor, label = "sidePanelSeparatorBackground")
 
   DisposableEffect(isDragging) {
-    if (isDragging) showPlatformHorizontalResizeCursor(true)
-    onDispose { if (isDragging) showPlatformHorizontalResizeCursor(false) }
+    if (!isDragging) return@DisposableEffect onDispose {}
+    showPlatformHorizontalResizeCursor(true)
+    onDispose { showPlatformHorizontalResizeCursor(false) }
   }
 
   Box(
