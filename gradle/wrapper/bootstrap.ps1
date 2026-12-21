@@ -27,12 +27,12 @@ try {
     } catch {
         throw "Failed to download gradle-wrapper.jar: $($_.Exception.Message)"
     }
+    # Use .NET directly: Get-FileHash may be unavailable in the batch-launched
+    # Windows PowerShell process. The wrapper is small enough to read at once.
     $sha256 = [Security.Cryptography.SHA256]::Create()
-    $stream = [IO.File]::OpenRead($temporary)
     try {
-        $actual = [BitConverter]::ToString($sha256.ComputeHash($stream)).Replace('-', '').ToLowerInvariant()
+        $actual = [BitConverter]::ToString($sha256.ComputeHash([IO.File]::ReadAllBytes($temporary))).Replace('-', '').ToLowerInvariant()
     } finally {
-        $stream.Dispose()
         $sha256.Dispose()
     }
     if ($actual -ne $wrapperSha256) {
