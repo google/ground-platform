@@ -392,7 +392,7 @@ tab has nothing to show.
 
 1.  Open the Survey editor of a published survey.
 2.  Change questions, layers, or sharing; the editor holds a working copy.
-3.  **Publish changes**, or **Discard**.
+3.  **Publish changes**, or **Discard changes**.
 4.  Collectors receive the update on their next sync.
 
 *Success*: Edits made elsewhere don't overwrite in-progress work. Existing

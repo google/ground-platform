@@ -161,10 +161,11 @@ class CreateSurveyWizardPageTest {
       assertTrue(navigation.requests.isEmpty())
       assertTrue(state.viewModels.dashboardSurveys.uiState.value.surveys.any { it.id == workingId })
 
-      // Clicking X again and confirming "Discard" discards the survey and leaves the wizard.
+      // Clicking X again and confirming "Discard changes" discards the survey and leaves the
+      // wizard.
       onNodeWithContentDescription("Cancel survey creation").performClick()
       waitForIdle()
-      onNodeWithText("Discard").performClick()
+      onNodeWithText("Discard changes").performClick()
       waitForIdle()
 
       assertEquals<List<NavigationRequest>>(

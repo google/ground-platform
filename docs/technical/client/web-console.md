@@ -538,11 +538,11 @@ Open the survey editor from **Manage survey** in the web dashboard header's
 (`/surveys/<id>/editor/purposes`, `/surveys/<id>/editor/imagery-sources`,
 `/surveys/<id>/editor/sharing`, `/surveys/<id>/editor/forms/<key>`, or
 `/surveys/<id>/editor/datasets/<key>`). `SurveyEditorTopBar` has no back arrow in
-the header's navigation icon slot; leave the editor via **Close**, **Discard**,
-**Save changes** / **Republish**, or the Collect One logo. Reopening a survey
-with a saved working copy prompts **Continue editing** or **Discard**
-(`isPromptingWorkingCopy`). The left-hand navigation (`SurveyNavigation.kt`)
-lists:
+the header's navigation icon slot; leave the editor via **Close**,
+**Discard changes**, **Save changes** / **Republish**, or the Collect One logo.
+Reopening a survey with a saved working copy prompts **Continue editing** or
+**Discard draft** (`isPromptingWorkingCopy`). The left-hand navigation
+(`SurveyNavigation.kt`) lists:
 
 -   **Survey details**: Title, description, survey ID, organization, languages,
     survey area, read-only **Activity** list of impact events, **Delete survey**
@@ -716,8 +716,9 @@ not overwrite in-progress work; it applies every edit as one update, keeps the
 datasets' undo history, and autosaves the working copy. The view models read and
 change the draft through it. **Save changes** / **Republish** saves the working
 copy with `saveDraft(surveyId, draft, previous = opened)` and emits
-`SurveyEditorEvent.Published`; **Discard** / **Close** throws it away and emits
-`SurveyEditorEvent.Closed`; **Delete survey** emits `SurveyEditorEvent.Deleted`;
+`SurveyEditorEvent.Published`; **Discard changes** / **Close** throws it away
+and emits `SurveyEditorEvent.Closed`; **Delete survey** emits
+`SurveyEditorEvent.Deleted`;
 the app shell returns to the dashboard (or surveys list on delete).
 Switching the active survey resets the session. Sample plot generation runs
 through `DraftSamplePlotGenerator` and `GenerateSamplePlotsUseCase` (progress and

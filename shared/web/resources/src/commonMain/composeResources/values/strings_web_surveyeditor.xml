@@ -97,7 +97,7 @@
   <string name="surveyeditor_header_draft_saved">Draft saved</string>
   <string name="surveyeditor_header_all_changes_published">All changes published</string>
   <!-- Button that discards pending survey edits. -->
-  <string name="surveyeditor_header_discard">Discard</string>
+  <string name="surveyeditor_header_discard">Discard changes</string>
   <string name="surveyeditor_header_discard_unsaved_title">Discard unsaved changes?</string>
   <string name="surveyeditor_header_discard_unpublished_title">Discard unpublished changes?</string>
   <string name="surveyeditor_header_discard_unsaved_message">Changes you've made since this draft was last saved will be lost.</string>
