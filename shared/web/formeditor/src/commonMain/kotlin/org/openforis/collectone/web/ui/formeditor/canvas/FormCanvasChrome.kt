@@ -53,7 +53,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -262,9 +261,6 @@ internal fun FlowHorizontalScrollBar(scrollState: ScrollState, modifier: Modifie
       val thumbOffsetDp = with(LocalDensity.current) { thumbOffsetPx.toDp() }
       val thumbWidthDp = with(LocalDensity.current) { thumbWidthPx.toDp() }
 
-      val currentMaxScroll by rememberUpdatedState(maxScroll)
-      val currentTrackWidthPx by rememberUpdatedState(trackWidthPx)
-      val currentThumbWidthPx by rememberUpdatedState(thumbWidthPx)
       val thumbInteraction = remember { MutableInteractionSource() }
       val isThumbDragging by thumbInteraction.collectIsDraggedAsState()
       DisposableEffect(isThumbDragging) {
@@ -286,9 +282,9 @@ internal fun FlowHorizontalScrollBar(scrollState: ScrollState, modifier: Modifie
               interactionSource = thumbInteraction,
               state =
                 rememberDraggableState { dragAmount ->
-                  val scrollableTrack = currentTrackWidthPx - currentThumbWidthPx
+                  val scrollableTrack = trackWidthPx - thumbWidthPx
                   if (scrollableTrack > 0f) {
-                    val deltaScroll = (dragAmount / scrollableTrack) * currentMaxScroll
+                    val deltaScroll = (dragAmount / scrollableTrack) * maxScroll
                     scrollState.dispatchRawDelta(deltaScroll)
                   }
                 },
