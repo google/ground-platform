@@ -63,40 +63,10 @@ actual val GrabbingPointerIcon: PointerIcon = PointerIcon("grabbing")
 )
 private external fun jsToggleCursorClass(className: String, show: Boolean)
 
-/**
- * Installs window-level release listeners once so an active-drag cursor class can never stay stuck
- * if the pointer is released outside the Compose canvas or the window loses focus.
- */
-@JsFun(
-  """(onRelease) => {
-    if (window.__appCursorReleaseInstalled) return;
-    window.__appCursorReleaseInstalled = true;
-    const clear = () => onRelease();
-    window.addEventListener('pointerup', clear, true);
-    window.addEventListener('pointercancel', clear, true);
-    window.addEventListener('blur', clear);
-  }"""
-)
-private external fun jsInstallDragCursorReleaseListeners(onRelease: () -> Unit)
-
 private var colResizeHolders = 0
 private var grabbingHolders = 0
 
-private fun ensureDragCursorReleaseListeners() {
-  jsInstallDragCursorReleaseListeners {
-    if (colResizeHolders > 0) {
-      colResizeHolders = 0
-      jsToggleCursorClass("app-col-resize", false)
-    }
-    if (grabbingHolders > 0) {
-      grabbingHolders = 0
-      jsToggleCursorClass("app-grabbing", false)
-    }
-  }
-}
-
 actual fun showPlatformHorizontalResizeCursor(show: Boolean) {
-  if (show) ensureDragCursorReleaseListeners()
   colResizeHolders = (colResizeHolders + if (show) 1 else -1).coerceAtLeast(0)
   jsToggleCursorClass("app-col-resize", colResizeHolders > 0)
 }
@@ -104,7 +74,6 @@ actual fun showPlatformHorizontalResizeCursor(show: Boolean) {
 actual fun showPlatformGrabCursor(show: Boolean) = Unit
 
 actual fun showPlatformGrabbingCursor(show: Boolean) {
-  if (show) ensureDragCursorReleaseListeners()
   grabbingHolders = (grabbingHolders + if (show) 1 else -1).coerceAtLeast(0)
   jsToggleCursorClass("app-grabbing", grabbingHolders > 0)
 }
