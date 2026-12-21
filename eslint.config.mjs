@@ -37,7 +37,7 @@ export default [
       '**/node_modules',
       '**/build',
       '**/dist',
-      '**/coverage',
+      '**/.coverage',
       '**/src/generated',
       'proto/bin',
     ],
