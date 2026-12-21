@@ -457,7 +457,7 @@
   <string name="app_risk_no_nonzero_layers">Aucun chevauchement détecté (0 sur toutes les couches).</string>
   <string name="app_discard_collected_data_title">Supprimer les données collectées ?</string>
   <string name="app_discard_collected_data_message">Vous avez des réponses non enregistrées dans ce formulaire. Les supprimer et fermer ?</string>
-  <string name="app_discard_collected_data_confirm">Supprimer</string>
+  <string name="app_discard_collected_data_confirm">Supprimer les données</string>
   <string name="app_discard_collected_data_keep">Continuer la modification</string>
   <plurals name="app_upload_status_failed">
     <item quantity="one">Échec du téléversement : %1$d élément</item>

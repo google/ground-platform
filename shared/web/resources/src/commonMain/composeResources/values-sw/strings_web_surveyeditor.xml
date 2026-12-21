@@ -68,7 +68,7 @@
   <string name="surveyeditor_header_draft_saved">Rasimu imehifadhiwa</string>
   <string name="surveyeditor_header_all_changes_published">Mabadiliko yote yamechapishwa</string>
   <!-- Button that discards pending survey edits. -->
-  <string name="surveyeditor_header_discard">Tupa</string>
+  <string name="surveyeditor_header_discard">Tupa mabadiliko</string>
   <string name="surveyeditor_header_discard_unsaved_title">Ungependa kutupa mabadiliko ambayo hayajahifadhiwa?</string>
   <string name="surveyeditor_header_discard_unpublished_title">Ungependa kutupa mabadiliko ambayo hayajachapishwa?</string>
   <string name="surveyeditor_header_discard_unsaved_message">Mabadiliko uliyofanya tangu rasimu hii ilipohifadhiwa mara ya mwisho yatapotea.</string>

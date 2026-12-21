@@ -454,7 +454,7 @@
   <string name="app_risk_no_nonzero_layers">Không phát hiện chồng lấn (0 trên tất cả các lớp).</string>
   <string name="app_discard_collected_data_title">Hủy dữ liệu đã thu thập?</string>
   <string name="app_discard_collected_data_message">Bạn có câu trả lời chưa lưu trong biểu mẫu này. Hủy bỏ và đóng?</string>
-  <string name="app_discard_collected_data_confirm">Hủy bỏ</string>
+  <string name="app_discard_collected_data_confirm">Hủy dữ liệu</string>
   <string name="app_discard_collected_data_keep">Tiếp tục chỉnh sửa</string>
   <plurals name="app_upload_status_failed">
     <item quantity="other">%1$d mục tải lên thất bại</item>

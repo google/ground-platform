@@ -458,7 +458,7 @@
   <string name="app_risk_no_nonzero_layers">Nenhuma sobreposição detectada (0 em todas as camadas).</string>
   <string name="app_discard_collected_data_title">Descartar os dados coletados?</string>
   <string name="app_discard_collected_data_message">Você tem respostas não salvas neste formulário. Descartá-las e fechar?</string>
-  <string name="app_discard_collected_data_confirm">Descartar</string>
+  <string name="app_discard_collected_data_confirm">Descartar dados</string>
   <string name="app_discard_collected_data_keep">Continuar editando</string>
   <plurals name="app_upload_status_failed">
     <item quantity="one">Falha no envio de %1$d item</item>

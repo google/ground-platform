@@ -44,7 +44,7 @@
   <string name="wizard_save_failed">No se pudo guardar la encuesta, así que sigue abierta aquí. %1$s</string>
   <string name="wizard_discard_title">¿Descartar la encuesta?</string>
   <string name="wizard_discard_body">Si sale ahora, se perderán esta encuesta y los cambios que haya hecho.</string>
-  <string name="wizard_discard">Descartar</string>
+  <string name="wizard_discard">Descartar encuesta</string>
   <string name="wizard_keep_editing">Seguir editando</string>
   <string name="wizard_working_copy_prompt_title">¿Continuar editando el borrador sin guardar?</string>
   <string name="wizard_working_copy_prompt_body">Tiene un borrador de encuesta sin guardar en curso. ¿Desea continuar editándolo o descartarlo y comenzar una nueva encuesta?</string>

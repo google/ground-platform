@@ -44,7 +44,7 @@
   <string name="wizard_save_failed">Imeshindwa kuhifadhi utafiti, kwa hivyo bado uko wazi hapa. %1$s</string>
   <string name="wizard_discard_title">Ungependa kutupa utafiti?</string>
   <string name="wizard_discard_body">Ukiondoka sasa, utafiti huu na mabadiliko yoyote uliyofanya yatapotea.</string>
-  <string name="wizard_discard">Tupa</string>
+  <string name="wizard_discard">Tupa utafiti</string>
   <string name="wizard_keep_editing">Endelea kuhariri</string>
   <string name="wizard_working_copy_prompt_title">Ungependa kuendelea kuhariri rasimu ambayo haijahifadhiwa?</string>
   <string name="wizard_working_copy_prompt_body">Una rasimu ya utafiti ambayo haijahifadhiwa inayoendelea. Je, ungependa kuendelea kuihariri au kuitupa na kuanza utafiti mpya?</string>

@@ -44,7 +44,7 @@
   <string name="wizard_save_failed">Não foi possível salvar a pesquisa, por isso ela continua aberta aqui. %1$s</string>
   <string name="wizard_discard_title">Descartar pesquisa?</string>
   <string name="wizard_discard_body">Se você sair agora, esta pesquisa e todas as alterações feitas serão perdidas.</string>
-  <string name="wizard_discard">Descartar</string>
+  <string name="wizard_discard">Descartar pesquisa</string>
   <string name="wizard_keep_editing">Continuar editando</string>
   <string name="wizard_working_copy_prompt_title">Continuar editando o rascunho não salvo?</string>
   <string name="wizard_working_copy_prompt_body">Você tem um rascunho de pesquisa em andamento que não foi salvo. Deseja continuar editando-o ou descartá-lo e iniciar uma nova pesquisa?</string>

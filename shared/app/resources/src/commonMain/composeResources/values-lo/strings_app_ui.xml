@@ -454,7 +454,7 @@
   <string name="app_risk_no_nonzero_layers">ບໍ່ພົບການທັບຊ້ອນ (0 ໃນທຸກຊັ້ນຂໍ້ມູນ).</string>
   <string name="app_discard_collected_data_title">ຍົກເລີກຂໍ້ມູນທີ່ເກັບກຳມາບໍ່?</string>
   <string name="app_discard_collected_data_message">ທ່ານມີຄຳຕອບທີ່ຍັງບໍ່ທັນໄດ້ບັນທຶກໃນແບບຟອມນີ້. ຍົກເລີກ ແລະ ປິດບໍ່?</string>
-  <string name="app_discard_collected_data_confirm">ຍົກເລີກ</string>
+  <string name="app_discard_collected_data_confirm">ຍົກເລີກຂໍ້ມູນ</string>
   <string name="app_discard_collected_data_keep">ສືບຕໍ່ແກ້ໄຂ</string>
   <plurals name="app_upload_status_failed">
     <item quantity="other">ອັບໂຫຼດລົ້ມເຫຼວ %1$d ລາຍການ</item>

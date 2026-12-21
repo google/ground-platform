@@ -66,7 +66,7 @@
   <string name="surveyeditor_header_draft_saved">បានរក្សាទុកសេចក្តីព្រាង</string>
   <string name="surveyeditor_header_all_changes_published">បានបោះពុម្ពផ្សាយការផ្លាស់ប្តូរទាំងអស់</string>
   <!-- Button that discards pending survey edits. -->
-  <string name="surveyeditor_header_discard">បោះចោល</string>
+  <string name="surveyeditor_header_discard">បោះចោលការផ្លាស់ប្តូរ</string>
   <string name="surveyeditor_header_discard_unsaved_title">បោះចោលការផ្លាស់ប្តូរដែលមិនទាន់រក្សាទុក?</string>
   <string name="surveyeditor_header_discard_unpublished_title">បោះចោលការផ្លាស់ប្តូរដែលមិនទាន់បោះពុម្ពផ្សាយ?</string>
   <string name="surveyeditor_header_discard_unsaved_message">ការផ្លាស់ប្តូរដែលអ្នកបានធ្វើ ចាប់តាំងពីសេចក្តីព្រាងនេះត្រូវបានរក្សាទុកចុងក្រោយ នឹងត្រូវបាត់បង់។</string>

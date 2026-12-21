@@ -457,7 +457,7 @@
   <string name="app_risk_no_nonzero_layers">Hakuna mwingiliano uliogunduliwa (0 katika tabaka zote).</string>
   <string name="app_discard_collected_data_title">Ungependa kufuta data iliyokusanywa?</string>
   <string name="app_discard_collected_data_message">Una majibu ambayo hayajahifadhiwa kwenye fomu hii. Uyafute na ufunge?</string>
-  <string name="app_discard_collected_data_confirm">Futa</string>
+  <string name="app_discard_collected_data_confirm">Futa data</string>
   <string name="app_discard_collected_data_keep">Endelea kuhariri</string>
   <plurals name="app_upload_status_failed">
     <item quantity="one">%1$d kimeshindwa kupakiwa</item>

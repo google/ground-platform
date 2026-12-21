@@ -68,7 +68,7 @@
   <string name="surveyeditor_header_draft_saved">Brouillon enregistré</string>
   <string name="surveyeditor_header_all_changes_published">Toutes les modifications sont publiées</string>
   <!-- Button that discards pending survey edits. -->
-  <string name="surveyeditor_header_discard">Abandonner</string>
+  <string name="surveyeditor_header_discard">Abandonner les modifications</string>
   <string name="surveyeditor_header_discard_unsaved_title">Abandonner les modifications non enregistrées ?</string>
   <string name="surveyeditor_header_discard_unpublished_title">Abandonner les modifications non publiées ?</string>
   <string name="surveyeditor_header_discard_unsaved_message">Les modifications apportées depuis le dernier enregistrement de ce brouillon seront perdues.</string>

@@ -44,7 +44,7 @@
   <string name="wizard_save_failed">ບໍ່ສາມາດບັນທຶກແບບສຳຫຼວດໄດ້, ສະນັ້ນມັນຍັງເປີດຢູ່ບ່ອນນີ້. %1$s</string>
   <string name="wizard_discard_title">ຍົກເລີກແບບສຳຫຼວດບໍ?</string>
   <string name="wizard_discard_body">ຖ້າທ່ານອອກຕອນນີ້ ແບບສຳຫຼວດນີ້ ແລະ ການປ່ຽນແປງທີ່ທ່ານໄດ້ເຮັດຈະສູນເສຍ.</string>
-  <string name="wizard_discard">ຍົກເລີກ</string>
+  <string name="wizard_discard">ຍົກເລີກແບບສຳຫຼວດ</string>
   <string name="wizard_keep_editing">ແກ້ໄຂຕໍ່</string>
   <string name="wizard_working_copy_prompt_title">ສືບຕໍ່ແກ້ໄຂສະບັບຮ່າງທີ່ຍັງບໍ່ໄດ້ບັນທຶກບໍ?</string>
   <string name="wizard_working_copy_prompt_body">ທ່ານມີສະບັບຮ່າງແບບສຳຫຼວດທີ່ຍັງບໍ່ໄດ້ບັນທຶກເຊິ່ງກຳລັງດຳເນີນຢູ່. ທ່ານຕ້ອງການສືບຕໍ່ແກ້ໄຂມັນ ຫຼື ຍົກເລີກມັນ ແລະ ເລີ່ມຕົ້ນແບບສຳຫຼວດໃໝ່ບໍ?</string>

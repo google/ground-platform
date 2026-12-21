@@ -44,7 +44,7 @@
   <string name="wizard_save_failed">Impossible d’enregistrer l’enquête : elle reste ouverte ici. %1$s</string>
   <string name="wizard_discard_title">Abandonner l’enquête ?</string>
   <string name="wizard_discard_body">Si vous quittez maintenant, cette enquête et toutes les modifications apportées seront perdues.</string>
-  <string name="wizard_discard">Abandonner</string>
+  <string name="wizard_discard">Abandonner l’enquête</string>
   <string name="wizard_keep_editing">Continuer la modification</string>
   <string name="wizard_working_copy_prompt_title">Continuer à modifier le brouillon non enregistré ?</string>
   <string name="wizard_working_copy_prompt_body">Vous avez un brouillon d'enquête non enregistré en cours. Souhaitez-vous continuer à le modifier ou l'abandonner et commencer une nouvelle enquête ?</string>
