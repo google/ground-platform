@@ -662,9 +662,10 @@ which offer "Open in Google Earth" only for these policies) and the server's
 this way (`ClientSyncState.sync_tokens.entities_by_survey` and
 `submissions_by_survey`).
 
-**Why area-based sync isn't needed:** The proto declares `s2_cell_tokens` as a
-scope field, meant for collectors working in one district of a very large
-survey. Quotas cap surveys well below the size where that matters:
+**Why area-based sync isn't needed:** An earlier draft of the proto declared
+`s2_cell_tokens` as a scope field, meant for collectors working in one district
+of a very large survey; the name is now reserved in `ListEntitiesRequest`.
+Quotas cap surveys well below the size where that matters:
 
 - 1,000 (Basic) or 10,000 (Sponsored) predefined entities per survey
   (`max_predefined_entities`);
@@ -682,7 +683,7 @@ out of the area never gets an update or removal.
 scopes are **query-only** filters, rejected in delta mode like other query-only
 fields:
 
-- `ListEntitiesRequest.s2_cell_tokens` and `dataset_id`;
+- `ListEntitiesRequest.dataset_id`;
 - `ListSubmissionsRequest.form_id` and `entity_id`.
 
 The web console still uses them in query mode for map viewports, data tables,
@@ -1177,7 +1178,7 @@ above, see "Submission Media" in
   `SURVEY_STATE_DELETED` narrowed to a server-only tombstone marker;
   `SurveyAcl.default_role` and `SurveyOverview.default_role`;
   `BatchGetSurveyOverviews` and `SearchPublicSurveys`; query-only
-  `s2_cell_tokens`/`dataset_id` (entities) and `form_id`/`entity_id`
+  `dataset_id` (entities) and `form_id`/`entity_id`
   (submissions); `AcceptSurveyInvite` restricted to organizer-created verified
   email invites; [sync-engine.md](../sync-engine.md) ("Survey Downloads &
   Working Copies", "Foreground Polling") updated. (`ClientSyncState.sync_tokens.surveys`
