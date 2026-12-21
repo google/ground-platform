@@ -16,34 +16,31 @@ package org.openforis.collectone.web.ui.common
 import androidx.compose.ui.input.pointer.PointerIcon
 
 /**
- * Compose for Web only exposes the common cursors, so `col-resize`, `grab`, and `grabbing` cursors
- * come from [showPlatformHorizontalResizeCursor], [showPlatformGrabCursor], and
- * [showPlatformGrabbingCursor].
+ * Uses Compose for Web's native CSS-keyword [PointerIcon]s so `col-resize`, `grab`, and `grabbing`
+ * cursors are scoped by Compose's own hit-testing rather than a global CSS override on `<canvas>`
+ * (which leaked `cursor: grab` onto non-clickable areas whenever `app-grab` was active).
+ *
+ * [showPlatformHorizontalResizeCursor] and [showPlatformGrabbingCursor] remain for active drags so
+ * the cursor does not flicker if the pointer briefly outruns the dragged target.
  */
-actual val HorizontalResizePointerIcon: PointerIcon = PointerIcon.Default
+actual val HorizontalResizePointerIcon: PointerIcon = PointerIcon("col-resize")
 
-actual val GrabPointerIcon: PointerIcon = PointerIcon.Default
+actual val GrabPointerIcon: PointerIcon = PointerIcon("grab")
 
-actual val GrabbingPointerIcon: PointerIcon = PointerIcon.Default
+actual val GrabbingPointerIcon: PointerIcon = PointerIcon("grabbing")
 
 /**
- * Toggles a cursor utility class (`app-col-resize`, `app-grab`, or `app-grabbing`) across the page
+ * Toggles an active-drag cursor utility class (`app-col-resize` or `app-grabbing`) across the page
  * and every open shadow root (`ComposeViewport`).
  *
- * - `.app-col-resize` and `.app-grabbing` force `col-resize` / `grabbing` everywhere while an
- *   active drag is in progress, so the cursor doesn't flicker when the pointer moves across child
- *   elements or runs ahead of the dragged target.
- * - `canvas.app-grab` applies `cursor: grab !important` only when Compose has not set a more
- *   specific inline cursor (`pointer`, `text`, or `crosshair`) on the canvas and no active drag
- *   (`.app-grabbing` / `.app-col-resize`) is underway. This lets the pannable canvas and `⋮⋮` drag
- *   handles (which use [GrabPointerIcon] / `default`) show `grab`, while selectable question cards
- *   and buttons inside the canvas (which use [PointerIcon.Hand] / `pointer`) show `pointer`.
+ * `.app-col-resize` and `.app-grabbing` force `col-resize` / `grabbing` everywhere while an active
+ * drag is in progress, so the cursor doesn't flicker when the pointer moves across child elements
+ * or runs ahead of the dragged target.
  */
 @JsFun(
   """(className, show) => {
     const id = 'app-cursor-style';
     const css = [
-      'canvas.app-grab:not(.app-grabbing):not(.app-col-resize):not([style*="pointer"]):not([style*="text"]):not([style*="crosshair"]) { cursor: grab !important; }',
       '.app-grabbing, .app-grabbing * { cursor: grabbing !important; }',
       '.app-col-resize, .app-col-resize * { cursor: col-resize !important; }'
     ].join('\n');
@@ -67,7 +64,6 @@ actual val GrabbingPointerIcon: PointerIcon = PointerIcon.Default
 private external fun jsToggleCursorClass(className: String, show: Boolean)
 
 private var colResizeHolders = 0
-private var grabHolders = 0
 private var grabbingHolders = 0
 
 actual fun showPlatformHorizontalResizeCursor(show: Boolean) {
@@ -75,10 +71,7 @@ actual fun showPlatformHorizontalResizeCursor(show: Boolean) {
   jsToggleCursorClass("app-col-resize", colResizeHolders > 0)
 }
 
-actual fun showPlatformGrabCursor(show: Boolean) {
-  grabHolders = (grabHolders + if (show) 1 else -1).coerceAtLeast(0)
-  jsToggleCursorClass("app-grab", grabHolders > 0)
-}
+actual fun showPlatformGrabCursor(show: Boolean) = Unit
 
 actual fun showPlatformGrabbingCursor(show: Boolean) {
   grabbingHolders = (grabbingHolders + if (show) 1 else -1).coerceAtLeast(0)
