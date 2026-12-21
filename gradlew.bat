@@ -72,7 +72,12 @@ goto fail
 
 set CLASSPATH=%APP_HOME%\gradle\wrapper\gradle-wrapper.jar
 
+@rem The wrapper jar is not checked in. Bootstrap it before starting Java.
+if exist "%CLASSPATH%" goto wrapperReady
+powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%APP_HOME%\gradle\wrapper\bootstrap.ps1"
+if errorlevel 1 goto fail
 
+:wrapperReady
 @rem Execute Gradle
 "%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% "-Dorg.gradle.appname=%APP_BASE_NAME%" -classpath "%CLASSPATH%" org.gradle.wrapper.GradleWrapperMain %*
 
