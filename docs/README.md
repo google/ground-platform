@@ -53,9 +53,6 @@ open-source platform.
         Open Foris Collect One objective, why FAO and SIG are uniting Ground and
         CEO with Google's support, key improvements over Ground 1.0 and legacy
         CEO, scope, and roles.
-    -   [`ceo-integration.md`](product/ceo-integration.md): Collect Earth Online
-        (CEO) functional inventory, desk-to-field plot flagging integration
-        architecture, and specification delta analysis.
     -   [`terminology.md`](product/terminology.md): Open Foris Collect One
         terminology and cross-platform parity with CEO, ODK, KoboToolbox,
         XLSForm, Survey123, and Open Foris Arena.
@@ -68,8 +65,6 @@ open-source platform.
         overlays, outcome events, and attribution rubric).
     -   [`website-outline.md`](product/website-outline.md): Public documentation
         and portal outline.
-    -   [`future-work.md`](product/future-work.md): Future roadmap and
-        extensibility plans.
 -   **[`technical/`](technical/)**:
     -   [`onboarding.md`](technical/onboarding.md): End-to-end software engineer
         onboarding guide covering platform goals, user workflows, KMP & Cloud
@@ -150,8 +145,10 @@ details.
 
 ### Map UI & Field Workflow (Entity-Only Map)
 
--   **Entities Only on the Map**: The map exclusively renders **Map features**
-    (`ENTITY_TYPE_GEOSPATIAL` Map layers), never separate raw submission geometry layers.
+-   **Entity Layers Only**: Map layers are always **Map features**
+    (`ENTITY_TYPE_GEOSPATIAL` datasets); submissions never form a separate
+    standing layer. The geometry answers of a submission are drawn on the map
+    while that submission or its form is open.
 -   **Submissions in the Feature Timeline**: Tapping a map feature opens its
     current status card, chronological `SubmissionRecord` history, and available
     follow-up actions (e.g., `[ + Inspect Plot ]`, `[ + Update Info ]`).
