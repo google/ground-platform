@@ -17,8 +17,12 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -48,18 +52,14 @@ import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -85,7 +85,6 @@ import org.openforis.collectone.web.resources.formeditor_potential_path_count
 import org.openforis.collectone.web.resources.formeditor_screen_count
 import org.openforis.collectone.web.ui.common.GrabPointerIcon
 import org.openforis.collectone.web.ui.common.GrabbingPointerIcon
-import org.openforis.collectone.web.ui.common.showPlatformGrabCursor
 import org.openforis.collectone.web.ui.common.showPlatformGrabbingCursor
 import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.web.ui.formeditor.FormSelectionActions
@@ -262,15 +261,12 @@ internal fun FlowHorizontalScrollBar(scrollState: ScrollState, modifier: Modifie
       val thumbOffsetDp = with(LocalDensity.current) { thumbOffsetPx.toDp() }
       val thumbWidthDp = with(LocalDensity.current) { thumbWidthPx.toDp() }
 
-      var isThumbHovered by remember { mutableStateOf(false) }
-      var isThumbDragging by remember { mutableStateOf(false) }
-      DisposableEffect(isThumbHovered) {
-        if (isThumbHovered) showPlatformGrabCursor(true)
-        onDispose { if (isThumbHovered) showPlatformGrabCursor(false) }
-      }
+      val thumbInteraction = remember { MutableInteractionSource() }
+      val isThumbDragging by thumbInteraction.collectIsDraggedAsState()
       DisposableEffect(isThumbDragging) {
-        if (isThumbDragging) showPlatformGrabbingCursor(true)
-        onDispose { if (isThumbDragging) showPlatformGrabbingCursor(false) }
+        if (!isThumbDragging) return@DisposableEffect onDispose {}
+        showPlatformGrabbingCursor(true)
+        onDispose { showPlatformGrabbingCursor(false) }
       }
 
       Box(
@@ -281,31 +277,18 @@ internal fun FlowHorizontalScrollBar(scrollState: ScrollState, modifier: Modifie
             .clip(CircleShape)
             .background(colors.outline.copy(alpha = 0.65f))
             .pointerHoverIcon(if (isThumbDragging) GrabbingPointerIcon else GrabPointerIcon)
-            .pointerInput(Unit) {
-              awaitPointerEventScope {
-                while (true) {
-                  val event = awaitPointerEvent()
-                  when (event.type) {
-                    PointerEventType.Enter -> isThumbHovered = true
-                    PointerEventType.Exit -> isThumbHovered = false
+            .draggable(
+              orientation = Orientation.Horizontal,
+              interactionSource = thumbInteraction,
+              state =
+                rememberDraggableState { dragAmount ->
+                  val scrollableTrack = trackWidthPx - thumbWidthPx
+                  if (scrollableTrack > 0f) {
+                    val deltaScroll = (dragAmount / scrollableTrack) * maxScroll
+                    scrollState.dispatchRawDelta(deltaScroll)
                   }
-                }
-              }
-            }
-            .pointerInput(maxScroll, trackWidthPx, thumbWidthPx) {
-              detectHorizontalDragGestures(
-                onDragStart = { isThumbDragging = true },
-                onDragEnd = { isThumbDragging = false },
-                onDragCancel = { isThumbDragging = false },
-              ) { change, dragAmount ->
-                change.consume()
-                val scrollableTrack = trackWidthPx - thumbWidthPx
-                if (scrollableTrack > 0f) {
-                  val deltaScroll = (dragAmount / scrollableTrack) * maxScroll
-                  scrollState.dispatchRawDelta(deltaScroll)
-                }
-              }
-            }
+                },
+            )
       )
     }
   }
