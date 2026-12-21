@@ -48,7 +48,7 @@ module.exports = function (config) {
       suppressAll: true, // removes the duplicated traces
     },
     coverageReporter: {
-      dir: path.join(__dirname, './coverage/web'),
+      dir: path.join(__dirname, './.coverage/web'),
       subdir: '.',
       reporters: [
         { type: 'html' },
