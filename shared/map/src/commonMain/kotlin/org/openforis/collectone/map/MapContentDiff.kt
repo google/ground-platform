@@ -29,9 +29,9 @@ fun diffMapContent(old: MapContent?, new: MapContent): List<MapOp> {
   val newLayers = new.layers.associateBy { it.id }
   // Layers that moved to another source are treated as removed and re-added.
   val kept =
-    new.layers
-      .map { it.id }
-      .filter { id -> oldLayers[id]?.sourceId == newLayers.getValue(id).sourceId }
+    new.layers.mapNotNull { layer ->
+      if (oldLayers[layer.id]?.sourceId == layer.sourceId) layer.id else null
+    }
   val keptSet = kept.toSet()
   val reorder = old.layers.map { it.id }.filter { it in keptSet } != kept
 
