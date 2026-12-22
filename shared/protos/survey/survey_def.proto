@@ -148,7 +148,11 @@ message SurveyDef {
   // Visual map thumbnail theme name (e.g., "HIGHLAND_AGRI", "SAVANNA").
   string thumbnail_theme = 31;
 
-  // Precomputed or catalog entity count for summary display.
+  // Number of map entities, for summary display. The server stores what
+  // clients write and doesn't recount it: a client sets it in
+  // `SurveyMutation.upsert` when it creates the survey or saves it from the
+  // survey editor, so it can lag behind the survey's data. Catalog cards read
+  // `SurveyOverview.entity_count`, which the server computes on each read.
   int32 entity_count = 32;
 
   // Free-text purpose description (held out of the MVP).
@@ -240,7 +244,10 @@ message SurveyOverview {
   // Visual map thumbnail theme name (e.g., "HIGHLAND_AGRI", "SAVANNA").
   string thumbnail_theme = 13;
 
-  // Precomputed or catalog entity count for summary display.
+  // Number of map entities, for summary display. Computed by the server each
+  // time it builds the overview, so it needs no upkeep: the largest of
+  // `SurveyDef.entity_count`, the survey's entities that have a geometry
+  // (deleted ones excluded), and the rows of its geospatial entity datasets.
   int32 entity_count = 14;
 
   // Survey area boundary (`survey_area`) (held out of the MVP).
