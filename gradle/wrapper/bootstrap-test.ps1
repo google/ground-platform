@@ -162,6 +162,6 @@ try {
     $resolved = [IO.Path]::GetFullPath($scratch)
     if ($resolved.StartsWith([IO.Path]::GetFullPath([IO.Path]::GetTempPath())) -and
         (Split-Path $resolved -Leaf).StartsWith('wrapper test ')) {
-        Remove-Item -LiteralPath $resolved -Recurse -Force
+        Remove-Item -LiteralPath $resolved -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
