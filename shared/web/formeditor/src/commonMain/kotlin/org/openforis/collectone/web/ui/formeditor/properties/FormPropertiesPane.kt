@@ -25,7 +25,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -93,8 +92,6 @@ internal fun FormProperties(
   }
 }
 
-private const val BUTTON_LABEL_HINT_ALPHA = 0.8f
-
 /** The Form's title and button label. */
 @Composable
 private fun FormTitleFields(uiState: FormEditorUiState, settingsActions: FormSettingsActions) {
@@ -117,7 +114,6 @@ private fun FormTitleFields(uiState: FormEditorUiState, settingsActions: FormSet
     placeholder = {
       Text(
         text = form.title.ifBlank { untitled },
-        modifier = Modifier.alpha(if (uiState.isReadOnly) 1f else BUTTON_LABEL_HINT_ALPHA),
         fontStyle = FontStyle.Italic,
       )
     },
