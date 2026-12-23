@@ -72,7 +72,14 @@ goto fail
 
 set CLASSPATH=%APP_HOME%\gradle\wrapper\gradle-wrapper.jar
 
+@rem The wrapper jar is not checked in. Bootstrap it before starting Java.
+if exist "%CLASSPATH%" if not exist "%CLASSPATH%\" goto wrapperReady
+call :bootstrapWrapper
+if %ERRORLEVEL% neq 0 goto fail
+if not exist "%CLASSPATH%" goto fail
+if exist "%CLASSPATH%\" goto fail
 
+:wrapperReady
 @rem Execute Gradle
 "%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% "-Dorg.gradle.appname=%APP_BASE_NAME%" -classpath "%CLASSPATH%" org.gradle.wrapper.GradleWrapperMain %*
 
@@ -92,3 +99,17 @@ exit /b %EXIT_CODE%
 if "%OS%"=="Windows_NT" endlocal
 
 :omega
+exit /b 0
+
+:bootstrapWrapper
+setlocal
+@rem PowerShell 7 module paths can break Windows PowerShell module autoloading.
+set "PSModulePath="
+set "BOOTSTRAP_PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
+if not exist "%BOOTSTRAP_PS%" set "BOOTSTRAP_PS=%ProgramFiles%\PowerShell\7\pwsh.exe"
+if not exist "%BOOTSTRAP_PS%" (
+    echo ERROR: PowerShell is required to download gradle-wrapper.jar. 1>&2
+    exit /b 1
+)
+"%BOOTSTRAP_PS%" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%APP_HOME%\gradle\wrapper\bootstrap.ps1"
+exit /b %ERRORLEVEL%
