@@ -106,6 +106,7 @@ setlocal
 @rem PowerShell 7 module paths can break Windows PowerShell module autoloading.
 set "PSModulePath="
 set "BOOTSTRAP_PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
+if not exist "%BOOTSTRAP_PS%" if defined ProgramW6432 set "BOOTSTRAP_PS=%ProgramW6432%\PowerShell\7\pwsh.exe"
 if not exist "%BOOTSTRAP_PS%" set "BOOTSTRAP_PS=%ProgramFiles%\PowerShell\7\pwsh.exe"
 if not exist "%BOOTSTRAP_PS%" (
     echo ERROR: PowerShell is required to download gradle-wrapper.jar. 1>&2
