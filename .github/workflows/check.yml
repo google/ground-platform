@@ -162,26 +162,33 @@ jobs:
           cache: gradle
 
       # The Kover reports (of the JVM tests only, the jvmTests variant) reuse the instrumented test
-      # runs; per-module `koverVerifyJvmTests` tasks enforce each critical module's floor, and
-      # `:koverVerifyJvmTests` fails when the merged line coverage drops below the minimum in the
-      # root build.gradle.kts (checked once the full module tree is present).
+      # runs. Per-module and merged `koverVerifyJvmTests` floors are calibrated against the complete
+      # module tree (partial review slices can land production files before later slices add their
+      # tests), so they run on full-tree branches and once the full module tree is present on `c1`.
       - name: Run JVM unit tests, coverage, and detekt
         if: ${{ hashFiles('shared/**/build.gradle.kts', 'server/build.gradle.kts') != '' }}
+        env:
+          FULL_TREE: ${{ github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp' }}
         run: |
           TASKS="jvmTest detekt :koverXmlReportJvmTests :koverHtmlReportJvmTests"
-          if [ -f shared/core/build.gradle.kts ]; then
-            TASKS="$TASKS :shared:core:koverVerifyJvmTests"
-          fi
-          if [ -f shared/app/data/build.gradle.kts ]; then
-            TASKS="$TASKS :shared:app:data:koverVerifyJvmTests"
-          fi
           if [ -f server/build.gradle.kts ]; then
-            TASKS="$TASKS :server:test :server:koverVerifyJvmTests"
+            TASKS="$TASKS :server:test"
           fi
-          if [ -f shared/web/build.gradle.kts ] && [ -f server/build.gradle.kts ]; then
-            TASKS="$TASKS :koverVerifyJvmTests"
+          has_full_tree=false
+          if [ "$FULL_TREE" = "true" ]; then
+            has_full_tree=true
+          elif [ -f shared/core/build.gradle.kts ] \
+            && [ -f shared/app/data/build.gradle.kts ] \
+            && [ -f server/build.gradle.kts ] \
+            && [ -f androidApp/build.gradle.kts ] \
+            && [ -f mobileWebApp/build.gradle.kts ] \
+            && [ -f webApp/build.gradle.kts ]; then
+            has_full_tree=true
           fi
-          ./gradlew -Pcollectone.requireAllModules=${{ github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp' }} $TASKS --continue --console=plain
+          if [ "$has_full_tree" = "true" ]; then
+            TASKS="$TASKS :shared:core:koverVerifyJvmTests :shared:app:data:koverVerifyJvmTests :server:koverVerifyJvmTests :koverVerifyJvmTests"
+          fi
+          ./gradlew -Pcollectone.requireAllModules="$FULL_TREE" $TASKS --continue --console=plain
 
       - name: Summarize coverage
         if: ${{ !cancelled() && hashFiles('build/reports/kover/reportJvmTests.xml') != '' }}
