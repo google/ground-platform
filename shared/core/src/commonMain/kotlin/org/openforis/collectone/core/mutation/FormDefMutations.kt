@@ -1,0 +1,389 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.openforis.collectone.core.mutation
+
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ControlType
+import org.openforis.collectone.proto.forms.EntityDeclaration
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.FieldDefinition
+import org.openforis.collectone.proto.forms.ForeignAttribute
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.ModelDef
+import org.openforis.collectone.proto.forms.PreloadType
+import org.openforis.collectone.proto.forms.PrimaryInstance
+import org.openforis.collectone.proto.forms.RecordSchema
+import org.openforis.collectone.proto.forms.SecondaryInstance
+import org.openforis.collectone.proto.forms.ViewComponent
+import org.openforis.collectone.proto.forms.ViewDef
+
+/**
+ * Delete masks and upserts of one `FormDef` inside a survey (its model and view trees), with the
+ * mask semantics described in `KeyedListMasks.kt`. View components are keyed by ID or field
+ * reference.
+ */
+internal object FormDefMutations {
+  fun applyFormDelete(base: FormDef, del: FormDef): FormDef {
+    var f = base
+    if (del.title.isNotEmpty()) f = f.copy(title = "")
+    if (del.version.isNotEmpty()) f = f.copy(version = "")
+    if (del.model != null) {
+      f =
+        if (del.model == ModelDef()) f.copy(model = null)
+        else f.copy(model = f.model?.let { applyModelDelete(it, del.model) })
+    }
+    if (del.view != null) {
+      f =
+        if (del.view == ViewDef()) f.copy(view = null)
+        else f.copy(view = f.view?.let { applyViewDelete(it, del.view) })
+    }
+    return f
+  }
+
+  fun mergeForm(base: FormDef, up: FormDef): FormDef {
+    var f = base
+    if (up.form_id.isNotEmpty()) f = f.copy(form_id = up.form_id)
+    if (up.title.isNotEmpty()) f = f.copy(title = up.title)
+    if (up.version.isNotEmpty()) f = f.copy(version = up.version)
+    if (up.sort_order != 0) f = f.copy(sort_order = up.sort_order)
+    if (!up.custom_extensions.isNullOrEmpty()) f = f.copy(custom_extensions = up.custom_extensions)
+    if (up.model != null) {
+      f = f.copy(model = f.model?.let { mergeModel(it, up.model) } ?: up.model)
+    }
+    if (up.view != null) {
+      f = f.copy(view = f.view?.let { mergeView(it, up.view) } ?: up.view)
+    }
+    return f
+  }
+
+  private fun applyModelDelete(base: ModelDef, del: ModelDef): ModelDef {
+    var m = base
+    if (del.primary_instance != null) {
+      val dpi = del.primary_instance
+      m =
+        if (dpi == PrimaryInstance()) m.copy(primary_instance = null)
+        else
+          m.copy(primary_instance = m.primary_instance?.let { applyPrimaryInstanceDelete(it, dpi) })
+    }
+    if (del.secondary_instances.isNotEmpty()) {
+      m =
+        m.copy(
+          secondary_instances =
+            m.secondary_instances.applyKeyedDelete(
+              deleteItems = del.secondary_instances,
+              keyOf = { it.id },
+              isLeaf = { it == SecondaryInstance(id = it.id) },
+              applyBranchDelete = { b, _ -> b },
+            )
+        )
+    }
+    if (del.bindings.isNotEmpty()) {
+      m =
+        m.copy(
+          bindings =
+            m.bindings.applyKeyedDelete(
+              deleteItems = del.bindings,
+              keyOf = MutationKeys::bindingKey,
+              isLeaf = { it == FieldBinding(id = it.id, field_path = it.field_path) },
+              applyBranchDelete = ::applyBindingDelete,
+            )
+        )
+    }
+    if (del.actions.isNotEmpty()) {
+      m =
+        m.copy(
+          actions =
+            m.actions.applyKeyedDelete(
+              deleteItems = del.actions,
+              keyOf = MutationKeys::actionKey,
+              isLeaf = { true },
+              applyBranchDelete = { b, _ -> b },
+            )
+        )
+    }
+    if (del.entities.isNotEmpty()) {
+      m =
+        m.copy(
+          entities =
+            m.entities.applyKeyedDelete(
+              deleteItems = del.entities,
+              keyOf = MutationKeys::entityDeclKey,
+              isLeaf = { it == EntityDeclaration(id = it.id, dataset = it.dataset) },
+              applyBranchDelete = ::applyEntityDeclarationDelete,
+            )
+        )
+    }
+    return m
+  }
+
+  private fun applyPrimaryInstanceDelete(
+    base: PrimaryInstance,
+    del: PrimaryInstance,
+  ): PrimaryInstance {
+    var pi = base
+    if (del.record_schema != null) {
+      val drs = del.record_schema
+      pi =
+        if (drs == RecordSchema()) pi.copy(record_schema = null)
+        else
+          pi.copy(
+            record_schema =
+              pi.record_schema?.let { brs ->
+                brs.copy(
+                  fields =
+                    brs.fields.applyKeyedDelete(
+                      deleteItems = drs.fields,
+                      keyOf = MutationKeys::fieldDefKey,
+                      isLeaf = { it.fields.isEmpty() },
+                      applyBranchDelete = ::applyFieldDefDelete,
+                    )
+                )
+              }
+          )
+    }
+    if (del.default_values != null) pi = pi.copy(default_values = null)
+    return pi
+  }
+
+  private fun applyEntityDeclarationDelete(
+    base: EntityDeclaration,
+    del: EntityDeclaration,
+  ): EntityDeclaration =
+    base.copy(
+      property_mappings =
+        base.property_mappings.applyKeyedDelete(
+          deleteItems = del.property_mappings,
+          keyOf = MutationKeys::entityPropMapKey,
+          isLeaf = { true },
+          applyBranchDelete = { bm, _ -> bm },
+        )
+    )
+
+  private fun applyFieldDefDelete(base: FieldDefinition, del: FieldDefinition): FieldDefinition =
+    base.copy(
+      fields =
+        base.fields.applyKeyedDelete(
+          deleteItems = del.fields,
+          keyOf = MutationKeys::fieldDefKey,
+          isLeaf = { it.fields.isEmpty() },
+          applyBranchDelete = ::applyFieldDefDelete,
+        )
+    )
+
+  private fun applyBindingDelete(base: FieldBinding, del: FieldBinding): FieldBinding {
+    var b = base
+    if (del.read_only) b = b.copy(read_only = false)
+    if (del.relevant_expression.isNotEmpty()) b = b.copy(relevant_expression = "")
+    if (del.calculate_expression.isNotEmpty()) b = b.copy(calculate_expression = "")
+    if (del.constraint_expression.isNotEmpty()) b = b.copy(constraint_expression = "")
+    if (del.required_expression.isNotEmpty()) b = b.copy(required_expression = "")
+    if (del.constraint_message.isNotEmpty()) b = b.copy(constraint_message = "")
+    if (del.required_message.isNotEmpty()) b = b.copy(required_message = "")
+    if (del.entity_saveto.isNotEmpty()) b = b.copy(entity_saveto = "")
+    if (del.max_pixels != 0) b = b.copy(max_pixels = 0)
+    if (del.preload != PreloadType.PRELOAD_TYPE_UNSPECIFIED) {
+      b = b.copy(preload = PreloadType.PRELOAD_TYPE_UNSPECIFIED)
+    }
+    if (del.preload_param.isNotEmpty()) b = b.copy(preload_param = "")
+    if (del.read_only_expression.isNotEmpty()) b = b.copy(read_only_expression = "")
+    return applyForeignAttributesDelete(b, del)
+  }
+
+  private fun applyForeignAttributesDelete(base: FieldBinding, del: FieldBinding): FieldBinding =
+    if (del.foreign_attributes.isEmpty()) base
+    else
+      base.copy(
+        foreign_attributes =
+          deleteForeignAttributes(base.foreign_attributes, del.foreign_attributes)
+      )
+
+  private fun deleteForeignAttributes(
+    base: List<ForeignAttribute>,
+    del: List<ForeignAttribute>,
+  ): List<ForeignAttribute> =
+    if (del.isEmpty()) base
+    else
+      base.applyKeyedDelete(
+        deleteItems = del,
+        keyOf = MutationKeys::foreignAttrKey,
+        isLeaf = { true },
+        applyBranchDelete = { ba, _ -> ba },
+      )
+
+  private fun mergeModel(base: ModelDef, up: ModelDef): ModelDef {
+    var m = base
+    if (up.primary_instance != null) m = m.copy(primary_instance = up.primary_instance)
+    if (up.secondary_instances.isNotEmpty()) {
+      m =
+        m.copy(
+          secondary_instances =
+            m.secondary_instances.mergeKeyedUpsert(
+              upsertItems = up.secondary_instances,
+              keyOf = { it.id },
+              mergeItem = { _, u -> u },
+              orderOf = { it.sort_order },
+            )
+        )
+    }
+    if (up.bindings.isNotEmpty()) {
+      m =
+        m.copy(
+          bindings =
+            m.bindings.mergeKeyedUpsert(
+              upsertItems = up.bindings,
+              keyOf = MutationKeys::bindingKey,
+              mergeItem = { _, u -> u },
+            )
+        )
+    }
+    if (up.actions.isNotEmpty()) {
+      m =
+        m.copy(
+          actions =
+            m.actions.mergeKeyedUpsert(
+              upsertItems = up.actions,
+              keyOf = MutationKeys::actionKey,
+              mergeItem = { _, u -> u },
+              orderOf = { it.sort_order },
+            )
+        )
+    }
+    if (up.entities.isNotEmpty()) {
+      m =
+        m.copy(
+          entities =
+            m.entities.mergeKeyedUpsert(
+              upsertItems = up.entities,
+              keyOf = MutationKeys::entityDeclKey,
+              mergeItem = { _, u -> u },
+            )
+        )
+    }
+    if (!up.custom_extensions.isNullOrEmpty()) m = m.copy(custom_extensions = up.custom_extensions)
+    return m
+  }
+
+  private fun applyViewDelete(base: ViewDef, del: ViewDef): ViewDef =
+    base.copy(components = applyComponentsDelete(base.components, del.components))
+
+  private fun applyComponentsDelete(
+    base: List<ViewComponent>,
+    del: List<ViewComponent>,
+  ): List<ViewComponent> =
+    base.applyKeyedDelete(
+      deleteItems = del,
+      keyOf = MutationKeys::componentKey,
+      isLeaf = ::isComponentLeafDelete,
+      applyBranchDelete = ::applyComponentBranchDelete,
+    )
+
+  private fun isComponentLeafDelete(c: ViewComponent): Boolean {
+    val ctrl = c.control
+    return ctrl == null || ctrl == ControlDef(field_ref = ctrl.field_ref)
+  }
+
+  private fun applyComponentBranchDelete(base: ViewComponent, del: ViewComponent): ViewComponent {
+    val bCtrl = base.control
+    val dCtrl = del.control
+    return if (bCtrl != null && dCtrl != null) {
+      base.copy(control = applyControlBranchDelete(bCtrl, dCtrl))
+    } else {
+      base
+    }
+  }
+
+  private fun applyControlBranchDelete(base: ControlDef, del: ControlDef): ControlDef {
+    var c = base
+    if (del.label != null) c = c.copy(label = null)
+    if (del.hint != null) c = c.copy(hint = null)
+    if (del.appearance.isNotEmpty()) c = c.copy(appearance = "")
+    if (del.choices.isNotEmpty()) {
+      c =
+        c.copy(
+          choices =
+            c.choices.applyKeyedDelete(
+              deleteItems = del.choices,
+              keyOf = MutationKeys::choiceKey,
+              isLeaf = { true },
+              applyBranchDelete = { bc, _ -> bc },
+            )
+        )
+    }
+    if (del.itemset != null) c = c.copy(itemset = null)
+    if (del.geo_config != null) c = c.copy(geo_config = null)
+    return c
+  }
+
+  private fun mergeView(base: ViewDef, up: ViewDef): ViewDef =
+    base.copy(components = mergeComponents(base.components, up.components))
+
+  private fun mergeComponents(
+    base: List<ViewComponent>,
+    up: List<ViewComponent>,
+  ): List<ViewComponent> =
+    base.mergeKeyedUpsert(
+      upsertItems = up,
+      keyOf = MutationKeys::componentKey,
+      mergeItem = ::mergeComponent,
+      orderOf = { it.sort_order },
+    )
+
+  /**
+   * Merges a component of the same key: a control merges into the stored control; an upsert onto a
+   * component without one replaces the stored component.
+   */
+  private fun mergeComponent(base: ViewComponent, up: ViewComponent): ViewComponent {
+    val bCtrl = base.control
+    val uCtrl = up.control
+    val sortOrder = if (up.sort_order != 0) up.sort_order else base.sort_order
+    val id = up.id.ifBlank { base.id }
+    return if (bCtrl != null && uCtrl != null) {
+      base.copy(control = mergeControl(bCtrl, uCtrl), id = id, sort_order = sortOrder)
+    } else {
+      up.copy(id = id, sort_order = sortOrder)
+    }
+  }
+
+  private fun mergeControl(base: ControlDef, up: ControlDef): ControlDef {
+    var c = base
+    if (up.field_ref.isNotEmpty()) c = c.copy(field_ref = up.field_ref)
+    if (up.type != ControlType.CONTROL_TYPE_UNSPECIFIED) c = c.copy(type = up.type)
+    if (up.label != null) c = c.copy(label = up.label)
+    if (up.hint != null) c = c.copy(hint = up.hint)
+    if (up.appearance.isNotEmpty()) c = c.copy(appearance = up.appearance)
+    if (up.choices.isNotEmpty()) {
+      c =
+        c.copy(
+          choices =
+            c.choices.mergeKeyedUpsert(
+              upsertItems = up.choices,
+              keyOf = MutationKeys::choiceKey,
+              mergeItem = { _, uc -> uc },
+              orderOf = { it.sort_order },
+            )
+        )
+    }
+    if (up.itemset != null) c = c.copy(itemset = up.itemset)
+    if (up.media_type.isNotEmpty()) c = c.copy(media_type = up.media_type)
+    if (up.intent != null) c = c.copy(intent = up.intent)
+    if (up.actions.isNotEmpty()) c = c.copy(actions = up.actions)
+    if (up.geo_config != null) c = c.copy(geo_config = up.geo_config)
+    if (up.parent_question_key.isNotEmpty()) {
+      c = c.copy(parent_question_key = up.parent_question_key)
+    }
+    return c
+  }
+}
