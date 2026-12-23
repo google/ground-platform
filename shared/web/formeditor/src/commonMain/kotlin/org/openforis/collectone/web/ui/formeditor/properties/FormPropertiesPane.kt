@@ -25,6 +25,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
@@ -110,7 +111,12 @@ private fun FormTitleFields(uiState: FormEditorUiState, settingsActions: FormSet
     enabled = !uiState.isReadOnly,
     label = { Text(stringResource(Res.string.formeditor_button_label)) },
     // What the button shows while this field is empty: the title.
-    placeholder = { Text(form.title.ifBlank { untitled }) },
+    placeholder = {
+      Text(
+        text = form.title.ifBlank { untitled },
+        fontStyle = FontStyle.Italic,
+      )
+    },
     supportingText = { Text(stringResource(Res.string.formeditor_button_label_help)) },
     singleLine = true,
     modifier = Modifier.fillMaxWidth(),
