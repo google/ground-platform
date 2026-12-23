@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The Collect One Authors.
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<!-- Strings for the field-facing form runner (mobile wizard and compact web layout) and its
+     question widgets. -->
+<resources>
+  <!-- Common actions -->
+  <string name="forms_cancel">ຍົກເລີກ</string>
+  <string name="forms_submit">ສົ່ງ</string>
+  <!-- Button that skips an optional question without answering it. -->
+  <!-- Button / badge that opens an answer for editing. -->
+  <string name="forms_edit">ແກ້ໄຂ</string>
+  <!-- Button that clears the current answer. -->
+  <string name="forms_clear">ລ້າງ</string>
+  <string name="forms_undo">ຍ້ອນກັບ</string>
+  <string name="forms_redo">ເຮັດຊ້ຳ</string>
+  <!-- Button that finishes drawing a geometry on the map. -->
+  <!-- Confirm button of the date picker dialog. -->
+  <string name="forms_ok">ຕົກລົງ</string>
+  <!-- Confirms adding a new choice option typed by the collector. -->
+  <string name="forms_add">ເພີ່ມ</string>
+  <string name="forms_yes">ແມ່ນ</string>
+  <string name="forms_no">ບໍ່</string>
+
+  <!-- Fallback title of a form that has no title in the compact (web) layout. -->
+  <!-- Fallback title of a form that has no title in the mobile runner. -->
+  <string name="forms_untitled_survey_form">ແບບຟອມສຳຫຼວດ</string>
+  <!-- Title of the final review step; also the submit button label while answers still need review. -->
+  <string name="forms_review_and_submit">ກວດສອບ ແລະ ສົ່ງ</string>
+  <!-- Compact layout progress. %1$d = settled (answered or skipped) questions, %2$d = total questions. -->
+  <!-- Footer progress segments, joined with " • ". %1$d = number of questions. -->
+  <!-- Mobile app bar subtitle on the final review step. %1$d = number of questions in the form. -->
+  <plurals name="forms_review_and_finalize_summary">
+    <item quantity="other">ກວດສອບ ແລະ ສະຫຼຸບ (%1$d ຄຳຖາມ)</item>
+  </plurals>
+  <!-- Mobile app bar subtitle. %1$d = current step number, %2$d = total steps. -->
+  <string name="forms_step_of_total">ຂັ້ນຕອນ %1$d ຈາກ %2$d</string>
+  <!-- Compact step counter in the bottom bar. %1$d = current step number, %2$d = total steps. -->
+  <string name="forms_step_counter">%1$d / %2$d</string>
+  <!-- Toggle that closes the list of all form steps. -->
+  <string name="forms_close_step_list">ປິດລາຍການ</string>
+  <!-- Toggle that opens the list of all form steps. %1$d = number of steps. -->
+  <string name="forms_steps_count">ຂັ້ນຕອນ (%1$d)</string>
+  <string name="forms_close_form">ປິດແບບຟອມ</string>
+  <!-- Button that goes back to the previous question. -->
+  <string name="forms_back">ກັບຄືນ</string>
+  <!-- Button that moves on to the final review step. -->
+  <string name="forms_review">ກວດສອບ</string>
+  <!-- Button that moves on to the next question. -->
+  <string name="forms_next">ຕໍ່ໄປ</string>
+  <!-- Heading of the step overview list. %1$d = number of steps. -->
+  <string name="forms_all_form_steps">ຂັ້ນຕອນທັງໝົດຂອງແບບຟອມ (%1$d)</string>
+  <!-- Row of the step overview list. %1$d = step number, %2$s = step title. -->
+  <string name="forms_step_list_item">%1$d. %2$s</string>
+  <!-- Banner shown when Next is tapped before capturing a required location. -->
+  <string name="forms_blocker_location">ກະລຸນາບັນທຶກຕຳແໜ່ງ ຫຼື ປັກໝຸດກ່ອນດຳເນີນການຕໍ່.</string>
+
+  <!-- Question label with a required marker. %1$s = question label. -->
+  <string name="forms_required_label">%1$s *</string>
+  <!-- Badge on a question whose value is computed by the form. -->
+  <string name="forms_badge_calculated">ຄຳນວນອັດຕະໂນມັດ</string>
+  <string name="forms_badge_read_only">ອ່ານຢ່າງດຽວ</string>
+  <!-- Collapsed card summary of a question the collector skipped. -->
+  <!-- Collapsed card summary of a question with no answer yet. -->
+  <!-- Screen reader descriptions of a question's status icon. -->
+  <!-- Generic stand-in for a question that has no label. -->
+  <string name="forms_this_question">ຄຳຖາມນີ້</string>
+  <!-- Shown when a photo can't answer the question and no reason is given. -->
+  <string name="forms_attachment_rejected">ໄຟລ໌ແນບຖືກປະຕິເສດ</string>
+  <!-- %1$d = number of questions with validation errors. -->
+  <plurals name="forms_questions_need_attention">
+    <item quantity="other">ມີ %1$d ຄຳຖາມທີ່ຕ້ອງກວດເບິ່ງກ່ອນສົ່ງ.</item>
+  </plurals>
+
+  <!-- Review step -->
+  <string name="forms_review_answers">ກວດສອບຄຳຕອບ</string>
+  <string name="forms_review_answers_hint">ແຕະຄຳຖາມໃດໜຶ່ງຂ້າງລຸ່ມ ເພື່ອກັບໄປແກ້ໄຂຄຳຕອບ.</string>
+  <string name="forms_ready_to_submit">✓ ພ້ອມສົ່ງ</string>
+  <!-- Badge with the number of validation issues. %1$d = number of issues. -->
+  <plurals name="forms_issue_count">
+    <item quantity="other">%1$d ບັນຫາ</item>
+  </plurals>
+  <string name="forms_form_finalized">✓ ສະຫຼຸບແບບຟອມສຳເລັດແລ້ວ</string>
+  <!-- %1$d = number of validation errors; the list of errors follows. -->
+  <plurals name="forms_cannot_submit_errors">
+    <item quantity="other">⚠ ບໍ່ສາມາດສົ່ງໄດ້: ມີຂໍ້ຜິດພາດການກວດສອບ %1$d ຂໍ້:</item>
+  </plurals>
+  <!-- One validation error in a list. %1$s = question label, %2$s = error message. -->
+  <string name="forms_validation_error_item">• %1$s: %2$s</string>
+  <!-- Badge on a review card whose answer is invalid. -->
+  <string name="forms_invalid_badge">ບໍ່ຖືກຕ້ອງ</string>
+
+  <!-- Shown in place of an answer for a question that has none. -->
+  <string name="forms_unanswered">(ຍັງບໍ່ໄດ້ຕອບ)</string>
+  <!-- Summary of a line (geotrace) answer. %1$d = number of points. -->
+  <plurals name="forms_trace_point_count">
+    <item quantity="other">%1$d ຈຸດເສັ້ນທາງ</item>
+  </plurals>
+  <!-- Summary of a polygon (geoshape) answer. %1$d = number of vertices. -->
+  <plurals name="forms_polygon_vertex_count">
+    <item quantity="other">%1$d ຈຸດຍອດຂອງຮູບຫຼາຍແຫຼ່ຽມ</item>
+  </plurals>
+
+  <!-- Text, number, date, and time inputs -->
+  <string name="forms_text_placeholder">ປ້ອນຄຳຕອບ...</string>
+  <!-- Character count of a text answer against its limit. %1$d = characters entered, %2$d = most characters allowed. -->
+  <string name="forms_text_char_limit_count">%1$d / %2$d</string>
+  <string name="forms_decimal_invalid">ປ້ອນຕົວເລກທົດສະນິຍົມທີ່ຖືກຕ້ອງ</string>
+  <string name="forms_integer_invalid">ປ້ອນຕົວເລກຈຳນວນເຕັມ</string>
+  <!-- %1$d = smallest allowed value, %2$d = largest allowed value. -->
+  <string name="forms_integer_out_of_range">ປ້ອນຄ່າລະຫວ່າງ %1$d ຫາ %2$d</string>
+  <!-- Placeholder showing the required ISO date format (year-month-day); typed dates must use it. -->
+  <string name="forms_date_placeholder">YYYY-MM-DD</string>
+  <string name="forms_date_invalid">ປ້ອນວັນທີທີ່ຖືກຕ້ອງໃນຮູບແບບ YYYY-MM-DD</string>
+  <string name="forms_clear_date">ລ້າງວັນທີ</string>
+  <string name="forms_select_date">ເລືອກວັນທີ</string>
+  <!-- Opens the time picker. Also shown in a time question that has no answer yet. -->
+  <string name="forms_select_time">ເລືອກເວລາ</string>
+  <!-- Clears the answer of a time question. -->
+  <string name="forms_clear_time">ລ້າງເວລາ</string>
+  <!-- Button that fills a time question with the current time. -->
+  <string name="forms_now">ດຽວນີ້</string>
+  <string name="forms_no_timestamp">(ບໍ່ມີການບັນທຶກເວລາ)</string>
+  <string name="forms_capture_timestamp">ບັນທຶກເວລາ</string>
+
+  <!-- Button that records the point under the map crosshair. -->
+  <string name="forms_add_point">ເພີ່ມຈຸດ</string>
+  <!-- Button that records the device's current GPS position. -->
+  <string name="forms_capture_location">ບັນທຶກຕຳແໜ່ງ</string>
+  <!-- Required GPS accuracy. %1$s = accuracy in meters. -->
+  <string name="forms_accuracy_required">ຕ້ອງການ ≤ %1$s m</string>
+  <!-- Location capture status badges. -->
+  <string name="forms_geo_status_captured">ບັນທຶກແລ້ວ</string>
+  <!-- %1$s = latitude, %2$s = longitude, %3$s = accuracy (e.g. ±3.2 m), %4$s = label of the Add point button. -->
+  <string name="forms_geo_saved_point">ຈຸດທີ່ບັນທຶກແລ້ວ: %1$s, %2$s (%3$s) — ແຕະ "%4$s" ເພື່ອອັບເດດ ຫຼື ໃຊ້ ຍ້ອນກັບ / ເຮັດຊ້ຳ</string>
+  <!-- %1$s = latitude, %2$s = longitude, %3$s = accuracy (e.g. ±3.2 m). "Next →" is the Next button. -->
+  <string name="forms_geo_location_captured">ບັນທຶກຕຳແໜ່ງແລ້ວ: %1$s, %2$s (%3$s) — ແຕະ "ຕໍ່ໄປ →" ເພື່ອສືບຕໍ່ ຫຼື ໃຊ້ ຍ້ອນກັບ / ເຮັດຊ້ຳ</string>
+  <!-- %1$s = label of the Add point button. -->
+  <string name="forms_geo_map_panned_hint">ເລື່ອນແຜນທີ່ແລ້ວ — ແຕະ "%1$s" ຂ້າງລຸ່ມເພື່ອບັນທຶກຈຸດນີ້</string>
+  <!-- %1$s = label of the Capture location button. -->
+  <string name="forms_geo_capture_hint">ແຕະ "%1$s" ຂ້າງລຸ່ມເພື່ອບັນທຶກພິກັດ GPS ປັດຈຸບັນຂອງທ່ານ</string>
+  <string name="forms_recenter_on_gps">ຈັດກາງໃໝ່ຕາມ GPS</string>
+  <!-- Map overlay status. -->
+  <string name="forms_gps_locked">ລັອກ GPS ແລ້ວ</string>
+  <string name="forms_geo_waiting_for_location">ກຳລັງລໍຖ້າຕຳແໜ່ງ GPS…</string>
+  <!-- Map status chip while the map is panned away from the GPS location; tapping it recenters the map. -->
+  <string name="forms_map_panned_recenter">ເລື່ອນແຜນທີ່ແລ້ວ • ຈັດຕຳແໜ່ງກາງໃໝ່</string>
+  <string name="forms_zoom_in">ຂະຫຍາຍເຂົ້າ</string>
+  <string name="forms_zoom_out">ຫຍໍ້ອອກ</string>
+
+  <!-- Button that records the device's current GPS position as a new vertex. -->
+  <string name="forms_capture_vertex">ບັນທຶກຈຸດຍອດ</string>
+  <!-- "pts" abbreviates points. -->
+  <string name="forms_geometry_gps_stream_only">ສະຕຣີມ GPS ເທົ່ານັ້ນ (ລັອກການເລື່ອນແຜນທີ່)</string>
+  <!-- %1$d = number of vertices. -->
+  <plurals name="forms_vertex_count">
+    <item quantity="other">%1$d ຈຸດຍອດ</item>
+  </plurals>
+  <!-- Status while walking a line or polygon. %1$d = number of points logged so far ("pts" abbreviates points). -->
+  <plurals name="forms_geometry_walking">
+    <item quantity="other">ກຳລັງຍ່າງ • ບັນທຶກຈຸດ GPS ທຸກໆ 5 ວິນາທີ (%1$d ຈຸດ)</item>
+  </plurals>
+  <!-- %1$d = number of vertices captured. "Next →" is the Next button. -->
+  <plurals name="forms_geometry_polygon_ready">
+    <item quantity="other">ບັນທຶກແລ້ວ %1$d ຈຸດຍອດ • ຮູບຫຼາຍແຫຼ່ຽມປິດພ້ອມແລ້ວ — ແຕະ "ຕໍ່ໄປ →" ເພື່ອສືບຕໍ່ ຫຼື ເພີ່ມຈຸດຍອດອີກ</item>
+  </plurals>
+  <!-- %1$d = number of vertices captured. "Next →" is the Next button. -->
+  <plurals name="forms_geometry_line_ready">
+    <item quantity="other">ບັນທຶກແລ້ວ %1$d ຈຸດຍອດ • ເສັ້ນພ້ອມແລ້ວ — ແຕະ "ຕໍ່ໄປ →" ເພື່ອສືບຕໍ່ ຫຼື ເພີ່ມຈຸດຍອດອີກ</item>
+  </plurals>
+  <!-- %1$d = number of vertices still needed, %2$s = label of the button that records a vertex. -->
+  <plurals name="forms_geometry_polygon_need_more">
+    <item quantity="other">ຕ້ອງການອີກ %1$d ຈຸດຍອດເພື່ອໃຫ້ຮູບຫຼາຍແຫຼ່ຽມສົມບູນ. ແຕະ "%2$s" ຂ້າງລຸ່ມເພື່ອບັນທຶກ.</item>
+  </plurals>
+  <!-- %1$d = number of vertices still needed, %2$s = label of the button that records a vertex. -->
+  <plurals name="forms_geometry_line_need_more">
+    <item quantity="other">ຕ້ອງການອີກ %1$d ຈຸດຍອດເພື່ອໃຫ້ເສັ້ນສົມບູນ. ແຕະ "%2$s" ຂ້າງລຸ່ມເພື່ອບັນທຶກ.</item>
+  </plurals>
+  <string name="forms_stop_walking">ຢຸດຍ່າງ</string>
+  <string name="forms_start_walking">ເລີ່ມຍ່າງ</string>
+  <string name="forms_clear_all_vertices">ລ້າງຈຸດຍອດທັງໝົດ</string>
+
+  <!-- Drawing geometry on the host's map (web) -->
+
+  <!-- Shown on a cascading choice question. %1$s = label of the question it depends on. -->
+  <string name="forms_select_parent_first">ເລືອກຄຳຕອບສຳລັບ '%1$s' ກ່ອນ</string>
+  <string name="forms_no_matching_options">(ບໍ່ມີຕົວເລືອກທີ່ກົງກັບຕົວກອງປັດຈຸບັນ)</string>
+  <!-- Button that adds a choice option typed by the collector. -->
+  <string name="forms_add_new">ເພີ່ມໃໝ່</string>
+  <string name="forms_new_item_placeholder">ປ້າຍຊື່ລາຍການໃໝ່</string>
+
+  <string name="forms_trigger_acknowledged">ຮັບຊາບແລ້ວ (ຕົກລົງ)</string>
+  <string name="forms_trigger_acknowledge">ຮັບຊາບ / ຢືນຢັນ</string>
+
+  <!-- %1$s = file name of the missing attachment, on its own line. -->
+  <string name="forms_media_file_unavailable_capture">%1$s\nໄຟລ໌ນີ້ບໍ່ມີຢູ່ໃນອຸປະກອນນີ້. ບັນທຶກໃໝ່ອີກຄັ້ງເພື່ອແທນທີ່.</string>
+  <!-- %1$s = file name of the missing attachment, on its own line. -->
+  <string name="forms_media_file_unavailable_choose">%1$s\nໄຟລ໌ນີ້ບໍ່ມີຢູ່ໃນອຸປະກອນນີ້. ເລືອກໃໝ່ອີກຄັ້ງເພື່ອແທນທີ່.</string>
+  <!-- Secondary button that uploads an existing file instead of capturing a new one. -->
+  <string name="forms_media_choose_from_device">ເລືອກຈາກອຸປະກອນ</string>
+  <string name="forms_media_choose_file">ເລືອກໄຟລ໌</string>
+  <string name="forms_media_replace_file">ແທນທີ່ໄຟລ໌</string>
+  <string name="forms_media_upload">ອັບໂຫຼດ</string>
+  <string name="forms_media_remove">ລຶບອອກ</string>
+  <!-- Screen reader description of a captured photo. %1$s = file name. -->
+  <string name="forms_media_captured_photo_description">ຮູບພາບທີ່ຖ່າຍ %1$s</string>
+  <string name="forms_media_photo_attached">ແນບຮູບພາບແລ້ວ</string>
+  <!-- Titles of media questions. -->
+  <string name="forms_media_kind_photo">ຮູບພາບ</string>
+  <string name="forms_media_take_photo">ຖ່າຍຮູບ</string>
+  <string name="forms_media_retake_photo">ຖ່າຍຮູບໃໝ່</string>
+  <!-- Badge: the question only accepts media captured live, not uploaded files. -->
+  <string name="forms_media_capture_only">ບັນທຶກສົດເທົ່ານັ້ນ</string>
+  <string name="forms_media_live_unavailable_photo">ຄຳຖາມນີ້ຕ້ອງການຮູບພາບທີ່ຖ່າຍສົດ ເຊິ່ງອຸປະກອນ/ບຣາວເຊີນີ້ບໍ່ສາມາດຖ່າຍໄດ້.</string>
+  <string name="forms_media_unavailable_photo">ອຸປະກອນນີ້ບໍ່ສາມາດຖ່າຍ ຫຼື ເລືອກຮູບພາບໄດ້.</string>
+  <!-- Photo size limit. %1$d = maximum long edge in pixels. -->
+  <string name="forms_media_max_pixels">ສູງສຸດ %1$d px</string>
+  <!-- The question prefers the front (selfie) camera. -->
+  <string name="forms_media_front_camera">ກ້ອງໜ້າ</string>
+
+  <!-- Variant-incompatible question fallback warnings -->
+  <string name="forms_variant_web">ເວັບ</string>
+  <string name="forms_variant_google_earth">Google Earth</string>
+  <string name="forms_incompatible_type_location">ຕຳແໜ່ງ</string>
+  <string name="forms_incompatible_type_line">ເສັ້ນ</string>
+  <string name="forms_incompatible_type_polygon">ຮູບຫຼາຍແຈ</string>
+  <string name="forms_incompatible_type_photo">ຮູບພາບ</string>
+  <!-- %1$s = question type; %2$s = variant name. -->
+  <string name="forms_variant_incompatible_warning">ຄຳຖາມປະເພດ %1$s ບໍ່ສາມາດໃຊ້ໄດ້ໃນ %2$s. ຄຳຖາມນີ້ຈະຖືກຂ້າມໄປ. ກະລຸນາຕິດຕໍ່ຜູ້ຈັດການສຳຫຼວດເພື່ອແກ້ໄຂບັນຫານີ້.</string>
+  <!-- Shown in place of a question whose type was removed from the app. -->
+  <string name="forms_unsupported_question_warning">ຄຳຖາມປະເພດນີ້ບໍ່ຮອງຮັບອີກຕໍ່ໄປ. ຄຳຖາມນີ້ຈະຖືກຂ້າມໄປ. ກະລຸນາຕິດຕໍ່ຜູ້ຈັດການສຳຫຼວດເພື່ອແກ້ໄຂບັນຫານີ້.</string>
+  <string name="forms_gps_status">GPS • %1$s</string>
+  <string name="forms_location_metadata_notice">ຕຳແໜ່ງປັດຈຸບັນຂອງທ່ານຈະຖືກບັນທຶກເປັນເມຕາເດຕາເມື່ອທ່ານສົ່ງ.</string>
+</resources>
