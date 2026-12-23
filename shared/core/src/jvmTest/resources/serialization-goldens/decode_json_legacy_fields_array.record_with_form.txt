@@ -1,0 +1,1 @@
+RecordInstance{form_id=, form_version=, data_=RecordNode{id=, fields={a=FieldValue{scalar_value=TypedValue{double_value=2.5}}}, sort_order=0}}
