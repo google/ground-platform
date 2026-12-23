@@ -1,0 +1,15 @@
+{
+  "form_id": "form_id-value",
+  "form_version": "form_version-value",
+  "metadata": {
+    "instance_id": "instance_id-value",
+    "start_time": "2026-01-01T00:00:00.125Z",
+    "end_time": "2026-01-01T00:00:00.125Z",
+    "today": "0007-07-07",
+    "device_id": "device_id-value",
+    "audit_file_uri": "audit_file_uri-value"
+  },
+  "data": {
+    "fields-value": 2.25
+  }
+}

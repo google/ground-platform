@@ -1,0 +1,93 @@
+{
+  "formId": "say \"hi\" \\ back\nslash\ttab ünïcødé 🌳",
+  "version": "v1",
+  "model": {
+    "primaryInstance": {
+      "recordSchema": {
+        "name": "data",
+        "fields": [
+          {
+            "name": "height",
+            "type": "DATA_TYPE_DOUBLE"
+          },
+          {
+            "name": "trees",
+            "type": "DATA_TYPE_MESSAGE",
+            "fields": [
+              {
+                "name": "dbh",
+                "type": "DATA_TYPE_INT64"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "secondaryInstances": [
+      {
+        "id": "list",
+        "rows": [
+          {
+            "name": "a"
+          }
+        ]
+      }
+    ],
+    "bindings": [
+      {
+        "fieldPath": "/data/height",
+        "type": "DATA_TYPE_DOUBLE",
+        "maxPixels": -5,
+        "preload": "PRELOAD_TYPE_UID"
+      },
+      {}
+    ],
+    "actions": [
+      {
+        "events": [
+          "EVENT_TYPE_VALUE_CHANGED"
+        ]
+      },
+      {},
+      {
+        "literalValue": 0
+      },
+      {
+        "literalValue": {
+          "string": "2026-01-02"
+        }
+      },
+      {
+        "literalValue": ""
+      }
+    ]
+  },
+  "view": {
+    "components": [
+      {
+        "id": "c1",
+        "control": {
+          "choices": [
+            {
+              "value": "v",
+              "properties": {
+                "z": "",
+                "a": "1"
+              }
+            }
+          ],
+          "intent": {
+            "parameters": {
+              "k": "v"
+            }
+          },
+          "geoConfig": {
+            "accuracyThresholdMeters": 5.0
+          }
+        }
+      },
+      {}
+    ]
+  },
+  "sortOrder": -3
+}
