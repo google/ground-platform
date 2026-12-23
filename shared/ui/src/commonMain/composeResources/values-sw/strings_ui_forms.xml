@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The Collect One Authors.
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<!-- Strings for the field-facing form runner (mobile wizard and compact web layout) and its
+     question widgets. -->
+<resources>
+  <!-- Common actions -->
+  <string name="forms_cancel">Ghairi</string>
+  <string name="forms_submit">Wasilisha</string>
+  <!-- Button that skips an optional question without answering it. -->
+  <!-- Button / badge that opens an answer for editing. -->
+  <string name="forms_edit">Hariri</string>
+  <!-- Button that clears the current answer. -->
+  <string name="forms_clear">Futa jibu</string>
+  <string name="forms_undo">Tendua</string>
+  <string name="forms_redo">Rudia</string>
+  <!-- Button that finishes drawing a geometry on the map. -->
+  <!-- Confirm button of the date picker dialog. -->
+  <string name="forms_ok">Sawa</string>
+  <!-- Confirms adding a new choice option typed by the collector. -->
+  <string name="forms_add">Ongeza</string>
+  <string name="forms_yes">Ndiyo</string>
+  <string name="forms_no">Hapana</string>
+
+  <!-- Fallback title of a form that has no title in the compact (web) layout. -->
+  <!-- Fallback title of a form that has no title in the mobile runner. -->
+  <string name="forms_untitled_survey_form">Fomu ya utafiti</string>
+  <!-- Title of the final review step; also the submit button label while answers still need review. -->
+  <string name="forms_review_and_submit">Kagua na uwasilishe</string>
+  <!-- Compact layout progress. %1$d = settled (answered or skipped) questions, %2$d = total questions. -->
+  <!-- Footer progress segments, joined with " • ". %1$d = number of questions. -->
+  <!-- Mobile app bar subtitle on the final review step. %1$d = number of questions in the form. -->
+  <plurals name="forms_review_and_finalize_summary">
+    <item quantity="one">Kagua na ukamilishe (swali %1$d)</item>
+    <item quantity="other">Kagua na ukamilishe (maswali %1$d)</item>
+  </plurals>
+  <!-- Mobile app bar subtitle. %1$d = current step number, %2$d = total steps. -->
+  <string name="forms_step_of_total">Hatua %1$d kati ya %2$d</string>
+  <!-- Compact step counter in the bottom bar. %1$d = current step number, %2$d = total steps. -->
+  <string name="forms_step_counter">%1$d / %2$d</string>
+  <!-- Toggle that closes the list of all form steps. -->
+  <string name="forms_close_step_list">Funga orodha</string>
+  <!-- Toggle that opens the list of all form steps. %1$d = number of steps. -->
+  <string name="forms_steps_count">Hatua (%1$d)</string>
+  <string name="forms_close_form">Funga fomu</string>
+  <!-- Button that goes back to the previous question. -->
+  <string name="forms_back">Rudi</string>
+  <!-- Button that moves on to the final review step. -->
+  <string name="forms_review">Kagua</string>
+  <!-- Button that moves on to the next question. -->
+  <string name="forms_next">Ifuatayo</string>
+  <!-- Heading of the step overview list. %1$d = number of steps. -->
+  <string name="forms_all_form_steps">Hatua zote za fomu (%1$d)</string>
+  <!-- Row of the step overview list. %1$d = step number, %2$s = step title. -->
+  <string name="forms_step_list_item">%1$d. %2$s</string>
+  <!-- Banner shown when Next is tapped before capturing a required location. -->
+  <string name="forms_blocker_location">Tafadhali rekodi mahali au weka pini kabla ya kuendelea.</string>
+
+  <!-- Question label with a required marker. %1$s = question label. -->
+  <string name="forms_required_label">%1$s *</string>
+  <!-- Badge on a question whose value is computed by the form. -->
+  <string name="forms_badge_calculated">Imekokotolewa</string>
+  <string name="forms_badge_read_only">Kusoma tu</string>
+  <!-- Collapsed card summary of a question the collector skipped. -->
+  <!-- Collapsed card summary of a question with no answer yet. -->
+  <!-- Screen reader descriptions of a question's status icon. -->
+  <!-- Generic stand-in for a question that has no label. -->
+  <string name="forms_this_question">Swali hili</string>
+  <!-- Shown when a photo can't answer the question and no reason is given. -->
+  <string name="forms_attachment_rejected">Kiambatisho kimekataliwa</string>
+  <!-- %1$d = number of questions with validation errors. -->
+  <plurals name="forms_questions_need_attention">
+    <item quantity="one">Swali %1$d linahitaji kushughulikiwa kabla ya kuwasilisha.</item>
+    <item quantity="other">Maswali %1$d yanahitaji kushughulikiwa kabla ya kuwasilisha.</item>
+  </plurals>
+
+  <!-- Review step -->
+  <string name="forms_review_answers">Kagua majibu</string>
+  <string name="forms_review_answers_hint">Gusa swali lolote hapa chini ili kurudi na kuhariri jibu lake.</string>
+  <string name="forms_ready_to_submit">✓ Tayari kuwasilisha</string>
+  <!-- Badge with the number of validation issues. %1$d = number of issues. -->
+  <plurals name="forms_issue_count">
+    <item quantity="one">Tatizo %1$d</item>
+    <item quantity="other">Matatizo %1$d</item>
+  </plurals>
+  <string name="forms_form_finalized">✓ Fomu imekamilishwa</string>
+  <!-- %1$d = number of validation errors; the list of errors follows. -->
+  <plurals name="forms_cannot_submit_errors">
+    <item quantity="one">⚠ Haiwezi kuwasilishwa: kosa %1$d la uthibitishaji:</item>
+    <item quantity="other">⚠ Haiwezi kuwasilishwa: makosa %1$d ya uthibitishaji:</item>
+  </plurals>
+  <!-- One validation error in a list. %1$s = question label, %2$s = error message. -->
+  <string name="forms_validation_error_item">• %1$s: %2$s</string>
+  <!-- Badge on a review card whose answer is invalid. -->
+  <string name="forms_invalid_badge">Si sahihi</string>
+
+  <!-- Shown in place of an answer for a question that has none. -->
+  <string name="forms_unanswered">(Halijajibiwa)</string>
+  <!-- Summary of a line (geotrace) answer. %1$d = number of points. -->
+  <plurals name="forms_trace_point_count">
+    <item quantity="one">Nukta %1$d ya mstari</item>
+    <item quantity="other">Nukta %1$d za mstari</item>
+  </plurals>
+  <!-- Summary of a polygon (geoshape) answer. %1$d = number of vertices. -->
+  <plurals name="forms_polygon_vertex_count">
+    <item quantity="one">Kipeo %1$d cha poligoni</item>
+    <item quantity="other">Vipeo %1$d vya poligoni</item>
+  </plurals>
+
+  <!-- Text, number, date, and time inputs -->
+  <string name="forms_text_placeholder">Weka jibu...</string>
+  <!-- Character count of a text answer against its limit. %1$d = characters entered, %2$d = most characters allowed. -->
+  <string name="forms_text_char_limit_count">%1$d / %2$d</string>
+  <string name="forms_decimal_invalid">Weka nambari sahihi ya desimali</string>
+  <string name="forms_integer_invalid">Weka nambari kamili</string>
+  <!-- %1$d = smallest allowed value, %2$d = largest allowed value. -->
+  <string name="forms_integer_out_of_range">Weka thamani kati ya %1$d na %2$d</string>
+  <!-- Placeholder showing the required ISO date format (year-month-day); typed dates must use it. -->
+  <string name="forms_date_placeholder">YYYY-MM-DD</string>
+  <string name="forms_date_invalid">Weka tarehe sahihi katika muundo wa YYYY-MM-DD</string>
+  <string name="forms_clear_date">Futa tarehe</string>
+  <string name="forms_select_date">Chagua tarehe</string>
+  <!-- Opens the time picker. Also shown in a time question that has no answer yet. -->
+  <string name="forms_select_time">Chagua saa</string>
+  <!-- Clears the answer of a time question. -->
+  <string name="forms_clear_time">Futa saa</string>
+  <!-- Button that fills a time question with the current time. -->
+  <string name="forms_now">Sasa</string>
+  <string name="forms_no_timestamp">(Hakuna muhuri wa muda uliorekodiwa)</string>
+  <string name="forms_capture_timestamp">Rekodi muhuri wa muda</string>
+
+  <!-- Button that records the point under the map crosshair. -->
+  <string name="forms_add_point">Ongeza nukta</string>
+  <!-- Button that records the device's current GPS position. -->
+  <string name="forms_capture_location">Rekodi mahali</string>
+  <!-- Required GPS accuracy. %1$s = accuracy in meters. -->
+  <string name="forms_accuracy_required">Inahitajika ≤ %1$s m</string>
+  <!-- Location capture status badges. -->
+  <string name="forms_geo_status_captured">Imerekodiwa</string>
+  <!-- %1$s = latitude, %2$s = longitude, %3$s = accuracy (e.g. ±3.2 m), %4$s = label of the Add point button. -->
+  <string name="forms_geo_saved_point">Nukta iliyohifadhiwa: %1$s, %2$s (%3$s) — gusa "%4$s" ili kusasisha, au tumia Tendua / Rudia</string>
+  <!-- %1$s = latitude, %2$s = longitude, %3$s = accuracy (e.g. ±3.2 m). "Next →" is the Next button. -->
+  <string name="forms_geo_location_captured">Mahali pamerekodiwa: %1$s, %2$s (%3$s) — gusa "Ifuatayo →" ili kuendelea, au tumia Tendua / Rudia</string>
+  <!-- %1$s = label of the Add point button. -->
+  <string name="forms_geo_map_panned_hint">Ramani imesogezwa — gusa "%1$s" hapa chini ili kurekodi nukta hii</string>
+  <!-- %1$s = label of the Capture location button. -->
+  <string name="forms_geo_capture_hint">Gusa "%1$s" hapa chini ili kurekodi viwianishi vyako vya sasa vya GPS</string>
+  <string name="forms_recenter_on_gps">Rudisha katikati kwenye GPS</string>
+  <!-- Map overlay status. -->
+  <string name="forms_gps_locked">GPS imefungwa</string>
+  <string name="forms_geo_waiting_for_location">Inasubiri eneo la GPS…</string>
+  <!-- Map status chip while the map is panned away from the GPS location; tapping it recenters the map. -->
+  <string name="forms_map_panned_recenter">Imesogezwa • Rudisha katikati</string>
+  <string name="forms_zoom_in">Kuza</string>
+  <string name="forms_zoom_out">Punguza</string>
+
+  <!-- Button that records the device's current GPS position as a new vertex. -->
+  <string name="forms_capture_vertex">Rekodi kipeo</string>
+  <!-- "pts" abbreviates points. -->
+  <string name="forms_geometry_gps_stream_only">Mtiririko wa GPS pekee (kusogeza kumefungwa)</string>
+  <!-- %1$d = number of vertices. -->
+  <plurals name="forms_vertex_count">
+    <item quantity="one">Kipeo %1$d</item>
+    <item quantity="other">Vipeo %1$d</item>
+  </plurals>
+  <!-- Status while walking a line or polygon. %1$d = number of points logged so far ("pts" abbreviates points). -->
+  <plurals name="forms_geometry_walking">
+    <item quantity="one">Unatembea • Inarekodi nukta ya GPS kila sekunde 5 (nukta %1$d)</item>
+    <item quantity="other">Unatembea • Inarekodi nukta ya GPS kila sekunde 5 (nukta %1$d)</item>
+  </plurals>
+  <!-- %1$d = number of vertices captured. "Next →" is the Next button. -->
+  <plurals name="forms_geometry_polygon_ready">
+    <item quantity="one">Kipeo %1$d kimerekodiwa • Poligoni iliyofungwa iko tayari — gusa "Ifuatayo →" ili kuendelea au ongeza vipeo zaidi</item>
+    <item quantity="other">Vipeo %1$d vimerekodiwa • Poligoni iliyofungwa iko tayari — gusa "Ifuatayo →" ili kuendelea au ongeza vipeo zaidi</item>
+  </plurals>
+  <!-- %1$d = number of vertices captured. "Next →" is the Next button. -->
+  <plurals name="forms_geometry_line_ready">
+    <item quantity="one">Kipeo %1$d kimerekodiwa • Mstari uko tayari — gusa "Ifuatayo →" ili kuendelea au ongeza vipeo zaidi</item>
+    <item quantity="other">Vipeo %1$d vimerekodiwa • Mstari uko tayari — gusa "Ifuatayo →" ili kuendelea au ongeza vipeo zaidi</item>
+  </plurals>
+  <!-- %1$d = number of vertices still needed, %2$s = label of the button that records a vertex. -->
+  <plurals name="forms_geometry_polygon_need_more">
+    <item quantity="one">Kipeo %1$d zaidi kinahitajika ili kukamilisha poligoni. Gusa "%2$s" hapa chini ili kurekodi.</item>
+    <item quantity="other">Vipeo %1$d zaidi vinahitajika ili kukamilisha poligoni. Gusa "%2$s" hapa chini ili kurekodi.</item>
+  </plurals>
+  <!-- %1$d = number of vertices still needed, %2$s = label of the button that records a vertex. -->
+  <plurals name="forms_geometry_line_need_more">
+    <item quantity="one">Kipeo %1$d zaidi kinahitajika ili kukamilisha mstari. Gusa "%2$s" hapa chini ili kurekodi.</item>
+    <item quantity="other">Vipeo %1$d zaidi vinahitajika ili kukamilisha mstari. Gusa "%2$s" hapa chini ili kurekodi.</item>
+  </plurals>
+  <string name="forms_stop_walking">Acha kutembea</string>
+  <string name="forms_start_walking">Anza kutembea</string>
+  <string name="forms_clear_all_vertices">Futa vipeo vyote</string>
+
+  <!-- Drawing geometry on the host's map (web) -->
+
+  <!-- Shown on a cascading choice question. %1$s = label of the question it depends on. -->
+  <string name="forms_select_parent_first">Chagua jibu la '%1$s' kwanza</string>
+  <string name="forms_no_matching_options">(Hakuna chaguo zinazolingana na kichujio cha sasa)</string>
+  <!-- Button that adds a choice option typed by the collector. -->
+  <string name="forms_add_new">Ongeza mpya</string>
+  <string name="forms_new_item_placeholder">Lebo ya kipengee kipya</string>
+
+  <string name="forms_trigger_acknowledged">Imethibitishwa (Sawa)</string>
+  <string name="forms_trigger_acknowledge">Kubali / Thibitisha</string>
+
+  <!-- %1$s = file name of the missing attachment, on its own line. -->
+  <string name="forms_media_file_unavailable_capture">%1$s\nFaili hii haipatikani kwenye kifaa hiki. Irekodi tena ili kuibadilisha.</string>
+  <!-- %1$s = file name of the missing attachment, on its own line. -->
+  <string name="forms_media_file_unavailable_choose">%1$s\nFaili hii haipatikani kwenye kifaa hiki. Ichague tena ili kuibadilisha.</string>
+  <!-- Secondary button that uploads an existing file instead of capturing a new one. -->
+  <string name="forms_media_choose_from_device">Chagua kutoka kwenye kifaa</string>
+  <string name="forms_media_choose_file">Chagua faili</string>
+  <string name="forms_media_replace_file">Badilisha faili</string>
+  <string name="forms_media_upload">Pakia</string>
+  <string name="forms_media_remove">Ondoa</string>
+  <!-- Screen reader description of a captured photo. %1$s = file name. -->
+  <string name="forms_media_captured_photo_description">Picha iliyopigwa %1$s</string>
+  <string name="forms_media_photo_attached">Picha imeambatishwa</string>
+  <!-- Titles of media questions. -->
+  <string name="forms_media_kind_photo">Picha</string>
+  <string name="forms_media_take_photo">Piga picha</string>
+  <string name="forms_media_retake_photo">Piga picha tena</string>
+  <!-- Badge: the question only accepts media captured live, not uploaded files. -->
+  <string name="forms_media_capture_only">Kurekodi pekee</string>
+  <string name="forms_media_live_unavailable_photo">Swali hili linahitaji picha ya moja kwa moja, ambayo kifaa/kivinjari hiki hakiwezi kupiga.</string>
+  <string name="forms_media_unavailable_photo">Kifaa hiki hakiwezi kupiga wala kuchagua picha.</string>
+  <!-- Photo size limit. %1$d = maximum long edge in pixels. -->
+  <string name="forms_media_max_pixels">Upeo %1$d px</string>
+  <!-- The question prefers the front (selfie) camera. -->
+  <string name="forms_media_front_camera">Kamera ya mbele</string>
+
+  <!-- Variant-incompatible question fallback warnings -->
+  <string name="forms_variant_web">wavuti</string>
+  <string name="forms_variant_google_earth">Google Earth</string>
+  <string name="forms_incompatible_type_location">Eneo</string>
+  <string name="forms_incompatible_type_line">Mstari</string>
+  <string name="forms_incompatible_type_polygon">Pembenyingi</string>
+  <string name="forms_incompatible_type_photo">Picha</string>
+  <!-- %1$s = question type; %2$s = variant name. -->
+  <string name="forms_variant_incompatible_warning">Maswali ya aina ya %1$s hayapatikani kwenye %2$s. Swali hili litarukwa. Wasiliana na mratibu wa utafiti ili kutatua hili.</string>
+  <!-- Shown in place of a question whose type was removed from the app. -->
+  <string name="forms_unsupported_question_warning">Aina hii ya swali haitumiki tena. Swali hili litarukwa. Wasiliana na mratibu wa utafiti ili kutatua hili.</string>
+  <string name="forms_gps_status">GPS • %1$s</string>
+  <string name="forms_location_metadata_notice">Mahali ulipo sasa patahifadhiwa kama metadata unapowasilisha.</string>
+</resources>
