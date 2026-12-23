@@ -1,0 +1,57 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+
+package openforis.collectone.v1.userdata;
+
+import "shared/protos/data/entity_record.proto";
+import "shared/protos/data/mutation_log.proto";
+import "shared/protos/data/submission_record.proto";
+import "shared/protos/survey/acl.proto";
+import "shared/protos/survey/survey_def.proto";
+
+option java_package = "org.openforis.collectone.proto.userdata";
+
+// Initial state of the Collect One server (`server/`), loaded at startup.
+// Records carry their `commit_timestamp`, so the service resumes its server
+// clock after the latest one.
+//
+// The sample snapshot is generated from the Kotlin fixtures in
+// `shared/app/testing` (see `UserDataSeedGenerator`) and checked in as
+// `server/src/main/resources/seed/user_data_seed.json`.
+message UserDataSeed {
+  repeated SurveySeed surveys = 3;
+  repeated openforis.collectone.v1.data.MutationLogRecord mutation_logs = 5;
+
+  // Organizations, libraries, and places (held out of the MVP).
+  reserved 1, 2, 4;
+  reserved "organizations", "libraries", "places";
+}
+
+// A survey with its access rules, optional working copy, and data.
+message SurveySeed {
+  // Latest saved revision.
+  openforis.collectone.v1.survey.SurveyDef survey = 1;
+
+  openforis.collectone.v1.survey.SurveyAcl acl = 2;
+
+  // Organizer's working copy, if the survey has unsaved edits.
+  openforis.collectone.v1.survey.SurveyDef working_copy = 3;
+
+  repeated openforis.collectone.v1.data.EntityRecord entities = 4;
+  repeated openforis.collectone.v1.data.SubmissionRecord submissions = 5;
+}
