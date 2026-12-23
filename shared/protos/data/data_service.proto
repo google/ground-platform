@@ -1,0 +1,105 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+
+package openforis.collectone.v1.data;
+
+import "shared/protos/data/data_mutation.proto";
+import "shared/protos/data/entity_queries.proto";
+import "shared/protos/data/media_transfer.proto";
+import "shared/protos/data/mutation_log.proto";
+import "shared/protos/data/submission_queries.proto";
+
+option java_package = "org.openforis.collectone.proto.data";
+
+// Core gRPC service for reading, syncing, and atomically mutating
+// `EntityRecord`, `SubmissionRecord`, and media attachments.
+//
+// Follows `docs/technical/sync-engine.md`:
+//   - Outbox drain via `MutateData`, which assigns authoritative monotonic
+//     server `commit_timestamp` values.
+//   - One unary `List*` RPC per synced resource (`ListEntities`,
+//     `ListSubmissions`, `ListMutationLogs`) with two
+//     modes selected by `sync_token` ("List RPCs: Query and Delta Modes"):
+//       - Query mode (`sync_token` unset): scope fields plus optional
+//         query-only fields (filters, sort order), paged with `page_size` /
+//         `page_token`. Every page reads the snapshot pinned in `page_token`;
+//         the last page carries `next_sync_token` for the scope (scope fields
+//         only, not the filters) at that snapshot.
+//       - Delta mode (`sync_token` set): every record in scope changed after
+//         the token, ordered by commit time (record ID breaks ties), always
+//         including tombstones (`is_deleted == true`). The last page carries
+//         `next_sync_token`. Clients poll in delta mode while in the
+//         foreground. In delta mode, `next_page_token` is itself a valid
+//         `sync_token` for the scope, so a client can store it after applying
+//         a page and resume from it.
+//     Sync tokens are opaque: clients store them and send them back
+//     unchanged. Delivery is at least once, so a record can appear both in a
+//     query page and in the delta that follows. Errors:
+//       - `INVALID_ARGUMENT`: a malformed `sync_token` or `page_token`, a
+//         query-only field set in delta mode, or scope fields that differ from
+//         the ones the token was issued for.
+//       - `FAILED_PRECONDITION`: the server can no longer serve changes from
+//         `sync_token` (for example after a data reset). The client discards
+//         the token and runs a full sync (a query with no filter) for the
+//         scope.
+service DataService {
+  // Retrieves a single entity record by ID.
+  rpc GetEntity(GetEntityRequest) returns (GetEntityResponse);
+
+  // Lists entity records for a survey in query or delta mode (see the service
+  // comment). Scope field: `survey_id`; delta sync always covers the whole
+  // survey. Query-only fields, rejected with `INVALID_ARGUMENT` in delta mode:
+  // `dataset_id`, `include_deleted`, `filter`, `order_by`, `offset`,
+  // `entity_ids`, `include_property_keys`.
+  // `field_mask` only trims the returned records, so it is allowed in both
+  // modes.
+  rpc ListEntities(ListEntitiesRequest) returns (ListEntitiesResponse);
+
+  // Retrieves a single submission record by ID.
+  rpc GetSubmission(GetSubmissionRequest) returns (GetSubmissionResponse);
+
+  // Lists submission records for a survey in query or delta mode (see the
+  // service comment). Scope field: `survey_id`; delta sync always covers the
+  // whole survey. Query-only fields, rejected with `INVALID_ARGUMENT` in delta
+  // mode: `form_id`, `entity_id`, `include_deleted`, `filter`, `order_by`.
+  rpc ListSubmissions(ListSubmissionsRequest) returns (ListSubmissionsResponse);
+
+  // Atomically and idempotently executes an ordered sequence of entity and
+  // submission mutations (`update` and hard `delete`), returning the assigned
+  // server `commit_timestamp`.
+  rpc MutateData(MutateDataRequest) returns (MutateDataResponse);
+
+  // Prepares a signed upload URL for a media attachment of a submission, named
+  // by the submission and the SHA-256 of its bytes (`sha256_hash`).
+  rpc PrepareMediaUpload(PrepareMediaUploadRequest) returns (PrepareMediaUploadResponse);
+
+  // Resolves a signed download URL for a media attachment, for a caller who
+  // may read the submission it belongs to.
+  rpc GetMediaDownloadUrl(GetMediaDownloadUrlRequest) returns (GetMediaDownloadUrlResponse);
+
+  // Lists mutation log items tracked for the unified Uploads queue, in query
+  // or delta mode (see the service comment). Scope field: `survey_id`. There
+  // are no query-only fields.
+  rpc ListMutationLogs(ListMutationLogsRequest) returns (ListMutationLogsResponse);
+
+  // Returns, for one client install (`client_id`), the highest `client_seq`
+  // applied in each mutation scope across all `Mutate*` RPCs. Clients call it
+  // before each poll and drop outbox mutations with `client_seq <=` the
+  // returned value, which confirms mutations whose response was lost.
+  rpc GetAppliedMutations(GetAppliedMutationsRequest) returns (GetAppliedMutationsResponse);
+}
