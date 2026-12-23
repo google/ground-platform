@@ -62,6 +62,6 @@ try {
 } finally {
     [Net.ServicePointManager]::SecurityProtocol = $previousProtocol
     if (Test-Path -LiteralPath $temporary) {
-        Remove-Item -LiteralPath $temporary -Force
+        Remove-Item -LiteralPath $temporary -Force -ErrorAction SilentlyContinue
     }
 }
