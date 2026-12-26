@@ -54,6 +54,16 @@ export async function broadcastUpdate(
     topic: surveyId,
     data: toFcmData(update, eventTime),
     android: { collapseKey: surveyId, priority: 'normal' },
+    // Wakes the iOS app without showing anything. Apple requires priority 5 for
+    // background messages.
+    apns: {
+      headers: {
+        'apns-push-type': 'background',
+        'apns-priority': '5',
+        'apns-collapse-id': surveyId,
+      },
+      payload: { aps: { contentAvailable: true } },
+    },
   });
 }
 
