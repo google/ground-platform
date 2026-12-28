@@ -1,0 +1,153 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.openforis.collectone.core.forms.xpath.functions
+
+import org.openforis.collectone.core.forms.model.NodePath
+import org.openforis.collectone.core.forms.model.allControls
+import org.openforis.collectone.core.forms.xpath.EvaluationContext
+import org.openforis.collectone.core.forms.xpath.SecondaryInstanceItems
+import org.openforis.collectone.core.forms.xpath.model.XPathValue
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ItemsetDef
+
+/** ODK XForms functions that look values up in secondary instances (§6.8). */
+internal object LookupFunctions {
+
+  val table: Map<String, EagerFunctionSpec> = xpathFunctionTable {
+    define("pulldata", arity = 4..4) {
+      val instanceId = args[0].toXPathString()
+      val returnField = args[1].toXPathString()
+      val keyField = args[2].toXPathString()
+      val keyVal = args[3].toXPathString()
+      evaluatePullData(instanceId, returnField, keyField, keyVal, context)
+    }
+    define("jr:choice-name", arity = 2..2) { evaluateChoiceName(args[0], args[1], context) }
+  }
+
+  private fun evaluatePullData(
+    instanceId: String,
+    returnField: String,
+    keyField: String,
+    keyVal: String,
+    context: EvaluationContext,
+  ): XPathValue {
+    // 1. Try O(1) indexed equality pushdown on SecondaryInstanceProvider
+    val pushdownRows =
+      context.secondaryInstanceProvider.lookupByEquality(instanceId, keyField, keyVal)
+    if (pushdownRows != null) {
+      val cell = pushdownRows.firstOrNull()?.get(returnField)
+      return cell?.let(XPathValue::fromTypedValue) ?: XPathValue.Str("")
+    }
+
+    // 2. Fallback: traverse virtual XPathNode tree
+    val root =
+      context.secondaryInstanceProvider.resolveRoot(instanceId) ?: return XPathValue.Str("")
+    val match =
+      SecondaryInstanceItems.defaultItems(root).firstOrNull {
+        SecondaryInstanceItems.childText(it, keyField) == keyVal
+      }
+    return match?.children(returnField)?.firstOrNull()?.extractValue() ?: XPathValue.Str("")
+  }
+
+  private fun evaluateChoiceName(
+    arg0: XPathValue,
+    arg1: XPathValue,
+    context: EvaluationContext,
+  ): XPathValue {
+    // ODK XForms §6.8 / JavaRosa divergence: accepts both jr:choice-name(choice_val, 'field_path')
+    // and reversed (node_target, choice_val), and falls back to choiceVal instead of "".
+    val controls = context.formDef?.allControls().orEmpty()
+    val (choiceVal, fieldPath) = resolveChoiceNameArgs(arg0, arg1, controls)
+    val targetFieldName = NodePath(fieldPath).leafName
+    val matchingControl = controls.find {
+      it.field_ref == fieldPath || NodePath(it.field_ref).leafName == targetFieldName
+    }
+    val resolved = matchingControl?.let { control ->
+      resolveStaticChoiceLabel(control, choiceVal)
+        ?: control.itemset?.let { resolveItemsetChoiceLabel(it, choiceVal, context) }
+    }
+    return XPathValue.Str(resolved ?: choiceVal)
+  }
+
+  private fun resolveChoiceNameArgs(
+    arg0: XPathValue,
+    arg1: XPathValue,
+    controls: List<ControlDef>,
+  ): Pair<String, String> {
+    val s1 = arg1.toXPathString().trim()
+    if (arg0 is XPathValue.NodeSet && arg0.nodes.isNotEmpty()) {
+      return if (isPathLike(s1)) {
+        arg0.toXPathString().trim() to s1
+      } else {
+        s1 to arg0.nodes.first().name
+      }
+    }
+    val s0 = arg0.toXPathString().trim()
+    return when {
+      isPathLike(s1) -> s0 to s1
+      isPathLike(s0) -> s1 to s0
+      controls.any { matchesControlRef(it, s1) } && controls.none { matchesControlRef(it, s0) } ->
+        s0 to s1
+      else -> s1 to s0
+    }
+  }
+
+  private fun isPathLike(value: String): Boolean =
+    value.startsWith("/") || value.startsWith(".") || value.contains("/")
+
+  private fun matchesControlRef(control: ControlDef, candidate: String): Boolean =
+    control.field_ref == candidate || NodePath(control.field_ref).leafName == candidate
+
+  private fun resolveStaticChoiceLabel(control: ControlDef, choiceVal: String): String? =
+    control.choices.find { it.value_ == choiceVal }?.label?.text?.takeIf { it.isNotEmpty() }
+
+  private fun resolveItemsetChoiceLabel(
+    itemset: ItemsetDef,
+    choiceVal: String,
+    context: EvaluationContext,
+  ): String? {
+    if (itemset.instance_id.isEmpty() || choiceVal.isEmpty()) return null
+    val valCol = itemset.value_ref.ifEmpty { "name" }
+    val labelCol = itemset.label_ref.ifEmpty { "label" }
+    return lookupItemsetLabelValue(itemset, valCol, labelCol, choiceVal, context)?.takeIf {
+      it.isNotEmpty()
+    }
+  }
+
+  private fun lookupItemsetLabelValue(
+    itemset: ItemsetDef,
+    valCol: String,
+    labelCol: String,
+    choiceVal: String,
+    context: EvaluationContext,
+  ): String? {
+    val pushdownRows =
+      context.secondaryInstanceProvider.lookupByEquality(itemset.instance_id, valCol, choiceVal)
+    if (pushdownRows != null) {
+      return pushdownRows.firstOrNull()?.get(labelCol)?.let {
+        XPathValue.fromTypedValue(it).toXPathString()
+      }
+    }
+    val root = context.secondaryInstanceProvider.resolveRoot(itemset.instance_id) ?: return null
+    val allItems =
+      SecondaryInstanceItems.resolveItems(
+        root = root,
+        nodesetPath = itemset.nodeset_path,
+        fallbackToDefaultItems = false,
+      )
+    val matchNode = allItems.find { SecondaryInstanceItems.childText(it, valCol) == choiceVal }
+    return matchNode?.let { SecondaryInstanceItems.childText(it, labelCol) }
+  }
+}
