@@ -56,6 +56,7 @@ internal data class S2CellId(val id: ULong) : Comparable<S2CellId> {
 
   /** The four children of this (non-leaf) cell, in Hilbert curve order. */
   fun children(): List<S2CellId> {
+    require(!isLeaf()) { "Leaf cells do not have children: $this" }
     val result = ArrayList<S2CellId>(4)
     var child = childBegin()
     val end = childEnd()

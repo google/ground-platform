@@ -16,6 +16,7 @@ package org.openforis.collectone.core.forms.serialization.textproto
 /** Recursive-descent parser for Protocol Buffer Text Format (`textproto` / `txtpb`). */
 internal class TextProtoParser(private val input: String) {
   private var pos = 0
+  private var depth = 0
 
   fun parseMessage(): TextProtoMessage {
     val fields = mutableListOf<TextProtoField>()
@@ -66,10 +67,19 @@ internal class TextProtoParser(private val input: String) {
   }
 
   private fun parseMessageBlock(): TextProtoValue.MessageVal {
+    require(depth < MAX_NESTING_DEPTH) {
+      "Maximum nesting depth ($MAX_NESTING_DEPTH) exceeded at line ${currentLine()}, col ${currentCol()}"
+    }
     val open = peek()
     val close = if (open == '{') '}' else '>'
     pos++ // consume '{' or '<'
-    val msg = parseMessage()
+    depth++
+    val msg =
+      try {
+        parseMessage()
+      } finally {
+        depth--
+      }
     skipWhitespaceAndComments()
     require(pos < input.length && peek() == close) {
       "Expected '$close' to close message block at line ${currentLine()}, col ${currentCol()}"
@@ -79,28 +89,36 @@ internal class TextProtoParser(private val input: String) {
   }
 
   private fun parseList(): TextProtoValue.ListVal {
+    require(depth < MAX_NESTING_DEPTH) {
+      "Maximum nesting depth ($MAX_NESTING_DEPTH) exceeded at line ${currentLine()}, col ${currentCol()}"
+    }
     pos++ // consume '['
-    val elements = mutableListOf<TextProtoValue>()
-    skipWhitespaceAndComments()
-    while (pos < input.length && peek() != ']') {
-      val elem =
-        if (peek() == '{' || peek() == '<') {
-          parseMessageBlock()
-        } else {
-          parseScalarValue()
-        }
-      elements.add(elem)
+    depth++
+    try {
+      val elements = mutableListOf<TextProtoValue>()
       skipWhitespaceAndComments()
-      if (pos < input.length && (peek() == ',' || peek() == ';')) {
-        pos++
+      while (pos < input.length && peek() != ']') {
+        val elem =
+          if (peek() == '{' || peek() == '<') {
+            parseMessageBlock()
+          } else {
+            parseScalarValue()
+          }
+        elements.add(elem)
         skipWhitespaceAndComments()
+        if (pos < input.length && (peek() == ',' || peek() == ';')) {
+          pos++
+          skipWhitespaceAndComments()
+        }
       }
+      require(pos < input.length && peek() == ']') {
+        "Expected ']' to close list at line ${currentLine()}, col ${currentCol()}"
+      }
+      pos++ // consume ']'
+      return TextProtoValue.ListVal(elements)
+    } finally {
+      depth--
     }
-    require(pos < input.length && peek() == ']') {
-      "Expected ']' to close list at line ${currentLine()}, col ${currentCol()}"
-    }
-    pos++ // consume ']'
-    return TextProtoValue.ListVal(elements)
   }
 
   private fun parseScalarValue(): TextProtoValue {
@@ -247,7 +265,16 @@ internal class TextProtoParser(private val input: String) {
     private const val IDENTIFIER_EXTRA_CHARS = "_-/."
     private const val RAW_TOKEN_DELIMITERS = "#{}<>[]:,;"
     private const val NUMERIC_PREFIX_CHARS = "-+."
+    private const val MAX_NESTING_DEPTH = 100
 
-    fun parse(input: String): TextProtoMessage = TextProtoParser(input).parseMessage()
+    fun parse(input: String): TextProtoMessage {
+      val parser = TextProtoParser(input)
+      val message = parser.parseMessage()
+      parser.skipWhitespaceAndComments()
+      require(parser.pos == input.length) {
+        "Unexpected trailing '${parser.peek()}' at line ${parser.currentLine()}, col ${parser.currentCol()}"
+      }
+      return message
+    }
   }
 }

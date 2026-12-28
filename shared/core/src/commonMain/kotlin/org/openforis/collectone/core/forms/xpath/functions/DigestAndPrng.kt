@@ -27,6 +27,9 @@ internal object DigestAndPrng {
 
   private const val ALPHANUMERIC = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
+  /** Upper bound on random token length requested via `uuid(length)`. */
+  internal const val MAX_TOKEN_LENGTH = 4096
+
   /**
    * Computes a cryptographic digest for [payload] using [algorithm] (`MD5`, `SHA-1`, `SHA-256`,
    * `SHA-384`, `SHA-512`) and formats as `hex` (default) or `base64`.
@@ -64,6 +67,9 @@ internal object DigestAndPrng {
     val random = if (seed != null) Random(seed) else Random.Default
     if (length != null) {
       if (length <= 0) return ""
+      require(length <= MAX_TOKEN_LENGTH) {
+        "Token length $length exceeds maximum of $MAX_TOKEN_LENGTH"
+      }
       val sb = StringBuilder(length)
       for (i in 0 until length) {
         sb.append(ALPHANUMERIC[random.nextInt(ALPHANUMERIC.length)])

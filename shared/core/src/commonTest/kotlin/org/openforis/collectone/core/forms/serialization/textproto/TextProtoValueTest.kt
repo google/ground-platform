@@ -15,6 +15,7 @@ package org.openforis.collectone.core.forms.serialization.textproto
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import okio.ByteString.Companion.encodeUtf8
@@ -70,5 +71,17 @@ class TextProtoValueTest {
     assertEquals(0xFF.toByte(), StringVal("\u00ff").asByteStringOrNull()!![0])
     assertNull(NumberVal("1").asByteStringOrNull())
     assertNull(StringVal("x").asMessageOrNull())
+  }
+
+  @Test
+  fun parser_rejectsExcessiveNestingDepth() {
+    val deep = "a { ".repeat(101) + "}".repeat(101)
+    assertFailsWith<IllegalArgumentException> { TextProtoParser.parse(deep) }
+  }
+
+  @Test
+  fun parser_rejectsUnexpectedTrailingDelimiter() {
+    assertFailsWith<IllegalArgumentException> { TextProtoParser.parse("a: 1 }") }
+    assertFailsWith<IllegalArgumentException> { TextProtoParser.parse("a: 1 >") }
   }
 }
