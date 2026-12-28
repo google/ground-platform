@@ -1,0 +1,182 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
+ */
+package org.openforis.collectone.core.forms.engine
+
+import org.openforis.collectone.core.forms.model.FieldState
+import org.openforis.collectone.core.forms.model.NodePath
+import org.openforis.collectone.core.forms.model.ValidationError
+import org.openforis.collectone.core.forms.model.ValidationErrorKind
+import org.openforis.collectone.core.forms.model.ValidationStatus
+import org.openforis.collectone.core.forms.xpath.EvaluationContext
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordNode
+
+/** Every field's [FieldState] keyed by canonical path, plus all the validation errors found. */
+internal data class FieldEvaluation(
+  val fieldStates: Map<String, FieldState>,
+  val validationErrors: List<ValidationError>,
+)
+
+/**
+ * Builds the [FieldState] of every concrete field: its value, inherited relevance and read-only
+ * state, `required`, and the validation checks (required, `constraint`) with their localized
+ * `jr:requiredMsg` / `jr:constraintMsg` messages.
+ */
+internal class FieldStateEvaluator(
+  private val pass: EvaluationPass,
+  private val effectiveRecord: RecordInstance,
+  private val rawNode: RecordNode,
+  private val relevancyMap: Map<String, Boolean>,
+  private val rootEvalContext: EvaluationContext,
+) {
+
+  private val compiled = pass.compiled
+
+  /**
+   * Evaluates every field in [rawNode]. Values come from [effectiveRecord] (the pruned record), so
+   * non-relevant fields report no value while [FieldState.rawValue] keeps what was entered.
+   */
+  fun evaluate(): FieldEvaluation {
+    val fieldStates = linkedMapOf<String, FieldState>()
+    val allErrors = mutableListOf<ValidationError>()
+    val readOnlyMap = linkedMapOf(pass.rootCanonicalPath to false)
+
+    val rootCanonical = NodePath(pass.rootCanonicalPath)
+    val allRelativePaths =
+      (compiled.schemaByRelativePath.keys + compiled.bindingsByRelativePath.keys)
+        .filter { it.isNotEmpty() }
+        .distinct()
+        .sortedBy { NodePath(it).depth }
+
+    for (relPath in allRelativePaths) {
+      val canonicalPath = pass.canonicalPath(relPath)
+      val parentCanonical =
+        RecordPaths.parentCanonicalPath(NodePath(canonicalPath), rootCanonical).value
+      val state = evaluateField(canonicalPath, relPath, readOnlyMap[parentCanonical] ?: false)
+      readOnlyMap[canonicalPath] = state.isReadOnly
+      (state.validationStatus as? ValidationStatus.Invalid)?.let { allErrors.addAll(it.errors) }
+      fieldStates[canonicalPath] = state
+    }
+    return FieldEvaluation(fieldStates, allErrors)
+  }
+
+  private fun evaluateField(
+    canonicalPath: String,
+    relPath: String,
+    parentReadOnly: Boolean,
+  ): FieldState {
+    val compiledBinding = compiled.bindingsByRelativePath[relPath]
+    val binding = compiledBinding?.binding
+    val isRelevant = relevancyMap[canonicalPath] ?: true
+    val rawVal =
+      RecordMutator.getFieldValue(
+        rootNode = rawNode,
+        metadata = effectiveRecord.metadata,
+        rootAliases = compiled.rootAliases,
+        canonicalPath = canonicalPath,
+      )
+    val effectiveVal =
+      if (isRelevant) {
+        RecordMutator.getFieldValue(
+          rootNode = effectiveRecord.data_ ?: RecordNode(),
+          metadata = effectiveRecord.metadata,
+          rootAliases = compiled.rootAliases,
+          canonicalPath = canonicalPath,
+        )
+      } else {
+        null
+      }
+    val isEmpty = RecordMutator.isFieldValueEmpty(effectiveVal)
+    val nodeCtx = positionContextAtPath(rootEvalContext, canonicalPath)
+
+    val isRequired = isRelevant && compiledBinding?.requiredExpr?.evaluateBoolean(nodeCtx) == true
+    val ownReadOnly =
+      when {
+        binding?.read_only == true -> true
+        isRelevant && compiledBinding?.readOnlyExpr != null ->
+          compiledBinding.readOnlyExpr.evaluateBoolean(nodeCtx)
+        else -> false
+      }
+    val fieldErrors =
+      if (isRelevant && !isSkipped(canonicalPath, relPath)) {
+        validate(
+          canonicalPath = canonicalPath,
+          compiledBinding = compiledBinding,
+          value = effectiveVal,
+          isRequired = isRequired,
+          nodeCtx = nodeCtx,
+        )
+      } else {
+        emptyList()
+      }
+
+    return FieldState(
+      canonicalPath = canonicalPath,
+      relativePath = relPath,
+      binding = binding,
+      dataType = compiled.resolveDataType(relPath),
+      value = effectiveVal,
+      rawValue = rawVal,
+      isEmpty = isEmpty,
+      isRelevant = isRelevant,
+      isRequired = isRequired,
+      isReadOnly = parentReadOnly || ownReadOnly,
+      isCalculated = compiledBinding?.calculateExpr != null,
+      validationStatus =
+        if (fieldErrors.isEmpty()) ValidationStatus.Valid
+        else ValidationStatus.Invalid(fieldErrors),
+    )
+  }
+
+  /**
+   * Whether the field is left out of validation: it is skipped on the active form variant, or its
+   * question is of a type that can no longer be answered (even when it is required).
+   */
+  private fun isSkipped(canonicalPath: String, relPath: String): Boolean {
+    val skippedFieldPaths = pass.environment.skippedFieldPaths
+    val isVariantSkipped =
+      skippedFieldPaths.isNotEmpty() &&
+        (relPath in skippedFieldPaths ||
+          canonicalPath in skippedFieldPaths ||
+          "/$relPath" in skippedFieldPaths)
+    return isVariantSkipped || relPath in compiled.unsupportedRelativePaths
+  }
+
+  /** The required and constraint checks of a relevant field, in that order. */
+  private fun validate(
+    canonicalPath: String,
+    compiledBinding: CompiledFieldBinding?,
+    value: FieldValue?,
+    isRequired: Boolean,
+    nodeCtx: EvaluationContext,
+  ): List<ValidationError> = buildList {
+    val binding = compiledBinding?.binding
+    val isEmpty = RecordMutator.isFieldValueEmpty(value)
+    if (isRequired && isEmpty) {
+      val msg = binding?.required_message.orEmpty().trim().ifEmpty { "This field is required." }
+      add(ValidationError(canonicalPath, ValidationErrorKind.REQUIRED_MISSING, msg))
+    }
+
+    // Constraints are only evaluated on non-empty values.
+    val constraintExpr = compiledBinding?.constraintExpr
+    if (!isEmpty && constraintExpr != null && !constraintExpr.evaluateBoolean(nodeCtx)) {
+      val msg =
+        binding?.constraint_message.orEmpty().trim().ifEmpty {
+          "Value violates constraint: ${binding?.constraint_expression}"
+        }
+      add(ValidationError(canonicalPath, ValidationErrorKind.CONSTRAINT_VIOLATED, msg))
+    }
+  }
+}
