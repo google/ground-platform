@@ -155,7 +155,7 @@ fun SurveyScreen(
   MobileFormRunner(
     controller = controller,
     onSubmitted = { success ->
-      println("Submitted valid record: ${success.recordInstance}")
+      println("Submitted valid record: ${success.recordInstance.metadata?.instance_id}")
     },
   )
 }

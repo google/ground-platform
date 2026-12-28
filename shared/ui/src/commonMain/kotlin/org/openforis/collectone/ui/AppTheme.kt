@@ -44,7 +44,7 @@ enum class AppContrast {
 enum class AppThemePalette {
   /** Collect One default forest-green palette. */
   COLLECT_ONE,
-  /** Google Earth (Terrarium Design System) palette for embedded KML balloon forms. */
+  /** Google Earth palette for embedded KML balloon forms. */
   GOOGLE_EARTH,
 }
 
@@ -58,7 +58,7 @@ val AppShapes =
     extraLarge = RoundedCornerShape(28.dp),
   )
 
-/** Tighter desktop-inspector shape scale matching Google Earth's Terrarium UI panels. */
+/** Tighter desktop-inspector shape scale matching Google Earth UI panels. */
 val EarthShapes =
   Shapes(
     extraSmall = RoundedCornerShape(4.dp),

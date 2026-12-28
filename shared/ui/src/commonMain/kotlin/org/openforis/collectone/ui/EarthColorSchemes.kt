@@ -21,8 +21,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
 /**
- * Google Earth (Terrarium Design System `v0.3.6`) `Light` ColorScheme for embedded KML balloon
- * forms:
+ * Google Earth `Light` ColorScheme for embedded KML balloon forms:
  * - Primary: `primary` `#0B57D0`, `onPrimary` `#FFFFFF`, `primaryContainer` `#D3E3FD`,
  *   `onPrimaryContainer` `#041E49`, `inversePrimary` `#A8C7FA`
  * - Secondary: `secondary` `#00639B`, `onSecondary` `#FFFFFF`, `secondaryContainer` `#C2E7FF`,
@@ -90,7 +89,7 @@ val EarthLightColorScheme =
     onTertiaryFixedVariant = Color(0xFF0F5223),
   )
 
-/** Google Earth (Terrarium Design System `v0.3.6`) `Light High Contrast` ColorScheme. */
+/** Google Earth `Light High Contrast` ColorScheme. */
 val EarthLightHighContrastColorScheme =
   lightColorScheme(
     primary = Color(0xFF041E49),
@@ -144,8 +143,7 @@ val EarthLightHighContrastColorScheme =
   )
 
 /**
- * Google Earth (Terrarium Design System `v0.3.6`) `Dark` ColorScheme for embedded KML balloon
- * forms:
+ * Google Earth `Dark` ColorScheme for embedded KML balloon forms:
  * - Primary: `primary` `#A8C7FA`, `onPrimary` `#062E6F`, `primaryContainer` `#0842A0`,
  *   `onPrimaryContainer` `#D3E3FD`, `inversePrimary` `#0B57D0`
  * - Secondary: `secondary` `#7FCFFF`, `onSecondary` `#003355`, `secondaryContainer` `#004A77`,
@@ -213,7 +211,7 @@ val EarthDarkColorScheme =
     onTertiaryFixedVariant = Color(0xFF0F5223),
   )
 
-/** Google Earth (Terrarium Design System `v0.3.6`) `Dark High Contrast` ColorScheme. */
+/** Google Earth `Dark High Contrast` ColorScheme. */
 val EarthDarkHighContrastColorScheme =
   darkColorScheme(
     primary = Color(0xFFECF3FE),
@@ -266,7 +264,7 @@ val EarthDarkHighContrastColorScheme =
     onTertiaryFixedVariant = Color(0xFFFFFFFF),
   )
 
-/** Returns the Google Earth (Terrarium) [ColorScheme] for the given [darkTheme] and [contrast]. */
+/** Returns the Google Earth [ColorScheme] for the given [darkTheme] and [contrast]. */
 fun earthColorScheme(
   darkTheme: Boolean = false,
   contrast: AppContrast = AppContrast.STANDARD,
@@ -278,7 +276,7 @@ fun earthColorScheme(
       if (darkTheme) EarthDarkHighContrastColorScheme else EarthLightHighContrastColorScheme
   }
 
-/** Google Earth (Terrarium Design System `v0.3.6`) standard-contrast Fixed color roles. */
+/** Google Earth standard-contrast Fixed color roles. */
 val EarthStandardFixedColors =
   AppFixedColorScheme(
     primaryFixed = Color(0xFFD3E3FD),
@@ -295,7 +293,7 @@ val EarthStandardFixedColors =
     onTertiaryFixedVariant = Color(0xFF0F5223),
   )
 
-/** Google Earth (Terrarium Design System `v0.3.6`) high-contrast Fixed color roles. */
+/** Google Earth high-contrast Fixed color roles. */
 val EarthHighContrastFixedColors =
   AppFixedColorScheme(
     primaryFixed = Color(0xFF0842A0),
