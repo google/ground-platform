@@ -26,14 +26,25 @@ import org.openforis.collectone.proto.survey.SurveyDef
 
 class AccessControlTest {
 
-  private val owner = AccessCaller(userId = "uid-owner", email = "owner@example.org")
-  private val organizer = AccessCaller(userId = "uid-org", email = "organizer@example.org")
-  private val collector = AccessCaller(userId = "uid-col", email = "collector@example.org")
-  private val viewer = AccessCaller(userId = "uid-view", email = "viewer@example.org")
-  private val invitee = AccessCaller(userId = "uid-inv", email = "invitee@example.org")
-  private val stranger = AccessCaller(userId = "uid-stranger", email = "stranger@example.org")
+  private val owner =
+    AccessCaller(userId = "uid-owner", email = "owner@example.org", emailVerified = true)
+  private val organizer =
+    AccessCaller(userId = "uid-org", email = "organizer@example.org", emailVerified = true)
+  private val collector =
+    AccessCaller(userId = "uid-col", email = "collector@example.org", emailVerified = true)
+  private val viewer =
+    AccessCaller(userId = "uid-view", email = "viewer@example.org", emailVerified = true)
+  private val invitee =
+    AccessCaller(userId = "uid-inv", email = "invitee@example.org", emailVerified = true)
+  private val stranger =
+    AccessCaller(userId = "uid-stranger", email = "stranger@example.org", emailVerified = true)
   private val admin =
-    AccessCaller(userId = "uid-admin", email = "admin@example.org", isAdmin = true)
+    AccessCaller(
+      userId = "uid-admin",
+      email = "admin@example.org",
+      emailVerified = true,
+      isAdmin = true,
+    )
 
   private val baseSurvey = SurveyDef(survey_id = "survey-1", owner_id = owner.userId)
 
@@ -108,6 +119,53 @@ class AccessControlTest {
     val unverified = verifiedCaller.copy(emailVerified = false)
 
     assertFalse(unverified.matches("", "Test@Example.org"))
+  }
+
+  @Test
+  fun accessCaller_defaultsToUnverifiedEmail() {
+    val defaultCaller = AccessCaller(userId = "uid-1", email = "test@example.org")
+
+    assertFalse(defaultCaller.emailVerified)
+    assertFalse(defaultCaller.matches("", "test@example.org"))
+    assertTrue(defaultCaller.matches("uid-1", ""))
+  }
+
+  @Test
+  fun accessCaller_matchesOwner_isolatesUserIdAndEmailNamespaces() {
+    assertTrue(verifiedCaller.matchesOwner("uid-1"))
+    assertTrue(verifiedCaller.matchesOwner("Test@Example.org"))
+    assertFalse(verifiedCaller.copy(emailVerified = false).matchesOwner("test@example.org"))
+    assertFalse(verifiedCaller.matchesOwner(""))
+    assertFalse(verifiedCaller.matchesOwner(null))
+
+    val attackerWithOwnerEmailAsUid =
+      AccessCaller(
+        userId = "owner@example.org",
+        email = "attacker@example.org",
+        emailVerified = true,
+      )
+    assertFalse(attackerWithOwnerEmailAsUid.matchesOwner("owner@example.org"))
+
+    val callerWithUidAsEmail =
+      AccessCaller(userId = "uid-other", email = "uid-owner", emailVerified = true)
+    assertFalse(callerWithUidAsEmail.matchesOwner("uid-owner"))
+  }
+
+  @Test
+  fun surveyRole_andListsSurvey_emailOwnerRequiresVerifiedEmailAndRejectsMatchingUserId() {
+    val emailSurvey = baseSurvey.copy(owner_id = owner.email)
+    val emailAcl = baseAcl.copy(owner_id = owner.email)
+    val unverifiedOwner =
+      AccessCaller(userId = "uid-other", email = owner.email, emailVerified = false)
+    val spoofedUidCaller =
+      AccessCaller(userId = owner.email, email = "attacker@example.org", emailVerified = true)
+
+    assertEquals(SurveyRole.OWNER, AccessControl.surveyRole(emailSurvey, emailAcl, owner))
+    assertTrue(AccessControl.listsSurvey(emailSurvey, emailAcl, owner))
+    assertEquals(SurveyRole.NONE, AccessControl.surveyRole(emailSurvey, emailAcl, unverifiedOwner))
+    assertFalse(AccessControl.listsSurvey(emailSurvey, emailAcl, unverifiedOwner))
+    assertEquals(SurveyRole.NONE, AccessControl.surveyRole(emailSurvey, emailAcl, spoofedUidCaller))
+    assertFalse(AccessControl.listsSurvey(emailSurvey, emailAcl, spoofedUidCaller))
   }
 
   private val verifiedCaller =
