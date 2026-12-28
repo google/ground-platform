@@ -328,7 +328,7 @@ class BalloonPayloadTest {
   }
 
   @Test
-  fun googleEarthThemeAndKmlBalloonStyleUseTerrariumTokens() {
+  fun googleEarthThemeAndKmlBalloonStyleUseEarthTokens() {
     val light = earthColorScheme(darkTheme = false, contrast = AppContrast.STANDARD)
     assertEquals(Color(0xFF0B57D0), light.primary)
     assertEquals(Color(0xFFFFFFFF), light.surface)

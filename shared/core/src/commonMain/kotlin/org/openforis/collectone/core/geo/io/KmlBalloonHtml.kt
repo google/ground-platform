@@ -40,9 +40,9 @@ internal object KmlBalloonHtml {
   .c1-empty { margin: 6px 0 0 0; color: #444746; font-size: 11.5px; }"""
 
   /**
-   * Builds a self-contained read-only Terrarium-styled properties balloon for layers without Google
-   * Earth-enabled forms, rendering the placemark's title, GeoID, coordinates, and [propertyKeys]
-   * from `<ExtendedData>` without loading the interactive form iframe.
+   * Builds a self-contained read-only Google Earth-styled properties balloon for layers without
+   * Google Earth-enabled forms, rendering the placemark's title, GeoID, coordinates, and
+   * [propertyKeys] from `<ExtendedData>` without loading the interactive form iframe.
    */
   fun buildReadOnlyPropertiesHtml(
     surveyTitle: String,

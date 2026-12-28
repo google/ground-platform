@@ -207,7 +207,7 @@ data class Organization(
   fun defaultSurveyArea(): SurveyArea? = country?.surveyArea
 
   fun member(email: String, userId: String = ""): OrganizationMember? {
-    val caller = AccessCaller(userId = userId, email = email)
+    val caller = AccessCaller(userId = userId, email = email, emailVerified = true)
     return members.firstOrNull { caller.matches(it.userId, it.email) }
   }
 

@@ -139,9 +139,9 @@ fun AppTheme(
 }
 
 /**
- * Alternate Material 3 theme using Google Earth's Terrarium Design System tokens (`#0B57D0` primary
- * blue, `#FFFFFF` / `#131314` surfaces, `#E1E3E1` / `#444746` variants) for forms embedded inside
- * Google Earth KML balloons.
+ * Alternate Material 3 theme using Google Earth design tokens (`#0B57D0` primary blue, `#FFFFFF` /
+ * `#131314` surfaces, `#E1E3E1` / `#444746` variants) for forms embedded inside Google Earth KML
+ * balloons.
  */
 @Composable
 fun GoogleEarthTheme(
