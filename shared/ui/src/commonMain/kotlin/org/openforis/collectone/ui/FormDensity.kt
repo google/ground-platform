@@ -26,8 +26,8 @@ import androidx.compose.runtime.compositionLocalOf
  *   panel and a pointer is the usual input. Free-text fields are slightly shorter
  *   ([FormOutlinedTextField]); everything else renders exactly as on mobile.
  * - [DENSE]: embedded KML balloon forms inside Google Earth's narrow inspector panel
- *   (`FormVariant.GOOGLE_EARTH`), matching Google Earth's Terrarium desktop inspector density with
- *   tighter card/option padding, shorter text fields, and smaller vertical gaps.
+ *   (`FormVariant.GOOGLE_EARTH`), matching Google Earth's desktop inspector density with tighter
+ *   card/option padding, shorter text fields, and smaller vertical gaps.
  *
  * The density is read through [LocalFormDensity], so the same widgets serve all layouts without
  * extra parameters; the Form designer's web preview inherits the compact density from
