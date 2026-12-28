@@ -27,7 +27,7 @@ import org.openforis.collectone.proto.survey.SurveyDef
 public data class AccessCaller(
   val userId: String = "",
   val email: String = "",
-  val emailVerified: Boolean = true,
+  val emailVerified: Boolean = false,
   val isAdmin: Boolean = false,
 ) {
   val normalizedEmail: String = email.trim().lowercase()
@@ -44,6 +44,20 @@ public data class AccessCaller(
       return targetEmail.trim().lowercase() == normalizedEmail
     }
     return false
+  }
+
+  /**
+   * Whether [ownerId] identifies this caller. Owner IDs containing `@` are treated strictly as
+   * email addresses (requiring [emailVerified]); all other values are matched strictly against
+   * [userId].
+   */
+  public fun matchesOwner(ownerId: String?): Boolean {
+    if (ownerId.isNullOrBlank()) return false
+    return if ('@' in ownerId) {
+      matches(targetUserId = null, targetEmail = ownerId)
+    } else {
+      matches(targetUserId = ownerId, targetEmail = null)
+    }
   }
 }
 
@@ -93,10 +107,7 @@ public object AccessControl {
   ): SurveyRole {
     if (caller.isAdmin) return SurveyRole.OWNER
     if (survey == null) return SurveyRole.NONE
-    if (
-      caller.matches(survey.owner_id, survey.owner_id) ||
-        caller.matches(acl?.owner_id.orEmpty(), acl?.owner_id.orEmpty())
-    ) {
+    if (caller.matchesOwner(survey.owner_id) || caller.matchesOwner(acl?.owner_id)) {
       return SurveyRole.OWNER
     }
     val sharingRole = effectiveSharingRole(acl?.default_role)
@@ -104,10 +115,7 @@ public object AccessControl {
       acl
         ?.entries
         .orEmpty()
-        .filter {
-          caller.matches(it.user_id, it.email) &&
-            it.invitation_status != AclEntry.InvitationStatus.INVITATION_STATUS_PENDING
-        }
+        .filter { caller.matches(it.user_id, it.email) && it.isActiveGrant() }
         .forEach { add(it.role) }
       when (acl?.sharing_policy) {
         SharingPolicy.SHARING_POLICY_PUBLIC,
@@ -128,17 +136,15 @@ public object AccessControl {
     caller: AccessCaller,
   ): Boolean {
     if (caller.isAdmin) return true
-    if (
-      caller.matches(survey.owner_id, survey.owner_id) ||
-        caller.matches(acl?.owner_id.orEmpty(), acl?.owner_id.orEmpty())
-    ) {
+    if (caller.matchesOwner(survey.owner_id) || caller.matchesOwner(acl?.owner_id)) {
       return true
     }
-    return acl?.entries.orEmpty().any {
-      caller.matches(it.user_id, it.email) &&
-        it.invitation_status != AclEntry.InvitationStatus.INVITATION_STATUS_PENDING
-    }
+    return acl?.entries.orEmpty().any { caller.matches(it.user_id, it.email) && it.isActiveGrant() }
   }
+
+  private fun AclEntry.isActiveGrant(): Boolean =
+    invitation_status == AclEntry.InvitationStatus.INVITATION_STATUS_ACCEPTED ||
+      invitation_status == AclEntry.InvitationStatus.INVITATION_STATUS_UNSPECIFIED
 
   /** Whether the caller sees only records they created in the survey. */
   public fun seesOwnRecordsOnly(
