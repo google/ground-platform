@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The Collect One Authors.
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<!-- Strings for the field-facing form runner (mobile wizard and compact web layout) and its
+     question widgets. -->
+<resources>
+  <!-- Common actions -->
+  <string name="forms_cancel">Cancel</string>
+  <string name="forms_submit">Submit</string>
+  <!-- Button that skips an optional question without answering it. -->
+  <!-- Button / badge that opens an answer for editing. -->
+  <string name="forms_edit">Edit</string>
+  <!-- Button that clears the current answer. -->
+  <string name="forms_clear">Clear</string>
+  <string name="forms_undo">Undo</string>
+  <string name="forms_redo">Redo</string>
+  <!-- Button that finishes drawing a geometry on the map. -->
+  <!-- Confirm button of the date picker dialog. -->
+  <string name="forms_ok">OK</string>
+  <!-- Confirms adding a new choice option typed by the collector. -->
+  <string name="forms_add">Add</string>
+  <string name="forms_yes">Yes</string>
+  <string name="forms_no">No</string>
+
+  <!-- Fallback title of a form that has no title in the compact (web) layout. -->
+  <!-- Fallback title of a form that has no title in the mobile runner. -->
+  <string name="forms_untitled_survey_form">Survey form</string>
+  <!-- Title of the final review step; also the submit button label while answers still need review. -->
+  <string name="forms_review_and_submit">Review &amp; submit</string>
+  <!-- Compact layout progress. %1$d = settled (answered or skipped) questions, %2$d = total questions. -->
+  <!-- Footer progress segments, joined with " • ". %1$d = number of questions. -->
+  <!-- Mobile app bar subtitle on the final review step. %1$d = number of questions in the form. -->
+  <plurals name="forms_review_and_finalize_summary">
+    <item quantity="one">Review &amp; finalize (%1$d question)</item>
+    <item quantity="other">Review &amp; finalize (%1$d questions)</item>
+  </plurals>
+  <!-- Mobile app bar subtitle. %1$d = current step number, %2$d = total steps. -->
+  <string name="forms_step_of_total">Step %1$d of %2$d</string>
+  <!-- Compact step counter in the bottom bar. %1$d = current step number, %2$d = total steps. -->
+  <string name="forms_step_counter">%1$d / %2$d</string>
+  <!-- Toggle that closes the list of all form steps. -->
+  <string name="forms_close_step_list">Close list</string>
+  <!-- Toggle that opens the list of all form steps. %1$d = number of steps. -->
+  <string name="forms_steps_count">Steps (%1$d)</string>
+  <string name="forms_close_form">Close form</string>
+  <!-- Button that goes back to the previous question. -->
+  <string name="forms_back">Back</string>
+  <!-- Button that moves on to the final review step. -->
+  <string name="forms_review">Review</string>
+  <!-- Button that moves on to the next question. -->
+  <string name="forms_next">Next</string>
+  <!-- Heading of the step overview list. %1$d = number of steps. -->
+  <string name="forms_all_form_steps">All form steps (%1$d)</string>
+  <!-- Row of the step overview list. %1$d = step number, %2$s = step title. -->
+  <string name="forms_step_list_item">%1$d. %2$s</string>
+  <!-- Banner shown when Next is tapped before capturing a required location. -->
+  <string name="forms_blocker_location">Please capture a location or drop a pin before proceeding.</string>
+
+  <!-- Question label with a required marker. %1$s = question label. -->
+  <string name="forms_required_label">%1$s *</string>
+  <!-- Badge on a question whose value is computed by the form. -->
+  <string name="forms_badge_calculated">Calculated</string>
+  <string name="forms_badge_read_only">Read-only</string>
+  <!-- Collapsed card summary of a question the collector skipped. -->
+  <!-- Collapsed card summary of a question with no answer yet. -->
+  <!-- Screen reader descriptions of a question's status icon. -->
+  <!-- Generic stand-in for a question that has no label. -->
+  <string name="forms_this_question">This question</string>
+  <!-- Shown when a photo can't answer the question and no reason is given. -->
+  <string name="forms_attachment_rejected">Attachment rejected</string>
+  <!-- %1$d = number of questions with validation errors. -->
+  <plurals name="forms_questions_need_attention">
+    <item quantity="one">%1$d question needs attention before submitting.</item>
+    <item quantity="other">%1$d questions need attention before submitting.</item>
+  </plurals>
+
+  <!-- Review step -->
+  <string name="forms_review_answers">Review answers</string>
+  <string name="forms_review_answers_hint">Tap any question below to jump back and edit its response.</string>
+  <string name="forms_ready_to_submit">✓ Ready to submit</string>
+  <!-- Badge with the number of validation issues. %1$d = number of issues. -->
+  <plurals name="forms_issue_count">
+    <item quantity="one">%1$d issue</item>
+    <item quantity="other">%1$d issue(s)</item>
+  </plurals>
+  <string name="forms_form_finalized">✓ Form finalized successfully</string>
+  <!-- %1$d = number of validation errors; the list of errors follows. -->
+  <plurals name="forms_cannot_submit_errors">
+    <item quantity="one">⚠ Cannot submit: %1$d validation error:</item>
+    <item quantity="other">⚠ Cannot submit: %1$d validation error(s):</item>
+  </plurals>
+  <!-- One validation error in a list. %1$s = question label, %2$s = error message. -->
+  <string name="forms_validation_error_item">• %1$s: %2$s</string>
+  <!-- Badge on a review card whose answer is invalid. -->
+  <string name="forms_invalid_badge">Invalid</string>
+
+  <!-- Shown in place of an answer for a question that has none. -->
+  <string name="forms_unanswered">(Unanswered)</string>
+  <!-- Summary of a line (geotrace) answer. %1$d = number of points. -->
+  <plurals name="forms_trace_point_count">
+    <item quantity="one">%1$d trace point</item>
+    <item quantity="other">%1$d trace points</item>
+  </plurals>
+  <!-- Summary of a polygon (geoshape) answer. %1$d = number of vertices. -->
+  <plurals name="forms_polygon_vertex_count">
+    <item quantity="one">%1$d polygon vertex</item>
+    <item quantity="other">%1$d polygon vertices</item>
+  </plurals>
+
+  <!-- Text, number, date, and time inputs -->
+  <string name="forms_text_placeholder">Enter response...</string>
+  <!-- Character count of a text answer against its limit. %1$d = characters entered, %2$d = most characters allowed. -->
+  <string name="forms_text_char_limit_count">%1$d / %2$d</string>
+  <string name="forms_decimal_invalid">Enter a valid decimal number</string>
+  <string name="forms_integer_invalid">Enter a whole integer number</string>
+  <!-- %1$d = smallest allowed value, %2$d = largest allowed value. -->
+  <string name="forms_integer_out_of_range">Enter a value between %1$d and %2$d</string>
+  <!-- Placeholder showing the required ISO date format (year-month-day); typed dates must use it. -->
+  <string name="forms_date_placeholder">YYYY-MM-DD</string>
+  <string name="forms_date_invalid">Enter a valid date in YYYY-MM-DD format</string>
+  <string name="forms_clear_date">Clear date</string>
+  <string name="forms_select_date">Select date</string>
+  <!-- Opens the time picker. Also shown in a time question that has no answer yet. -->
+  <string name="forms_select_time">Select time</string>
+  <!-- Clears the answer of a time question. -->
+  <string name="forms_clear_time">Clear time</string>
+  <!-- Button that fills a time question with the current time. -->
+  <string name="forms_now">Now</string>
+  <string name="forms_no_timestamp">(No timestamp recorded)</string>
+  <string name="forms_capture_timestamp">Capture Timestamp</string>
+
+  <!-- Button that records the point under the map crosshair. -->
+  <string name="forms_add_point">Add point</string>
+  <!-- Button that records the device's current GPS position. -->
+  <string name="forms_capture_location">Capture location</string>
+  <!-- Required GPS accuracy. %1$s = accuracy in meters. -->
+  <string name="forms_accuracy_required">Required ≤ %1$s m</string>
+  <!-- Location capture status badges. -->
+  <string name="forms_geo_status_captured">Captured</string>
+  <!-- %1$s = latitude, %2$s = longitude, %3$s = accuracy (e.g. ±3.2 m), %4$s = label of the Add point button. -->
+  <string name="forms_geo_saved_point">Saved point: %1$s, %2$s (%3$s) — tap "%4$s" to update, or use Undo / Redo</string>
+  <!-- %1$s = latitude, %2$s = longitude, %3$s = accuracy (e.g. ±3.2 m). -->
+  <string name="forms_geo_location_captured">Location captured: %1$s, %2$s (%3$s)</string>
+  <!-- %1$s = label of the Add point button. -->
+  <string name="forms_geo_map_panned_hint">Map panned — tap "%1$s" below to record this point</string>
+  <!-- %1$s = label of the Capture location button. -->
+  <string name="forms_geo_capture_hint">Tap "%1$s" below to record your current GPS coordinates</string>
+  <string name="forms_recenter_on_gps">Recenter on GPS</string>
+  <!-- Map overlay status. -->
+  <string name="forms_gps_locked">GPS locked</string>
+  <string name="forms_geo_waiting_for_location">Waiting for GPS location…</string>
+  <!-- Map status chip while the map is panned away from the GPS location; tapping it recenters the map. -->
+  <string name="forms_map_panned_recenter">Panned • Recenter</string>
+  <string name="forms_zoom_in">Zoom in</string>
+  <string name="forms_zoom_out">Zoom out</string>
+  <!-- Map overlay matching the main map GPS chip. %1$s = GPS accuracy (e.g. ±3.2 m). -->
+  <string name="forms_gps_status">GPS • %1$s</string>
+
+  <!-- Button that records the device's current GPS position as a new vertex. -->
+  <string name="forms_capture_vertex">Capture vertex</string>
+  <!-- "pts" abbreviates points. -->
+  <string name="forms_geometry_gps_stream_only">GPS stream only (Pan locked)</string>
+  <!-- %1$d = number of vertices. -->
+  <plurals name="forms_vertex_count">
+    <item quantity="one">%1$d vertex</item>
+    <item quantity="other">%1$d vertices</item>
+  </plurals>
+  <!-- Status while walking a line or polygon. %1$d = number of points logged so far ("pts" abbreviates points). -->
+  <plurals name="forms_geometry_walking">
+    <item quantity="one">Walking • Logging GPS waypoint every 5s (%1$d pt)</item>
+    <item quantity="other">Walking • Logging GPS waypoint every 5s (%1$d pts)</item>
+  </plurals>
+  <!-- %1$d = number of vertices captured. -->
+  <plurals name="forms_geometry_polygon_ready">
+    <item quantity="one">%1$d vertex captured • Closed polygon ready</item>
+    <item quantity="other">%1$d vertices captured • Closed polygon ready</item>
+  </plurals>
+  <!-- %1$d = number of vertices captured. -->
+  <plurals name="forms_geometry_line_ready">
+    <item quantity="one">%1$d vertex captured • Linestring ready</item>
+    <item quantity="other">%1$d vertices captured • Linestring ready</item>
+  </plurals>
+  <!-- %1$d = number of vertices still needed, %2$s = label of the button that records a vertex. -->
+  <plurals name="forms_geometry_polygon_need_more">
+    <item quantity="one">Need %1$d more vertex to complete polygon. Tap "%2$s" below to record.</item>
+    <item quantity="other">Need %1$d more vertices to complete polygon. Tap "%2$s" below to record.</item>
+  </plurals>
+  <!-- %1$d = number of vertices still needed, %2$s = label of the button that records a vertex. -->
+  <plurals name="forms_geometry_line_need_more">
+    <item quantity="one">Need %1$d more vertex to complete linestring. Tap "%2$s" below to record.</item>
+    <item quantity="other">Need %1$d more vertices to complete linestring. Tap "%2$s" below to record.</item>
+  </plurals>
+  <string name="forms_stop_walking">Stop walking</string>
+  <string name="forms_start_walking">Start walking</string>
+  <string name="forms_clear_all_vertices">Clear all vertices</string>
+
+  <!-- Drawing geometry on the host's map (web) -->
+
+  <!-- Shown on a cascading choice question. %1$s = label of the question it depends on. -->
+  <string name="forms_select_parent_first">Select an answer for '%1$s' first</string>
+  <string name="forms_no_matching_options">(No selectable options match the current filter)</string>
+  <!-- Button that adds a choice option typed by the collector. -->
+  <string name="forms_add_new">Add new</string>
+  <string name="forms_new_item_placeholder">New item label</string>
+
+  <string name="forms_trigger_acknowledged">Acknowledged (OK)</string>
+  <string name="forms_trigger_acknowledge">Acknowledge / Confirm</string>
+
+  <!-- %1$s = file name of the missing attachment, on its own line. -->
+  <string name="forms_media_file_unavailable_capture">%1$s\nThis file isn't available on this device. Capture it again to replace it.</string>
+  <!-- %1$s = file name of the missing attachment, on its own line. -->
+  <string name="forms_media_file_unavailable_choose">%1$s\nThis file isn't available on this device. Choose it again to replace it.</string>
+  <!-- Secondary button that uploads an existing file instead of capturing a new one. -->
+  <string name="forms_media_choose_from_device">Choose from device</string>
+  <string name="forms_media_choose_file">Choose file</string>
+  <string name="forms_media_replace_file">Replace file</string>
+  <string name="forms_media_upload">Upload</string>
+  <string name="forms_media_remove">Remove</string>
+  <!-- Screen reader description of a captured photo. %1$s = file name. -->
+  <string name="forms_media_captured_photo_description">Captured photo %1$s</string>
+  <string name="forms_media_photo_attached">Photo attached</string>
+  <!-- Titles of media questions. -->
+  <string name="forms_media_kind_photo">Photo</string>
+  <string name="forms_media_take_photo">Take photo</string>
+  <string name="forms_media_retake_photo">Retake photo</string>
+  <!-- Badge: the question only accepts media captured live, not uploaded files. -->
+  <string name="forms_media_capture_only">Capture only</string>
+  <string name="forms_media_live_unavailable_photo">This question needs a live photo, which this device/browser can't capture.</string>
+  <string name="forms_media_unavailable_photo">This device can't capture or choose a photo.</string>
+  <!-- Photo size limit. %1$d = maximum long edge in pixels. -->
+  <string name="forms_media_max_pixels">Max %1$d px</string>
+  <!-- The question prefers the front (selfie) camera. -->
+  <string name="forms_media_front_camera">Front camera</string>
+
+  <!-- Variant-incompatible question fallback warnings -->
+  <string name="forms_variant_web">web</string>
+  <string name="forms_variant_google_earth">Google Earth</string>
+  <string name="forms_incompatible_type_location">Location</string>
+  <string name="forms_incompatible_type_line">Line</string>
+  <string name="forms_incompatible_type_polygon">Polygon</string>
+  <string name="forms_incompatible_type_photo">Photo</string>
+  <!-- %1$s = question type (e.g. Photo, GPS-only location); %2$s = variant name (web or Google Earth). -->
+  <string name="forms_variant_incompatible_warning">%1$s questions aren't available on %2$s. This question will be skipped. Contact the survey organizer to resolve this.</string>
+  <!-- Shown in place of a question whose type was removed from the app. -->
+  <string name="forms_unsupported_question_warning">This question type is no longer supported. This question will be skipped. Contact the survey organizer to resolve this.</string>
+  <string name="forms_location_metadata_notice">Your current location will be saved as metadata when you submit.</string>
+</resources>
