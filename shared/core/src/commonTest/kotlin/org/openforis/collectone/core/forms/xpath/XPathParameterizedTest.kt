@@ -978,5 +978,12 @@ class XPathParameterizedTest {
     assertFailsWith<XPathEvaluationException> {
       XPathEngine.evaluate("non_existent_func(1, 2)", createEvaluationContext())
     }
+    // Excessive uuid(length) requests fail cleanly instead of allocating unbounded strings
+    assertFailsWith<IllegalArgumentException> {
+      XPathEngine.evaluate("uuid(100000)", createEvaluationContext())
+    }
+    assertFailsWith<IllegalArgumentException> {
+      XPathEngine.evaluate("uuid(1 div 0)", createEvaluationContext())
+    }
   }
 }

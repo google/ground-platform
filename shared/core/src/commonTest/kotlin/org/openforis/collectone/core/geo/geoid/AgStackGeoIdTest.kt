@@ -21,6 +21,8 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.core.geo.GeometryProtos
+import org.openforis.collectone.core.geo.s2.S2CellId
+import org.openforis.collectone.core.geo.s2.S2Point
 import org.openforis.collectone.proto.common.Geometry
 import org.openforis.collectone.proto.forms.GeoPoint
 
@@ -251,5 +253,60 @@ class AgStackGeoIdTest {
         AgStackGeoId.DUPLICATE_OVERLAP_THRESHOLD
     )
     assertTrue(AgStackGeoId.s2CellToken(plotA).isNotEmpty())
+  }
+
+  @Test
+  fun leafCellChildren_throwsIllegalArgumentException() {
+    val leaf = S2CellId.fromPoint(S2Point(1.0, 0.0, 0.0))
+
+    assertTrue(leaf.isLeaf())
+    assertFailsWith<IllegalArgumentException> { leaf.children() }
+  }
+
+  @Test
+  fun oversizedPolygon_failsClosedWithoutExhaustingMemory() {
+    val globalRing =
+      listOf(point(-80.0, -170.0), point(-80.0, 170.0), point(80.0, 170.0), point(80.0, -170.0))
+    val globalPolygon =
+      GeometryProtos.polygon(
+        listOf(
+          listOf(
+            GeometryProtos.position(-80.0, -170.0),
+            GeometryProtos.position(-80.0, 170.0),
+            GeometryProtos.position(80.0, 170.0),
+            GeometryProtos.position(80.0, -170.0),
+          )
+        )
+      )
+
+    assertFailsWith<IllegalArgumentException> {
+      AgStackGeoId.cellTokens(globalRing, AgStackGeoId.FIELD_FALLBACK_LEVEL)
+    }
+    assertNull(AgStackGeoId.forGeometry(globalPolygon))
+    assertEquals("", AgStackGeoId.computeCandidate(globalPolygon))
+    assertTrue(AgStackGeoId.level20CellTokens(globalPolygon).isEmpty())
+    assertEquals(0.0, AgStackGeoId.level20OverlapFraction(globalPolygon, globalPolygon))
+  }
+
+  @Test
+  fun computeCandidate_usesLevel13Only_andSucceedsWhenLevel20ExceedsLimit() {
+    // 0.5° × 0.5° spans ~2,500 level-13 cells (well under the cap) but >30M level-20 cells.
+    val regionalPolygon =
+      GeometryProtos.polygon(
+        listOf(
+          listOf(
+            GeometryProtos.position(0.0, 0.0),
+            GeometryProtos.position(0.0, 0.5),
+            GeometryProtos.position(0.5, 0.5),
+            GeometryProtos.position(0.5, 0.0),
+          )
+        )
+      )
+
+    val candidate = AgStackGeoId.computeCandidate(regionalPolygon)
+    assertTrue(AgStackGeoId.isValidFormat(candidate))
+    assertNull(AgStackGeoId.forGeometry(regionalPolygon))
+    assertTrue(AgStackGeoId.matchesGeometry(candidate, regionalPolygon))
+    assertTrue(AgStackGeoId.level20CellTokens(regionalPolygon).isEmpty())
   }
 }

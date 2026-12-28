@@ -206,6 +206,18 @@ class GeoJsonReaderTest {
   }
 
   @Test
+  fun deeplyNestedGeometryCollection_isRejectedAsInvalidGeometry() {
+    val nesting = 70
+    val json =
+      """{"type":"GeometryCollection","geometries":[""".repeat(nesting) +
+        """{"type":"Point","coordinates":[36.92,-0.42]}""" +
+        """]}""".repeat(nesting)
+    val result = GeoJsonReader.read(json)
+    assertTrue(result.features.isEmpty())
+    assertTrue(result.errors.any { it is GeoIssue.InvalidGeometry })
+  }
+
+  @Test
   fun detect_geojsonExtension_isGeoJson() {
     assertEquals(GeoFileFormat.GEOJSON, GeoFileFormat.detect("area.geojson", ""))
   }

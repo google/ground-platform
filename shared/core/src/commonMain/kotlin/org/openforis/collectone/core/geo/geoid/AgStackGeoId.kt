@@ -18,6 +18,7 @@ import org.openforis.collectone.core.geo.GeometryKind
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.s2.ENTITY_S2_CELL_LEVEL
 import org.openforis.collectone.core.geo.s2.S2
+import org.openforis.collectone.core.geo.s2.S2CoveringLimitExceededException
 import org.openforis.collectone.core.geo.s2.S2FixedLevelCoverer
 import org.openforis.collectone.core.geo.s2.S2LatLngRect
 import org.openforis.collectone.core.geo.s2.s2CellToken as computeS2CellToken
@@ -112,7 +113,8 @@ public object AgStackGeoId {
   public fun forPoint(point: GeoPoint): String = geoId(listOf(point), POINT_LEVEL)
 
   /**
-   * Candidate GeoIDs for a canonical [geometry], or `null` if [geometry] has no valid coordinates.
+   * Candidate GeoIDs for a canonical [geometry], or `null` if [geometry] has no valid coordinates
+   * or exceeds the S2 covering cell limit.
    *
    * - Points use [POINT_LEVEL] (level 30) for both `primary` and `fallback`.
    * - Polygons use the exterior ring's bounding box at [FIELD_LEVEL] (level 13) for `primary` and
@@ -123,18 +125,35 @@ public object AgStackGeoId {
   public fun forGeometry(geometry: Geometry): FieldGeoIdCandidates? {
     val vertices = extractBoundingVertices(geometry) ?: return null
     val distinctCoords = vertices.distinctBy { it.latitude to it.longitude }
-    if (GeometryProtos.typeOf(geometry) == GeometryKind.POINT || distinctCoords.size == 1) {
+    return if (GeometryProtos.typeOf(geometry) == GeometryKind.POINT || distinctCoords.size == 1) {
       val pointGeoId = forPoint(distinctCoords.first())
-      return FieldGeoIdCandidates(primary = pointGeoId, fallback = pointGeoId)
+      FieldGeoIdCandidates(primary = pointGeoId, fallback = pointGeoId)
+    } else {
+      try {
+        forField(vertices)
+      } catch (_: S2CoveringLimitExceededException) {
+        null
+      }
     }
-    return forField(vertices)
   }
 
   /**
    * Computes the offline primary candidate GeoID for [geometry], or `""` when [geometry] has no
-   * valid coordinates.
+   * valid coordinates or exceeds the S2 covering cell limit.
    */
-  public fun computeCandidate(geometry: Geometry): String = forGeometry(geometry)?.primary.orEmpty()
+  public fun computeCandidate(geometry: Geometry): String {
+    val vertices = extractBoundingVertices(geometry) ?: return ""
+    val distinctCoords = vertices.distinctBy { it.latitude to it.longitude }
+    return if (GeometryProtos.typeOf(geometry) == GeometryKind.POINT || distinctCoords.size == 1) {
+      forPoint(distinctCoords.first())
+    } else {
+      try {
+        geoId(vertices, FIELD_LEVEL)
+      } catch (_: S2CoveringLimitExceededException) {
+        ""
+      }
+    }
+  }
 
   /** Whether [geoId] is a well-formed 64-character lowercase hexadecimal SHA-256 string. */
   public fun isValidFormat(geoId: String): Boolean =
@@ -146,17 +165,22 @@ public object AgStackGeoId {
    */
   public fun matchesGeometry(geoId: String, geometry: Geometry): Boolean {
     if (!isValidFormat(geoId)) return false
-    val candidates = forGeometry(geometry) ?: return false
-    return geoId == candidates.primary || geoId == candidates.fallback
+    val primary = computeCandidate(geometry)
+    return primary.isNotEmpty() && (geoId == primary || geoId == forGeometry(geometry)?.fallback)
   }
 
   /**
    * Level-20 S2 cell tokens covering the bounding box of [geometry], used by the AgStack registry
-   * to test polygon overlap when two fields share a level-13 primary hash.
+   * to test polygon overlap when two fields share a level-13 primary hash. Returns an empty set if
+   * [geometry] has no valid coordinates or exceeds the S2 covering cell limit.
    */
   public fun level20CellTokens(geometry: Geometry): Set<String> {
     val vertices = extractBoundingVertices(geometry) ?: return emptySet()
-    return cellTokens(vertices, FIELD_FALLBACK_LEVEL).toSet()
+    return try {
+      cellTokens(vertices, FIELD_FALLBACK_LEVEL).toSet()
+    } catch (_: S2CoveringLimitExceededException) {
+      emptySet()
+    }
   }
 
   /**
