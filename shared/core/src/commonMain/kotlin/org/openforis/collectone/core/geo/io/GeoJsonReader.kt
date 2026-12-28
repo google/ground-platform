@@ -38,6 +38,8 @@ import org.openforis.collectone.core.geo.GeoCoord
  */
 public object GeoJsonReader {
 
+  private const val MAX_GEOMETRY_DEPTH = 64
+
   private val json = Json { isLenient = false }
 
   public fun read(text: String): GeoReadResult {
@@ -107,7 +109,16 @@ public object GeoJsonReader {
       readGeometry(obj, props, index)
     }
 
-    fun readGeometry(geometry: JsonObject, props: Map<String, String>, index: Int) {
+    fun readGeometry(
+      geometry: JsonObject,
+      props: Map<String, String>,
+      index: Int,
+      depth: Int = 0,
+    ) {
+      if (depth > MAX_GEOMETRY_DEPTH) {
+        issues += GeoIssue.InvalidGeometry(index)
+        return
+      }
       val coords = geometry["coordinates"]
       when (geometry.type) {
         "Point" -> point(coords, index)?.let { add(GeoGeometry.Point(it), props, index) }
@@ -123,7 +134,7 @@ public object GeoJsonReader {
           coords.arrayOrEmpty().forEach { c -> polygon(c, index)?.let { add(it, props, index) } }
         "GeometryCollection" ->
           (geometry["geometries"] as? JsonArray)?.forEach { g ->
-            (g as? JsonObject)?.let { readGeometry(it, props, index) }
+            (g as? JsonObject)?.let { readGeometry(it, props, index, depth + 1) }
           }
         else -> issues += GeoIssue.UnsupportedGeometryType(index, geometry.type)
       }
