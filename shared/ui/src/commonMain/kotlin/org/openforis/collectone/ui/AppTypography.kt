@@ -114,7 +114,7 @@ fun appTypography(fontFamily: FontFamily = appFontFamily()): Typography {
 
 /**
  * Denser desktop-inspector [Typography] scale for Google Earth KML balloons ([GoogleEarthTheme]),
- * tightening title, body, and label roles to match Google Earth's Terrarium inspector panel.
+ * tightening title, body, and label roles to match Google Earth's inspector panel.
  */
 @Composable
 fun earthTypography(fontFamily: FontFamily = appFontFamily()): Typography {
