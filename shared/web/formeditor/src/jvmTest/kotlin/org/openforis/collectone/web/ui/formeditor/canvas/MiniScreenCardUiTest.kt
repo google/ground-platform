@@ -73,7 +73,7 @@ class MiniScreenCardUiTest {
 
   @Test
   fun textAndLongTextShowMobileFieldAndCharacterCounter() =
-    runDesktopComposeUiTest(width = 720, height = 420) {
+    runDesktopComposeUiTest(width = 760, height = 500) {
       val shortDefault =
         EditorQuestion("q1", "farmer", EditorQuestionType.TEXT, "Farmer name", required = true)
       val shortCustom =
@@ -98,6 +98,9 @@ class MiniScreenCardUiTest {
       }
 
       onAllNodesWithText("Enter response...", useUnmergedTree = true).assertCountEquals(3)
+      onAllNodesWithText("09:41", useUnmergedTree = true).assertCountEquals(3)
+      onAllNodesWithText("Short text", useUnmergedTree = true).assertCountEquals(2)
+      onAllNodesWithText("Short text • Required", useUnmergedTree = true).assertCountEquals(0)
       onNodeWithText("0 / 255", useUnmergedTree = true).assertExists()
       onNodeWithText("0 / 80", useUnmergedTree = true).assertExists()
       onNodeWithText("0 / 2000", useUnmergedTree = true).assertExists()
@@ -111,7 +114,7 @@ class MiniScreenCardUiTest {
 
   @Test
   fun numberAndDateShowMobileFieldHints() =
-    runDesktopComposeUiTest(width = 720, height = 420) {
+    runDesktopComposeUiTest(width = 760, height = 500) {
       val integerQ =
         EditorQuestion("q1", "trees", EditorQuestionType.NUMBER, "Tree count", decimalPlaces = 0)
       val decimalQ =
@@ -142,7 +145,7 @@ class MiniScreenCardUiTest {
 
   @Test
   fun selectChoicesShowMobileCardRowsColorsTruncationAndAddNew() =
-    runDesktopComposeUiTest(width = 520, height = 420) {
+    runDesktopComposeUiTest(width = 520, height = 500) {
       val colored =
         EditorQuestion(
           key = "q1",
@@ -189,7 +192,7 @@ class MiniScreenCardUiTest {
 
   @Test
   fun geometryCardsShowStaticMapVertexBadgeAndMobileCaptureAction() =
-    runDesktopComposeUiTest(width = 720, height = 420) {
+    runDesktopComposeUiTest(width = 760, height = 500) {
       val point =
         EditorQuestion(
           "q1",
@@ -235,7 +238,7 @@ class MiniScreenCardUiTest {
 
   @Test
   fun mediaAndNoteCardsMatchMobileChrome() =
-    runDesktopComposeUiTest(width = 940, height = 420) {
+    runDesktopComposeUiTest(width = 980, height = 500) {
       val photoLocked =
         EditorQuestion(
           "q1",
@@ -292,7 +295,7 @@ class MiniScreenCardUiTest {
 
   @Test
   fun sectionAndRepeatableSectionChromeMatchMobileLayout() =
-    runDesktopComposeUiTest(width = 520, height = 420) {
+    runDesktopComposeUiTest(width = 520, height = 500) {
       val plainSection = EditorSection("sec_plot", "Plot details", repeatable = false)
       val repeatSection = EditorSection("sec_trees", "Individual trees", repeatable = true)
       val q1 =
@@ -341,7 +344,7 @@ class MiniScreenCardUiTest {
     val datasets = listOf(sampleDataset())
 
     for (dark in listOf(false, true)) {
-      runDesktopComposeUiTest(width = 1120, height = 1140) {
+      runDesktopComposeUiTest(width = 1220, height = 1420) {
         setContent { ContactSheetContent(form = form, datasets = datasets, darkTheme = dark) }
         waitForIdle()
         onAllNodesWithText("Take photo", useUnmergedTree = true).assertCountEquals(2)
@@ -463,8 +466,10 @@ class MiniScreenCardUiTest {
         "q7",
         "point",
         EditorQuestionType.LOCATION,
-        "Plot center point",
-        capture = GeometryCapture.GPS_ONLY,
+        "Observation Point Location",
+        hint = "Pan map crosshair to adjust position, or capture via GPS.",
+        required = true,
+        capture = GeometryCapture.GPS_OR_MAP,
       ),
       EditorQuestion(
         "q8",

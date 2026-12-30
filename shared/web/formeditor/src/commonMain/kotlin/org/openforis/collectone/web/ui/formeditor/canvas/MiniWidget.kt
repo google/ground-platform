@@ -215,7 +215,10 @@ private fun MiniGeometryPreview(question: EditorQuestion) {
     GeoMapStaticPreview(
       panAllowed = panAllowed,
       showStream = isPoint,
-      modifier = Modifier.fillMaxWidth().height(if (isPoint) 76.dp else 60.dp),
+      modifier =
+        Modifier.fillMaxWidth()
+          .weight(1f, fill = false)
+          .heightIn(min = 52.dp, max = if (isPoint) 92.dp else 76.dp),
     )
     MiniGeoActionRow(isPoint = isPoint, panAllowed = panAllowed)
   }

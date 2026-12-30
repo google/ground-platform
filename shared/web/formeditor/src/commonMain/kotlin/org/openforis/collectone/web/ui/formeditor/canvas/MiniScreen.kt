@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.web.ui.formeditor.canvas
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +26,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -92,39 +93,31 @@ internal fun MiniScreen(
   val displayLabel = question.displayLabel(activeLanguage, defaultLanguage)
   val displayHint = question.displayHint(activeLanguage, defaultLanguage)
 
-  Surface(
-    modifier = modifier,
-    shape = MaterialTheme.shapes.medium,
-    color = colors.surface,
-    contentColor = colors.onSurface,
-    border = BorderStroke(1.dp, colors.outlineVariant),
-  ) {
-    Column(modifier = Modifier.fillMaxSize()) {
-      MiniMobileTopBar(
-        title = formTitle.ifBlank { stringResource(Res.string.formeditor_untitled_form) },
-        stepIndex = stepIndex,
-        totalSteps = totalSteps,
-        progress = progress,
-      )
-      if (section != null && section.repeatable) {
-        MiniRepeatEntryBar(sectionTitle = section.title)
-      }
-      MiniScreenBody(
-        question = question,
-        section = section,
-        displayLabel = displayLabel,
-        displayHint = displayHint,
-        datasets = datasets,
-        activeLanguage = activeLanguage,
-        defaultLanguage = defaultLanguage,
-        modifier = Modifier.weight(1f).fillMaxWidth(),
-      )
-      MiniMobileBottomBar(
-        stepIndex = stepIndex,
-        totalSteps = totalSteps,
-        isLastQuestion = stepIndex >= totalQuestions - 1,
-      )
+  Column(modifier = modifier.fillMaxSize().background(colors.surface)) {
+    MiniMobileTopBar(
+      title = formTitle.ifBlank { stringResource(Res.string.formeditor_untitled_form) },
+      stepIndex = stepIndex,
+      totalSteps = totalSteps,
+      progress = progress,
+    )
+    if (section != null && section.repeatable) {
+      MiniRepeatEntryBar(sectionTitle = section.title)
     }
+    MiniScreenBody(
+      question = question,
+      section = section,
+      displayLabel = displayLabel,
+      displayHint = displayHint,
+      datasets = datasets,
+      activeLanguage = activeLanguage,
+      defaultLanguage = defaultLanguage,
+      modifier = Modifier.weight(1f).fillMaxWidth(),
+    )
+    MiniMobileBottomBar(
+      stepIndex = stepIndex,
+      totalSteps = totalSteps,
+      isLastQuestion = stepIndex >= totalQuestions - 1,
+    )
   }
 }
 
@@ -216,7 +209,7 @@ private fun MiniScreenBody(
 ) {
   val colors = MaterialTheme.colorScheme
   Column(
-    modifier = modifier.padding(horizontal = 8.dp, vertical = 7.dp),
+    modifier = modifier.padding(horizontal = 10.dp, vertical = 8.dp),
     verticalArrangement = Arrangement.spacedBy(4.dp),
   ) {
     if (section != null && !section.repeatable && section.title.isNotBlank()) {
@@ -290,46 +283,60 @@ private fun MiniMobileBottomBar(stepIndex: Int, totalSteps: Int, isLastQuestion:
     contentColor = colors.onSurface,
     tonalElevation = 3.dp,
   ) {
-    Layout(
-      content = {
-        MiniBackButton(label = backText, showLabel = true, enabled = canGoBack)
-        MiniBackButton(label = backText, showLabel = false, enabled = canGoBack)
-        MiniStepCounterChip(text = stepCounterText)
-        MiniPrimaryButton(label = primaryText)
-      },
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 5.dp),
-    ) { measurables, constraints ->
-      val gap = 4.dp.roundToPx()
-      val loose = constraints.copy(minWidth = 0, minHeight = 0)
-      val width = constraints.maxWidth
-      val primary = measurables[3].measure(loose)
-      val chip =
-        measurables[2].measure(
-          loose.copy(maxWidth = (width - primary.width - gap).coerceAtLeast(0))
-        )
-      val fullBack = measurables[0].measure(loose)
-      val useFullBack = fullBack.width + chip.width + primary.width + 2 * gap <= width
-      val back =
-        if (useFullBack) {
-          fullBack
-        } else {
-          measurables[1].measure(
-            loose.copy(maxWidth = (width - primary.width - chip.width - 2 * gap).coerceAtLeast(0))
+    Column(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+      Layout(
+        content = {
+          MiniBackButton(label = backText, showLabel = true, enabled = canGoBack)
+          MiniBackButton(label = backText, showLabel = false, enabled = canGoBack)
+          MiniStepCounterChip(text = stepCounterText)
+          MiniPrimaryButton(label = primaryText)
+        },
+        modifier =
+          Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 5.dp, bottom = 3.dp),
+      ) { measurables, constraints ->
+        val gap = 4.dp.roundToPx()
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val width = constraints.maxWidth
+        val primary = measurables[3].measure(loose)
+        val chip =
+          measurables[2].measure(
+            loose.copy(maxWidth = (width - primary.width - gap).coerceAtLeast(0))
           )
+        val fullBack = measurables[0].measure(loose)
+        val useFullBack = fullBack.width + chip.width + primary.width + 2 * gap <= width
+        val back =
+          if (useFullBack) {
+            fullBack
+          } else {
+            measurables[1].measure(
+              loose.copy(maxWidth = (width - primary.width - chip.width - 2 * gap).coerceAtLeast(0))
+            )
+          }
+        val height =
+          maxOf(primary.height, chip.height, back.height)
+            .coerceIn(constraints.minHeight, constraints.maxHeight)
+        layout(width, height) {
+          back.placeRelative(0, (height - back.height) / 2)
+          primary.placeRelative(width - primary.width, (height - primary.height) / 2)
+          val chipMinX = back.width + gap
+          val chipMaxX = width - primary.width - gap - chip.width
+          val chipX =
+            if (chipMaxX >= chipMinX) ((width - chip.width) / 2).coerceIn(chipMinX, chipMaxX)
+            else chipMinX
+          chip.placeRelative(chipX, (height - chip.height) / 2)
         }
-      val height =
-        maxOf(primary.height, chip.height, back.height)
-          .coerceIn(constraints.minHeight, constraints.maxHeight)
-      layout(width, height) {
-        back.placeRelative(0, (height - back.height) / 2)
-        primary.placeRelative(width - primary.width, (height - primary.height) / 2)
-        val chipMinX = back.width + gap
-        val chipMaxX = width - primary.width - gap - chip.width
-        val chipX =
-          if (chipMaxX >= chipMinX) ((width - chip.width) / 2).coerceIn(chipMinX, chipMaxX)
-          else chipMinX
-        chip.placeRelative(chipX, (height - chip.height) / 2)
       }
+      Box(
+        modifier =
+          Modifier.padding(top = 2.dp, bottom = 5.dp)
+            .width(64.dp)
+            .height(3.dp)
+            .clip(CircleShape)
+            .background(colors.onSurface.copy(alpha = SurfaceAlphas.HIGH))
+      )
     }
   }
 }

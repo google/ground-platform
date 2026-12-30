@@ -14,7 +14,6 @@
 package org.openforis.collectone.web.ui.formeditor.canvas
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,11 +23,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DragIndicator
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,7 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.type
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
@@ -52,22 +51,20 @@ import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.SurfaceAlphas
 import org.openforis.collectone.ui.TonalBadge
-import org.openforis.collectone.ui.controls.OutlinedCard
+import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_always_shown
 import org.openforis.collectone.web.resources.formeditor_drag_to_reorder
 import org.openforis.collectone.web.resources.formeditor_has_issues
 import org.openforis.collectone.web.resources.formeditor_linked_to_standard_field
 import org.openforis.collectone.web.resources.formeditor_question_number_badge
-import org.openforis.collectone.web.resources.formeditor_question_type_required
 import org.openforis.collectone.web.ui.common.GrabPointerIcon
-import org.openforis.collectone.web.ui.formeditor.activeLanguage
-import org.openforis.collectone.web.ui.formeditor.defaultLanguage
-import org.openforis.collectone.web.ui.formeditor.form
 import org.openforis.collectone.web.ui.formeditor.questionTypeIcon
-import org.openforis.collectone.web.ui.formeditor.text
-import org.openforis.collectone.web.ui.formeditor.validationSummaryText
+
+private val SelectionFrameShape = RoundedCornerShape(16.dp)
+private val HeaderCardShape = RoundedCornerShape(10.dp)
 
 @Composable
 internal fun ScreenPreviewCard(
@@ -88,68 +85,53 @@ internal fun ScreenPreviewCard(
   val colors = MaterialTheme.colorScheme
   var isHovered by remember { mutableStateOf(false) }
   val isHoverHighlighted = isHovered && !isSelected && !isDragged
-  // Subtle selection using AppTheme's muted secondary roles (the same treatment as selected
-  // list rows elsewhere in the app) rather than the bright primaryContainer accent.
-  // Hovering the card body highlights the entire card and shows a pointer cursor (click to select),
-  // while hovering the drag handle icon shows an open-hand grab cursor (drag to reorder); active
-  // dragging switches the whole canvas to a closed-hand grabbing cursor.
-  OutlinedCard(
+  val selectionBorder =
+    screenPreviewSelectionBorder(
+      isDragged = isDragged,
+      hasIssues = hasIssues,
+      isSelected = isSelected,
+      isHoverHighlighted = isHoverHighlighted,
+    )
+
+  // Unselected steps sit bare on the canvas with a compact header card above the phone frame.
+  // Selecting, hovering, dragging, or flagging issues wraps both the header card and phone frame
+  // in an outer outline without shifting layout geometry.
+  Surface(
     onClick = onClick,
     modifier = modifier.width(CardWidth).height(CardHeight).trackHover { isHovered = it },
-    shape = MaterialTheme.shapes.medium,
-    colors =
-      CardDefaults.outlinedCardColors(
-        containerColor =
-          when {
-            isSelected -> colors.secondaryContainer
-            isHoverHighlighted -> colors.secondaryContainer.copy(alpha = 0.28f)
-            else -> colors.surface
-          },
-        contentColor = if (isSelected) colors.onSecondaryContainer else colors.onSurface,
-      ),
-    border =
-      BorderStroke(
-        width = if (isSelected || isDragged || isHoverHighlighted) 2.dp else 1.dp,
-        color =
-          screenPreviewBorderColor(
-            isDragged = isDragged,
-            hasIssues = hasIssues,
-            isSelected = isSelected,
-            isHoverHighlighted = isHoverHighlighted,
-          ),
-      ),
+    shape = SelectionFrameShape,
+    color =
+      if (isHoverHighlighted) colors.secondaryContainer.copy(alpha = 0.16f) else Color.Transparent,
+    contentColor = colors.onSurface,
+    border = selectionBorder,
   ) {
-    Column(modifier = Modifier.fillMaxSize().padding(8.dp)) {
-      ScreenPreviewCardHeader(
+    Column(
+      modifier = Modifier.fillMaxSize().padding(6.dp),
+      verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      ScreenPreviewHeaderCard(
         index = index,
         question = question,
         form = form,
-        isSelected = isSelected,
+        datasets = datasets,
         isDragged = isDragged,
         isLinked = isLinked,
         hasIssues = hasIssues,
         showDragHandle = showDragHandle,
       )
-      ScreenPreviewRelevanceLabel(
-        form = form,
-        question = question,
-        datasets = datasets,
-        isSelected = isSelected,
-      )
-
-      MiniScreen(
-        question = question,
-        formTitle = form.title,
-        datasets = datasets,
-        stepIndex = index,
-        totalQuestions = form.questions.size,
-        section = if (question.sectionId.isNotBlank()) form.section(question.sectionId) else null,
-        activeLanguage = activeLanguage,
-        defaultLanguage = defaultLanguage,
-        modifier = Modifier.weight(1f).fillMaxWidth(),
-      )
-
-      ScreenPreviewCardFooter(question = question, isSelected = isSelected)
+      MiniPhoneFrame(modifier = Modifier.weight(1f).fillMaxWidth()) {
+        MiniScreen(
+          question = question,
+          formTitle = form.title,
+          datasets = datasets,
+          stepIndex = index,
+          totalQuestions = form.questions.size,
+          section = if (question.sectionId.isNotBlank()) form.section(question.sectionId) else null,
+          activeLanguage = activeLanguage,
+          defaultLanguage = defaultLanguage,
+          modifier = Modifier.fillMaxSize(),
+        )
+      }
     }
   }
 }
@@ -167,46 +149,94 @@ private fun Modifier.trackHover(onHoveredChange: (Boolean) -> Unit): Modifier =
   }
 
 @Composable
-private fun ScreenPreviewRelevanceLabel(
-  form: EditorForm,
-  question: EditorQuestion,
-  datasets: List<EditorDataset>,
-  isSelected: Boolean,
-) {
-  val colors = MaterialTheme.colorScheme
-  val isConditionallyShown = form.isShownConditionally(question)
-  Text(
-    text =
-      form.describeRelevance(question, datasets)
-        ?: stringResource(Res.string.formeditor_always_shown),
-    style = MaterialTheme.typography.labelSmall,
-    color =
-      when {
-        isSelected -> colors.onSecondaryContainer
-        isConditionallyShown -> colors.primary
-        else -> colors.onSurfaceVariant
-      },
-    fontWeight = if (isConditionallyShown) FontWeight.Bold else FontWeight.Normal,
-    maxLines = 1,
-    overflow = TextOverflow.Ellipsis,
-    modifier = Modifier.padding(top = 4.dp, bottom = 6.dp),
-  )
-}
-
-@Composable
-private fun screenPreviewBorderColor(
+private fun screenPreviewSelectionBorder(
   isDragged: Boolean,
   hasIssues: Boolean,
   isSelected: Boolean,
   isHoverHighlighted: Boolean,
-): androidx.compose.ui.graphics.Color {
+): BorderStroke? {
   val colors = MaterialTheme.colorScheme
   return when {
-    isDragged -> colors.outline
-    hasIssues -> colors.error
-    isSelected -> colors.secondary
-    isHoverHighlighted -> colors.primary.copy(alpha = 0.65f)
-    else -> colors.outlineVariant
+    isDragged -> BorderStroke(2.dp, colors.outline)
+    hasIssues -> BorderStroke(2.dp, colors.error)
+    isSelected -> BorderStroke(2.dp, colors.primary)
+    isHoverHighlighted -> BorderStroke(1.5.dp, colors.primary.copy(alpha = 0.55f))
+    else -> null
+  }
+}
+
+@Composable
+private fun ScreenPreviewHeaderCard(
+  index: Int,
+  question: EditorQuestion,
+  form: EditorForm,
+  datasets: List<EditorDataset>,
+  isDragged: Boolean,
+  isLinked: Boolean,
+  hasIssues: Boolean,
+  showDragHandle: Boolean,
+) {
+  val colors = MaterialTheme.colorScheme
+  Surface(
+    modifier = Modifier.fillMaxWidth(),
+    shape = HeaderCardShape,
+    color = colors.surfaceContainerLow,
+    contentColor = colors.onSurface,
+    border =
+      BorderStroke(
+        width = 1.dp,
+        color =
+          if (hasIssues) colors.error.copy(alpha = SurfaceAlphas.HIGH) else colors.outlineVariant,
+      ),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+      verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+      ScreenPreviewCardHeader(
+        index = index,
+        question = question,
+        isDragged = isDragged,
+        isLinked = isLinked,
+        hasIssues = hasIssues,
+        showDragHandle = showDragHandle,
+      )
+      ScreenPreviewRelevanceRow(form = form, question = question, datasets = datasets)
+    }
+  }
+}
+
+@Composable
+private fun ScreenPreviewRelevanceRow(
+  form: EditorForm,
+  question: EditorQuestion,
+  datasets: List<EditorDataset>,
+) {
+  val colors = MaterialTheme.colorScheme
+  val isConditionallyShown = form.isShownConditionally(question)
+  val section = if (question.sectionId.isNotBlank()) form.section(question.sectionId) else null
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+  ) {
+    Text(
+      text =
+        form.describeRelevance(question, datasets)
+          ?: stringResource(Res.string.formeditor_always_shown),
+      style = MaterialTheme.typography.labelSmall,
+      color = if (isConditionallyShown) colors.primary else colors.onSurfaceVariant,
+      fontWeight = if (isConditionallyShown) FontWeight.Bold else FontWeight.Normal,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+      modifier = Modifier.weight(1f),
+    )
+    if (section != null) {
+      TonalBadge(
+        text = if (section.repeatable) "↻ ${section.title}" else "▤ ${section.title}",
+        tone = if (section.repeatable) BadgeTone.PRIMARY else BadgeTone.SECONDARY,
+      )
+    }
   }
 }
 
@@ -214,8 +244,6 @@ private fun screenPreviewBorderColor(
 private fun ScreenPreviewCardHeader(
   index: Int,
   question: EditorQuestion,
-  form: EditorForm,
-  isSelected: Boolean,
   isDragged: Boolean,
   isLinked: Boolean,
   hasIssues: Boolean,
@@ -231,12 +259,7 @@ private fun ScreenPreviewCardHeader(
       Icon(
         Icons.Outlined.DragIndicator,
         contentDescription = stringResource(Res.string.formeditor_drag_to_reorder),
-        tint =
-          when {
-            isSelected -> colors.onSecondaryContainer
-            isDragged -> colors.onSurface
-            else -> colors.onSurfaceVariant
-          },
+        tint = if (isDragged) colors.onSurface else colors.onSurfaceVariant,
         modifier = Modifier.size(16.dp).pointerHoverIcon(GrabPointerIcon),
       )
     }
@@ -244,23 +267,16 @@ private fun ScreenPreviewCardHeader(
       text = stringResource(Res.string.formeditor_question_number_badge, index + 1),
       tone = BadgeTone.NEUTRAL,
     )
-    val section = if (question.sectionId.isNotBlank()) form.section(question.sectionId) else null
-    if (section != null) {
-      TonalBadge(
-        text = if (section.repeatable) "↻ ${section.title}" else "▤ ${section.title}",
-        tone = if (section.repeatable) BadgeTone.PRIMARY else BadgeTone.SECONDARY,
-      )
-    }
     Icon(
       questionTypeIcon(question.type),
       contentDescription = null,
       modifier = Modifier.size(14.dp),
-      tint = if (isSelected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+      tint = colors.onSurfaceVariant,
     )
     Text(
       text = stringResource(question.type.labelRes),
       style = MaterialTheme.typography.labelSmall,
-      color = if (isSelected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+      color = colors.onSurfaceVariant,
       modifier = Modifier.weight(1f),
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
@@ -269,7 +285,7 @@ private fun ScreenPreviewCardHeader(
       Icon(
         Icons.Outlined.Link,
         contentDescription = stringResource(Res.string.formeditor_linked_to_standard_field),
-        tint = if (isSelected) colors.onSecondaryContainer else colors.primary,
+        tint = colors.primary,
         modifier = Modifier.size(14.dp),
       )
     }
@@ -282,26 +298,4 @@ private fun ScreenPreviewCardHeader(
       )
     }
   }
-}
-
-@Composable
-private fun ScreenPreviewCardFooter(question: EditorQuestion, isSelected: Boolean) {
-  val colors = MaterialTheme.colorScheme
-  val validationSummary =
-    validationSummaryText(question.type, question.validation)?.resolve()?.takeIf { it.isNotBlank() }
-  val typeText = stringResource(question.type.labelRes)
-  val baseText =
-    if (question.required) {
-      stringResource(Res.string.formeditor_question_type_required, typeText)
-    } else {
-      typeText
-    }
-  Text(
-    text = if (validationSummary != null) "$baseText · $validationSummary" else baseText,
-    style = MaterialTheme.typography.labelSmall,
-    color = if (isSelected) colors.onSecondaryContainer else colors.onSurfaceVariant,
-    maxLines = 1,
-    overflow = TextOverflow.Ellipsis,
-    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-  )
 }
