@@ -118,7 +118,7 @@ class FormEditorInsertPositionClickTest {
       assertEquals(6, state.ui.form.questions.map { it.key }.distinct().size)
       assertEquals(6, state.ui.form.questions.map { it.name }.distinct().size)
       for (stepNum in 1..6) {
-        onAllNodesWithText("Q$stepNum", useUnmergedTree = true).onFirst().assertExists()
+        onAllNodesWithText("Step $stepNum of 7", useUnmergedTree = true).onFirst().assertExists()
       }
     }
 

@@ -233,48 +233,50 @@ private fun MiniGeoActionRow(isPoint: Boolean, panAllowed: Boolean) {
       panAllowed -> stringResource(UiRes.string.forms_capture_vertex)
       else -> stringResource(UiRes.string.forms_start_walking)
     }
-  Row(
-    modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(4.dp),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    listOf(UndoIcon, RedoIcon).forEach { icon ->
-      Box(
-        modifier = Modifier.size(20.dp).border(1.dp, colors.outlineVariant, CircleShape),
-        contentAlignment = Alignment.Center,
-      ) {
-        Icon(
-          imageVector = icon,
-          contentDescription = null,
-          tint = colors.onSurface.copy(alpha = SurfaceAlphas.DISABLED),
-          modifier = Modifier.size(11.dp),
-        )
-      }
-    }
+  ScaledFontDensity(scale = 0.84f) {
     Row(
-      modifier =
-        Modifier.weight(1f)
-          .clip(RoundedCornerShape(50))
-          .background(colors.primary)
-          .padding(horizontal = 6.dp, vertical = 4.dp),
-      horizontalArrangement = Arrangement.Center,
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.spacedBy(4.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      Icon(
-        imageVector = Icons.Default.LocationOn,
-        contentDescription = null,
-        tint = colors.onPrimary,
-        modifier = Modifier.size(11.dp),
-      )
-      Spacer(Modifier.width(3.dp))
-      Text(
-        text = actionLabel,
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.SemiBold,
-        color = colors.onPrimary,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-      )
+      listOf(UndoIcon, RedoIcon).forEach { icon ->
+        Box(
+          modifier = Modifier.size(19.dp).border(1.dp, colors.outlineVariant, CircleShape),
+          contentAlignment = Alignment.Center,
+        ) {
+          Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = colors.onSurface.copy(alpha = SurfaceAlphas.DISABLED),
+            modifier = Modifier.size(10.dp),
+          )
+        }
+      }
+      Row(
+        modifier =
+          Modifier.weight(1f)
+            .clip(RoundedCornerShape(50))
+            .background(colors.primary)
+            .padding(horizontal = 6.dp, vertical = 3.5.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Icon(
+          imageVector = Icons.Default.LocationOn,
+          contentDescription = null,
+          tint = colors.onPrimary,
+          modifier = Modifier.size(10.dp),
+        )
+        Spacer(Modifier.width(3.dp))
+        Text(
+          text = actionLabel,
+          style = MaterialTheme.typography.labelSmall,
+          fontWeight = FontWeight.SemiBold,
+          color = colors.onPrimary,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
     }
   }
 }
@@ -314,48 +316,60 @@ private fun MiniMediaCaptureCard(question: EditorQuestion) {
       verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
       MiniMediaHeader(icon = icon, title = stringResource(titleRes), captureOnly = captureOnly)
-      Row(
+      MiniMediaActionButtons(
+        icon = icon,
+        actionLabel = stringResource(actionRes),
+        captureOnly = captureOnly,
+      )
+    }
+  }
+}
+
+@Composable
+private fun MiniMediaActionButtons(icon: ImageVector, actionLabel: String, captureOnly: Boolean) {
+  val colors = MaterialTheme.colorScheme
+  ScaledFontDensity(scale = 0.84f) {
+    Row(
+      modifier =
+        Modifier.fillMaxWidth()
+          .clip(RoundedCornerShape(50))
+          .background(colors.primary)
+          .padding(horizontal = 8.dp, vertical = 3.5.dp),
+      horizontalArrangement = Arrangement.Center,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = colors.onPrimary,
+        modifier = Modifier.size(10.dp),
+      )
+      Spacer(Modifier.width(4.dp))
+      Text(
+        text = actionLabel,
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.Medium,
+        color = colors.onPrimary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
+    if (!captureOnly) {
+      Box(
         modifier =
           Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(50))
-            .background(colors.primary)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
+            .border(1.dp, colors.outline, RoundedCornerShape(50))
+            .padding(horizontal = 8.dp, vertical = 2.5.dp),
+        contentAlignment = Alignment.Center,
       ) {
-        Icon(
-          imageVector = icon,
-          contentDescription = null,
-          tint = colors.onPrimary,
-          modifier = Modifier.size(11.dp),
-        )
-        Spacer(Modifier.width(4.dp))
         Text(
-          text = stringResource(actionRes),
+          text = stringResource(UiRes.string.forms_media_choose_from_device),
           style = MaterialTheme.typography.labelSmall,
-          fontWeight = FontWeight.Medium,
-          color = colors.onPrimary,
+          color = colors.primary,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
         )
-      }
-      if (!captureOnly) {
-        Box(
-          modifier =
-            Modifier.fillMaxWidth()
-              .clip(RoundedCornerShape(50))
-              .border(1.dp, colors.outline, RoundedCornerShape(50))
-              .padding(horizontal = 8.dp, vertical = 3.dp),
-          contentAlignment = Alignment.Center,
-        ) {
-          Text(
-            text = stringResource(UiRes.string.forms_media_choose_from_device),
-            style = MaterialTheme.typography.labelSmall,
-            color = colors.primary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
-        }
       }
     }
   }
@@ -492,30 +506,32 @@ private fun MiniSelectChoices(
 @Composable
 private fun MiniAddInlineChoiceButton() {
   val colors = MaterialTheme.colorScheme
-  Row(
-    modifier =
-      Modifier.fillMaxWidth()
-        .clip(RoundedCornerShape(50))
-        .border(1.dp, colors.outline, RoundedCornerShape(50))
-        .padding(horizontal = 8.dp, vertical = 3.dp),
-    horizontalArrangement = Arrangement.Center,
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Icon(
-      imageVector = Icons.Default.Add,
-      contentDescription = null,
-      tint = colors.primary,
-      modifier = Modifier.size(11.dp),
-    )
-    Spacer(Modifier.width(3.dp))
-    Text(
-      text = stringResource(UiRes.string.forms_add_new),
-      style = MaterialTheme.typography.labelSmall,
-      fontWeight = FontWeight.Medium,
-      color = colors.primary,
-      maxLines = 1,
-      overflow = TextOverflow.Ellipsis,
-    )
+  ScaledFontDensity(scale = 0.84f) {
+    Row(
+      modifier =
+        Modifier.fillMaxWidth()
+          .clip(RoundedCornerShape(50))
+          .border(1.dp, colors.outline, RoundedCornerShape(50))
+          .padding(horizontal = 8.dp, vertical = 2.5.dp),
+      horizontalArrangement = Arrangement.Center,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Icon(
+        imageVector = Icons.Default.Add,
+        contentDescription = null,
+        tint = colors.primary,
+        modifier = Modifier.size(10.dp),
+      )
+      Spacer(Modifier.width(3.dp))
+      Text(
+        text = stringResource(UiRes.string.forms_add_new),
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.Medium,
+        color = colors.primary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
   }
 }
 

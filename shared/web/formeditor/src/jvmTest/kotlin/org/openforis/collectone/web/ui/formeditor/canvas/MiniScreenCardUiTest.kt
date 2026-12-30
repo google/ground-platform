@@ -99,6 +99,7 @@ class MiniScreenCardUiTest {
 
       onAllNodesWithText("Enter response...", useUnmergedTree = true).assertCountEquals(3)
       onAllNodesWithText("09:41", useUnmergedTree = true).assertCountEquals(3)
+      onAllNodesWithText("Q1", useUnmergedTree = true).assertCountEquals(0)
       onAllNodesWithText("Short text", useUnmergedTree = true).assertCountEquals(2)
       onAllNodesWithText("Short text • Required", useUnmergedTree = true).assertCountEquals(0)
       onNodeWithText("0 / 255", useUnmergedTree = true).assertExists()

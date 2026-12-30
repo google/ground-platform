@@ -38,14 +38,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
@@ -268,6 +271,19 @@ private fun MiniScreenBody(
   }
 }
 
+/**
+ * Proportionally scales `sp` typography inside miniature phone-screen controls while preserving
+ * `dp` layout geometry and theme typography roles.
+ */
+@Composable
+internal fun ScaledFontDensity(scale: Float, content: @Composable () -> Unit) {
+  val density = LocalDensity.current
+  CompositionLocalProvider(
+    LocalDensity provides Density(density.density, fontScale = density.fontScale * scale),
+    content = content,
+  )
+}
+
 @Composable
 private fun MiniMobileBottomBar(stepIndex: Int, totalSteps: Int, isLastQuestion: Boolean) {
   val colors = MaterialTheme.colorScheme
@@ -287,55 +303,59 @@ private fun MiniMobileBottomBar(stepIndex: Int, totalSteps: Int, isLastQuestion:
       modifier = Modifier.fillMaxWidth(),
       horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-      Layout(
-        content = {
-          MiniBackButton(label = backText, showLabel = true, enabled = canGoBack)
-          MiniBackButton(label = backText, showLabel = false, enabled = canGoBack)
-          MiniStepCounterChip(text = stepCounterText)
-          MiniPrimaryButton(label = primaryText)
-        },
-        modifier =
-          Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 5.dp, bottom = 3.dp),
-      ) { measurables, constraints ->
-        val gap = 4.dp.roundToPx()
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val width = constraints.maxWidth
-        val primary = measurables[3].measure(loose)
-        val chip =
-          measurables[2].measure(
-            loose.copy(maxWidth = (width - primary.width - gap).coerceAtLeast(0))
-          )
-        val fullBack = measurables[0].measure(loose)
-        val useFullBack = fullBack.width + chip.width + primary.width + 2 * gap <= width
-        val back =
-          if (useFullBack) {
-            fullBack
-          } else {
-            measurables[1].measure(
-              loose.copy(maxWidth = (width - primary.width - chip.width - 2 * gap).coerceAtLeast(0))
+      ScaledFontDensity(scale = 0.80f) {
+        Layout(
+          content = {
+            MiniBackButton(label = backText, showLabel = true, enabled = canGoBack)
+            MiniBackButton(label = backText, showLabel = false, enabled = canGoBack)
+            MiniStepCounterChip(text = stepCounterText)
+            MiniPrimaryButton(label = primaryText)
+          },
+          modifier =
+            Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 5.dp, bottom = 3.dp),
+        ) { measurables, constraints ->
+          val gap = 4.dp.roundToPx()
+          val loose = constraints.copy(minWidth = 0, minHeight = 0)
+          val width = constraints.maxWidth
+          val primary = measurables[3].measure(loose)
+          val chip =
+            measurables[2].measure(
+              loose.copy(maxWidth = (width - primary.width - gap).coerceAtLeast(0))
             )
+          val fullBack = measurables[0].measure(loose)
+          val useFullBack = fullBack.width + chip.width + primary.width + 2 * gap <= width
+          val back =
+            if (useFullBack) {
+              fullBack
+            } else {
+              measurables[1].measure(
+                loose.copy(
+                  maxWidth = (width - primary.width - chip.width - 2 * gap).coerceAtLeast(0)
+                )
+              )
+            }
+          val height =
+            maxOf(primary.height, chip.height, back.height)
+              .coerceIn(constraints.minHeight, constraints.maxHeight)
+          layout(width, height) {
+            back.placeRelative(0, (height - back.height) / 2)
+            primary.placeRelative(width - primary.width, (height - primary.height) / 2)
+            val chipMinX = back.width + gap
+            val chipMaxX = width - primary.width - gap - chip.width
+            val chipX =
+              if (chipMaxX >= chipMinX) ((width - chip.width) / 2).coerceIn(chipMinX, chipMaxX)
+              else chipMinX
+            chip.placeRelative(chipX, (height - chip.height) / 2)
           }
-        val height =
-          maxOf(primary.height, chip.height, back.height)
-            .coerceIn(constraints.minHeight, constraints.maxHeight)
-        layout(width, height) {
-          back.placeRelative(0, (height - back.height) / 2)
-          primary.placeRelative(width - primary.width, (height - primary.height) / 2)
-          val chipMinX = back.width + gap
-          val chipMaxX = width - primary.width - gap - chip.width
-          val chipX =
-            if (chipMaxX >= chipMinX) ((width - chip.width) / 2).coerceIn(chipMinX, chipMaxX)
-            else chipMinX
-          chip.placeRelative(chipX, (height - chip.height) / 2)
         }
       }
       Box(
         modifier =
           Modifier.padding(top = 2.dp, bottom = 5.dp)
-            .width(64.dp)
-            .height(3.dp)
+            .width(54.dp)
+            .height(2.5.dp)
             .clip(CircleShape)
-            .background(colors.onSurface.copy(alpha = SurfaceAlphas.HIGH))
+            .background(colors.onSurface.copy(alpha = SurfaceAlphas.MEDIUM))
       )
     }
   }
@@ -353,7 +373,7 @@ private fun MiniBackButton(label: String, showLabel: Boolean, enabled: Boolean) 
       Modifier.clip(RoundedCornerShape(50))
         .background(Color.Transparent)
         .border(1.dp, borderColor, RoundedCornerShape(50))
-        .padding(horizontal = if (showLabel) 6.dp else 5.dp, vertical = 3.dp),
+        .padding(horizontal = if (showLabel) 5.5.dp else 4.5.dp, vertical = 2.5.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(2.dp),
   ) {
@@ -361,7 +381,7 @@ private fun MiniBackButton(label: String, showLabel: Boolean, enabled: Boolean) 
       imageVector = Icons.AutoMirrored.Filled.ArrowBack,
       contentDescription = null,
       tint = contentColor,
-      modifier = Modifier.size(10.dp),
+      modifier = Modifier.size(9.dp),
     )
     if (showLabel) {
       Text(
@@ -380,9 +400,9 @@ private fun MiniStepCounterChip(text: String) {
   val colors = MaterialTheme.colorScheme
   Row(
     modifier =
-      Modifier.clip(RoundedCornerShape(6.dp))
-        .border(1.dp, colors.outline, RoundedCornerShape(6.dp))
-        .padding(horizontal = 5.dp, vertical = 2.dp),
+      Modifier.clip(RoundedCornerShape(5.dp))
+        .border(1.dp, colors.outline, RoundedCornerShape(5.dp))
+        .padding(horizontal = 4.5.dp, vertical = 2.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(2.dp),
   ) {
@@ -397,7 +417,7 @@ private fun MiniStepCounterChip(text: String) {
       imageVector = Icons.Default.KeyboardArrowUp,
       contentDescription = null,
       tint = colors.primary,
-      modifier = Modifier.size(11.dp),
+      modifier = Modifier.size(10.dp),
     )
   }
 }
@@ -409,7 +429,7 @@ private fun MiniPrimaryButton(label: String) {
     modifier =
       Modifier.clip(RoundedCornerShape(50))
         .background(colors.primary)
-        .padding(horizontal = 7.dp, vertical = 3.dp),
+        .padding(horizontal = 6.5.dp, vertical = 2.5.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(2.dp),
   ) {
@@ -425,7 +445,7 @@ private fun MiniPrimaryButton(label: String) {
       imageVector = Icons.AutoMirrored.Filled.ArrowForward,
       contentDescription = null,
       tint = colors.onPrimary,
-      modifier = Modifier.size(10.dp),
+      modifier = Modifier.size(9.dp),
     )
   }
 }

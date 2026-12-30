@@ -59,7 +59,6 @@ import org.openforis.collectone.web.resources.formeditor_always_shown
 import org.openforis.collectone.web.resources.formeditor_drag_to_reorder
 import org.openforis.collectone.web.resources.formeditor_has_issues
 import org.openforis.collectone.web.resources.formeditor_linked_to_standard_field
-import org.openforis.collectone.web.resources.formeditor_question_number_badge
 import org.openforis.collectone.web.ui.common.GrabPointerIcon
 import org.openforis.collectone.web.ui.formeditor.questionTypeIcon
 
@@ -110,7 +109,6 @@ internal fun ScreenPreviewCard(
       verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
       ScreenPreviewHeaderCard(
-        index = index,
         question = question,
         form = form,
         datasets = datasets,
@@ -167,7 +165,6 @@ private fun screenPreviewSelectionBorder(
 
 @Composable
 private fun ScreenPreviewHeaderCard(
-  index: Int,
   question: EditorQuestion,
   form: EditorForm,
   datasets: List<EditorDataset>,
@@ -194,7 +191,6 @@ private fun ScreenPreviewHeaderCard(
       verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
       ScreenPreviewCardHeader(
-        index = index,
         question = question,
         isDragged = isDragged,
         isLinked = isLinked,
@@ -242,7 +238,6 @@ private fun ScreenPreviewRelevanceRow(
 
 @Composable
 private fun ScreenPreviewCardHeader(
-  index: Int,
   question: EditorQuestion,
   isDragged: Boolean,
   isLinked: Boolean,
@@ -263,10 +258,6 @@ private fun ScreenPreviewCardHeader(
         modifier = Modifier.size(16.dp).pointerHoverIcon(GrabPointerIcon),
       )
     }
-    TonalBadge(
-      text = stringResource(Res.string.formeditor_question_number_badge, index + 1),
-      tone = BadgeTone.NEUTRAL,
-    )
     Icon(
       questionTypeIcon(question.type),
       contentDescription = null,
@@ -275,8 +266,9 @@ private fun ScreenPreviewCardHeader(
     )
     Text(
       text = stringResource(question.type.labelRes),
-      style = MaterialTheme.typography.labelSmall,
-      color = colors.onSurfaceVariant,
+      style = MaterialTheme.typography.labelMedium,
+      fontWeight = FontWeight.Medium,
+      color = colors.onSurface,
       modifier = Modifier.weight(1f),
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
