@@ -17,12 +17,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.ErrorOutline
@@ -76,6 +79,7 @@ internal fun PreviewTargetToggle(
   uiState: FormEditorUiState,
   actions: FormSelectionActions,
   modifier: Modifier = Modifier,
+  dense: Boolean = false,
 ) {
   SingleChoiceSegmentedButtonRow(modifier = modifier.height(36.dp)) {
     FormPreviewTarget.entries.forEachIndexed { index, target ->
@@ -84,15 +88,36 @@ internal fun PreviewTargetToggle(
         onClick = { actions.selectPreviewTarget(target) },
         shape =
           SegmentedButtonDefaults.itemShape(index = index, count = FormPreviewTarget.entries.size),
+        contentPadding =
+          if (dense) PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+          else SegmentedButtonDefaults.ContentPadding,
         icon = {
-          Icon(
-            imageVector = previewTargetIcon(target),
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-          )
+          if (!dense) {
+            Icon(
+              imageVector = previewTargetIcon(target),
+              contentDescription = null,
+              modifier = Modifier.size(16.dp),
+            )
+          }
         },
         label = {
-          Text(stringResource(target.labelRes), style = MaterialTheme.typography.labelMedium)
+          if (dense) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+              Icon(
+                imageVector = previewTargetIcon(target),
+                contentDescription = null,
+                modifier = Modifier.size(15.dp),
+              )
+              Spacer(Modifier.width(4.dp))
+              Text(
+                stringResource(target.labelRes),
+                style = MaterialTheme.typography.labelMedium,
+                softWrap = false,
+              )
+            }
+          } else {
+            Text(stringResource(target.labelRes), style = MaterialTheme.typography.labelMedium)
+          }
         },
       )
     }

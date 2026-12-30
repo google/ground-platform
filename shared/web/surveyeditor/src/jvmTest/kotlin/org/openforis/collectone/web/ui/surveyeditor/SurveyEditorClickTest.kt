@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.web.ui.surveyeditor
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -280,10 +281,10 @@ class SurveyEditorClickTest {
           SurveyEditorPage(
             viewModels = state,
             isDarkTheme = false,
-            header = { nav, ctx, actions ->
-              nav()
-              ctx()
-              actions()
+            header = { slots ->
+              slots.navigationIcon()
+              slots.context()
+              Row { slots.actions(this) }
             },
           )
         }
@@ -357,7 +358,7 @@ class SurveyEditorClickTest {
           SurveyEditorPage(
             viewModels = state,
             isDarkTheme = false,
-            header = { _, _, _ -> },
+            header = {},
           )
         }
       }

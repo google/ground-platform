@@ -131,6 +131,7 @@ fun FormEditorPage(
   onOpenForm: ((String) -> Unit)? = null,
   onCreateChoiceDataset: ((kind: DatasetKind, questionKey: String) -> Unit)? = null,
   templateDetails: (@Composable () -> Unit)? = null,
+  showToolbar: Boolean = true,
 ) {
   val uiState by viewModels.editor.uiState.collectAsState()
   val previewUiState by viewModels.preview.uiState.collectAsState()
@@ -178,6 +179,7 @@ fun FormEditorPage(
         onCreateChoiceDataset = onCreateChoiceDataset,
       ),
     templateDetails = templateDetails,
+    showToolbar = showToolbar,
   )
 }
 
@@ -198,13 +200,15 @@ fun FormEditorPage(
    * settings.
    */
   templateDetails: (@Composable () -> Unit)? = null,
+  /**
+   * Whether to render the inline [FormEditorToolbar] above the canvas. Set to `false` when the
+   * enclosing host (such as the Survey editor) renders the form's title, controls, and overflow
+   * menu in its own consolidated top header bar.
+   */
+  showToolbar: Boolean = true,
 ) {
   val uiState = state.editor
-  val linkedDataset = uiState.datasets.firstOrNull { it.isLinkedToThisForm }
-  val createDatasetAction =
-    hostCallbacks.onCreateDataset.takeIf {
-      !uiState.isReadOnly && uiState.form.saveTo.mode == SaveToMode.CREATE && linkedDataset == null
-    }
+  val createDatasetAction = formEditorCreateDatasetAction(uiState, hostCallbacks.onCreateDataset)
   Box(
     modifier =
       modifier
@@ -222,6 +226,7 @@ fun FormEditorPage(
       createDatasetAction = createDatasetAction,
       hostCallbacks = hostCallbacks,
       templateDetails = templateDetails,
+      showToolbar = showToolbar,
     )
   }
 }
@@ -237,18 +242,21 @@ private fun FormEditorContent(
   createDatasetAction: (() -> Unit)?,
   hostCallbacks: FormEditorHostCallbacks,
   templateDetails: (@Composable () -> Unit)?,
+  showToolbar: Boolean,
 ) {
   val uiState = state.editor
   Column(modifier = Modifier.fillMaxSize()) {
-    FormEditorToolbar(
-      uiState,
-      shellActions.selection,
-      shellActions.undoRedo,
-      toolActions.preview,
-      shellActions.template,
-      createDatasetAction,
-      hostCallbacks.onDelete.takeIf { !uiState.isReadOnly },
-    )
+    if (showToolbar) {
+      FormEditorToolbar(
+        uiState,
+        shellActions.selection,
+        shellActions.undoRedo,
+        toolActions.preview,
+        shellActions.template,
+        createDatasetAction,
+        hostCallbacks.onDelete.takeIf { !uiState.isReadOnly },
+      )
+    }
     ImportMatchesCard(
       uiState,
       state.conceptLinks,
@@ -260,7 +268,9 @@ private fun FormEditorContent(
       shellActions.template,
       Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
     )
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    if (showToolbar) {
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
     // The canvas and the properties panel fill the page edge to edge: a white canvas, the
     // draggable divider, then the panel on the page's own surface.
     Row(modifier = Modifier.fillMaxSize()) {

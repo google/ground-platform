@@ -137,6 +137,8 @@ fun EntityDatasetEditor(
   uiState: SurveyEditorUiState,
   actions: SurveyEditorActions,
   dataset: EntityDataset,
+  showHeader: Boolean = true,
+  undoRedoGeneration: Int = 0,
 ) =
   EntityDatasetEditor(
     uiState = uiState.toDatasetsUiState(),
@@ -146,6 +148,8 @@ fun EntityDatasetEditor(
     plotReviewActions = actions,
     formDatasetLinkActions = actions,
     navigationActions = actions,
+    showHeader = showHeader,
+    undoRedoGeneration = undoRedoGeneration,
   )
 
 @Composable
@@ -157,6 +161,14 @@ fun EntityDatasetEditor(
   plotReviewActions: PlotReviewActions,
   formDatasetLinkActions: FormDatasetLinkActions,
   navigationActions: SurveyNavigationActions,
+  /**
+   * Whether to render the inline [DatasetHeader] above the editor body. Set to `false` when the
+   * enclosing host (such as the Survey editor) renders the dataset's title, undo/redo, issues, and
+   * overflow menu in its own consolidated top header bar.
+   */
+  showHeader: Boolean = true,
+  /** Incremented by the host whenever a hoisted undo/redo action runs, to clear cached edits. */
+  undoRedoGeneration: Int = 0,
 ) {
   var selectedRow by remember { mutableStateOf<String?>(null) }
   val generationError = uiState.generationError(dataset.key)?.resolve()
@@ -172,6 +184,9 @@ fun EntityDatasetEditor(
       datasetId = dataset.id,
       tableRepo = datasetActions.tableRepository(),
     )
+  LaunchedEffect(undoRedoGeneration) {
+    if (undoRedoGeneration > 0) tableCache?.clearLocalOverrides()
+  }
   val remoteSchema by (tableCache?.schema?.collectAsState() ?: remember { mutableStateOf(null) })
   val tableColumns =
     remember(dataset.properties, dataset.keyProperty, dataset.labelProperty, remoteSchema) {
@@ -181,18 +196,10 @@ fun EntityDatasetEditor(
     remember(tableColumns) { tableColumns.filter { it.isRemoteOnly }.map { it.property } }
   val canUndo = uiState.canUndoDataset(dataset.key)
   val canRedo = uiState.canRedoDataset(dataset.key)
-  val onUndo = {
-    if (canUndo) {
-      tableCache?.clearLocalOverrides()
-      datasetActions.undoDataset(dataset.key)
-    }
-  }
-  val onRedo = {
-    if (canRedo) {
-      tableCache?.clearLocalOverrides()
-      datasetActions.redoDataset(dataset.key)
-    }
-  }
+  val onUndo =
+    rememberDatasetUndoRedoAction(canUndo, tableCache) { datasetActions.undoDataset(dataset.key) }
+  val onRedo =
+    rememberDatasetUndoRedoAction(canRedo, tableCache) { datasetActions.redoDataset(dataset.key) }
 
   NavigationBackHandler(
     state = rememberNavigationEventState(NavigationEventInfo.None),
@@ -201,17 +208,19 @@ fun EntityDatasetEditor(
   )
 
   Column(modifier = Modifier.fillMaxSize().datasetUndoRedoShortcuts(onUndo, onRedo)) {
-    DatasetHeader(
-      uiState = uiState,
-      actions = datasetActions,
-      dataset = dataset,
-      issueCount = issues.size,
-      totalPropertyCount = tableColumns.size,
-      canUndo = canUndo,
-      canRedo = canRedo,
-      onUndo = onUndo,
-      onRedo = onRedo,
-    )
+    if (showHeader) {
+      DatasetHeader(
+        uiState = uiState,
+        actions = datasetActions,
+        dataset = dataset,
+        issueCount = issues.size,
+        totalPropertyCount = tableColumns.size,
+        canUndo = canUndo,
+        canRedo = canRedo,
+        onUndo = onUndo,
+        onRedo = onRedo,
+      )
+    }
     DatasetEditorBody(
       uiState = uiState,
       actions =
@@ -234,6 +243,17 @@ fun EntityDatasetEditor(
       selectedRow = selectedRow,
       onSelectRow = { selectedRow = it },
     )
+  }
+}
+
+private fun rememberDatasetUndoRedoAction(
+  enabled: Boolean,
+  tableCache: PagedEntityTableCache?,
+  action: () -> Unit,
+): () -> Unit = {
+  if (enabled) {
+    tableCache?.clearLocalOverrides()
+    action()
   }
 }
 
