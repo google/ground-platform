@@ -34,9 +34,9 @@ data class SectionFrameBounds(
     get() = maxY - minY
 }
 
-internal val CardWidth = 184.dp
+internal val CardWidth = 204.dp
 
-internal val CardHeight = 312.dp
+internal val CardHeight = 352.dp
 
 internal val StartButtonWidth = 148.dp
 

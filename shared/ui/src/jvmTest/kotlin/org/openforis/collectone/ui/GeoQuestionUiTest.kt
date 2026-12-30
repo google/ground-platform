@@ -13,14 +13,19 @@
  */
 package org.openforis.collectone.ui
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -30,11 +35,13 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.ui.geo.GeoMapStaticPreview
 
 /** Capturing, panning, zooming, and undoing on the built-in geopoint / geotrace / geoshape maps. */
 @OptIn(ExperimentalTestApi::class)
@@ -350,5 +357,32 @@ class GeoQuestionUiTest {
     onNodeWithText("Add point").performClick()
 
     assertEquals(1, controller.traceVertexCount())
+  }
+
+  @Test
+  fun geoMapStaticPreview_rendersStatusPillWithoutInteractiveActions() = runComposeUiTest {
+    var panAllowed by mutableStateOf(false)
+    var showStream by mutableStateOf(true)
+    var darkTheme by mutableStateOf(false)
+    setContent {
+      AppTheme(darkTheme = darkTheme) {
+        GeoMapStaticPreview(
+          panAllowed = panAllowed,
+          showStream = showStream,
+          modifier = Modifier.size(width = 180.dp, height = 76.dp),
+        )
+      }
+    }
+
+    onNodeWithText("GPS • ±4m").assertExists()
+    onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).assertCountEquals(0)
+
+    panAllowed = true
+    showStream = false
+    darkTheme = true
+    waitForIdle()
+
+    onNodeWithText("GPS • ±4m").assertExists()
+    onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).assertCountEquals(0)
   }
 }

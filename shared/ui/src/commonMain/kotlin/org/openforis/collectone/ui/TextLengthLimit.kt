@@ -15,10 +15,10 @@
 package org.openforis.collectone.ui
 
 /** The most characters a single-line text answer may have when its question sets no limit. */
-internal const val DEFAULT_TEXT_MAX_LENGTH = 255
+const val DEFAULT_TEXT_MAX_LENGTH = 255
 
 /** The most characters a multiline text answer may have when its question sets no limit. */
-internal const val DEFAULT_LONG_TEXT_MAX_LENGTH = 2000
+const val DEFAULT_LONG_TEXT_MAX_LENGTH = 2000
 
 /**
  * The most characters ([max]) a text question's answer may have, which its character count shows.

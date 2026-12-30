@@ -75,7 +75,8 @@ private val AttachFileIcon: ImageVector by lazy {
   )
 }
 
-internal val LockIcon: ImageVector by lazy {
+/** Padlock icon marking a capture-only media question. */
+val LockIcon: ImageVector by lazy {
   materialIcon(
     "App.Lock",
     "M18,8h-1V6c0,-2.76 -2.24,-5 -5,-5S7,3.24 7,6v2H6c-1.1,0 -2,0.9 -2,2v10c0,1.1 0.9,2 2,2h12" +
@@ -84,7 +85,8 @@ internal val LockIcon: ImageVector by lazy {
   )
 }
 
-internal fun mediaKindIcon(kind: MediaCaptureKind): ImageVector =
+/** Material Symbols icon for [kind] (camera, videocam, microphone, or attachment). */
+fun mediaKindIcon(kind: MediaCaptureKind): ImageVector =
   when (kind) {
     MediaCaptureKind.PHOTO -> CameraIcon
     MediaCaptureKind.VIDEO -> VideocamIcon

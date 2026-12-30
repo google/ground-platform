@@ -31,70 +31,73 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.DateRange
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.Mic
-import androidx.compose.material.icons.outlined.Pentagon
 import androidx.compose.material.icons.outlined.TableChart
-import androidx.compose.material.icons.outlined.Timeline
-import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
+import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.app.domain.model.editor.MediaSource
 import org.openforis.collectone.app.ui.text.displayLabel
+import org.openforis.collectone.core.forms.media.MediaCaptureKind
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.DEFAULT_LONG_TEXT_MAX_LENGTH
+import org.openforis.collectone.ui.DEFAULT_TEXT_MAX_LENGTH
+import org.openforis.collectone.ui.RedoIcon
+import org.openforis.collectone.ui.SurfaceAlphas
+import org.openforis.collectone.ui.TonalBadge
+import org.openforis.collectone.ui.UndoIcon
 import org.openforis.collectone.ui.choice.ChoiceImageRegistry
 import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.geo.GeoMapStaticPreview
+import org.openforis.collectone.ui.media.LockIcon
+import org.openforis.collectone.ui.media.mediaKindIcon
+import org.openforis.collectone.ui.resources.Res as UiRes
+import org.openforis.collectone.ui.resources.forms_add_new
+import org.openforis.collectone.ui.resources.forms_capture_location
+import org.openforis.collectone.ui.resources.forms_capture_vertex
+import org.openforis.collectone.ui.resources.forms_date_placeholder
+import org.openforis.collectone.ui.resources.forms_media_capture_only
+import org.openforis.collectone.ui.resources.forms_media_choose_from_device
+import org.openforis.collectone.ui.resources.forms_media_kind_audio
+import org.openforis.collectone.ui.resources.forms_media_kind_photo
+import org.openforis.collectone.ui.resources.forms_media_kind_video
+import org.openforis.collectone.ui.resources.forms_media_record_audio
+import org.openforis.collectone.ui.resources.forms_media_record_video
+import org.openforis.collectone.ui.resources.forms_media_take_photo
+import org.openforis.collectone.ui.resources.forms_start_walking
+import org.openforis.collectone.ui.resources.forms_text_char_limit_count
+import org.openforis.collectone.ui.resources.forms_text_placeholder
+import org.openforis.collectone.ui.resources.forms_vertex_count
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.formeditor_add_new_feature
-import org.openforis.collectone.web.resources.formeditor_add_new_item
-import org.openforis.collectone.web.resources.formeditor_answer
-import org.openforis.collectone.web.resources.formeditor_capture_point_gps
-import org.openforis.collectone.web.resources.formeditor_capture_point_or_draw
 import org.openforis.collectone.web.resources.formeditor_choose_data_table
 import org.openforis.collectone.web.resources.formeditor_choose_map_layer
 import org.openforis.collectone.web.resources.formeditor_more_choices
 import org.openforis.collectone.web.resources.formeditor_read_only_note
-import org.openforis.collectone.web.resources.formeditor_record_audio
-import org.openforis.collectone.web.resources.formeditor_record_audio_or_upload
-import org.openforis.collectone.web.resources.formeditor_record_video
-import org.openforis.collectone.web.resources.formeditor_record_video_or_upload
-import org.openforis.collectone.web.resources.formeditor_take_photo
-import org.openforis.collectone.web.resources.formeditor_take_photo_or_upload
-import org.openforis.collectone.web.resources.formeditor_walk_line_gps
-import org.openforis.collectone.web.resources.formeditor_walk_line_or_draw
-import org.openforis.collectone.web.resources.formeditor_walk_polygon_gps
-import org.openforis.collectone.web.resources.formeditor_walk_polygon_or_draw
-import org.openforis.collectone.web.ui.formeditor.activeLanguage
 import org.openforis.collectone.web.ui.formeditor.choices.rememberChoiceImageBitmap
-import org.openforis.collectone.web.ui.formeditor.defaultLanguage
-import org.openforis.collectone.web.ui.formeditor.featureNounText
 import org.openforis.collectone.web.ui.formeditor.saveto.datasetIcon
-import org.openforis.collectone.web.ui.formeditor.text
 
 @Composable
 internal fun MiniWidget(
@@ -104,10 +107,21 @@ internal fun MiniWidget(
   defaultLanguage: String = "en",
 ) {
   when (question.type) {
-    EditorQuestionType.TEXT -> MiniField(stringResource(Res.string.formeditor_answer), 26.dp)
-    EditorQuestionType.LONG_TEXT -> MiniField(stringResource(Res.string.formeditor_answer), 52.dp)
-    EditorQuestionType.NUMBER -> MiniField(if (question.decimalPlaces <= 0) "123" else "1.5", 26.dp)
-    EditorQuestionType.DATE -> MiniField("YYYY-MM-DD", 26.dp, Icons.Outlined.DateRange)
+    EditorQuestionType.TEXT -> MiniTextFieldPreview(question = question, multiline = false)
+    EditorQuestionType.LONG_TEXT -> MiniTextFieldPreview(question = question, multiline = true)
+    EditorQuestionType.NUMBER ->
+      MiniOutlinedField(
+        hint = if (question.decimalPlaces <= 0) "0" else "0.0",
+        height = 28.dp,
+        multiline = false,
+      )
+    EditorQuestionType.DATE ->
+      MiniOutlinedField(
+        hint = stringResource(UiRes.string.forms_date_placeholder),
+        height = 28.dp,
+        multiline = false,
+        trailingIcon = Icons.Default.DateRange,
+      )
     EditorQuestionType.SELECT_ONE,
     EditorQuestionType.SELECT_MULTIPLE ->
       MiniSelectChoices(
@@ -118,96 +132,316 @@ internal fun MiniWidget(
       )
     EditorQuestionType.LOCATION,
     EditorQuestionType.LINE,
-    EditorQuestionType.POLYGON -> MiniGeometryPlaceholder(question)
+    EditorQuestionType.POLYGON -> MiniGeometryPreview(question)
     EditorQuestionType.PHOTO,
     EditorQuestionType.VIDEO,
-    EditorQuestionType.AUDIO -> MiniMediaPlaceholder(question)
+    EditorQuestionType.AUDIO -> MiniMediaCaptureCard(question)
     EditorQuestionType.NOTE -> MiniNoteWidget()
   }
 }
 
 @Composable
-private fun MiniGeometryPlaceholder(question: EditorQuestion) {
-  when (question.type) {
-    EditorQuestionType.LOCATION ->
-      MiniPlaceholder(
-        geometryPlaceholderText(
-          question,
-          Res.string.formeditor_capture_point_gps,
-          Res.string.formeditor_capture_point_or_draw,
-        ),
-        Icons.Outlined.LocationOn,
-      )
-    EditorQuestionType.LINE ->
-      MiniPlaceholder(
-        geometryPlaceholderText(
-          question,
-          Res.string.formeditor_walk_line_gps,
-          Res.string.formeditor_walk_line_or_draw,
-        ),
-        Icons.Outlined.Timeline,
-      )
-    else ->
-      MiniPlaceholder(
-        geometryPlaceholderText(
-          question,
-          Res.string.formeditor_walk_polygon_gps,
-          Res.string.formeditor_walk_polygon_or_draw,
-        ),
-        Icons.Outlined.Pentagon,
-      )
+private fun MiniTextFieldPreview(question: EditorQuestion, multiline: Boolean) {
+  val colors = MaterialTheme.colorScheme
+  val defaultLimit = if (multiline) DEFAULT_LONG_TEXT_MAX_LENGTH else DEFAULT_TEXT_MAX_LENGTH
+  val maxLength =
+    question.validation
+      ?.takeIf { it.condition == null }
+      ?.max
+      ?.trim()
+      ?.toIntOrNull()
+      ?.takeIf { it > 0 } ?: defaultLimit
+  Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    MiniOutlinedField(
+      hint = stringResource(UiRes.string.forms_text_placeholder),
+      height = if (multiline) 56.dp else 28.dp,
+      multiline = multiline,
+    )
+    Text(
+      text = stringResource(UiRes.string.forms_text_char_limit_count, 0, maxLength),
+      style = MaterialTheme.typography.labelSmall,
+      color = colors.onSurfaceVariant,
+      maxLines = 1,
+    )
   }
 }
 
 @Composable
-private fun MiniMediaPlaceholder(question: EditorQuestion) {
-  when (question.type) {
-    EditorQuestionType.PHOTO ->
-      MiniPlaceholder(
-        mediaPlaceholderText(
-          question,
-          Res.string.formeditor_take_photo,
-          Res.string.formeditor_take_photo_or_upload,
-        ),
-        Icons.Outlined.Add,
+private fun MiniOutlinedField(
+  hint: String,
+  height: Dp,
+  multiline: Boolean,
+  trailingIcon: ImageVector? = null,
+) {
+  val colors = MaterialTheme.colorScheme
+  Row(
+    modifier =
+      Modifier.fillMaxWidth()
+        .height(height)
+        .border(1.dp, colors.outline, MaterialTheme.shapes.extraSmall)
+        .padding(horizontal = 7.dp, vertical = if (multiline) 5.dp else 0.dp),
+    verticalAlignment = if (multiline) Alignment.Top else Alignment.CenterVertically,
+  ) {
+    Text(
+      text = hint,
+      style = MaterialTheme.typography.labelSmall,
+      color = colors.onSurfaceVariant,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+      modifier = Modifier.weight(1f),
+    )
+    if (trailingIcon != null) {
+      Icon(
+        imageVector = trailingIcon,
+        contentDescription = null,
+        modifier = Modifier.size(13.dp),
+        tint = colors.onSurfaceVariant,
       )
-    EditorQuestionType.VIDEO ->
-      MiniPlaceholder(
-        mediaPlaceholderText(
-          question,
-          Res.string.formeditor_record_video,
-          Res.string.formeditor_record_video_or_upload,
-        ),
-        Icons.Outlined.Videocam,
+    }
+  }
+}
+
+@Composable
+private fun MiniGeometryPreview(question: EditorQuestion) {
+  val isPoint = question.type == EditorQuestionType.LOCATION
+  val panAllowed = question.capture == GeometryCapture.GPS_OR_MAP
+  Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+    if (!isPoint) {
+      TonalBadge(
+        text = pluralStringResource(UiRes.plurals.forms_vertex_count, 0, 0),
+        tone = BadgeTone.WARNING,
       )
-    else ->
-      MiniPlaceholder(
-        mediaPlaceholderText(
-          question,
-          Res.string.formeditor_record_audio,
-          Res.string.formeditor_record_audio_or_upload,
-        ),
-        Icons.Outlined.Mic,
+    }
+    GeoMapStaticPreview(
+      panAllowed = panAllowed,
+      showStream = isPoint,
+      modifier = Modifier.fillMaxWidth().height(if (isPoint) 76.dp else 60.dp),
+    )
+    MiniGeoActionRow(isPoint = isPoint, panAllowed = panAllowed)
+  }
+}
+
+@Composable
+private fun MiniGeoActionRow(isPoint: Boolean, panAllowed: Boolean) {
+  val colors = MaterialTheme.colorScheme
+  val actionLabel =
+    when {
+      isPoint -> stringResource(UiRes.string.forms_capture_location)
+      panAllowed -> stringResource(UiRes.string.forms_capture_vertex)
+      else -> stringResource(UiRes.string.forms_start_walking)
+    }
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    listOf(UndoIcon, RedoIcon).forEach { icon ->
+      Box(
+        modifier = Modifier.size(20.dp).border(1.dp, colors.outlineVariant, CircleShape),
+        contentAlignment = Alignment.Center,
+      ) {
+        Icon(
+          imageVector = icon,
+          contentDescription = null,
+          tint = colors.onSurface.copy(alpha = SurfaceAlphas.DISABLED),
+          modifier = Modifier.size(11.dp),
+        )
+      }
+    }
+    Row(
+      modifier =
+        Modifier.weight(1f)
+          .clip(RoundedCornerShape(50))
+          .background(colors.primary)
+          .padding(horizontal = 6.dp, vertical = 4.dp),
+      horizontalArrangement = Arrangement.Center,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Icon(
+        imageVector = Icons.Default.LocationOn,
+        contentDescription = null,
+        tint = colors.onPrimary,
+        modifier = Modifier.size(11.dp),
       )
+      Spacer(Modifier.width(3.dp))
+      Text(
+        text = actionLabel,
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.SemiBold,
+        color = colors.onPrimary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
+  }
+}
+
+@Composable
+private fun MiniMediaCaptureCard(question: EditorQuestion) {
+  val colors = MaterialTheme.colorScheme
+  val kind =
+    when (question.type) {
+      EditorQuestionType.PHOTO -> MediaCaptureKind.PHOTO
+      EditorQuestionType.VIDEO -> MediaCaptureKind.VIDEO
+      else -> MediaCaptureKind.AUDIO
+    }
+  val titleRes =
+    when (kind) {
+      MediaCaptureKind.PHOTO -> UiRes.string.forms_media_kind_photo
+      MediaCaptureKind.VIDEO -> UiRes.string.forms_media_kind_video
+      else -> UiRes.string.forms_media_kind_audio
+    }
+  val actionRes =
+    when (kind) {
+      MediaCaptureKind.PHOTO -> UiRes.string.forms_media_take_photo
+      MediaCaptureKind.VIDEO -> UiRes.string.forms_media_record_video
+      else -> UiRes.string.forms_media_record_audio
+    }
+  val icon = mediaKindIcon(kind)
+  val captureOnly = question.mediaSource == MediaSource.CAPTURE_ONLY
+
+  Surface(
+    modifier = Modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.small,
+    color = colors.surfaceContainerLow,
+    border = BorderStroke(1.dp, colors.outlineVariant),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(7.dp),
+      verticalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+      MiniMediaHeader(icon = icon, title = stringResource(titleRes), captureOnly = captureOnly)
+      Row(
+        modifier =
+          Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(50))
+            .background(colors.primary)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Icon(
+          imageVector = icon,
+          contentDescription = null,
+          tint = colors.onPrimary,
+          modifier = Modifier.size(11.dp),
+        )
+        Spacer(Modifier.width(4.dp))
+        Text(
+          text = stringResource(actionRes),
+          style = MaterialTheme.typography.labelSmall,
+          fontWeight = FontWeight.Medium,
+          color = colors.onPrimary,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+      if (!captureOnly) {
+        Box(
+          modifier =
+            Modifier.fillMaxWidth()
+              .clip(RoundedCornerShape(50))
+              .border(1.dp, colors.outline, RoundedCornerShape(50))
+              .padding(horizontal = 8.dp, vertical = 3.dp),
+          contentAlignment = Alignment.Center,
+        ) {
+          Text(
+            text = stringResource(UiRes.string.forms_media_choose_from_device),
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun MiniMediaHeader(icon: ImageVector, title: String, captureOnly: Boolean) {
+  val colors = MaterialTheme.colorScheme
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+  ) {
+    Box(
+      modifier = Modifier.size(22.dp).clip(CircleShape).background(colors.primaryContainer),
+      contentAlignment = Alignment.Center,
+    ) {
+      Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = colors.onPrimaryContainer,
+        modifier = Modifier.size(13.dp),
+      )
+    }
+    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Text(
+        text = title,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = colors.onSurface,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+      if (captureOnly) {
+        Row(
+          modifier =
+            Modifier.clip(RoundedCornerShape(4.dp))
+              .background(colors.tertiaryContainer)
+              .padding(horizontal = 4.dp, vertical = 1.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+          Icon(
+            imageVector = LockIcon,
+            contentDescription = null,
+            tint = colors.onTertiaryContainer,
+            modifier = Modifier.size(9.dp),
+          )
+          Text(
+            text = stringResource(UiRes.string.forms_media_capture_only),
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.onTertiaryContainer,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+        }
+      }
+    }
   }
 }
 
 @Composable
 private fun MiniNoteWidget() {
   val colors = MaterialTheme.colorScheme
-  Row(verticalAlignment = Alignment.CenterVertically) {
-    Icon(
-      Icons.Outlined.Info,
-      contentDescription = null,
-      tint = colors.onSurfaceVariant,
-      modifier = Modifier.size(12.dp),
-    )
-    Spacer(Modifier.width(4.dp))
-    Text(
-      text = stringResource(Res.string.formeditor_read_only_note),
-      style = MaterialTheme.typography.labelSmall,
-      color = colors.onSurfaceVariant,
-    )
+  Surface(
+    modifier = Modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.small,
+    color = colors.surfaceContainer,
+    border = BorderStroke(1.dp, colors.outlineVariant),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+      Icon(
+        Icons.Outlined.Info,
+        contentDescription = null,
+        tint = colors.onSurfaceVariant,
+        modifier = Modifier.size(13.dp),
+      )
+      Text(
+        text = stringResource(Res.string.formeditor_read_only_note),
+        style = MaterialTheme.typography.labelSmall,
+        color = colors.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
   }
 }
 
@@ -219,44 +453,65 @@ private fun MiniSelectChoices(
   defaultLanguage: String,
 ) {
   val colors = MaterialTheme.colorScheme
-  val round = question.type == EditorQuestionType.SELECT_ONE
   val datasetId = question.choiceDatasetId
   val dataset = datasetId?.let { id -> datasets.firstOrNull { it.id == id } }
-  if (question.usesDatasetChoices) {
-    MiniDatasetChoiceHeader(
-      effectiveSource = question.effectiveChoiceSource(datasets),
-      dataset = dataset,
-      datasetId = datasetId,
-    )
-  }
   val previewChoices = question.resolvedChoices(datasets)
-  val maxItems = if (question.usesDatasetChoices) 3 else 4
-  previewChoices.take(maxItems).forEach { choice ->
-    MiniChoicePreviewRow(
-      choice = choice,
-      round = round,
-      activeLanguage = activeLanguage,
-      defaultLanguage = defaultLanguage,
-    )
+  val maxItems = if (question.usesDatasetChoices) 2 else 3
+
+  Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    if (question.usesDatasetChoices) {
+      MiniDatasetChoiceHeader(
+        effectiveSource = question.effectiveChoiceSource(datasets),
+        dataset = dataset,
+        datasetId = datasetId,
+      )
+    }
+    previewChoices.take(maxItems).forEach { choice ->
+      MiniChoiceCardRow(
+        choice = choice,
+        activeLanguage = activeLanguage,
+        defaultLanguage = defaultLanguage,
+      )
+    }
+    if (previewChoices.size > maxItems) {
+      Text(
+        text = stringResource(Res.string.formeditor_more_choices, previewChoices.size - maxItems),
+        style = MaterialTheme.typography.labelSmall,
+        color = colors.onSurfaceVariant,
+      )
+    }
+    if (question.usesDatasetChoices && question.allowAddEntity) {
+      MiniAddInlineChoiceButton()
+    }
   }
-  if (previewChoices.size > maxItems) {
-    Text(
-      text = stringResource(Res.string.formeditor_more_choices, previewChoices.size - maxItems),
-      style = MaterialTheme.typography.labelSmall,
-      color = colors.onSurfaceVariant,
+}
+
+@Composable
+private fun MiniAddInlineChoiceButton() {
+  val colors = MaterialTheme.colorScheme
+  Row(
+    modifier =
+      Modifier.fillMaxWidth()
+        .clip(RoundedCornerShape(50))
+        .border(1.dp, colors.outline, RoundedCornerShape(50))
+        .padding(horizontal = 8.dp, vertical = 3.dp),
+    horizontalArrangement = Arrangement.Center,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Icon(
+      imageVector = Icons.Default.Add,
+      contentDescription = null,
+      tint = colors.primary,
+      modifier = Modifier.size(11.dp),
     )
-  }
-  if (question.usesDatasetChoices && question.allowAddEntity) {
+    Spacer(Modifier.width(3.dp))
     Text(
-      text =
-        if (dataset != null) {
-          stringResource(Res.string.formeditor_add_new_feature, dataset.featureNounText())
-        } else {
-          stringResource(Res.string.formeditor_add_new_item)
-        },
+      text = stringResource(UiRes.string.forms_add_new),
       style = MaterialTheme.typography.labelSmall,
+      fontWeight = FontWeight.Medium,
       color = colors.primary,
-      fontWeight = FontWeight.SemiBold,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
     )
   }
 }
@@ -297,10 +552,10 @@ private fun MiniDatasetChoiceHeader(
   }
 }
 
+/** Matches mobile `ChoiceCardRow`: an outlined card row without radio or checkbox rings. */
 @Composable
-private fun MiniChoicePreviewRow(
-  choice: org.openforis.collectone.app.domain.model.editor.EditorChoice,
-  round: Boolean,
+private fun MiniChoiceCardRow(
+  choice: EditorChoice,
   activeLanguage: String,
   defaultLanguage: String,
 ) {
@@ -316,147 +571,56 @@ private fun MiniChoicePreviewRow(
         tintContainer = false,
       )
     }
-  val indicatorShape = if (round) CircleShape else RoundedCornerShape(2.dp)
-  if (colorStyle != null) {
-    Surface(
-      shape = RoundedCornerShape(6.dp),
-      color = colorStyle.containerColor,
-      border = BorderStroke(1.dp, colorStyle.borderColor),
-      modifier = Modifier.fillMaxWidth().testTag("preview-choice-color-card-${choice.value}"),
+  Surface(
+    shape = MaterialTheme.shapes.small,
+    color = colorStyle?.containerColor ?: colors.surfaceContainerLow,
+    border =
+      BorderStroke(
+        width = colorStyle?.borderWidth ?: 1.dp,
+        color = colorStyle?.borderColor ?: colors.outlineVariant,
+      ),
+    modifier =
+      Modifier.fillMaxWidth()
+        .then(
+          if (colorStyle != null) Modifier.testTag("preview-choice-color-card-${choice.value}")
+          else Modifier
+        ),
+  ) {
+    Row(
+      modifier = Modifier.heightIn(min = 24.dp).padding(horizontal = 7.dp, vertical = 4.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-      Row(
-        modifier = Modifier.heightIn(min = 22.dp).padding(horizontal = 6.dp, vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Box(
-          modifier =
-            Modifier.size(10.dp).border(1.5.dp, colorStyle.accentStripeColor, indicatorShape)
-        )
-        Spacer(Modifier.width(5.dp))
-        Box(
-          modifier =
-            Modifier.size(10.dp)
-              .clip(RoundedCornerShape(3.dp))
-              .background(colorStyle.swatchColor)
-              .border(1.dp, colorStyle.swatchBorderColor, RoundedCornerShape(3.dp))
-        )
-        Spacer(Modifier.width(5.dp))
-        Text(
-          text = label,
-          style = MaterialTheme.typography.labelSmall,
-          fontWeight = FontWeight.Medium,
-          color = colorStyle.contentColor,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-      }
-    }
-  } else {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-      Box(modifier = Modifier.size(10.dp).border(1.5.dp, colors.primary, indicatorShape))
-      Spacer(Modifier.width(6.dp))
       choice.image?.let { image ->
         rememberChoiceImageBitmap(image)?.let { bitmap ->
+          val thumbShape = RoundedCornerShape(4.dp)
           Image(
             bitmap = bitmap,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.size(14.dp).clip(RoundedCornerShape(2.dp)),
+            modifier =
+              Modifier.size(16.dp).clip(thumbShape).border(1.dp, colors.outlineVariant, thumbShape),
           )
-          Spacer(Modifier.width(4.dp))
         }
+      }
+      if (colorStyle != null) {
+        val swatchShape = RoundedCornerShape(3.dp)
+        Box(
+          modifier =
+            Modifier.size(12.dp)
+              .clip(swatchShape)
+              .background(colorStyle.swatchColor)
+              .border(1.dp, colorStyle.swatchBorderColor, swatchShape)
+        )
       }
       Text(
         text = label,
         style = MaterialTheme.typography.labelSmall,
+        fontWeight = if (colorStyle != null) FontWeight.SemiBold else FontWeight.Medium,
+        color = colorStyle?.contentColor ?: colors.onSurface,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )
     }
-  }
-}
-
-@Composable
-private fun MiniField(
-  placeholder: String,
-  height: Dp,
-  icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
-) {
-  val colors = MaterialTheme.colorScheme
-  Row(
-    modifier =
-      Modifier.fillMaxWidth()
-        .height(height)
-        .border(1.dp, colors.outline, RoundedCornerShape(4.dp))
-        .padding(horizontal = 6.dp, vertical = 4.dp),
-    verticalAlignment = Alignment.Top,
-  ) {
-    Text(
-      text = placeholder,
-      style = MaterialTheme.typography.labelSmall,
-      color = colors.onSurfaceVariant,
-      modifier = Modifier.weight(1f),
-    )
-    if (icon != null) {
-      Icon(
-        icon,
-        contentDescription = null,
-        modifier = Modifier.size(12.dp),
-        tint = colors.onSurfaceVariant,
-      )
-    }
-  }
-}
-
-/**
- * Caption of a geometry question's mini widget: [gpsOnly] when locked to GPS, or [gpsOrMap] (the
- * map alternative) when collectors may also draw on the map.
- */
-@Composable
-private fun geometryPlaceholderText(
-  question: EditorQuestion,
-  gpsOnly: StringResource,
-  gpsOrMap: StringResource,
-): String =
-  when (question.capture) {
-    GeometryCapture.GPS_ONLY -> stringResource(gpsOnly)
-    GeometryCapture.GPS_OR_MAP -> stringResource(gpsOrMap)
-  }
-
-/**
- * Caption of a media question's mini widget: [captureOnly] when collectors must capture a fresh
- * file, or [captureOrUpload] (the upload alternative) when they may also pick one from their
- * device.
- */
-@Composable
-private fun mediaPlaceholderText(
-  question: EditorQuestion,
-  captureOnly: StringResource,
-  captureOrUpload: StringResource,
-): String =
-  when (question.mediaSource) {
-    MediaSource.CAPTURE_ONLY -> stringResource(captureOnly)
-    MediaSource.CAPTURE_OR_UPLOAD -> stringResource(captureOrUpload)
-  }
-
-@Composable
-private fun MiniPlaceholder(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
-  val colors = MaterialTheme.colorScheme
-  Column(
-    modifier =
-      Modifier.fillMaxWidth()
-        .height(64.dp)
-        .clip(RoundedCornerShape(6.dp))
-        .background(colors.surfaceVariant),
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.Center,
-  ) {
-    Icon(
-      icon,
-      contentDescription = null,
-      tint = colors.onSurfaceVariant,
-      modifier = Modifier.size(18.dp),
-    )
-    Text(text = text, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
   }
 }

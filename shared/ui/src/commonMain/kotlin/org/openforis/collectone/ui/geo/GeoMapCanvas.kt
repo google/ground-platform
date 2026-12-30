@@ -112,54 +112,59 @@ internal fun DrawScope.geoMapOffset(
   )
 }
 
-/** Draws the crosshair reticle at the map center, in the panned accent when [isPanned]. */
-internal fun DrawScope.drawGeoReticle(isPanned: Boolean) {
+/**
+ * Draws the crosshair reticle at the map center, in the panned accent when [isPanned]. [scale]
+ * scales radii and strokes proportionally for miniature map previews.
+ */
+internal fun DrawScope.drawGeoReticle(isPanned: Boolean, scale: Float = 1f) {
   val reticleColor = if (isPanned) GeoMapColors.PannedAccent else GeoMapColors.Accent
-  val ringRadius = 18.dp.toPx()
-  val tickInner = 7.dp.toPx()
-  val tickOuter = 25.dp.toPx()
+  val ringRadius = (18f * scale).dp.toPx()
+  val tickInner = (7f * scale).dp.toPx()
+  val tickOuter = (25f * scale).dp.toPx()
+  val strokeOuter = (3.5f * scale).dp.toPx()
+  val strokeInner = (2f * scale).dp.toPx()
 
   drawCircle(
     color = GeoMapColors.Shadow.copy(alpha = 0.65f),
     radius = ringRadius,
     center = center,
-    style = Stroke(width = 3.5.dp.toPx()),
+    style = Stroke(width = strokeOuter),
   )
   drawCircle(
     color = reticleColor,
     radius = ringRadius,
     center = center,
-    style = Stroke(width = 2.dp.toPx()),
+    style = Stroke(width = strokeInner),
   )
   // Crosshair ticks: W, E, N, S.
   drawLine(
     color = reticleColor,
     start = Offset(center.x - tickOuter, center.y),
     end = Offset(center.x - tickInner, center.y),
-    strokeWidth = 2.dp.toPx(),
+    strokeWidth = strokeInner,
   )
   drawLine(
     color = reticleColor,
     start = Offset(center.x + tickInner, center.y),
     end = Offset(center.x + tickOuter, center.y),
-    strokeWidth = 2.dp.toPx(),
+    strokeWidth = strokeInner,
   )
   drawLine(
     color = reticleColor,
     start = Offset(center.x, center.y - tickOuter),
     end = Offset(center.x, center.y - tickInner),
-    strokeWidth = 2.dp.toPx(),
+    strokeWidth = strokeInner,
   )
   drawLine(
     color = reticleColor,
     start = Offset(center.x, center.y + tickInner),
     end = Offset(center.x, center.y + tickOuter),
-    strokeWidth = 2.dp.toPx(),
+    strokeWidth = strokeInner,
   )
-  drawCircle(color = GeoMapColors.Shadow, radius = 4.5.dp.toPx(), center = center)
+  drawCircle(color = GeoMapColors.Shadow, radius = (4.5f * scale).dp.toPx(), center = center)
   drawCircle(
     color = if (isPanned) GeoMapColors.PannedCenterDot else GeoMapColors.CenterDot,
-    radius = 3.dp.toPx(),
+    radius = (3f * scale).dp.toPx(),
     center = center,
   )
 }

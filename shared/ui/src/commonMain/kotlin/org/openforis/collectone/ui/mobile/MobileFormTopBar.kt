@@ -149,7 +149,7 @@ private val MobileFormTopBarHeight = 72.dp
  * dark and the raised-contrast schemes, whose `onPrimaryFixedVariant` nears their indicator, get
  * `primaryFixed`.)
  */
-internal fun appBarProgressTrackColor(indicator: Color, fixed: AppFixedColorScheme): Color =
+fun appBarProgressTrackColor(indicator: Color, fixed: AppFixedColorScheme): Color =
   listOf(fixed.onPrimaryFixedVariant, fixed.primaryFixed).maxBy {
     ChoiceImageRegistry.contrastRatio(it, indicator)
   }
