@@ -107,10 +107,13 @@ internal fun WebAppHeader(
   onLogoClick: (() -> Unit)? = headerActions::openSurveys,
   showLanguageSelector: Boolean = true,
   showSaveStatus: Boolean = true,
+  showAppOverflowMenu: Boolean = true,
+  compactSpacing: Boolean = false,
   navigationIcon: (@Composable () -> Unit)? = null,
   context: @Composable () -> Unit = {},
   actions: (@Composable RowScope.() -> Unit)? = null,
   overflowActions: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)? = null,
+  overflowContentDescription: String? = null,
 ) {
   Surface(
     modifier =
@@ -122,7 +125,10 @@ internal fun WebAppHeader(
         modifier =
           Modifier.fillMaxWidth()
             .height(60.dp)
-            .padding(start = if (navigationIcon != null) 4.dp else 16.dp, end = 48.dp),
+            .padding(
+              start = if (navigationIcon != null) 4.dp else 16.dp,
+              end = if (compactSpacing) 36.dp else 48.dp,
+            ),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
@@ -141,7 +147,7 @@ internal fun WebAppHeader(
           context()
         }
 
-        Spacer(modifier = Modifier.width(16.dp))
+        Spacer(modifier = Modifier.width(if (compactSpacing) 10.dp else 16.dp))
 
         WebAppHeaderTrailingSection(
           uiState = uiState,
@@ -149,8 +155,11 @@ internal fun WebAppHeader(
           onSignOut = onSignOut,
           showLanguageSelector = showLanguageSelector,
           showSaveStatus = showSaveStatus,
+          showAppOverflowMenu = showAppOverflowMenu,
+          compactSpacing = compactSpacing,
           actions = actions,
           overflowActions = overflowActions,
+          overflowContentDescription = overflowContentDescription,
         )
       }
 
@@ -166,12 +175,15 @@ private fun WebAppHeaderTrailingSection(
   onSignOut: (() -> Unit)?,
   showLanguageSelector: Boolean,
   showSaveStatus: Boolean,
+  showAppOverflowMenu: Boolean,
+  compactSpacing: Boolean,
   actions: (@Composable RowScope.() -> Unit)?,
   overflowActions: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)?,
+  overflowContentDescription: String?,
 ) {
   Row(
     verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    horizontalArrangement = Arrangement.spacedBy(if (compactSpacing) 8.dp else 12.dp),
   ) {
     if (showSaveStatus) {
       WebSaveStatusIndicator(saveStatus = uiState.saveStatus)
@@ -180,7 +192,7 @@ private fun WebAppHeaderTrailingSection(
     if (actions != null) {
       actions()
 
-      if (onSignOut != null || showLanguageSelector) {
+      if (onSignOut != null || showLanguageSelector || overflowActions != null) {
         VerticalDivider(
           modifier = Modifier.height(24.dp),
           color = MaterialTheme.colorScheme.outlineVariant,
@@ -199,10 +211,13 @@ private fun WebAppHeaderTrailingSection(
       WebUserAvatarProfileWidget(uiState = uiState, onSignOut = onSignOut)
     }
 
-    if (onSignOut != null || overflowActions != null) {
+    val showAppItems = showAppOverflowMenu && onSignOut != null
+    if (showAppItems || overflowActions != null) {
       WebHeaderOverflowMenu(
-        showAppItems = onSignOut != null,
+        showAppItems = showAppItems,
+        compact = compactSpacing,
         overflowActions = overflowActions,
+        overflowContentDescription = overflowContentDescription,
       )
     }
   }
@@ -259,15 +274,21 @@ private fun WebAppHeaderBrand(onLogoClick: (() -> Unit)?) {
 @Composable
 private fun WebHeaderOverflowMenu(
   showAppItems: Boolean,
+  compact: Boolean,
   overflowActions: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)?,
+  overflowContentDescription: String?,
 ) {
-  var expanded by remember { mutableStateOf(false) }
+  var expanded by remember(overflowContentDescription) { mutableStateOf(false) }
   var isAboutOpen by remember { mutableStateOf(false) }
   Box {
-    IconButton(onClick = { expanded = true }) {
+    IconButton(
+      onClick = { expanded = true },
+      modifier = if (compact) Modifier.size(36.dp) else Modifier,
+    ) {
       Icon(
         imageVector = Icons.Outlined.MoreVert,
-        contentDescription = stringResource(Res.string.formeditor_more_options),
+        contentDescription =
+          overflowContentDescription ?: stringResource(Res.string.formeditor_more_options),
       )
     }
     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {

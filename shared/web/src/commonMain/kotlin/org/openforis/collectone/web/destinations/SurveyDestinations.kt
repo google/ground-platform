@@ -159,13 +159,17 @@ internal fun SurveyEditorDestination(
     isDarkTheme = settingsUiState.isDarkTheme,
     isLoading = !hasCompletedInitialSync && uiState.forms.isEmpty(),
     modifier = modifier,
-    header = { _, context, headerActions ->
+    header = { slots ->
       WebConsoleHeader(
         web = web,
         navigation = navigation,
         onSignOut = onSignOut,
-        context = context,
-        actions = { headerActions() },
+        showAppOverflowMenu = false,
+        compactSpacing = slots.compactSpacing,
+        context = slots.context,
+        actions = { slots.actions(this) },
+        overflowActions = slots.overflowActions,
+        overflowContentDescription = slots.overflowContentDescription,
       )
     },
   )

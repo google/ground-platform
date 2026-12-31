@@ -211,6 +211,7 @@ fun SurveyStatusBadgeMenu(
   hasUnpublishedChanges: Boolean = false,
   onSelectState: (SurveyLifecycleState) -> Unit,
   modifier: Modifier = Modifier,
+  compact: Boolean = false,
 ) {
   val options = remember(lifecycleState) { lifecycleActionOptions(lifecycleState) }
   var isOpen by remember { mutableStateOf(false) }
@@ -222,7 +223,17 @@ fun SurveyStatusBadgeMenu(
     )
 
   if (!canManageSurvey || options.isEmpty()) {
-    SurveyStatusBadge(lifecycleState = lifecycleState, modifier = modifier)
+    if (compact) {
+      SurveyStatusBadgeTrigger(
+        lifecycleState = lifecycleState,
+        badgeDescription = badgeDescription,
+        compact = true,
+        onClick = null,
+        modifier = modifier,
+      )
+    } else {
+      SurveyStatusBadge(lifecycleState = lifecycleState, modifier = modifier)
+    }
     return
   }
 
@@ -230,6 +241,7 @@ fun SurveyStatusBadgeMenu(
     SurveyStatusBadgeTrigger(
       lifecycleState = lifecycleState,
       badgeDescription = badgeDescription,
+      compact = compact,
       onClick = { isOpen = !isOpen },
     )
     SurveyLifecycleDropdownMenu(
@@ -265,7 +277,9 @@ fun SurveyStatusBadgeMenu(
 private fun SurveyStatusBadgeTrigger(
   lifecycleState: SurveyLifecycleState,
   badgeDescription: String,
-  onClick: () -> Unit,
+  compact: Boolean,
+  onClick: (() -> Unit)?,
+  modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
   val (containerColor, contentColor) =
@@ -277,17 +291,33 @@ private fun SurveyStatusBadgeTrigger(
       BadgeTone.ERROR -> colors.errorContainer to colors.onErrorContainer
       BadgeTone.NEUTRAL -> colors.surfaceContainerHigh to colors.onSurfaceVariant
     }
+  val interactiveModifier =
+    if (onClick != null) {
+      Modifier.clip(CircleShape).clickable(onClick = onClick).semantics {
+        contentDescription = badgeDescription
+      }
+    } else {
+      Modifier.clip(CircleShape)
+    }
   Surface(
     shape = CircleShape,
     color = containerColor,
     contentColor = contentColor,
-    modifier =
-      Modifier.clip(CircleShape).clickable(onClick = onClick).semantics {
-        contentDescription = badgeDescription
-      },
+    modifier = modifier.then(interactiveModifier),
   ) {
     Row(
-      modifier = Modifier.padding(start = 10.dp, end = 6.dp, top = 3.dp, bottom = 3.dp),
+      modifier =
+        Modifier.padding(
+          start = if (compact) 8.dp else 10.dp,
+          end =
+            when {
+              onClick == null -> if (compact) 8.dp else 10.dp
+              compact -> 4.dp
+              else -> 6.dp
+            },
+          top = if (compact) 1.dp else 3.dp,
+          bottom = if (compact) 1.dp else 3.dp,
+        ),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -297,11 +327,13 @@ private fun SurveyStatusBadgeTrigger(
         maxLines = 1,
         softWrap = false,
       )
-      Icon(
-        imageVector = Icons.Outlined.ArrowDropDown,
-        contentDescription = null,
-        modifier = Modifier.size(16.dp),
-      )
+      if (onClick != null) {
+        Icon(
+          imageVector = Icons.Outlined.ArrowDropDown,
+          contentDescription = null,
+          modifier = Modifier.size(if (compact) 14.dp else 16.dp),
+        )
+      }
     }
   }
 }

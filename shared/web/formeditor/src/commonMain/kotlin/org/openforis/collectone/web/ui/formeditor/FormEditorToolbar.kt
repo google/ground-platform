@@ -17,9 +17,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,7 +36,9 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,11 +49,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.ui.controls.Button
 import org.openforis.collectone.ui.controls.DropdownMenuItem
 import org.openforis.collectone.ui.controls.FilledTonalButton
@@ -62,13 +67,160 @@ import org.openforis.collectone.web.resources.formeditor_create_map_layer
 import org.openforis.collectone.web.resources.formeditor_delete_form
 import org.openforis.collectone.web.resources.formeditor_delete_form_message
 import org.openforis.collectone.web.resources.formeditor_delete_form_title
-import org.openforis.collectone.web.resources.formeditor_editor_subtitle
 import org.openforis.collectone.web.resources.formeditor_form_settings
 import org.openforis.collectone.web.resources.formeditor_more_options
 import org.openforis.collectone.web.resources.formeditor_preview
 import org.openforis.collectone.web.resources.formeditor_redo
 import org.openforis.collectone.web.resources.formeditor_undo
 import org.openforis.collectone.web.resources.formeditor_untitled_form
+
+/**
+ * Returns [onCreateDataset] only when the form in [uiState] is editable, captures geometry, saves
+ * by creating new features, and is not already linked to a dataset.
+ */
+fun formEditorCreateDatasetAction(
+  uiState: FormEditorUiState,
+  onCreateDataset: (() -> Unit)?,
+): (() -> Unit)? {
+  val linkedDataset = uiState.datasets.firstOrNull { it.isLinkedToThisForm }
+  return onCreateDataset.takeIf {
+    !uiState.isReadOnly &&
+      uiState.form.hasGeometry &&
+      uiState.form.saveTo.mode == SaveToMode.CREATE &&
+      linkedDataset == null
+  }
+}
+
+/**
+ * Compact header-height controls for editing a form (Undo/Redo, optional Create map layer button,
+ * Preview, and Form settings). Shared by the standalone [FormEditorToolbar] and the consolidated
+ * Survey editor top header bar.
+ */
+@Composable
+fun FormEditorHeaderControls(
+  uiState: FormEditorUiState,
+  selectionActions: FormSelectionActions,
+  undoRedoActions: FormUndoRedoActions,
+  previewActions: PreviewActions,
+  onCreateDataset: (() -> Unit)?,
+  showCreateDatasetButton: Boolean = true,
+  showPreviewButton: Boolean = true,
+  showFormSettingsButton: Boolean = true,
+  dense: Boolean = false,
+) {
+  Row(
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(if (dense) 6.dp else 10.dp),
+  ) {
+    if (!uiState.isReadOnly) {
+      FormEditorUndoRedoButtons(
+        uiState = uiState,
+        undoRedoActions = undoRedoActions,
+        dense = dense,
+      )
+    }
+    FormEditorToolbarActionButtons(
+      showCreateDatasetButton = showCreateDatasetButton,
+      showPreviewButton = showPreviewButton,
+      showFormSettingsButton = showFormSettingsButton,
+      dense = dense,
+      selectionActions = selectionActions,
+      previewActions = previewActions,
+      onCreateDataset = onCreateDataset,
+    )
+  }
+}
+
+/**
+ * Overflow menu items for a form (compact-collapsed Preview / Form settings / Create map layer
+ * actions and Delete form). Shared between the standalone toolbar and the consolidated Survey
+ * editor header overflow menu.
+ */
+@Composable
+fun ColumnScope.FormEditorOverflowMenuItems(
+  selectionActions: FormSelectionActions,
+  onDismiss: () -> Unit,
+  onCreateDataset: (() -> Unit)? = null,
+  onRequestDelete: (() -> Unit)? = null,
+  onStartPreview: (() -> Unit)? = null,
+  showPreviewItem: Boolean = false,
+  showFormSettingsItem: Boolean = false,
+  showCreateDatasetItem: Boolean = false,
+) {
+  val previewItemAction = onStartPreview.takeIf { showPreviewItem }
+  val createDatasetItemAction = onCreateDataset.takeIf { showCreateDatasetItem }
+  val hasCompactItems =
+    previewItemAction != null || showFormSettingsItem || createDatasetItemAction != null
+  if (hasCompactItems) {
+    CompactOverflowItems(
+      onStartPreview =
+        previewItemAction?.let { preview ->
+          {
+            onDismiss()
+            preview()
+          }
+        },
+      showFormSettings = showFormSettingsItem,
+      onSelectSettings = {
+        onDismiss()
+        selectionActions.selectFormSettings()
+      },
+      onCreateDataset =
+        createDatasetItemAction?.let { create ->
+          {
+            onDismiss()
+            create()
+          }
+        },
+    )
+    if (onRequestDelete != null) {
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
+  }
+  if (onRequestDelete != null) {
+    DropdownMenuItem(
+      text = {
+        Text(
+          stringResource(Res.string.formeditor_delete_form),
+          color = MaterialTheme.colorScheme.error,
+        )
+      },
+      leadingIcon = {
+        Icon(
+          Icons.Outlined.Delete,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.error,
+          modifier = Modifier.size(18.dp),
+        )
+      },
+      onClick = {
+        onDismiss()
+        onRequestDelete()
+      },
+    )
+  }
+}
+
+/** Confirmation dialogs opened from the form overflow menu. */
+@Composable
+fun FormEditorOverflowDialogs(
+  uiState: FormEditorUiState,
+  confirmingDeleteForm: Boolean,
+  onConfirmDeleteForm: (() -> Unit)?,
+  onDismissDeleteForm: () -> Unit,
+) {
+  if (confirmingDeleteForm && onConfirmDeleteForm != null) {
+    DeleteFormConfirmationDialog(
+      formTitle =
+        uiState.form.title.ifBlank { stringResource(Res.string.formeditor_untitled_form) },
+      onConfirm = {
+        onDismissDeleteForm()
+        onConfirmDeleteForm()
+      },
+      onDismiss = onDismissDeleteForm,
+    )
+  }
+}
 
 @Composable
 internal fun FormEditorToolbar(
@@ -81,17 +233,12 @@ internal fun FormEditorToolbar(
 ) {
   var overflowExpanded by remember { mutableStateOf(false) }
   var confirmingDeleteForm by remember { mutableStateOf(false) }
-  if (confirmingDeleteForm && onDelete != null) {
-    DeleteFormConfirmationDialog(
-      formTitle =
-        uiState.form.title.ifBlank { stringResource(Res.string.formeditor_untitled_form) },
-      onConfirm = {
-        confirmingDeleteForm = false
-        onDelete()
-      },
-      onDismiss = { confirmingDeleteForm = false },
-    )
-  }
+  FormEditorOverflowDialogs(
+    uiState = uiState,
+    confirmingDeleteForm = confirmingDeleteForm,
+    onConfirmDeleteForm = onDelete,
+    onDismissDeleteForm = { confirmingDeleteForm = false },
+  )
   Surface(
     modifier = Modifier.fillMaxWidth(),
     color = MaterialTheme.colorScheme.surfaceContainer,
@@ -111,7 +258,10 @@ internal fun FormEditorToolbar(
         Spacer(Modifier.weight(1f))
         // The linked map layer or data table is shown in Form settings, not here.
         FormEditorToolbarActionButtons(
-          isCompact = isCompact,
+          showCreateDatasetButton = !isCompact,
+          showPreviewButton = true,
+          showFormSettingsButton = !isCompact,
+          dense = false,
           selectionActions = selectionActions,
           previewActions = previewActions,
           onCreateDataset = onCreateDataset,
@@ -133,34 +283,63 @@ internal fun FormEditorToolbar(
 
 @Composable
 private fun FormEditorToolbarActionButtons(
-  isCompact: Boolean,
+  showCreateDatasetButton: Boolean,
+  showPreviewButton: Boolean,
+  showFormSettingsButton: Boolean,
+  dense: Boolean,
   selectionActions: FormSelectionActions,
   previewActions: PreviewActions,
   onCreateDataset: (() -> Unit)?,
 ) {
-  if (!isCompact && onCreateDataset != null) {
-    OutlinedButton(onClick = onCreateDataset) {
-      Icon(Icons.Outlined.Layers, contentDescription = null, modifier = Modifier.size(18.dp))
-      Spacer(Modifier.width(6.dp))
-      Text(stringResource(Res.string.formeditor_create_map_layer), softWrap = false)
+  val buttonModifier = if (dense) Modifier.height(36.dp) else Modifier
+  val buttonPadding =
+    if (dense) PaddingValues(horizontal = 10.dp, vertical = 0.dp) else ButtonDefaults.ContentPadding
+  val iconSize = if (dense) 16.dp else 18.dp
+  val iconGap = if (dense) 4.dp else 6.dp
+  val textStyle =
+    if (dense) MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
+    else MaterialTheme.typography.labelLarge
+  if (showCreateDatasetButton && onCreateDataset != null) {
+    OutlinedButton(
+      onClick = onCreateDataset,
+      modifier = buttonModifier,
+      contentPadding = buttonPadding,
+    ) {
+      Icon(Icons.Outlined.Layers, contentDescription = null, modifier = Modifier.size(iconSize))
+      Spacer(Modifier.width(iconGap))
+      Text(
+        stringResource(Res.string.formeditor_create_map_layer),
+        style = textStyle,
+        softWrap = false,
+      )
     }
   }
-  // Every form action sits in this strip, in one button family: the platform toggle, then
-  // Preview (tonal), then Form settings (filled) as the trailing, primary action.
-  FilledTonalButton(onClick = previewActions::startPreview) {
-    Icon(Icons.Outlined.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-    Spacer(Modifier.width(6.dp))
-    Text(stringResource(Res.string.formeditor_preview), softWrap = false)
+  // Every form action sits in this strip, in one button family: Preview (tonal), then Form
+  // settings (filled) as the trailing, primary action.
+  if (showPreviewButton) {
+    FilledTonalButton(
+      onClick = previewActions::startPreview,
+      modifier = buttonModifier,
+      contentPadding = buttonPadding,
+    ) {
+      Icon(Icons.Outlined.PlayArrow, contentDescription = null, modifier = Modifier.size(iconSize))
+      Spacer(Modifier.width(iconGap))
+      Text(stringResource(Res.string.formeditor_preview), style = textStyle, softWrap = false)
+    }
   }
-  if (!isCompact) {
-    Button(onClick = selectionActions::selectFormSettings) {
-      Icon(
-        Icons.Outlined.Settings,
-        contentDescription = null,
-        modifier = Modifier.size(18.dp),
+  if (showFormSettingsButton) {
+    Button(
+      onClick = selectionActions::selectFormSettings,
+      modifier = buttonModifier,
+      contentPadding = buttonPadding,
+    ) {
+      Icon(Icons.Outlined.Settings, contentDescription = null, modifier = Modifier.size(iconSize))
+      Spacer(Modifier.width(iconGap))
+      Text(
+        stringResource(Res.string.formeditor_form_settings),
+        style = textStyle,
+        softWrap = false,
       )
-      Spacer(Modifier.width(6.dp))
-      Text(stringResource(Res.string.formeditor_form_settings), softWrap = false)
     }
   }
 }
@@ -199,13 +378,6 @@ private fun FormEditorToolbarTitle(uiState: FormEditorUiState, isCompact: Boolea
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
     )
-    Text(
-      text = stringResource(Res.string.formeditor_editor_subtitle),
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      maxLines = 1,
-      overflow = TextOverflow.Ellipsis,
-    )
   }
 }
 
@@ -213,18 +385,31 @@ private fun FormEditorToolbarTitle(uiState: FormEditorUiState, isCompact: Boolea
 private fun FormEditorUndoRedoButtons(
   uiState: FormEditorUiState,
   undoRedoActions: FormUndoRedoActions,
+  dense: Boolean = false,
 ) {
+  val iconButtonModifier = if (dense) Modifier.size(32.dp) else Modifier
+  val iconModifier = if (dense) Modifier.size(18.dp) else Modifier
   Row(verticalAlignment = Alignment.CenterVertically) {
-    IconButton(onClick = undoRedoActions::undo, enabled = uiState.canUndo) {
+    IconButton(
+      onClick = undoRedoActions::undo,
+      enabled = uiState.canUndo,
+      modifier = iconButtonModifier,
+    ) {
       Icon(
         Icons.AutoMirrored.Outlined.Undo,
         contentDescription = stringResource(Res.string.formeditor_undo),
+        modifier = iconModifier,
       )
     }
-    IconButton(onClick = undoRedoActions::redo, enabled = uiState.canRedo) {
+    IconButton(
+      onClick = undoRedoActions::redo,
+      enabled = uiState.canRedo,
+      modifier = iconButtonModifier,
+    ) {
       Icon(
         Icons.AutoMirrored.Outlined.Redo,
         contentDescription = stringResource(Res.string.formeditor_redo),
+        modifier = iconModifier,
       )
     }
   }
@@ -247,59 +432,43 @@ private fun FormEditorOverflowMenu(
       )
     }
     DropdownMenu(expanded = expanded, onDismissRequest = { onExpandedChange(false) }) {
-      if (isCompact) {
-        CompactOverflowItems(
-          onSelectSettings = {
-            onExpandedChange(false)
-            selectionActions.selectFormSettings()
-          },
-          onCreateDataset =
-            onCreateDataset?.let { create ->
-              {
-                onExpandedChange(false)
-                create()
-              }
-            },
-        )
-      }
-      if (onRequestDelete != null) {
-        DropdownMenuItem(
-          text = {
-            Text(
-              stringResource(Res.string.formeditor_delete_form),
-              color = MaterialTheme.colorScheme.error,
-            )
-          },
-          leadingIcon = {
-            Icon(
-              Icons.Outlined.Delete,
-              contentDescription = null,
-              tint = MaterialTheme.colorScheme.error,
-              modifier = Modifier.size(18.dp),
-            )
-          },
-          onClick = {
-            onExpandedChange(false)
-            onRequestDelete()
-          },
-        )
-      }
+      FormEditorOverflowMenuItems(
+        selectionActions = selectionActions,
+        onDismiss = { onExpandedChange(false) },
+        onCreateDataset = onCreateDataset,
+        onRequestDelete = onRequestDelete,
+        showFormSettingsItem = isCompact,
+        showCreateDatasetItem = isCompact,
+      )
     }
   }
 }
 
 @Composable
 private fun CompactOverflowItems(
+  onStartPreview: (() -> Unit)?,
+  showFormSettings: Boolean,
   onSelectSettings: () -> Unit,
   onCreateDataset: (() -> Unit)?,
 ) {
-  DropdownMenuItem(
-    text = { Text(stringResource(Res.string.formeditor_form_settings)) },
-    leadingIcon = {
-      Icon(Icons.Outlined.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
-    },
-    onClick = onSelectSettings,
-  )
+  if (onStartPreview != null) {
+    DropdownMenuItem(
+      text = { Text(stringResource(Res.string.formeditor_preview)) },
+      leadingIcon = {
+        Icon(Icons.Outlined.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+      },
+      onClick = onStartPreview,
+    )
+  }
+  if (showFormSettings) {
+    DropdownMenuItem(
+      text = { Text(stringResource(Res.string.formeditor_form_settings)) },
+      leadingIcon = {
+        Icon(Icons.Outlined.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
+      },
+      onClick = onSelectSettings,
+    )
+  }
   if (onCreateDataset != null) {
     DropdownMenuItem(
       text = { Text(stringResource(Res.string.formeditor_create_map_layer)) },

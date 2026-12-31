@@ -27,16 +27,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.ui.common.SidePanelSeparator
 import org.openforis.collectone.web.ui.common.SidePanelSeparatorWidth
 import org.openforis.collectone.web.ui.formeditor.FormEditorPage
+import org.openforis.collectone.web.ui.formeditor.FormEditorViewModels
 import org.openforis.collectone.web.ui.surveyeditor.dataset.EntityDatasetEditor
 import org.openforis.collectone.web.ui.surveyeditor.details.SurveyDetailsPane
 import org.openforis.collectone.web.ui.surveyeditor.sharing.SharingPane
@@ -75,13 +79,7 @@ fun SurveyEditorPage(
   isDarkTheme: Boolean,
   modifier: Modifier = Modifier,
   isLoading: Boolean = false,
-  header:
-    @Composable
-    (
-      navigationIcon: @Composable () -> Unit,
-      context: @Composable () -> Unit,
-      headerActions: @Composable () -> Unit,
-    ) -> Unit,
+  header: @Composable (SurveyEditorHeaderSlots) -> Unit,
 ) {
   val uiState by viewModels.editor.uiState.collectAsState()
   val detailsUiState by viewModels.details.uiState.collectAsState()
@@ -132,18 +130,27 @@ fun SurveyEditorPage(
   isDarkTheme: Boolean,
   modifier: Modifier = Modifier,
   isLoading: Boolean = false,
-  header:
-    @Composable
-    (
-      navigationIcon: @Composable () -> Unit,
-      context: @Composable () -> Unit,
-      headerActions: @Composable () -> Unit,
-    ) -> Unit,
+  header: @Composable (SurveyEditorHeaderSlots) -> Unit,
 ) {
   val uiState = state.editor
+  val selectedForm = uiState.selectedForm
+  val activeFormEditor = selectedForm?.let { entry ->
+    remember(entry.key, uiState.survey.surveyId) { shellActions.navigation.formEditor(entry.key) }
+  }
+  val selectedDataset = uiState.selectedDataset
+  var datasetUndoRedoGeneration by remember(selectedDataset?.key) { mutableIntStateOf(0) }
+  val topBarSection =
+    rememberTopBarSection(
+      state = state,
+      selectedFormKey = selectedForm?.key,
+      activeFormEditor = activeFormEditor,
+      selectedDataset = selectedDataset,
+      contentActions = contentActions,
+      onDatasetUndoRedo = { datasetUndoRedoGeneration++ },
+    )
   Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
     Column(modifier = Modifier.fillMaxSize()) {
-      SurveyEditorTopBar(uiState, shellActions.lifecycle, header)
+      SurveyEditorTopBar(uiState, shellActions.lifecycle, topBarSection, header)
       HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
       uiState.readOnlyMessage?.let { message ->
         ReadOnlyBanner(stringResource(message), uiState.survey, shellActions.lifecycle)
@@ -162,36 +169,114 @@ fun SurveyEditorPage(
           CircularProgressIndicator()
         }
       } else {
-        Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
-          SurveyNavigation(
-            uiState = uiState,
-            navigationActions = shellActions.navigation,
-            formCatalogActions = contentActions.formCatalog,
-            datasetActions = contentActions.dataset,
-            modifier = Modifier.width(uiState.session.sidePanelWidthDp.dp).fillMaxHeight(),
-          )
-          SidePanelSeparator(
-            widthDp = uiState.session.sidePanelWidthDp,
-            onWidthChange = shellActions.navigation::updateSidePanelWidth,
-            modifier = Modifier.width(SidePanelSeparatorWidth).fillMaxHeight(),
-          )
-          Surface(
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-            color = MaterialTheme.colorScheme.surface,
-          ) {
-            SurveyEditorSectionContent(
-              state = state,
-              shellActions = shellActions,
-              metadataActions = metadataActions,
-              contentActions = contentActions,
-              choiceDatasetCreation = choiceDatasetCreation,
-              isDarkTheme = isDarkTheme,
-            )
-          }
-        }
+        SurveyEditorWorkspaceBody(
+          state = state,
+          shellActions = shellActions,
+          metadataActions = metadataActions,
+          contentActions = contentActions,
+          choiceDatasetCreation = choiceDatasetCreation,
+          activeFormEditor = activeFormEditor,
+          datasetUndoRedoGeneration = datasetUndoRedoGeneration,
+          isDarkTheme = isDarkTheme,
+          modifier = Modifier.weight(1f).fillMaxWidth(),
+        )
       }
     }
   }
+}
+
+@Composable
+private fun SurveyEditorWorkspaceBody(
+  state: SurveyEditorPageState,
+  shellActions: SurveyEditorShellActions,
+  metadataActions: SurveyEditorMetadataActions,
+  contentActions: SurveyEditorContentActions,
+  choiceDatasetCreation: ChoiceDatasetCreationState,
+  activeFormEditor: FormEditorViewModels?,
+  datasetUndoRedoGeneration: Int,
+  isDarkTheme: Boolean,
+  modifier: Modifier = Modifier,
+) {
+  val uiState = state.editor
+  Row(modifier = modifier) {
+    SurveyNavigation(
+      uiState = uiState,
+      navigationActions = shellActions.navigation,
+      formCatalogActions = contentActions.formCatalog,
+      datasetActions = contentActions.dataset,
+      modifier = Modifier.width(uiState.session.sidePanelWidthDp.dp).fillMaxHeight(),
+    )
+    SidePanelSeparator(
+      widthDp = uiState.session.sidePanelWidthDp,
+      onWidthChange = shellActions.navigation::updateSidePanelWidth,
+      modifier = Modifier.width(SidePanelSeparatorWidth).fillMaxHeight(),
+    )
+    Surface(
+      modifier = Modifier.weight(1f).fillMaxHeight(),
+      color = MaterialTheme.colorScheme.surface,
+    ) {
+      SurveyEditorSectionContent(
+        state = state,
+        shellActions = shellActions,
+        metadataActions = metadataActions,
+        contentActions = contentActions,
+        choiceDatasetCreation = choiceDatasetCreation,
+        activeFormEditor = activeFormEditor,
+        datasetUndoRedoGeneration = datasetUndoRedoGeneration,
+        isDarkTheme = isDarkTheme,
+      )
+    }
+  }
+}
+
+@Composable
+private fun rememberTopBarSection(
+  state: SurveyEditorPageState,
+  selectedFormKey: String?,
+  activeFormEditor: FormEditorViewModels?,
+  selectedDataset: EntityDataset?,
+  contentActions: SurveyEditorContentActions,
+  onDatasetUndoRedo: () -> Unit,
+): SurveyEditorTopBarSection {
+  val uiState = state.editor
+  if (selectedFormKey != null && activeFormEditor != null) {
+    val formUiState by activeFormEditor.editor.uiState.collectAsState()
+    return SurveyEditorTopBarSection.Form(
+      formKey = selectedFormKey,
+      uiState = formUiState,
+      selectionActions = activeFormEditor.editor,
+      undoRedoActions = activeFormEditor.editor,
+      previewActions = activeFormEditor.preview,
+      onCreateDataset =
+        if (uiState.isReadOnly) null
+        else ({ contentActions.formDatasetLink.createDatasetForForm(selectedFormKey) }),
+      onDelete =
+        if (uiState.isReadOnly) null
+        else ({ contentActions.formCatalog.deleteForm(selectedFormKey) }),
+    )
+  }
+  if (selectedDataset != null) {
+    return SurveyEditorTopBarSection.Dataset(
+      dataset = selectedDataset,
+      issueCount = uiState.datasetIssueCount(selectedDataset),
+      canUndo = state.datasets.canUndoDataset(selectedDataset.key),
+      canRedo = state.datasets.canRedoDataset(selectedDataset.key),
+      onUndo = {
+        if (state.datasets.canUndoDataset(selectedDataset.key)) {
+          onDatasetUndoRedo()
+          contentActions.dataset.undoDataset(selectedDataset.key)
+        }
+      },
+      onRedo = {
+        if (state.datasets.canRedoDataset(selectedDataset.key)) {
+          onDatasetUndoRedo()
+          contentActions.dataset.redoDataset(selectedDataset.key)
+        }
+      },
+      onDelete = { contentActions.dataset.deleteDataset(selectedDataset.key) },
+    )
+  }
+  return SurveyEditorTopBarSection.SurveyLevel
 }
 
 @Composable
@@ -201,6 +286,8 @@ private fun SurveyEditorSectionContent(
   metadataActions: SurveyEditorMetadataActions,
   contentActions: SurveyEditorContentActions,
   choiceDatasetCreation: ChoiceDatasetCreationState,
+  activeFormEditor: FormEditorViewModels?,
+  datasetUndoRedoGeneration: Int,
   isDarkTheme: Boolean,
 ) {
   val uiState = state.editor
@@ -218,6 +305,7 @@ private fun SurveyEditorSectionContent(
       uiState.selectedForm?.let { entry ->
         SurveyFormSectionContent(
           entryKey = entry.key,
+          formEditor = activeFormEditor ?: shellActions.navigation.formEditor(entry.key),
           uiState = uiState,
           navigationActions = shellActions.navigation,
           formCatalogActions = contentActions.formCatalog,
@@ -235,6 +323,8 @@ private fun SurveyEditorSectionContent(
             datasetActions = contentActions.dataset,
             formDatasetLinkActions = contentActions.formDatasetLink,
             navigationActions = shellActions.navigation,
+            showHeader = false,
+            undoRedoGeneration = datasetUndoRedoGeneration,
           )
         }
       }
@@ -244,6 +334,7 @@ private fun SurveyEditorSectionContent(
 @Composable
 private fun SurveyFormSectionContent(
   entryKey: String,
+  formEditor: FormEditorViewModels,
   uiState: SurveyEditorUiState,
   navigationActions: SurveyNavigationActions,
   formCatalogActions: FormCatalogActions,
@@ -252,10 +343,10 @@ private fun SurveyFormSectionContent(
   isDarkTheme: Boolean,
 ) {
   key(entryKey) {
-    val formEditor = remember(entryKey) { navigationActions.formEditor(entryKey) }
     FormEditorPage(
       viewModels = formEditor,
       isDarkTheme = isDarkTheme,
+      showToolbar = false,
       onCreateDataset =
         if (uiState.isReadOnly) null
         else ({ formDatasetLinkActions.createDatasetForForm(entryKey) }),

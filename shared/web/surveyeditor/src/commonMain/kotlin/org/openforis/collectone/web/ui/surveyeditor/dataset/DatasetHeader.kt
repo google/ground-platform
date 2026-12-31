@@ -16,6 +16,7 @@ package org.openforis.collectone.web.ui.surveyeditor.dataset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -105,20 +106,12 @@ internal fun DatasetHeader(
         modifier = Modifier.weight(1f),
       )
       if (!uiState.isReadOnly) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-          IconButton(onClick = onUndo, enabled = canUndo) {
-            Icon(
-              Icons.AutoMirrored.Outlined.Undo,
-              contentDescription = stringResource(Res.string.formeditor_undo),
-            )
-          }
-          IconButton(onClick = onRedo, enabled = canRedo) {
-            Icon(
-              Icons.AutoMirrored.Outlined.Redo,
-              contentDescription = stringResource(Res.string.formeditor_redo),
-            )
-          }
-        }
+        DatasetUndoRedoButtons(
+          canUndo = canUndo,
+          canRedo = canRedo,
+          onUndo = onUndo,
+          onRedo = onRedo,
+        )
       }
       if (issueCount > 0) {
         DatasetHeaderIssuesBadge(issueCount = issueCount)
@@ -178,7 +171,35 @@ private fun DatasetHeaderTitleColumn(
 }
 
 @Composable
-private fun DatasetHeaderIssuesBadge(issueCount: Int) {
+internal fun DatasetUndoRedoButtons(
+  canUndo: Boolean,
+  canRedo: Boolean,
+  onUndo: () -> Unit,
+  onRedo: () -> Unit,
+  dense: Boolean = false,
+) {
+  val iconButtonModifier = if (dense) Modifier.size(32.dp) else Modifier
+  val iconModifier = if (dense) Modifier.size(18.dp) else Modifier
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    IconButton(onClick = onUndo, enabled = canUndo, modifier = iconButtonModifier) {
+      Icon(
+        Icons.AutoMirrored.Outlined.Undo,
+        contentDescription = stringResource(Res.string.formeditor_undo),
+        modifier = iconModifier,
+      )
+    }
+    IconButton(onClick = onRedo, enabled = canRedo, modifier = iconButtonModifier) {
+      Icon(
+        Icons.AutoMirrored.Outlined.Redo,
+        contentDescription = stringResource(Res.string.formeditor_redo),
+        modifier = iconModifier,
+      )
+    }
+  }
+}
+
+@Composable
+internal fun DatasetHeaderIssuesBadge(issueCount: Int) {
   Row(verticalAlignment = Alignment.CenterVertically) {
     Icon(
       Icons.Outlined.Warning,
@@ -191,8 +212,35 @@ private fun DatasetHeaderIssuesBadge(issueCount: Int) {
       pluralStringResource(Res.plurals.surveyeditor_dataset_issues_count, issueCount, issueCount),
       style = MaterialTheme.typography.labelLarge,
       color = MaterialTheme.colorScheme.error,
+      maxLines = 1,
+      softWrap = false,
     )
   }
+}
+
+/**
+ * Overflow menu items for a Map layer or Data table, shared with the consolidated Survey header.
+ */
+@Composable
+internal fun ColumnScope.DatasetOverflowMenuItems(
+  onRequestDelete: () -> Unit,
+  onDismiss: () -> Unit,
+) {
+  DropdownMenuItem(
+    text = { Text(deleteDatasetMenuLabel(), color = MaterialTheme.colorScheme.error) },
+    leadingIcon = {
+      Icon(
+        Icons.Outlined.Delete,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.error,
+        modifier = Modifier.size(18.dp),
+      )
+    },
+    onClick = {
+      onDismiss()
+      onRequestDelete()
+    },
+  )
 }
 
 @Composable
@@ -210,21 +258,9 @@ private fun DatasetHeaderOverflowMenu(dataset: EntityDataset, onRequestDelete: (
       )
     }
     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-      DropdownMenuItem(
-        text = {
-          Text(deleteDatasetMenuLabel(), color = MaterialTheme.colorScheme.error)
-        },
-        leadingIcon = {
-          Icon(
-            Icons.Outlined.Delete,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
-          )
-        },
-        onClick = {
-          menuOpen = false
-          onRequestDelete()
-        },
+      DatasetOverflowMenuItems(
+        onRequestDelete = onRequestDelete,
+        onDismiss = { menuOpen = false },
       )
     }
   }

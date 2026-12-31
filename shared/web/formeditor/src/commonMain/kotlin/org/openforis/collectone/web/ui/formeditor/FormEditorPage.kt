@@ -107,6 +107,7 @@ fun FormEditorPage(
   viewModels: FormEditorViewModels,
   isDarkTheme: Boolean,
   modifier: Modifier = Modifier,
+  showToolbar: Boolean = true,
   onCreateDataset: (() -> Unit)? = null,
   onDelete: (() -> Unit)? = null,
   onSaveToModeChange: ((SaveToMode) -> Unit)? = null,
@@ -137,6 +138,7 @@ fun FormEditorPage(
     toolActions = FormEditorToolActions(preview = viewModels.preview),
     isDarkTheme = isDarkTheme,
     modifier = modifier,
+    showToolbar = showToolbar,
     previewController = previewController,
     hostCallbacks =
       FormEditorHostCallbacks(
@@ -160,19 +162,18 @@ fun FormEditorPage(
   toolActions: FormEditorToolActions,
   isDarkTheme: Boolean,
   modifier: Modifier = Modifier,
+  /**
+   * Whether to render the standalone [FormEditorToolbar] above the canvas. Set to `false` when the
+   * enclosing host (such as the Survey editor) renders the form's title, controls, and overflow
+   * menu in its own consolidated top header bar.
+   */
+  showToolbar: Boolean = true,
   /** Runner of the open preview ([FormPreviewViewModel.previewController]). */
   previewController: FormRunnerViewModel? = null,
   hostCallbacks: FormEditorHostCallbacks = FormEditorHostCallbacks(),
 ) {
   val uiState = state.editor
-  val linkedDataset = uiState.datasets.firstOrNull { it.isLinkedToThisForm }
-  val createDatasetAction =
-    hostCallbacks.onCreateDataset.takeIf {
-      !uiState.isReadOnly &&
-        uiState.form.hasGeometry &&
-        uiState.form.saveTo.mode == SaveToMode.CREATE &&
-        linkedDataset == null
-    }
+  val createDatasetAction = formEditorCreateDatasetAction(uiState, hostCallbacks.onCreateDataset)
   Box(
     modifier =
       modifier
@@ -186,6 +187,7 @@ fun FormEditorPage(
       schemaActions = schemaActions,
       toolActions = toolActions,
       isDarkTheme = isDarkTheme,
+      showToolbar = showToolbar,
       previewController = previewController,
       createDatasetAction = createDatasetAction,
       hostCallbacks = hostCallbacks,
@@ -200,21 +202,24 @@ private fun FormEditorContent(
   schemaActions: FormEditorSchemaActions,
   toolActions: FormEditorToolActions,
   isDarkTheme: Boolean,
+  showToolbar: Boolean,
   previewController: FormRunnerViewModel?,
   createDatasetAction: (() -> Unit)?,
   hostCallbacks: FormEditorHostCallbacks,
 ) {
   val uiState = state.editor
   Column(modifier = Modifier.fillMaxSize()) {
-    FormEditorToolbar(
-      uiState,
-      shellActions.selection,
-      shellActions.undoRedo,
-      toolActions.preview,
-      createDatasetAction,
-      hostCallbacks.onDelete.takeIf { !uiState.isReadOnly },
-    )
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    if (showToolbar) {
+      FormEditorToolbar(
+        uiState,
+        shellActions.selection,
+        shellActions.undoRedo,
+        toolActions.preview,
+        createDatasetAction,
+        hostCallbacks.onDelete.takeIf { !uiState.isReadOnly },
+      )
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
     // The canvas and the properties panel fill the page edge to edge: a white canvas, the
     // draggable divider, then the panel on the page's own surface.
     Row(modifier = Modifier.fillMaxSize()) {

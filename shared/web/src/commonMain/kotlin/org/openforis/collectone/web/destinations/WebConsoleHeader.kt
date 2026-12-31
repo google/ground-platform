@@ -14,6 +14,7 @@
  */
 package org.openforis.collectone.web.destinations
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -97,9 +98,13 @@ internal fun WebConsoleHeader(
   onLogoClick: (() -> Unit)? = { navigation.returnTo(SurveysRoute) },
   showLanguageSelector: Boolean = true,
   showSaveStatus: Boolean = true,
+  showAppOverflowMenu: Boolean = true,
+  compactSpacing: Boolean = false,
   navigationIcon: (@Composable () -> Unit)? = null,
   context: @Composable () -> Unit = {},
   actions: (@Composable RowScope.() -> Unit)? = null,
+  overflowActions: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)? = null,
+  overflowContentDescription: String? = null,
 ) {
   WebAppHeader(
     uiState = rememberWebAppHeaderUiState(web),
@@ -108,9 +113,13 @@ internal fun WebConsoleHeader(
     onLogoClick = onLogoClick,
     showLanguageSelector = showLanguageSelector,
     showSaveStatus = showSaveStatus,
+    showAppOverflowMenu = showAppOverflowMenu,
+    compactSpacing = compactSpacing,
     navigationIcon = navigationIcon,
     context = context,
     actions = actions,
+    overflowActions = overflowActions,
+    overflowContentDescription = overflowContentDescription,
   )
 }
 
