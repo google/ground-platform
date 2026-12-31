@@ -200,6 +200,9 @@ interface ChoiceActions {
 
   fun removeChoice(key: String, index: Int)
 
+  /** Moves choice at [fromIndex] of [key] to [toIndex]. */
+  fun moveChoice(key: String, fromIndex: Int, toIndex: Int) {}
+
   /** Sets (or with `null`, clears) the display color of choice [index] of [key]. */
   fun setChoiceColor(key: String, index: Int, colorHex: String?)
 

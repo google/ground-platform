@@ -386,6 +386,8 @@
   <string name="formeditor_parent_value">Valeur parente (%1$s)</string>
   <string name="formeditor_remove_choice">Retirer l’option</string>
   <string name="formeditor_add_choice">Ajouter une option</string>
+  <string name="formeditor_add_option">Ajouter une option</string>
+  <string name="formeditor_add_hint">Ajouter un indice…</string>
   <string name="formeditor_no_map_layers_available">Aucune couche cartographique n’est encore disponible dans cette enquête.</string>
   <string name="formeditor_no_data_tables_available">Aucune table de données n’est encore disponible dans cette enquête.</string>
   <!-- Button that creates a new map layer for the question's choices. -->

@@ -13,10 +13,16 @@
  */
 package org.openforis.collectone.web.ui.formeditor.canvas
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,12 +34,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.outlined.DragIndicator
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.TableChart
@@ -41,16 +51,28 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
@@ -60,6 +82,7 @@ import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.app.domain.model.editor.MediaSource
+import org.openforis.collectone.app.ui.common.DragAxis
 import org.openforis.collectone.app.ui.text.displayLabel
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.ui.BadgeTone
@@ -70,7 +93,9 @@ import org.openforis.collectone.ui.SurfaceAlphas
 import org.openforis.collectone.ui.TonalBadge
 import org.openforis.collectone.ui.UndoIcon
 import org.openforis.collectone.ui.choice.ChoiceImageRegistry
+import org.openforis.collectone.ui.choice.ChoiceOptionColorStyle
 import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.clickable
 import org.openforis.collectone.ui.geo.GeoMapStaticPreview
 import org.openforis.collectone.ui.media.LockIcon
 import org.openforis.collectone.ui.media.mediaKindIcon
@@ -92,10 +117,14 @@ import org.openforis.collectone.ui.resources.forms_text_char_limit_count
 import org.openforis.collectone.ui.resources.forms_text_placeholder
 import org.openforis.collectone.ui.resources.forms_vertex_count
 import org.openforis.collectone.web.resources.Res
+import org.openforis.collectone.web.resources.formeditor_add_option
 import org.openforis.collectone.web.resources.formeditor_choose_data_table
 import org.openforis.collectone.web.resources.formeditor_choose_map_layer
+import org.openforis.collectone.web.resources.formeditor_drag_to_reorder
 import org.openforis.collectone.web.resources.formeditor_more_choices
 import org.openforis.collectone.web.resources.formeditor_read_only_note
+import org.openforis.collectone.web.resources.formeditor_remove_choice
+import org.openforis.collectone.web.ui.common.GrabPointerIcon
 import org.openforis.collectone.web.ui.formeditor.choices.rememberChoiceImageBitmap
 import org.openforis.collectone.web.ui.formeditor.saveto.datasetIcon
 
@@ -105,6 +134,7 @@ internal fun MiniWidget(
   datasets: List<EditorDataset>,
   activeLanguage: String = "en",
   defaultLanguage: String = "en",
+  editSession: MiniInlineEditSession? = null,
 ) {
   when (question.type) {
     EditorQuestionType.TEXT -> MiniTextFieldPreview(question = question, multiline = false)
@@ -129,6 +159,7 @@ internal fun MiniWidget(
         datasets = datasets,
         activeLanguage = activeLanguage,
         defaultLanguage = defaultLanguage,
+        editSession = editSession,
       )
     EditorQuestionType.LOCATION,
     EditorQuestionType.LINE,
@@ -468,6 +499,31 @@ private fun MiniSelectChoices(
   datasets: List<EditorDataset>,
   activeLanguage: String,
   defaultLanguage: String,
+  editSession: MiniInlineEditSession?,
+) {
+  if (!question.usesDatasetChoices && editSession != null) {
+    MiniEditableManualChoices(
+      question = question,
+      activeLanguage = activeLanguage,
+      defaultLanguage = defaultLanguage,
+      editSession = editSession,
+    )
+  } else {
+    MiniStaticSelectChoices(
+      question = question,
+      datasets = datasets,
+      activeLanguage = activeLanguage,
+      defaultLanguage = defaultLanguage,
+    )
+  }
+}
+
+@Composable
+private fun MiniStaticSelectChoices(
+  question: EditorQuestion,
+  datasets: List<EditorDataset>,
+  activeLanguage: String,
+  defaultLanguage: String,
 ) {
   val colors = MaterialTheme.colorScheme
   val datasetId = question.choiceDatasetId
@@ -499,6 +555,283 @@ private fun MiniSelectChoices(
     }
     if (question.usesDatasetChoices && question.allowAddEntity) {
       MiniAddInlineChoiceButton()
+    }
+  }
+}
+
+@Composable
+private fun MiniEditableManualChoices(
+  question: EditorQuestion,
+  activeLanguage: String,
+  defaultLanguage: String,
+  editSession: MiniInlineEditSession,
+) {
+  val density = LocalDensity.current
+  val choiceDrag = remember(question.key) { DragReorderState() }
+  val scrollState = rememberScrollState()
+  var rowHeightPx by remember(question.key) { mutableFloatStateOf(0f) }
+  val spacingPx = with(density) { 4.dp.toPx() }
+  val defaultRowHeightPx = with(density) { 26.dp.toPx() }
+  val choicePitchPx = (if (rowHeightPx > 0f) rowHeightPx else defaultRowHeightPx) + spacingPx
+  val activeChoiceTarget = editSession.activeTarget as? MiniInlineEditTarget.Choice
+  LaunchedEffect(question.choices.size, activeChoiceTarget?.index) {
+    val targetIndex = activeChoiceTarget?.index
+    if (targetIndex != null && targetIndex == question.choices.lastIndex && targetIndex >= 0) {
+      scrollState.scrollTo(scrollState.maxValue)
+    }
+  }
+
+  Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(
+      modifier =
+        Modifier.fillMaxWidth()
+          .weight(1f, fill = false)
+          .verticalScroll(scrollState, enabled = !choiceDrag.isDragging),
+      verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+      question.choices.forEachIndexed { index, choice ->
+        MiniEditableChoiceCardRow(
+          choiceKey = "${question.key}:$index",
+          index = index,
+          count = question.choices.size,
+          choice = choice,
+          activeLanguage = activeLanguage,
+          defaultLanguage = defaultLanguage,
+          choiceDrag = choiceDrag,
+          choicePitchPx = choicePitchPx,
+          editSession = editSession,
+          onMeasuredHeight = { height -> if (height > 0f) rowHeightPx = height },
+        )
+      }
+    }
+    if (editSession.isCardHovered || choiceDrag.isDragging) {
+      MiniHoverAddOptionButton(
+        onClick = {
+          val newIndex = question.choices.size
+          editSession.actions.onAddChoice()
+          editSession.onStartEdit(MiniInlineEditTarget.Choice(newIndex), true)
+        }
+      )
+    }
+  }
+}
+
+@Composable
+private fun choiceCardBorder(
+  isDragged: Boolean,
+  isRowHovered: Boolean,
+  isEditing: Boolean,
+  colorStyle: ChoiceOptionColorStyle?,
+): BorderStroke {
+  val colors = MaterialTheme.colorScheme
+  val borderColor =
+    when {
+      isDragged -> colors.primary
+      isRowHovered && !isEditing -> colorStyle?.borderColor ?: colors.primary.copy(alpha = 0.55f)
+      else -> colorStyle?.borderColor ?: colors.outlineVariant
+    }
+  return BorderStroke(
+    width = if (isDragged) 1.5.dp else colorStyle?.borderWidth ?: 1.dp,
+    color = borderColor,
+  )
+}
+
+@Composable
+private fun MiniEditableChoiceCardRow(
+  choiceKey: String,
+  index: Int,
+  count: Int,
+  choice: EditorChoice,
+  activeLanguage: String,
+  defaultLanguage: String,
+  choiceDrag: DragReorderState,
+  choicePitchPx: Float,
+  editSession: MiniInlineEditSession,
+  onMeasuredHeight: (Float) -> Unit,
+) {
+  val colors = MaterialTheme.colorScheme
+  val colorStyle = choiceCardColorStyle(choice)
+  var isRowHovered by remember { mutableStateOf(false) }
+  val isEditing = editSession.activeTarget == MiniInlineEditTarget.Choice(index)
+  val isDragged = choiceDrag.draggingKey == choiceKey
+  val shift by
+    animateFloatAsState(
+      targetValue = choiceDrag.shiftFor(index) * choicePitchPx,
+      animationSpec = if (choiceDrag.isDragging) spring() else snap(),
+    )
+  val dragModifier =
+    if (!isEditing && count > 1) {
+      Modifier.dragToReorder(
+        state = choiceDrag,
+        key = choiceKey,
+        index = index,
+        count = count,
+        pitchPx = choicePitchPx,
+        axis = DragAxis.VERTICAL,
+        onMove = { _, toIndex ->
+          editSession.onClearEdit()
+          editSession.actions.onMoveChoice(index, toIndex)
+        },
+      )
+    } else {
+      Modifier
+    }
+
+  Surface(
+    shape = MaterialTheme.shapes.small,
+    color = colorStyle?.containerColor ?: colors.surfaceContainerLow,
+    border = choiceCardBorder(isDragged, isRowHovered, isEditing, colorStyle),
+    modifier =
+      Modifier.fillMaxWidth()
+        .onGloballyPositioned { coords -> onMeasuredHeight(coords.size.height.toFloat()) }
+        .zIndex(if (isDragged) 1f else 0f)
+        .graphicsLayer {
+          translationY = if (isDragged) choiceDrag.offset else shift
+          shadowElevation = if (isDragged) 4.dp.toPx() else 0f
+        }
+        .trackHover { isRowHovered = it }
+        .then(dragModifier)
+        .then(
+          if (colorStyle != null) Modifier.testTag("preview-choice-color-card-${choice.value}")
+          else Modifier
+        ),
+  ) {
+    MiniEditableChoiceRowContent(
+      index = index,
+      choice = choice,
+      activeLanguage = activeLanguage,
+      defaultLanguage = defaultLanguage,
+      colorStyle = colorStyle,
+      isEditing = isEditing,
+      isDragged = isDragged,
+      showDragHandle = !isEditing && count > 1 && (isRowHovered || isDragged),
+      showDeleteButton = !isEditing && isRowHovered && !choiceDrag.isDragging,
+      editSession = editSession,
+    )
+  }
+}
+
+@Composable
+private fun MiniEditableChoiceRowContent(
+  index: Int,
+  choice: EditorChoice,
+  activeLanguage: String,
+  defaultLanguage: String,
+  colorStyle: ChoiceOptionColorStyle?,
+  isEditing: Boolean,
+  isDragged: Boolean,
+  showDragHandle: Boolean,
+  showDeleteButton: Boolean,
+  editSession: MiniInlineEditSession,
+) {
+  val colors = MaterialTheme.colorScheme
+  val rawLabel = choice.displayLabel(activeLanguage, defaultLanguage)
+  val displayLabel = rawLabel.ifBlank { choice.value }
+  Row(
+    modifier = Modifier.heightIn(min = 24.dp).padding(horizontal = 7.dp, vertical = 3.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
+  ) {
+    MiniChoiceLeadingVisual(choice = choice, colorStyle = colorStyle)
+    MiniInlineEditableText(
+      value = rawLabel,
+      displayText = displayLabel,
+      emptyPrompt = choice.value,
+      textStyle =
+        MaterialTheme.typography.labelSmall.copy(
+          fontWeight = if (colorStyle != null) FontWeight.SemiBold else FontWeight.Medium
+        ),
+      textColor = colorStyle?.contentColor ?: colors.onSurface,
+      maxLines = 1,
+      enabled = true,
+      editing = isEditing,
+      singleLine = true,
+      selectAllOnFocus = editSession.selectAllOnStart,
+      showHoverOutline = false,
+      onStartEditing = { editSession.onStartEdit(MiniInlineEditTarget.Choice(index), false) },
+      onValueChange = { editSession.actions.onUpdateChoiceLabel(index, it) },
+      onStopEditing = { editSession.onStopEdit(MiniInlineEditTarget.Choice(index)) },
+      modifier = Modifier.weight(1f),
+    )
+    if (showDragHandle) {
+      Icon(
+        imageVector = Icons.Outlined.DragIndicator,
+        contentDescription = stringResource(Res.string.formeditor_drag_to_reorder),
+        tint = if (isDragged) colors.primary else colors.onSurfaceVariant,
+        modifier = Modifier.size(13.dp).pointerHoverIcon(GrabPointerIcon),
+      )
+    }
+    if (showDeleteButton) {
+      MiniChoiceDeleteButton(
+        onClick = {
+          editSession.onClearEdit()
+          editSession.actions.onRemoveChoice(index)
+        }
+      )
+    }
+  }
+}
+
+@Composable
+private fun MiniChoiceDeleteButton(onClick: () -> Unit) {
+  val colors = MaterialTheme.colorScheme
+  val hoverSource = remember { MutableInteractionSource() }
+  val isHovered by hoverSource.collectIsHoveredAsState()
+  Box(
+    modifier =
+      Modifier.size(18.dp)
+        .clip(CircleShape)
+        .background(if (isHovered) colors.errorContainer.copy(alpha = 0.65f) else Color.Transparent)
+        .hoverable(hoverSource)
+        .clickable(onClick = onClick),
+    contentAlignment = Alignment.Center,
+  ) {
+    Icon(
+      imageVector = Icons.Default.Close,
+      contentDescription = stringResource(Res.string.formeditor_remove_choice),
+      tint = if (isHovered) colors.error else colors.onSurfaceVariant,
+      modifier = Modifier.size(12.dp),
+    )
+  }
+}
+
+@Composable
+private fun MiniHoverAddOptionButton(onClick: () -> Unit) {
+  val colors = MaterialTheme.colorScheme
+  val hoverSource = remember { MutableInteractionSource() }
+  val isHovered by hoverSource.collectIsHoveredAsState()
+  val shape = MaterialTheme.shapes.small
+  ScaledFontDensity(scale = 0.88f) {
+    Row(
+      modifier =
+        Modifier.fillMaxWidth()
+          .clip(shape)
+          .background(
+            if (isHovered) colors.primaryContainer.copy(alpha = 0.45f)
+            else colors.surfaceContainerLow.copy(alpha = 0.7f)
+          )
+          .border(1.dp, colors.primary.copy(alpha = if (isHovered) 0.75f else 0.4f), shape)
+          .hoverable(hoverSource)
+          .clickable(onClick = onClick)
+          .padding(horizontal = 7.dp, vertical = 4.dp),
+      horizontalArrangement = Arrangement.Center,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Icon(
+        imageVector = Icons.Default.Add,
+        contentDescription = null,
+        tint = colors.primary,
+        modifier = Modifier.size(11.dp),
+      )
+      Spacer(Modifier.width(3.dp))
+      Text(
+        text = stringResource(Res.string.formeditor_add_option),
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.Medium,
+        color = colors.primary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
     }
   }
 }
@@ -571,6 +904,46 @@ private fun MiniDatasetChoiceHeader(
   }
 }
 
+@Composable
+private fun choiceCardColorStyle(choice: EditorChoice) =
+  ChoiceImageRegistry.parseChoiceColor(choice.colorHex)?.let { choiceColor ->
+    val colors = MaterialTheme.colorScheme
+    ChoiceImageRegistry.choiceOptionColorStyle(
+      choiceColor = choiceColor,
+      isSelected = false,
+      surfaceColor = colors.surfaceContainerLow,
+      onSurfaceColor = colors.onSurface,
+      tintContainer = false,
+    )
+  }
+
+@Composable
+private fun MiniChoiceLeadingVisual(choice: EditorChoice, colorStyle: ChoiceOptionColorStyle?) {
+  val colors = MaterialTheme.colorScheme
+  choice.image?.let { image ->
+    rememberChoiceImageBitmap(image)?.let { bitmap ->
+      val thumbShape = RoundedCornerShape(4.dp)
+      Image(
+        bitmap = bitmap,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier =
+          Modifier.size(16.dp).clip(thumbShape).border(1.dp, colors.outlineVariant, thumbShape),
+      )
+    }
+  }
+  if (colorStyle != null) {
+    val swatchShape = RoundedCornerShape(3.dp)
+    Box(
+      modifier =
+        Modifier.size(12.dp)
+          .clip(swatchShape)
+          .background(colorStyle.swatchColor)
+          .border(1.dp, colorStyle.swatchBorderColor, swatchShape)
+    )
+  }
+}
+
 /** Matches mobile `ChoiceCardRow`: an outlined card row without radio or checkbox rings. */
 @Composable
 private fun MiniChoiceCardRow(
@@ -580,16 +953,7 @@ private fun MiniChoiceCardRow(
 ) {
   val colors = MaterialTheme.colorScheme
   val label = choice.displayLabel(activeLanguage, defaultLanguage).ifBlank { choice.value }
-  val colorStyle =
-    ChoiceImageRegistry.parseChoiceColor(choice.colorHex)?.let { choiceColor ->
-      ChoiceImageRegistry.choiceOptionColorStyle(
-        choiceColor = choiceColor,
-        isSelected = false,
-        surfaceColor = colors.surfaceContainerLow,
-        onSurfaceColor = colors.onSurface,
-        tintContainer = false,
-      )
-    }
+  val colorStyle = choiceCardColorStyle(choice)
   Surface(
     shape = MaterialTheme.shapes.small,
     color = colorStyle?.containerColor ?: colors.surfaceContainerLow,
@@ -610,28 +974,7 @@ private fun MiniChoiceCardRow(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-      choice.image?.let { image ->
-        rememberChoiceImageBitmap(image)?.let { bitmap ->
-          val thumbShape = RoundedCornerShape(4.dp)
-          Image(
-            bitmap = bitmap,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier =
-              Modifier.size(16.dp).clip(thumbShape).border(1.dp, colors.outlineVariant, thumbShape),
-          )
-        }
-      }
-      if (colorStyle != null) {
-        val swatchShape = RoundedCornerShape(3.dp)
-        Box(
-          modifier =
-            Modifier.size(12.dp)
-              .clip(swatchShape)
-              .background(colorStyle.swatchColor)
-              .border(1.dp, colorStyle.swatchBorderColor, swatchShape)
-        )
-      }
+      MiniChoiceLeadingVisual(choice = choice, colorStyle = colorStyle)
       Text(
         text = label,
         style = MaterialTheme.typography.labelSmall,

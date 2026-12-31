@@ -123,4 +123,47 @@ class FormEditorChoicesTest {
     assertEquals(ChoiceSource.MANUAL, question.choiceSource)
     assertFalse(question.allowAddEntity)
   }
+
+  @Test
+  fun moveChoice_reordersChoiceToTargetIndex_andIsUndoable() {
+    val form =
+      EditorForm(
+        formId = "colors",
+        title = "Colors",
+        questions =
+          listOf(
+            EditorQuestion(
+              key = "q1",
+              name = "color",
+              type = EditorQuestionType.SELECT_ONE,
+              label = "Favorite color",
+              choices =
+                listOf(
+                  EditorChoice("red", "Red"),
+                  EditorChoice("green", "Green"),
+                  EditorChoice("blue", "Blue"),
+                ),
+            )
+          ),
+      )
+    val viewModel = formEditorViewModel(form)
+
+    viewModel.choices.moveChoice("q1", 0, 2)
+    assertEquals(listOf("green", "blue", "red"), viewModel.question("q1").choices.map { it.value })
+
+    viewModel.editor.undo()
+    assertEquals(listOf("red", "green", "blue"), viewModel.question("q1").choices.map { it.value })
+  }
+
+  @Test
+  fun moveChoice_invalidOrSameIndex_leavesChoicesUnchanged() {
+    val viewModel = formEditorViewModel(treeForm)
+
+    viewModel.choices.moveChoice("q1", 0, 0)
+    viewModel.choices.moveChoice("q1", -1, 1)
+    viewModel.choices.moveChoice("q1", 0, 99)
+
+    assertEquals(listOf("yes", "no"), viewModel.question("q1").choices.map { it.value })
+    assertFalse(viewModel.ui.canUndo)
+  }
 }

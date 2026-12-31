@@ -379,6 +379,8 @@
   <string name="formeditor_parent_value">តម្លៃមេ (%1$s)</string>
   <string name="formeditor_remove_choice">លុបជម្រើសចេញ</string>
   <string name="formeditor_add_choice">បន្ថែមជម្រើស</string>
+  <string name="formeditor_add_option">បន្ថែមជម្រើស</string>
+  <string name="formeditor_add_hint">បន្ថែមការណែនាំ…</string>
   <string name="formeditor_no_map_layers_available">មិនទាន់មានស្រទាប់ផែនទីក្នុងការស្ទង់មតិនេះនៅឡើយទេ។</string>
   <string name="formeditor_no_data_tables_available">មិនទាន់មានតារាងទិន្នន័យក្នុងការស្ទង់មតិនេះនៅឡើយទេ។</string>
   <!-- Button that creates a new map layer for the question's choices. -->

@@ -386,6 +386,8 @@
   <string name="formeditor_parent_value">Valor principal (%1$s)</string>
   <string name="formeditor_remove_choice">Remover opção</string>
   <string name="formeditor_add_choice">Adicionar opção</string>
+  <string name="formeditor_add_option">Adicionar opção</string>
+  <string name="formeditor_add_hint">Adicionar dica…</string>
   <string name="formeditor_no_map_layers_available">Ainda não há camadas do mapa disponíveis nesta pesquisa.</string>
   <string name="formeditor_no_data_tables_available">Ainda não há tabelas de dados disponíveis nesta pesquisa.</string>
   <!-- Button that creates a new map layer for the question's choices. -->

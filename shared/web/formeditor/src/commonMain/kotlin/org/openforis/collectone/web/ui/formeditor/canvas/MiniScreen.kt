@@ -70,6 +70,7 @@ import org.openforis.collectone.ui.resources.forms_review
 import org.openforis.collectone.ui.resources.forms_step_counter
 import org.openforis.collectone.ui.resources.forms_step_of_total
 import org.openforis.collectone.web.resources.Res
+import org.openforis.collectone.web.resources.formeditor_add_hint
 import org.openforis.collectone.web.resources.formeditor_no_label
 import org.openforis.collectone.web.resources.formeditor_untitled_form
 
@@ -88,6 +89,7 @@ internal fun MiniScreen(
   section: EditorSection? = null,
   activeLanguage: String = "en",
   defaultLanguage: String = "en",
+  editSession: MiniInlineEditSession? = null,
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
@@ -114,6 +116,7 @@ internal fun MiniScreen(
       datasets = datasets,
       activeLanguage = activeLanguage,
       defaultLanguage = defaultLanguage,
+      editSession = editSession,
       modifier = Modifier.weight(1f).fillMaxWidth(),
     )
     MiniMobileBottomBar(
@@ -208,30 +211,15 @@ private fun MiniScreenBody(
   datasets: List<EditorDataset>,
   activeLanguage: String,
   defaultLanguage: String,
+  editSession: MiniInlineEditSession?,
   modifier: Modifier = Modifier,
 ) {
-  val colors = MaterialTheme.colorScheme
   Column(
     modifier = modifier.padding(horizontal = 10.dp, vertical = 8.dp),
     verticalArrangement = Arrangement.spacedBy(4.dp),
   ) {
     if (section != null && !section.repeatable && section.title.isNotBlank()) {
-      Box(
-        modifier =
-          Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(6.dp))
-            .background(colors.secondaryContainer)
-            .padding(horizontal = 6.dp, vertical = 2.dp)
-      ) {
-        Text(
-          text = section.title,
-          style = MaterialTheme.typography.labelSmall,
-          fontWeight = FontWeight.SemiBold,
-          color = colors.onSecondaryContainer,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-      }
+      MiniSectionTitleBanner(section.title)
     }
     if (question.type.isReadOnly) {
       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -241,33 +229,135 @@ private fun MiniScreenBody(
         )
       }
     }
-    val rawLabel = displayLabel.ifBlank { stringResource(Res.string.formeditor_no_label) }
-    Text(
-      text =
-        if (question.required && !question.type.isReadOnly) {
-          stringResource(UiRes.string.forms_required_label, rawLabel)
-        } else {
-          rawLabel
-        },
-      style = MaterialTheme.typography.labelLarge,
-      color = colors.onSurface,
-      fontWeight = FontWeight.Bold,
-      maxLines = 3,
-      overflow = TextOverflow.Ellipsis,
+    MiniScreenPromptFields(
+      question = question,
+      displayLabel = displayLabel,
+      displayHint = displayHint,
+      editSession = editSession,
     )
-    if (displayHint.isNotBlank()) {
-      Text(
-        text = displayHint,
-        style = MaterialTheme.typography.labelSmall,
-        color = colors.onSurfaceVariant,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-      )
-    }
     Spacer(Modifier.height(2.dp))
     Box(modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
-      MiniWidget(question, datasets, activeLanguage, defaultLanguage)
+      MiniWidget(
+        question = question,
+        datasets = datasets,
+        activeLanguage = activeLanguage,
+        defaultLanguage = defaultLanguage,
+        editSession = editSession,
+      )
     }
+  }
+}
+
+@Composable
+private fun MiniSectionTitleBanner(title: String) {
+  val colors = MaterialTheme.colorScheme
+  Box(
+    modifier =
+      Modifier.fillMaxWidth()
+        .clip(RoundedCornerShape(6.dp))
+        .background(colors.secondaryContainer)
+        .padding(horizontal = 6.dp, vertical = 2.dp)
+  ) {
+    Text(
+      text = title,
+      style = MaterialTheme.typography.labelSmall,
+      fontWeight = FontWeight.SemiBold,
+      color = colors.onSecondaryContainer,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+  }
+}
+
+@Composable
+private fun MiniScreenPromptFields(
+  question: EditorQuestion,
+  displayLabel: String,
+  displayHint: String,
+  editSession: MiniInlineEditSession?,
+) {
+  val colors = MaterialTheme.colorScheme
+  val noLabelText = stringResource(Res.string.formeditor_no_label)
+  val addHintPrompt = stringResource(Res.string.formeditor_add_hint)
+  val rawLabel = displayLabel.ifBlank { noLabelText }
+  val formattedLabel =
+    if (question.required && !question.type.isReadOnly) {
+      stringResource(UiRes.string.forms_required_label, rawLabel)
+    } else {
+      rawLabel
+    }
+  val editingLabel = editSession?.activeTarget == MiniInlineEditTarget.Label
+
+  MiniInlineEditableText(
+    value = displayLabel,
+    displayText = formattedLabel,
+    emptyPrompt = noLabelText,
+    textStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+    textColor = colors.onSurface,
+    maxLines = 3,
+    enabled = editSession != null,
+    editing = editingLabel,
+    onStartEditing = { editSession?.onStartEdit(MiniInlineEditTarget.Label, false) },
+    onValueChange = { editSession?.actions?.onUpdateLabel(it) },
+    onStopEditing = { editSession?.onStopEdit(MiniInlineEditTarget.Label) },
+    modifier = Modifier.fillMaxWidth(),
+  )
+  MiniScreenHintField(
+    displayHint = displayHint,
+    addHintPrompt = addHintPrompt,
+    editSession = editSession,
+  )
+}
+
+@Composable
+private fun MiniScreenHintField(
+  displayHint: String,
+  addHintPrompt: String,
+  editSession: MiniInlineEditSession?,
+) {
+  val colors = MaterialTheme.colorScheme
+  val editingHint = editSession?.activeTarget == MiniInlineEditTarget.Hint
+  when {
+    displayHint.isNotBlank() || editingHint ->
+      MiniInlineEditableText(
+        value = displayHint,
+        displayText = displayHint.ifBlank { addHintPrompt },
+        emptyPrompt = addHintPrompt,
+        textStyle = MaterialTheme.typography.labelSmall,
+        textColor =
+          if (displayHint.isNotBlank()) colors.onSurfaceVariant
+          else colors.onSurfaceVariant.copy(alpha = SurfaceAlphas.HIGH),
+        maxLines = 2,
+        enabled = editSession != null,
+        editing = editingHint,
+        onStartEditing = { editSession?.onStartEdit(MiniInlineEditTarget.Hint, false) },
+        onValueChange = { editSession?.actions?.onUpdateHint(it) },
+        onStopEditing = { editSession?.onStopEdit(MiniInlineEditTarget.Hint) },
+        modifier = Modifier.fillMaxWidth(),
+      )
+    editSession != null ->
+      // Fixed-height slot keeps widgets below from shifting when "Add hint…" appears on hover.
+      Box(
+        modifier = Modifier.fillMaxWidth().height(18.dp),
+        contentAlignment = Alignment.CenterStart,
+      ) {
+        if (editSession.isCardHovered) {
+          MiniInlineEditableText(
+            value = "",
+            displayText = addHintPrompt,
+            emptyPrompt = addHintPrompt,
+            textStyle = MaterialTheme.typography.labelSmall,
+            textColor = colors.onSurfaceVariant.copy(alpha = SurfaceAlphas.HIGH),
+            maxLines = 1,
+            enabled = true,
+            editing = false,
+            onStartEditing = { editSession.onStartEdit(MiniInlineEditTarget.Hint, false) },
+            onValueChange = { editSession.actions.onUpdateHint(it) },
+            onStopEditing = { editSession.onStopEdit(MiniInlineEditTarget.Hint) },
+            modifier = Modifier.fillMaxWidth(),
+          )
+        }
+      }
   }
 }
 

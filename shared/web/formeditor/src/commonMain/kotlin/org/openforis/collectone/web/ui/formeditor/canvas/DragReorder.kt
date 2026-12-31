@@ -77,7 +77,8 @@ fun Modifier.dragToReorder(
     }
     awaitEachGesture {
       val down = awaitFirstDown(requireUnconsumed = false)
-      val (start, travel) = awaitDragPastSlop(down, dragSlopFor(down)) ?: return@awaitEachGesture
+      val (start, travel) =
+        awaitDragPastSlop(down, dragSlopFor(down), axis) ?: return@awaitEachGesture
       state.start(key, index, count, pitchPx)
       try {
         step(along(travel))

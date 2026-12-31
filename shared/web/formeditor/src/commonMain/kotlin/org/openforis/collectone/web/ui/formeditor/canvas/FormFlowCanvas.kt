@@ -57,6 +57,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.app.domain.model.editor.ChoiceColors
+import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.FlowEdge
 import org.openforis.collectone.app.domain.model.editor.FlowEdgeKind
 import org.openforis.collectone.app.domain.model.editor.FormFlowGraph
@@ -73,6 +75,7 @@ import org.openforis.collectone.web.ui.common.GrabPointerIcon
 import org.openforis.collectone.web.ui.common.GrabbingPointerIcon
 import org.openforis.collectone.web.ui.common.showPlatformGrabCursor
 import org.openforis.collectone.web.ui.common.showPlatformGrabbingCursor
+import org.openforis.collectone.web.ui.formeditor.ChoiceActions
 import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.web.ui.formeditor.FormSelectionActions
 import org.openforis.collectone.web.ui.formeditor.FormSettingsActions
@@ -93,6 +96,7 @@ internal fun FlowCanvasPanel(
   settingsActions: FormSettingsActions,
   questionActions: QuestionActions,
   sectionActions: SectionActions,
+  choiceActions: ChoiceActions,
   modifier: Modifier = Modifier,
 ) {
   val edges = uiState.flowEdges
@@ -105,6 +109,7 @@ internal fun FlowCanvasPanel(
         selectionActions = selectionActions,
         questionActions = questionActions,
         sectionActions = sectionActions,
+        choiceActions = choiceActions,
         edges = edges,
         horizontalScroll = horizontalScroll,
         modifier = Modifier.fillMaxSize(),
@@ -123,6 +128,7 @@ private fun FlowCanvas(
   selectionActions: FormSelectionActions,
   questionActions: QuestionActions,
   sectionActions: SectionActions,
+  choiceActions: ChoiceActions,
   edges: List<FlowEdge>,
   horizontalScroll: androidx.compose.foundation.ScrollState,
   modifier: Modifier,
@@ -187,6 +193,7 @@ private fun FlowCanvas(
         selectionActions = selectionActions,
         questionActions = questionActions,
         sectionActions = sectionActions,
+        choiceActions = choiceActions,
       )
     }
   }
@@ -205,6 +212,7 @@ private fun FlowCanvasBoard(
   selectionActions: FormSelectionActions,
   questionActions: QuestionActions,
   sectionActions: SectionActions,
+  choiceActions: ChoiceActions,
 ) {
   val form = uiState.form
   val colors = MaterialTheme.colorScheme
@@ -251,6 +259,7 @@ private fun FlowCanvasBoard(
       selectionActions = selectionActions,
       questionActions = questionActions,
       sectionActions = sectionActions,
+      choiceActions = choiceActions,
     )
     FlowDropIndicator(uiState = uiState, drag = drag, layout = layout)
     TerminalNode(
@@ -392,6 +401,7 @@ private fun FlowCanvasQuestionCards(
   selectionActions: FormSelectionActions,
   questionActions: QuestionActions,
   sectionActions: SectionActions,
+  choiceActions: ChoiceActions,
 ) {
   val form = uiState.form
   val density = LocalDensity.current
@@ -431,6 +441,7 @@ private fun FlowCanvasQuestionCards(
     FlowCardActions(
       selection = selectionActions,
       question = questionActions,
+      choice = choiceActions,
       onAddSection = handleAddSection,
       onAddRepeatedSection = handleAddRepeatedSection,
     )
@@ -466,15 +477,43 @@ private data class FlowCardDragContext(
 private data class FlowCardActions(
   val selection: FormSelectionActions,
   val question: QuestionActions,
+  val choice: ChoiceActions,
   val onAddSection: (Int?) -> Unit,
   val onAddRepeatedSection: (Int?) -> Unit,
 )
+
+private fun addInlineChoice(
+  question: EditorQuestion,
+  choiceActions: ChoiceActions,
+  questionActions: QuestionActions,
+) {
+  val key = question.key
+  val hasColors = question.choices.any { it.colorHex != null }
+  choiceActions.addChoice(key)
+  if (hasColors) {
+    questionActions.updateQuestion(key) { q ->
+      val lastIdx = q.choices.lastIndex
+      if (lastIdx >= 0) {
+        val color = ChoiceColors.palette[lastIdx % ChoiceColors.palette.size].second
+        q.copy(
+          choices =
+            q.choices.mapIndexed { idx, c ->
+              if (idx == lastIdx && c.colorHex == null) c.copy(colorHex = color, image = null)
+              else c
+            }
+        )
+      } else {
+        q
+      }
+    }
+  }
+}
 
 @Composable
 private fun FlowCanvasQuestionCardItem(
   index: Int,
   slot: Int,
-  question: org.openforis.collectone.app.domain.model.editor.EditorQuestion,
+  question: EditorQuestion,
   uiState: FormEditorUiState,
   layout: FlowLayout,
   dragContext: FlowCardDragContext,
@@ -482,6 +521,34 @@ private fun FlowCanvasQuestionCardItem(
 ) {
   val form = uiState.form
   val isDragged = dragContext.drag.draggingKey == question.key
+  val inlineEdit =
+    if (uiState.isReadOnly) {
+      null
+    } else {
+      ScreenInlineEditActions(
+        onChangeType = { type ->
+          actions.selection.select(question.key)
+          actions.question.changeType(question.key, type)
+        },
+        onUpdateLabel = { label -> actions.question.updateQuestionLabel(question.key, label) },
+        onUpdateHint = { hint -> actions.question.updateQuestionHint(question.key, hint) },
+        onUpdateChoiceLabel = { idx, label ->
+          actions.choice.updateChoiceLabel(question.key, idx, label)
+        },
+        onAddChoice = {
+          actions.selection.select(question.key)
+          addInlineChoice(question, actions.choice, actions.question)
+        },
+        onRemoveChoice = { idx ->
+          actions.selection.select(question.key)
+          actions.choice.removeChoice(question.key, idx)
+        },
+        onMoveChoice = { from, to ->
+          actions.selection.select(question.key)
+          actions.choice.moveChoice(question.key, from, to)
+        },
+      )
+    }
   val cardModifier =
     flowCanvasQuestionCardModifier(
       index = index,
@@ -505,6 +572,7 @@ private fun FlowCanvasQuestionCardItem(
     activeLanguage = uiState.activeLanguage,
     defaultLanguage = uiState.defaultLanguage,
     onClick = { actions.selection.select(question.key) },
+    inlineEdit = inlineEdit,
     modifier = cardModifier,
   )
   if (!uiState.isReadOnly) {

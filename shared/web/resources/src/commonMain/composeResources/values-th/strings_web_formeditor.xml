@@ -379,6 +379,8 @@
   <string name="formeditor_parent_value">ค่าหลัก (%1$s)</string>
   <string name="formeditor_remove_choice">นำตัวเลือกออก</string>
   <string name="formeditor_add_choice">เพิ่มตัวเลือก</string>
+  <string name="formeditor_add_option">เพิ่มตัวเลือก</string>
+  <string name="formeditor_add_hint">เพิ่มคำแนะนำ…</string>
   <string name="formeditor_no_map_layers_available">ยังไม่มีชั้นข้อมูลแผนที่ในแบบสำรวจนี้</string>
   <string name="formeditor_no_data_tables_available">ยังไม่มีตารางข้อมูลในแบบสำรวจนี้</string>
   <!-- Button that creates a new map layer for the question's choices. -->

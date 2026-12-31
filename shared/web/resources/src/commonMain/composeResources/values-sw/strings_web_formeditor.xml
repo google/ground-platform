@@ -386,6 +386,8 @@
   <string name="formeditor_parent_value">Thamani kuu (%1$s)</string>
   <string name="formeditor_remove_choice">Ondoa chaguo</string>
   <string name="formeditor_add_choice">Ongeza chaguo</string>
+  <string name="formeditor_add_option">Ongeza chaguo</string>
+  <string name="formeditor_add_hint">Ongeza kidokezo…</string>
   <string name="formeditor_no_map_layers_available">Bado hakuna matabaka ya ramani katika utafiti huu.</string>
   <string name="formeditor_no_data_tables_available">Bado hakuna majedwali ya data katika utafiti huu.</string>
   <!-- Button that creates a new map layer for the question's choices. -->

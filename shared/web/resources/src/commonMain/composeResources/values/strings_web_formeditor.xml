@@ -391,6 +391,8 @@
   <string name="formeditor_parent_value">Parent value (%1$s)</string>
   <string name="formeditor_remove_choice">Remove choice</string>
   <string name="formeditor_add_choice">Add choice</string>
+  <string name="formeditor_add_option">Add option</string>
+  <string name="formeditor_add_hint">Add hint…</string>
   <string name="formeditor_no_map_layers_available">No map layers are available in this survey yet.</string>
   <string name="formeditor_no_data_tables_available">No data tables are available in this survey yet.</string>
   <!-- Button that creates a new map layer for the question's choices. -->

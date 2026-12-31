@@ -379,6 +379,8 @@
   <string name="formeditor_parent_value">Giá trị cha (%1$s)</string>
   <string name="formeditor_remove_choice">Gỡ bỏ lựa chọn</string>
   <string name="formeditor_add_choice">Thêm lựa chọn</string>
+  <string name="formeditor_add_option">Thêm tùy chọn</string>
+  <string name="formeditor_add_hint">Thêm gợi ý…</string>
   <string name="formeditor_no_map_layers_available">Khảo sát này chưa có lớp bản đồ nào.</string>
   <string name="formeditor_no_data_tables_available">Khảo sát này chưa có bảng dữ liệu nào.</string>
   <!-- Button that creates a new map layer for the question's choices. -->

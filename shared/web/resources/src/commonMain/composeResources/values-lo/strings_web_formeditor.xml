@@ -379,6 +379,8 @@
   <string name="formeditor_parent_value">ຄ່າຫຼັກ (%1$s)</string>
   <string name="formeditor_remove_choice">ລຶບຕົວເລືອກອອກ</string>
   <string name="formeditor_add_choice">ເພີ່ມຕົວເລືອກ</string>
+  <string name="formeditor_add_option">ເພີ່ມຕົວເລືອກ</string>
+  <string name="formeditor_add_hint">ເພີ່ມຄຳແນະນຳ…</string>
   <string name="formeditor_no_map_layers_available">ຍັງບໍ່ມີຊັ້ນແຜນທີ່ໃນແບບສຳຫຼວດນີ້.</string>
   <string name="formeditor_no_data_tables_available">ຍັງບໍ່ມີຕາຕະລາງຂໍ້ມູນໃນແບບສຳຫຼວດນີ້.</string>
   <!-- Button that creates a new map layer for the question's choices. -->

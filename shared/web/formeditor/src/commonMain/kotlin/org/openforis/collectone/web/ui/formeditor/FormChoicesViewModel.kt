@@ -84,6 +84,17 @@ class FormChoicesViewModel(
       q.copy(choices = q.choices.filterIndexed { i, _ -> i != index })
     }
 
+  override fun moveChoice(key: String, fromIndex: Int, toIndex: Int) =
+    draftEditing.updateFormQuestion(formKey, key) { q ->
+      if (
+        fromIndex !in q.choices.indices || toIndex !in q.choices.indices || fromIndex == toIndex
+      ) {
+        q
+      } else {
+        q.copy(choices = q.choices.toMutableList().apply { add(toIndex, removeAt(fromIndex)) })
+      }
+    }
+
   override fun setChoiceColor(key: String, index: Int, colorHex: String?) {
     val color = colorHex?.let { ChoiceColors.storedHex(it) ?: return }
     draftEditing.updateFormChoiceAt(formKey, key, index) { it.copy(colorHex = color) }

@@ -270,6 +270,7 @@ private fun FormEditorContent(
         shellActions.settings,
         schemaActions.question,
         schemaActions.section,
+        schemaActions.choice,
         Modifier.weight(1f)
           .fillMaxHeight()
           .background(MaterialTheme.colorScheme.surfaceContainerLowest),
@@ -347,6 +348,7 @@ private fun FormCanvasBox(
   settingsActions: FormSettingsActions,
   questionActions: QuestionActions,
   sectionActions: SectionActions,
+  choiceActions: ChoiceActions,
   modifier: Modifier = Modifier,
 ) {
   CompositionLocalProvider(
@@ -362,6 +364,7 @@ private fun FormCanvasBox(
             settingsActions = settingsActions,
             questionActions = questionActions,
             sectionActions = sectionActions,
+            choiceActions = choiceActions,
             modifier = Modifier.fillMaxSize(),
           )
         FormPreviewTarget.WEB ->

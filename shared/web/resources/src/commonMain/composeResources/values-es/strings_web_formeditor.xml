@@ -386,6 +386,8 @@
   <string name="formeditor_parent_value">Valor principal (%1$s)</string>
   <string name="formeditor_remove_choice">Quitar opción</string>
   <string name="formeditor_add_choice">Añadir opción</string>
+  <string name="formeditor_add_option">Añadir opción</string>
+  <string name="formeditor_add_hint">Añadir sugerencia…</string>
   <string name="formeditor_no_map_layers_available">Todavía no hay capas de mapa disponibles en esta encuesta.</string>
   <string name="formeditor_no_data_tables_available">Todavía no hay tablas de datos disponibles en esta encuesta.</string>
   <!-- Button that creates a new map layer for the question's choices. -->
