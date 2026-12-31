@@ -455,6 +455,41 @@ describe('exportCsv()', () => {
       },
     ],
   };
+  const sameNameJob = {
+    id: 'job789',
+    [j.name]: 'Same name job',
+    [j.tasks]: [
+      {
+        [t.id]: 'task201',
+        [t.prompt]: 'name',
+        [t.textQuestion]: {
+          ['1' /* type */]: Pb.Task.TextQuestion.Type.SHORT_TEXT,
+        },
+      },
+    ],
+  };
+  const sameNameLoi = {
+    ...pointLoi2,
+    id: 'loi400',
+    [l.id]: 'loi400',
+    [l.jobId]: sameNameJob.id,
+  };
+  const sameNameSubmission = {
+    id: '004a',
+    [s.id]: '004a',
+    [s.loiId]: sameNameLoi.id,
+    [s.index]: 1,
+    [s.jobId]: sameNameJob.id,
+    [s.ownerId]: userId,
+    [s.taskData]: [
+      {
+        [d.id]: 'data201a',
+        [d.taskId]: 'task201',
+        [d.textResponse]: { '1': 'Answer' },
+      },
+    ],
+    [s.created]: auditInfo,
+  };
   const testCases = [
     {
       desc: 'export points w/o submissions',
@@ -465,7 +500,7 @@ describe('exportCsv()', () => {
       submissions: [],
       expectedFilename: 'ground-export.csv',
       expectedCsv: [
-        '"system:index","geometry","name","area","data:contributor_name","data:contributor_email","data:created_client_timestamp","data:created_server_timestamp"',
+        '"system:index","geometry","name","area","contributor_name","contributor_email","created_client_timestamp","created_server_timestamp"',
         '"POINT_001","POINT (125.6 10.1)","Dinagat Islands",3.08,,,,',
         '"POINT_002","POINT (8.3 47.05)","Luzern",,,,,',
       ],
@@ -479,7 +514,7 @@ describe('exportCsv()', () => {
       submissions: [submission1a, submission1b, submission2a],
       expectedFilename: 'test-job.csv',
       expectedCsv: [
-        '"system:index","geometry","name","area","data:What is the meaning of life?","data:How much?","data:When?","data:Which ones?","data:Where are you now?","data:Where are you now?:accuracy","data:Where are you now?:altitude","data:Take a photo","data:contributor_name","data:contributor_email","data:created_client_timestamp","data:created_server_timestamp"',
+        '"system:index","geometry","name","area","What is the meaning of life?","How much?","When?","Which ones?","Where are you now?","Where are you now?:accuracy","Where are you now?:altitude","Take a photo","contributor_name","contributor_email","created_client_timestamp","created_server_timestamp"',
         '"POINT_001","POINT (125.6 10.1)","Dinagat Islands",3.08,"Submission 1",42,,,,,,,,,"1970-01-01T00:00:00.000Z","1970-01-01T00:00:00.000Z"',
         '"POINT_001","POINT (125.6 10.1)","Dinagat Islands",3.08,"Submission 2",,"2012-03-08T12:17:24.000Z",,"POINT (20 10)",,,,"display_name","address@email.com","1970-01-01T00:00:01.000Z","1970-01-01T00:00:01.000Z"',
         '"POINT_002","POINT (8.3 47.05)","Luzern",,,,,"AAA,BBB,Other: other","POINT (45 -123)",4.5,112.3,"https://fake-project.web.app/exportMedia?survey=survey001&submission=002a&task=task006",,,"1970-01-01T00:00:00.000Z","1970-01-01T00:00:00.000Z"',
@@ -494,7 +529,7 @@ describe('exportCsv()', () => {
       submissions: [submission1a, submission1b],
       expectedFilename: 'test-job.csv',
       expectedCsv: [
-        '"system:index","geometry","name","area","data:What is the meaning of life?","data:How much?","data:When?","data:Which ones?","data:Where are you now?","data:Where are you now?:accuracy","data:Where are you now?:altitude","data:Take a photo","data:contributor_name","data:contributor_email","data:created_client_timestamp","data:created_server_timestamp"',
+        '"system:index","geometry","name","area","What is the meaning of life?","How much?","When?","Which ones?","Where are you now?","Where are you now?:accuracy","Where are you now?:altitude","Take a photo","contributor_name","contributor_email","created_client_timestamp","created_server_timestamp"',
         '"POINT_001","POINT (125.6 10.1)","Dinagat Islands",3.08,"Submission 1",42,,,,,,,,,"1970-01-01T00:00:00.000Z","1970-01-01T00:00:00.000Z"',
         '"POINT_001","POINT (125.6 10.1)","Dinagat Islands",3.08,"Submission 2",,"2012-03-08T12:17:24.000Z",,"POINT (20 10)",,,,"display_name","address@email.com","1970-01-01T00:00:01.000Z","1970-01-01T00:00:01.000Z"',
         '"POINT_002","POINT (8.3 47.05)","Luzern",,,,,,,,,,,,,',
@@ -509,7 +544,7 @@ describe('exportCsv()', () => {
       submissions: [submission3a],
       expectedFilename: 'location-job.csv',
       expectedCsv: [
-        '"system:index","geometry","data:Drop a pin at your location","data:Drop a pin at your location:accuracy","data:Drop a pin at your location:altitude","data:Drop a pin anywhere","data:Walk the boundary","data:contributor_name","data:contributor_email","data:created_client_timestamp","data:created_server_timestamp"',
+        '"system:index","geometry","Drop a pin at your location","Drop a pin at your location:accuracy","Drop a pin at your location:altitude","Drop a pin anywhere","Walk the boundary","contributor_name","contributor_email","created_client_timestamp","created_server_timestamp"',
         '"POINT_003","POINT (20.5 10.5)","POINT (20.5 10.5)",3.2,250,"POINT (2 1)",,,,"1970-01-01T00:00:00.000Z","1970-01-01T00:00:00.000Z"',
       ],
     },
@@ -522,8 +557,21 @@ describe('exportCsv()', () => {
       submissions: [photoSubmission],
       expectedFilename: 'photo-job.csv',
       expectedCsv: [
-        '"system:index","geometry","name","data:Take a photo","data:Take another photo","data:contributor_name","data:contributor_email","data:created_client_timestamp","data:created_server_timestamp"',
+        '"system:index","geometry","name","Take a photo","Take another photo","contributor_name","contributor_email","created_client_timestamp","created_server_timestamp"',
         '"POINT_003","POINT (8.3 47.05)","Luzern","https://fake-project.web.app/exportMedia?survey=survey001&submission=003a&task=task006","https://fake-project.web.app/exportMedia?survey=survey001&submission=003a&task=task007",,,"1970-01-01T00:00:00.000Z","1970-01-01T00:00:00.000Z"',
+      ],
+    },
+    {
+      desc: 'keeps both columns when a task and an LOI property share a name',
+      jobId: sameNameJob.id,
+      survey: survey,
+      jobs: [sameNameJob],
+      lois: [sameNameLoi],
+      submissions: [sameNameSubmission],
+      expectedFilename: 'same-name-job.csv',
+      expectedCsv: [
+        '"system:index","geometry","name","name","contributor_name","contributor_email","created_client_timestamp","created_server_timestamp"',
+        '"POINT_002","POINT (8.3 47.05)","Luzern","Answer","display_name","address@email.com","1970-01-01T00:00:01.000Z","1970-01-01T00:00:01.000Z"',
       ],
     },
   ];
@@ -900,7 +948,7 @@ describe('exportCsv()', () => {
       expect(output).not.toContain('Foreign answer on imported LOI');
 
       expect(output.split('\n')).toEqual([
-        '"system:index","geometry","name","ownProp","data:Notes","data:contributor_name","data:contributor_email","data:created_client_timestamp","data:created_server_timestamp"',
+        '"system:index","geometry","name","ownProp","Notes","contributor_name","contributor_email","created_client_timestamp","created_server_timestamp"',
         '"IMPORTED_001","POINT (125.6 10.1)","Public Plot",,,,,,',
         '"OWN_FIELD_001","POINT (8.3 47.05)","Own Site","own-val","Own answer",,,"1970-01-01T00:00:00.000Z","1970-01-01T00:00:00.000Z"',
         '"OWN_FIELD_002","POINT (2.35 48.85)","Own Empty Site",,,,,,',
@@ -927,7 +975,7 @@ describe('exportCsv()', () => {
       expect(output).not.toContain('SECRET_FOREIGN_002');
       expect(output).not.toContain('UNOWNED_FIELD_001');
       expect(output.split('\n')).toEqual([
-        '"system:index","geometry","name","ownProp","data:Notes","data:contributor_name","data:contributor_email","data:created_client_timestamp","data:created_server_timestamp"',
+        '"system:index","geometry","name","ownProp","Notes","contributor_name","contributor_email","created_client_timestamp","created_server_timestamp"',
         '"OWN_FIELD_001","POINT (8.3 47.05)","Own Site","own-val","Own answer",,,"1970-01-01T00:00:00.000Z","1970-01-01T00:00:00.000Z"',
       ]);
     });
@@ -972,7 +1020,7 @@ describe('exportCsv()', () => {
       );
 
       expect(output.split('\n')).toEqual([
-        '"system:index","geometry","name","ownProp","secretProp","data:Notes","data:contributor_name","data:contributor_email","data:created_client_timestamp","data:created_server_timestamp"',
+        '"system:index","geometry","name","ownProp","secretProp","Notes","contributor_name","contributor_email","created_client_timestamp","created_server_timestamp"',
         '"OWN_FIELD_001","POINT (8.3 47.05)","Own Site","own-val",,"Own answer",,,"1970-01-01T00:00:00.000Z","1970-01-01T00:00:00.000Z"',
         '"SECRET_FOREIGN_001","POINT (13.37 42.42)","Secret Foreign Site",,"secret-val","Secret foreign answer",,,"1970-01-01T00:00:00.000Z","1970-01-01T00:00:00.000Z"',
         '"SECRET_FOREIGN_002","POINT (-0.12 51.5)",,,,,,,,',
@@ -998,7 +1046,7 @@ describe('exportCsv()', () => {
       );
 
       expect(output.split('\n')).toEqual([
-        '"system:index","geometry","name","ownProp","secretProp","data:Notes","data:contributor_name","data:contributor_email","data:created_client_timestamp","data:created_server_timestamp"',
+        '"system:index","geometry","name","ownProp","secretProp","Notes","contributor_name","contributor_email","created_client_timestamp","created_server_timestamp"',
         '"OWN_FIELD_001","POINT (8.3 47.05)","Own Site","own-val",,"Own answer",,,"1970-01-01T00:00:00.000Z","1970-01-01T00:00:00.000Z"',
         '"SECRET_FOREIGN_001","POINT (13.37 42.42)","Secret Foreign Site",,"secret-val","Secret foreign answer",,,"1970-01-01T00:00:00.000Z","1970-01-01T00:00:00.000Z"',
         '"SECRET_FOREIGN_002","POINT (-0.12 51.5)",,,,,,,,',

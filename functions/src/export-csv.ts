@@ -190,10 +190,10 @@ function getHeaders(tasks: Pb.ITask[], loiProperties: Set<string>): string[] {
     'geometry',
     ...loiProperties,
     ...tasks.flatMap(getTaskHeaders),
-    'data:contributor_name',
-    'data:contributor_email',
-    'data:created_client_timestamp',
-    'data:created_server_timestamp',
+    'contributor_name',
+    'contributor_email',
+    'created_client_timestamp',
+    'created_server_timestamp',
   ];
   return headers.map(quote);
 }
@@ -203,7 +203,7 @@ function getHeaders(tasks: Pb.ITask[], loiProperties: Set<string>): string[] {
  * device location have additional columns for accuracy and altitude.
  */
 function getTaskHeaders(task: Pb.ITask): string[] {
-  const header = `data:${task.prompt || ''}`;
+  const header = task.prompt || '';
   if (capturesDeviceLocation(task)) {
     return [header, `${header}:accuracy`, `${header}:altitude`];
   }
