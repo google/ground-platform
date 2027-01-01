@@ -1,0 +1,465 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
+ */
+package org.openforis.collectone.web.ui.formeditor.webpreview
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.app.domain.model.editor.EditorDataset
+import org.openforis.collectone.app.domain.model.editor.EditorQuestion
+import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
+import org.openforis.collectone.app.domain.model.editor.MediaSource
+import org.openforis.collectone.core.forms.media.MediaCaptureKind
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.DEFAULT_LONG_TEXT_MAX_LENGTH
+import org.openforis.collectone.ui.DEFAULT_TEXT_MAX_LENGTH
+import org.openforis.collectone.ui.FitScreenIcon
+import org.openforis.collectone.ui.TonalBadge
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.media.LockIcon
+import org.openforis.collectone.ui.media.mediaKindIcon
+import org.openforis.collectone.ui.resources.Res as UiRes
+import org.openforis.collectone.ui.resources.forms_date_placeholder
+import org.openforis.collectone.ui.resources.forms_draw_on_map
+import org.openforis.collectone.ui.resources.forms_map_no_point
+import org.openforis.collectone.ui.resources.forms_media_capture_only
+import org.openforis.collectone.ui.resources.forms_media_choose_from_device
+import org.openforis.collectone.ui.resources.forms_media_kind_audio
+import org.openforis.collectone.ui.resources.forms_media_kind_photo
+import org.openforis.collectone.ui.resources.forms_media_kind_video
+import org.openforis.collectone.ui.resources.forms_media_record_audio
+import org.openforis.collectone.ui.resources.forms_media_record_video
+import org.openforis.collectone.ui.resources.forms_media_take_photo
+import org.openforis.collectone.ui.resources.forms_text_char_limit_count
+import org.openforis.collectone.ui.resources.forms_text_placeholder
+import org.openforis.collectone.ui.resources.forms_vertex_count
+import org.openforis.collectone.web.resources.Res
+import org.openforis.collectone.web.resources.formeditor_adjust_view
+import org.openforis.collectone.web.resources.formeditor_read_only_note
+import org.openforis.collectone.web.resources.formeditor_reset_view
+import org.openforis.collectone.web.ui.formeditor.canvas.MiniInlineEditSession
+import org.openforis.collectone.web.ui.formeditor.canvas.MiniSelectChoices
+import org.openforis.collectone.web.ui.formeditor.canvas.WebChoicePreviewMetrics
+
+/**
+ * Lightweight, web-only preview of a question's data-entry widget as it appears in the web
+ * dashboard's `CompactFormRunner`, with inline editing for manual multiple-choice options when
+ * [editSession] is provided.
+ */
+@Composable
+internal fun WebQuestionWidget(
+  question: EditorQuestion,
+  datasets: List<EditorDataset>,
+  activeLanguage: String,
+  defaultLanguage: String,
+  isZoomedIn: Boolean,
+  onToggleZoom: () -> Unit,
+  editSession: MiniInlineEditSession?,
+  onChoiceDraggingChange: (Boolean) -> Unit,
+) {
+  when (question.type) {
+    EditorQuestionType.TEXT -> WebTextFieldPreview(question = question, multiline = false)
+    EditorQuestionType.LONG_TEXT -> WebTextFieldPreview(question = question, multiline = true)
+    EditorQuestionType.NUMBER ->
+      WebOutlinedField(
+        hint = if (question.decimalPlaces <= 0) "0" else "0.0",
+        height = 36.dp,
+        multiline = false,
+      )
+    EditorQuestionType.DATE ->
+      WebOutlinedField(
+        hint = stringResource(UiRes.string.forms_date_placeholder),
+        height = 36.dp,
+        multiline = false,
+        trailingIcon = Icons.Default.DateRange,
+      )
+    EditorQuestionType.SELECT_ONE,
+    EditorQuestionType.SELECT_MULTIPLE ->
+      MiniSelectChoices(
+        question = question,
+        datasets = datasets,
+        activeLanguage = activeLanguage,
+        defaultLanguage = defaultLanguage,
+        editSession = editSession,
+        metrics = WebChoicePreviewMetrics,
+        scrollable = false,
+        onDraggingChange = onChoiceDraggingChange,
+      )
+    EditorQuestionType.LOCATION,
+    EditorQuestionType.LINE,
+    EditorQuestionType.POLYGON ->
+      WebMapDrawingPreview(
+        question = question,
+        isZoomedIn = isZoomedIn,
+        onToggleZoom = onToggleZoom,
+      )
+    EditorQuestionType.PHOTO,
+    EditorQuestionType.VIDEO,
+    EditorQuestionType.AUDIO -> WebMediaCaptureCard(question = question)
+    EditorQuestionType.NOTE -> WebNoteWidget()
+  }
+}
+
+@Composable
+private fun WebTextFieldPreview(question: EditorQuestion, multiline: Boolean) {
+  val colors = MaterialTheme.colorScheme
+  val defaultLimit = if (multiline) DEFAULT_LONG_TEXT_MAX_LENGTH else DEFAULT_TEXT_MAX_LENGTH
+  val maxLength =
+    question.validation
+      ?.takeIf { it.condition == null }
+      ?.max
+      ?.trim()
+      ?.toIntOrNull()
+      ?.takeIf { it > 0 } ?: defaultLimit
+  Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    WebOutlinedField(
+      hint = stringResource(UiRes.string.forms_text_placeholder),
+      height = if (multiline) 68.dp else 36.dp,
+      multiline = multiline,
+    )
+    Text(
+      text = stringResource(UiRes.string.forms_text_char_limit_count, 0, maxLength),
+      style = MaterialTheme.typography.labelSmall,
+      color = colors.onSurfaceVariant,
+      maxLines = 1,
+    )
+  }
+}
+
+@Composable
+private fun WebOutlinedField(
+  hint: String,
+  height: Dp,
+  multiline: Boolean,
+  trailingIcon: ImageVector? = null,
+) {
+  val colors = MaterialTheme.colorScheme
+  Row(
+    modifier =
+      Modifier.fillMaxWidth()
+        .height(height)
+        .border(1.dp, colors.outline, MaterialTheme.shapes.extraSmall)
+        .padding(horizontal = 10.dp, vertical = if (multiline) 8.dp else 0.dp),
+    verticalAlignment = if (multiline) Alignment.Top else Alignment.CenterVertically,
+  ) {
+    Text(
+      text = hint,
+      style = MaterialTheme.typography.bodySmall,
+      color = colors.onSurfaceVariant,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+      modifier = Modifier.weight(1f),
+    )
+    if (trailingIcon != null) {
+      Icon(
+        imageVector = trailingIcon,
+        contentDescription = null,
+        modifier = Modifier.size(16.dp),
+        tint = colors.onSurfaceVariant,
+      )
+    }
+  }
+}
+
+@Composable
+private fun WebMapDrawingPreview(
+  question: EditorQuestion,
+  isZoomedIn: Boolean,
+  onToggleZoom: () -> Unit,
+) {
+  val colors = MaterialTheme.colorScheme
+  val statusText =
+    if (question.type == EditorQuestionType.LOCATION) {
+      stringResource(UiRes.string.forms_map_no_point)
+    } else {
+      pluralStringResource(UiRes.plurals.forms_vertex_count, 0, 0)
+    }
+
+  Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    TonalBadge(text = statusText, tone = BadgeTone.NEUTRAL)
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      Row(
+        modifier =
+          Modifier.clip(RoundedCornerShape(50))
+            .background(colors.secondaryContainer)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Outlined.Edit,
+          contentDescription = null,
+          tint = colors.onSecondaryContainer,
+          modifier = Modifier.size(14.dp),
+        )
+        Text(
+          text = stringResource(UiRes.string.forms_draw_on_map),
+          style = MaterialTheme.typography.labelMedium,
+          fontWeight = FontWeight.Medium,
+          color = colors.onSecondaryContainer,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+      WebGeometryZoomChip(isZoomedIn = isZoomedIn, onToggleZoom = onToggleZoom)
+    }
+  }
+}
+
+@Composable
+private fun WebGeometryZoomChip(isZoomedIn: Boolean, onToggleZoom: () -> Unit) {
+  val colors = MaterialTheme.colorScheme
+  Surface(
+    onClick = onToggleZoom,
+    shape = RoundedCornerShape(50),
+    color = if (isZoomedIn) colors.primaryContainer else colors.surfaceContainerHighest,
+    contentColor = if (isZoomedIn) colors.onPrimaryContainer else colors.onSurfaceVariant,
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+      horizontalArrangement = Arrangement.spacedBy(4.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Icon(
+        imageVector = FitScreenIcon,
+        contentDescription = null,
+        modifier = Modifier.size(13.dp),
+      )
+      Text(
+        text =
+          if (isZoomedIn) stringResource(Res.string.formeditor_reset_view)
+          else stringResource(Res.string.formeditor_adjust_view),
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.Medium,
+      )
+    }
+  }
+}
+
+@Composable
+private fun WebMediaCaptureCard(question: EditorQuestion) {
+  val colors = MaterialTheme.colorScheme
+  val kind =
+    when (question.type) {
+      EditorQuestionType.PHOTO -> MediaCaptureKind.PHOTO
+      EditorQuestionType.VIDEO -> MediaCaptureKind.VIDEO
+      else -> MediaCaptureKind.AUDIO
+    }
+  val titleRes =
+    when (kind) {
+      MediaCaptureKind.PHOTO -> UiRes.string.forms_media_kind_photo
+      MediaCaptureKind.VIDEO -> UiRes.string.forms_media_kind_video
+      else -> UiRes.string.forms_media_kind_audio
+    }
+  val actionRes =
+    when (kind) {
+      MediaCaptureKind.PHOTO -> UiRes.string.forms_media_take_photo
+      MediaCaptureKind.VIDEO -> UiRes.string.forms_media_record_video
+      else -> UiRes.string.forms_media_record_audio
+    }
+  val icon = mediaKindIcon(kind)
+  val captureOnly = question.mediaSource == MediaSource.CAPTURE_ONLY
+
+  Surface(
+    modifier = Modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.small,
+    color = colors.surfaceContainerLow,
+    border = BorderStroke(1.dp, colors.outlineVariant),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(10.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      WebMediaHeader(icon = icon, title = stringResource(titleRes), captureOnly = captureOnly)
+      WebMediaActionRow(
+        icon = icon,
+        actionLabel = stringResource(actionRes),
+        captureOnly = captureOnly,
+      )
+    }
+  }
+}
+
+@Composable
+private fun WebMediaHeader(icon: ImageVector, title: String, captureOnly: Boolean) {
+  val colors = MaterialTheme.colorScheme
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    Box(
+      modifier = Modifier.size(28.dp).clip(CircleShape).background(colors.primaryContainer),
+      contentAlignment = Alignment.Center,
+    ) {
+      Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = colors.onPrimaryContainer,
+        modifier = Modifier.size(15.dp),
+      )
+    }
+    Text(
+      text = title,
+      style = MaterialTheme.typography.labelLarge,
+      fontWeight = FontWeight.SemiBold,
+      color = colors.onSurface,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+      modifier = Modifier.weight(1f),
+    )
+    if (captureOnly) {
+      Row(
+        modifier =
+          Modifier.clip(RoundedCornerShape(4.dp))
+            .background(colors.tertiaryContainer)
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+      ) {
+        Icon(
+          imageVector = LockIcon,
+          contentDescription = null,
+          tint = colors.onTertiaryContainer,
+          modifier = Modifier.size(11.dp),
+        )
+        Text(
+          text = stringResource(UiRes.string.forms_media_capture_only),
+          style = MaterialTheme.typography.labelSmall,
+          color = colors.onTertiaryContainer,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun WebMediaActionRow(icon: ImageVector, actionLabel: String, captureOnly: Boolean) {
+  val colors = MaterialTheme.colorScheme
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Row(
+      modifier =
+        Modifier.clip(RoundedCornerShape(50))
+          .background(colors.primary)
+          .padding(horizontal = 10.dp, vertical = 5.dp),
+      horizontalArrangement = Arrangement.Center,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = colors.onPrimary,
+        modifier = Modifier.size(13.dp),
+      )
+      Spacer(Modifier.width(5.dp))
+      Text(
+        text = actionLabel,
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.Medium,
+        color = colors.onPrimary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
+    if (!captureOnly) {
+      Box(
+        modifier =
+          Modifier.weight(1f, fill = false)
+            .clip(RoundedCornerShape(50))
+            .border(1.dp, colors.outline, RoundedCornerShape(50))
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+        contentAlignment = Alignment.Center,
+      ) {
+        Text(
+          text = stringResource(UiRes.string.forms_media_choose_from_device),
+          style = MaterialTheme.typography.labelSmall,
+          color = colors.primary,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun WebNoteWidget() {
+  val colors = MaterialTheme.colorScheme
+  Surface(
+    modifier = Modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.small,
+    color = colors.surfaceContainer,
+    border = BorderStroke(1.dp, colors.outlineVariant),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      Icon(
+        Icons.Outlined.Info,
+        contentDescription = null,
+        tint = colors.onSurfaceVariant,
+        modifier = Modifier.size(15.dp),
+      )
+      Text(
+        text = stringResource(Res.string.formeditor_read_only_note),
+        style = MaterialTheme.typography.labelSmall,
+        color = colors.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
+  }
+}

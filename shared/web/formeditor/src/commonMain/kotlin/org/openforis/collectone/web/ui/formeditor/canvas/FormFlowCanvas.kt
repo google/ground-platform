@@ -57,7 +57,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.editor.ChoiceColors
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.FlowEdge
 import org.openforis.collectone.app.domain.model.editor.FlowEdgeKind
@@ -482,33 +481,6 @@ private data class FlowCardActions(
   val onAddRepeatedSection: (Int?) -> Unit,
 )
 
-private fun addInlineChoice(
-  question: EditorQuestion,
-  choiceActions: ChoiceActions,
-  questionActions: QuestionActions,
-) {
-  val key = question.key
-  val hasColors = question.choices.any { it.colorHex != null }
-  choiceActions.addChoice(key)
-  if (hasColors) {
-    questionActions.updateQuestion(key) { q ->
-      val lastIdx = q.choices.lastIndex
-      if (lastIdx >= 0) {
-        val color = ChoiceColors.palette[lastIdx % ChoiceColors.palette.size].second
-        q.copy(
-          choices =
-            q.choices.mapIndexed { idx, c ->
-              if (idx == lastIdx && c.colorHex == null) c.copy(colorHex = color, image = null)
-              else c
-            }
-        )
-      } else {
-        q
-      }
-    }
-  }
-}
-
 @Composable
 private fun FlowCanvasQuestionCardItem(
   index: Int,
@@ -522,33 +494,13 @@ private fun FlowCanvasQuestionCardItem(
   val form = uiState.form
   val isDragged = dragContext.drag.draggingKey == question.key
   val inlineEdit =
-    if (uiState.isReadOnly) {
-      null
-    } else {
-      ScreenInlineEditActions(
-        onChangeType = { type ->
-          actions.selection.select(question.key)
-          actions.question.changeType(question.key, type)
-        },
-        onUpdateLabel = { label -> actions.question.updateQuestionLabel(question.key, label) },
-        onUpdateHint = { hint -> actions.question.updateQuestionHint(question.key, hint) },
-        onUpdateChoiceLabel = { idx, label ->
-          actions.choice.updateChoiceLabel(question.key, idx, label)
-        },
-        onAddChoice = {
-          actions.selection.select(question.key)
-          addInlineChoice(question, actions.choice, actions.question)
-        },
-        onRemoveChoice = { idx ->
-          actions.selection.select(question.key)
-          actions.choice.removeChoice(question.key, idx)
-        },
-        onMoveChoice = { from, to ->
-          actions.selection.select(question.key)
-          actions.choice.moveChoice(question.key, from, to)
-        },
-      )
-    }
+    buildScreenInlineEditActions(
+      question = question,
+      isReadOnly = uiState.isReadOnly,
+      selectionActions = actions.selection,
+      questionActions = actions.question,
+      choiceActions = actions.choice,
+    )
   val cardModifier =
     flowCanvasQuestionCardModifier(
       index = index,

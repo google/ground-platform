@@ -13,7 +13,11 @@
  */
 package org.openforis.collectone.web.ui.formeditor.webpreview
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -32,13 +36,18 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -46,7 +55,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -55,7 +63,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -64,6 +74,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.EditorForm
+import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.FlowEdge
 import org.openforis.collectone.app.domain.model.editor.FlowEdgeKind
@@ -78,7 +89,9 @@ import org.openforis.collectone.web.resources.formeditor_collect_data
 import org.openforis.collectone.web.resources.formeditor_untitled_form
 import org.openforis.collectone.web.ui.common.WebFormPanelChrome
 import org.openforis.collectone.web.ui.common.WebFormPanelWidth
+import org.openforis.collectone.web.ui.common.showPlatformGrabbingCursor
 import org.openforis.collectone.web.ui.formeditor.AddQuestionMenu
+import org.openforis.collectone.web.ui.formeditor.ChoiceActions
 import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.web.ui.formeditor.FormSelectionActions
 import org.openforis.collectone.web.ui.formeditor.FormSettingsActions
@@ -89,12 +102,17 @@ import org.openforis.collectone.web.ui.formeditor.QuestionActions
 import org.openforis.collectone.web.ui.formeditor.SectionActions
 import org.openforis.collectone.web.ui.formeditor.UnavailablePreviewArea
 import org.openforis.collectone.web.ui.formeditor.activeLanguage
+import org.openforis.collectone.web.ui.formeditor.canvas.buildScreenInlineEditActions
 import org.openforis.collectone.web.ui.formeditor.defaultLanguage
 import org.openforis.collectone.web.ui.formeditor.form
 
-internal val WebWireframeCardHeight = 82.dp
+internal val WebWireframeCardHeight = 140.dp
 
 private val WebWireframeCardGap = 10.dp
+
+private val WebPanelContentPadding = 14.dp
+
+private val WebPanelTopMargin = 56.dp
 
 internal val WebWireframeGhostHeight = 56.dp
 
@@ -104,9 +122,10 @@ private val WebPanelHeaderOffset = 68.dp
 
 /**
  * The editor canvas in [FormPreviewTarget.WEB] mode: renders a minimalist skeleton-style wireframe
- * of the web dashboard behind the right-hand [WebFormPanelChrome]. Inside the panel, questions are
- * shown as compact wireframe cards with external curved conditional skip arcs along the left margin
- * and a dashed ghost card at the bottom.
+ * of the web dashboard behind the right-hand [WebFormPanelChrome]. Inside the panel, questions
+ * mirror the web dashboard's `CompactQuestionCard` with in-place editing, vertical drag reordering,
+ * bidirectional focus sync with the properties panel, external curved conditional skip arcs along
+ * the left margin, and a dashed ghost card at the bottom.
  */
 @Composable
 internal fun WebLayoutCanvasPanel(
@@ -115,108 +134,188 @@ internal fun WebLayoutCanvasPanel(
   settingsActions: FormSettingsActions,
   questionActions: QuestionActions,
   sectionActions: SectionActions,
+  choiceActions: ChoiceActions,
   modifier: Modifier = Modifier,
 ) {
   val form = uiState.form
-  val colors = MaterialTheme.colorScheme
   var isZoomedIn by remember { mutableStateOf(false) }
+  val scrollState = rememberScrollState()
+  val layoutMetrics = remember { WebPanelLayoutMetrics() }
+  val questionDrag = remember { WebCardDragReorderState() }
+  var isChoiceDragging by remember { mutableStateOf(false) }
+  val isAnyDragActive = questionDrag.isDragging || isChoiceDragging
+  val skipRailAlpha by animateFloatAsState(if (questionDrag.isDragging) 0.15f else 1f)
 
-  androidx.compose.runtime.CompositionLocalProvider(
-    LocalDisabledQuestionTypes provides uiState.disabledQuestionTypes
-  ) {
+  LaunchedEffect(form.questions.size) { layoutMetrics.trimCards(form.questions.size) }
+  DisposableEffect(questionDrag.isDragging) {
+    if (questionDrag.isDragging) showPlatformGrabbingCursor(true)
+    onDispose { if (questionDrag.isDragging) showPlatformGrabbingCursor(false) }
+  }
+
+  CompositionLocalProvider(LocalDisabledQuestionTypes provides uiState.disabledQuestionTypes) {
     Column(modifier = modifier.fillMaxSize()) {
       PlatformDisabledBanner(uiState, settingsActions)
       GoogleEarthIncompatibleQuestionsBanner(uiState)
       UnavailablePreviewArea(uiState, Modifier.weight(1f).fillMaxWidth()) {
-        Box(
-          modifier =
-            Modifier.fillMaxSize()
-              .background(colors.surfaceContainer)
-              .backdropClickable(
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() },
-                onClick = selectionActions::selectForm,
-              )
-        ) {
-          WebDashboardWireframeBackdrop(
-            isZoomedIn = isZoomedIn,
-            modifier = Modifier.fillMaxSize(),
-          )
-
-          Row(
-            modifier =
-              Modifier.align(Alignment.TopEnd)
-                .fillMaxHeight()
-                .verticalScroll(rememberScrollState())
-                .padding(top = 56.dp, end = 20.dp, bottom = 72.dp),
-            verticalAlignment = Alignment.Top,
-          ) {
-            WebFlowSkipRail(
-              questionCount = form.questions.size,
-              edges = uiState.flowEdges,
-              selectedIndex = uiState.selectedIndex,
-              includeGhost = !uiState.isReadOnly,
-            )
-            WebFormPanelChrome(
-              title = form.title.ifBlank { stringResource(Res.string.formeditor_untitled_form) },
-              subtitle = stringResource(Res.string.formeditor_collect_data),
-              modifier = Modifier.width(WebFormPanelWidth),
-            ) {
-              Box(modifier = Modifier.fillMaxWidth()) {
-                WebFormPanelCardsColumn(
-                  uiState = uiState,
-                  isZoomedIn = isZoomedIn,
-                  onToggleZoom = { isZoomedIn = !isZoomedIn },
-                  selectionActions = selectionActions,
-                  questionActions = questionActions,
-                  sectionActions = sectionActions,
-                )
-                WebStepInsertOverlay(
-                  form = form,
-                  isReadOnly = uiState.isReadOnly,
-                  selectionActions = selectionActions,
-                  questionActions = questionActions,
-                  sectionActions = sectionActions,
-                )
-              }
-            }
-          }
-        }
+        WebLayoutCanvasBody(
+          uiState = uiState,
+          isZoomedIn = isZoomedIn,
+          onToggleZoom = { isZoomedIn = !isZoomedIn },
+          scrollState = scrollState,
+          layoutMetrics = layoutMetrics,
+          questionDrag = questionDrag,
+          isAnyDragActive = isAnyDragActive,
+          skipRailAlpha = skipRailAlpha,
+          onChoiceDraggingChange = { isChoiceDragging = it },
+          actions =
+            WebPanelCardActions(
+              selection = selectionActions,
+              question = questionActions,
+              section = sectionActions,
+              choice = choiceActions,
+            ),
+        )
       }
     }
   }
 }
 
 @Composable
+private fun WebLayoutCanvasBody(
+  uiState: FormEditorUiState,
+  isZoomedIn: Boolean,
+  onToggleZoom: () -> Unit,
+  scrollState: ScrollState,
+  layoutMetrics: WebPanelLayoutMetrics,
+  questionDrag: WebCardDragReorderState,
+  isAnyDragActive: Boolean,
+  skipRailAlpha: Float,
+  onChoiceDraggingChange: (Boolean) -> Unit,
+  actions: WebPanelCardActions,
+) {
+  val form = uiState.form
+  val colors = MaterialTheme.colorScheme
+  Box(
+    modifier =
+      Modifier.fillMaxSize()
+        .background(colors.surfaceContainer)
+        .backdropClickable(
+          indication = null,
+          interactionSource = remember { MutableInteractionSource() },
+          onClick = actions.selection::selectForm,
+        )
+  ) {
+    WebDashboardWireframeBackdrop(isZoomedIn = isZoomedIn, modifier = Modifier.fillMaxSize())
+    Row(
+      modifier =
+        Modifier.align(Alignment.TopEnd)
+          .fillMaxHeight()
+          .verticalScroll(scrollState, enabled = !isAnyDragActive)
+          .padding(top = WebPanelTopMargin, end = 20.dp, bottom = 72.dp),
+      verticalAlignment = Alignment.Top,
+    ) {
+      WebFlowSkipRail(
+        questionCount = form.questions.size,
+        edges = uiState.flowEdges,
+        selectedIndex = uiState.selectedIndex,
+        metrics = layoutMetrics,
+        includeGhost = !uiState.isReadOnly,
+        modifier = Modifier.graphicsLayer { alpha = skipRailAlpha },
+      )
+      WebFormPanelChrome(
+        title = form.title.ifBlank { stringResource(Res.string.formeditor_untitled_form) },
+        subtitle = stringResource(Res.string.formeditor_collect_data),
+        modifier =
+          Modifier.width(WebFormPanelWidth).onGloballyPositioned { coords ->
+            layoutMetrics.recordPanelHeight(coords.size.height.toFloat())
+          },
+      ) {
+        Box(
+          modifier =
+            Modifier.fillMaxWidth().onGloballyPositioned { coords ->
+              layoutMetrics.recordCardsBoxTop(coords.positionInParent().y)
+            }
+        ) {
+          WebFormPanelCardsColumn(
+            uiState = uiState,
+            isZoomedIn = isZoomedIn,
+            onToggleZoom = onToggleZoom,
+            scrollState = scrollState,
+            metrics = layoutMetrics,
+            questionDrag = questionDrag,
+            onChoiceDraggingChange = onChoiceDraggingChange,
+            actions = actions,
+          )
+          WebDropIndicator(questionDrag = questionDrag)
+          WebStepInsertOverlay(
+            form = form,
+            isReadOnly = uiState.isReadOnly || questionDrag.isDragging,
+            metrics = layoutMetrics,
+            selectionActions = actions.selection,
+            questionActions = actions.question,
+            sectionActions = actions.section,
+          )
+        }
+      }
+    }
+  }
+}
+
+private data class WebPanelCardActions(
+  val selection: FormSelectionActions,
+  val question: QuestionActions,
+  val section: SectionActions,
+  val choice: ChoiceActions,
+)
+
+private data class WebPanelDragContext(
+  val scrollState: ScrollState,
+  val metrics: WebPanelLayoutMetrics,
+  val questionDrag: WebCardDragReorderState,
+  val paddingPx: Float,
+  val gapPx: Float,
+  val fallbackHeightPx: Float,
+  val onChoiceDraggingChange: (Boolean) -> Unit,
+)
+
+@Composable
 private fun WebFormPanelCardsColumn(
   uiState: FormEditorUiState,
   isZoomedIn: Boolean,
   onToggleZoom: () -> Unit,
-  selectionActions: FormSelectionActions,
-  questionActions: QuestionActions,
-  sectionActions: SectionActions,
+  scrollState: ScrollState,
+  metrics: WebPanelLayoutMetrics,
+  questionDrag: WebCardDragReorderState,
+  onChoiceDraggingChange: (Boolean) -> Unit,
+  actions: WebPanelCardActions,
 ) {
   val form = uiState.form
+  val density = LocalDensity.current
+  val dragContext =
+    WebPanelDragContext(
+      scrollState = scrollState,
+      metrics = metrics,
+      questionDrag = questionDrag,
+      paddingPx = with(density) { WebPanelContentPadding.toPx() },
+      gapPx = with(density) { WebWireframeCardGap.toPx() },
+      fallbackHeightPx = with(density) { WebWireframeCardHeight.toPx() },
+      onChoiceDraggingChange = onChoiceDraggingChange,
+    )
+
   Column(
-    modifier = Modifier.fillMaxWidth().padding(14.dp),
+    modifier = Modifier.fillMaxWidth().padding(WebPanelContentPadding),
     verticalArrangement = Arrangement.spacedBy(WebWireframeCardGap),
   ) {
     form.questions.forEachIndexed { index, question ->
       key(question.key) {
-        WebWireframeQuestionCard(
+        WebPanelQuestionCardItem(
           index = index,
           question = question,
-          form = form,
-          datasets = uiState.datasets,
-          isSelected = question.key == uiState.selectedKey,
-          hasIssues = uiState.issuesFor(question.key).isNotEmpty(),
-          isLinked = question.conceptLink != null,
-          activeLanguage = uiState.activeLanguage,
-          defaultLanguage = uiState.defaultLanguage,
+          uiState = uiState,
           isZoomedIn = isZoomedIn,
           onToggleZoom = onToggleZoom,
-          onClick = { selectionActions.select(question.key) },
-          onSelectSection = selectionActions::selectSection,
+          dragContext = dragContext,
+          actions = actions,
         )
       }
     }
@@ -229,44 +328,222 @@ private fun WebFormPanelCardsColumn(
           datasets = uiState.datasets,
           isSelected = uiState.selectedSectionId == emptySection.id,
           hasIssues = uiState.issuesForSection(emptySection.id).isNotEmpty(),
-          onClick = { selectionActions.selectSection(emptySection.id) },
+          onClick = { actions.selection.selectSection(emptySection.id) },
         )
       }
     if (!uiState.isReadOnly) {
-      val lastEndSectionId = form.sections.lastOrNull()?.id
-      WebGhostQuestionCard(
-        atIndex = form.questions.size,
-        onAdd = { type, idx ->
-          questionActions.addQuestion(type, idx, sectionId = "", afterSectionId = lastEndSectionId)
-        },
-        onAddSection = { idx ->
-          val secId =
-            sectionActions.addSection(
-              "Section",
-              repeatable = false,
-              atIndex = idx,
-              afterSectionId = lastEndSectionId,
-            )
-          selectionActions.selectSection(secId)
-        },
-        onAddRepeatedSection = { idx ->
-          val secId =
-            sectionActions.addSection(
-              "Section",
-              repeatable = true,
-              atIndex = idx,
-              afterSectionId = lastEndSectionId,
-            )
-          selectionActions.selectSection(secId)
-        },
+      WebPanelGhostItem(form = form, actions = actions)
+    }
+    Box(
+      modifier =
+        Modifier.fillMaxWidth().onGloballyPositioned { coords ->
+          metrics.recordFooter(
+            dragContext.paddingPx + coords.positionInParent().y + coords.size.height / 2f
+          )
+        }
+    ) {
+      WebWireframeSubmitFooter(
+        questionCount = form.questions.size,
+        isSelected = uiState.isFormSelected,
+        onClick = actions.selection::selectForm,
       )
     }
-    WebWireframeSubmitFooter(
-      questionCount = form.questions.size,
-      isSelected = uiState.isFormSelected,
-      onClick = selectionActions::selectForm,
-    )
   }
+}
+
+@Composable
+private fun WebPanelQuestionCardItem(
+  index: Int,
+  question: EditorQuestion,
+  uiState: FormEditorUiState,
+  isZoomedIn: Boolean,
+  onToggleZoom: () -> Unit,
+  dragContext: WebPanelDragContext,
+  actions: WebPanelCardActions,
+) {
+  val form = uiState.form
+  val questionDrag = dragContext.questionDrag
+  val metrics = dragContext.metrics
+  val isDragged = questionDrag.draggingKey == question.key
+  val shift by
+    animateFloatAsState(
+      targetValue = questionDrag.shiftPxFor(index),
+      animationSpec = if (questionDrag.isDragging) spring() else snap(),
+    )
+  val inlineEdit =
+    buildScreenInlineEditActions(
+      question = question,
+      isReadOnly = uiState.isReadOnly,
+      selectionActions = actions.selection,
+      questionActions = actions.question,
+      choiceActions = actions.choice,
+    )
+  val headerDragModifier =
+    webPanelCardHeaderDragModifier(
+      index = index,
+      question = question,
+      questionCount = form.questions.size,
+      isReadOnly = uiState.isReadOnly,
+      dragContext = dragContext,
+      actions = actions,
+    )
+
+  WebWireframeQuestionCard(
+    question = question,
+    form = form,
+    datasets = uiState.datasets,
+    isSelected = question.key == uiState.selectedKey,
+    hasIssues = uiState.issuesFor(question.key).isNotEmpty(),
+    isLinked = question.conceptLink != null,
+    isDragged = isDragged,
+    showDragHandle = !uiState.isReadOnly,
+    activeLanguage = uiState.activeLanguage,
+    defaultLanguage = uiState.defaultLanguage,
+    isZoomedIn = isZoomedIn,
+    onToggleZoom = onToggleZoom,
+    onClick = { actions.selection.select(question.key) },
+    onSelectSection = actions.selection::selectSection,
+    inlineEdit = inlineEdit,
+    headerDragModifier = headerDragModifier,
+    onChoiceDraggingChange = dragContext.onChoiceDraggingChange,
+    modifier =
+      Modifier.onGloballyPositioned { coords ->
+          if (!questionDrag.isDragging) {
+            metrics.recordCard(
+              index = index,
+              topInBoxPx = dragContext.paddingPx + coords.positionInParent().y,
+              heightPx = coords.size.height.toFloat(),
+            )
+          }
+        }
+        .zIndex(if (isDragged) 1f else 0f)
+        .graphicsLayer {
+          translationY = if (isDragged) questionDrag.offset else shift
+          shadowElevation = if (isDragged) 8.dp.toPx() else 0f
+        },
+  )
+}
+
+@Composable
+private fun webPanelCardHeaderDragModifier(
+  index: Int,
+  question: EditorQuestion,
+  questionCount: Int,
+  isReadOnly: Boolean,
+  dragContext: WebPanelDragContext,
+  actions: WebPanelCardActions,
+): Modifier {
+  if (isReadOnly) return Modifier
+  val density = LocalDensity.current
+  val panelTopMarginPx = with(density) { WebPanelTopMargin.toPx() }
+  val headerHeightPx = with(density) { 44.dp.toPx() }
+  val edgeZonePx = with(density) { 56.dp.toPx() }
+  val metrics = dragContext.metrics
+  val questionDrag = dragContext.questionDrag
+  return Modifier.webCardDragToReorder(
+    state = questionDrag,
+    key = question.key,
+    index = index,
+    count = questionCount,
+    gapPx = dragContext.gapPx,
+    boundsSnapshot = {
+      metrics.resolvedBounds(
+        count = questionCount,
+        topPaddingPx = dragContext.paddingPx,
+        fallbackHeightPx = dragContext.fallbackHeightPx,
+        gapPx = dragContext.gapPx,
+      )
+    },
+    onMove = { key, toIndex ->
+      actions.question.moveQuestionTo(key, toIndex)
+      actions.selection.select(key)
+    },
+    autoScroll = {
+      val cardTop =
+        metrics.cardBoundsInBox[index]?.first
+          ?: (dragContext.paddingPx + index * dragContext.fallbackHeightPx)
+      dispatchVerticalAutoScroll(
+        cardTopInBoxPx = cardTop,
+        cardsBoxTopInPanelPx = metrics.cardsBoxTopInPanelPx,
+        panelTopMarginPx = panelTopMarginPx,
+        dragOffset = questionDrag.offset,
+        headerHeightPx = headerHeightPx,
+        edgeZonePx = edgeZonePx,
+        verticalScroll = dragContext.scrollState,
+      )
+    },
+  )
+}
+
+@Composable
+private fun WebPanelGhostItem(form: EditorForm, actions: WebPanelCardActions) {
+  val lastEndSectionId = form.sections.lastOrNull()?.id
+  WebGhostQuestionCard(
+    atIndex = form.questions.size,
+    onAdd = { type, idx ->
+      actions.question.addQuestion(type, idx, sectionId = "", afterSectionId = lastEndSectionId)
+    },
+    onAddSection = { idx ->
+      val secId =
+        actions.section.addSection(
+          "Section",
+          repeatable = false,
+          atIndex = idx,
+          afterSectionId = lastEndSectionId,
+        )
+      actions.selection.selectSection(secId)
+    },
+    onAddRepeatedSection = { idx ->
+      val secId =
+        actions.section.addSection(
+          "Section",
+          repeatable = true,
+          atIndex = idx,
+          afterSectionId = lastEndSectionId,
+        )
+      actions.selection.selectSection(secId)
+    },
+  )
+}
+
+private fun dispatchVerticalAutoScroll(
+  cardTopInBoxPx: Float,
+  cardsBoxTopInPanelPx: Float,
+  panelTopMarginPx: Float,
+  dragOffset: Float,
+  headerHeightPx: Float,
+  edgeZonePx: Float,
+  verticalScroll: ScrollState,
+): Float {
+  val viewport = verticalScroll.viewportSize.toFloat()
+  if (viewport <= 0f) return 0f
+  val topInViewport =
+    panelTopMarginPx + cardsBoxTopInPanelPx + cardTopInBoxPx + dragOffset - verticalScroll.value
+  val step =
+    when {
+      topInViewport < edgeZonePx -> -24f
+      topInViewport + headerHeightPx > viewport - edgeZonePx -> 24f
+      else -> 0f
+    }
+  return if (step == 0f) 0f else verticalScroll.dispatchRawDelta(step)
+}
+
+@Composable
+private fun WebDropIndicator(questionDrag: WebCardDragReorderState) {
+  val dropYPx = questionDrag.dropIndicatorYInBoxPx() ?: return
+  val density = LocalDensity.current
+  val dropY = with(density) { dropYPx.toDp() }
+  Surface(
+    modifier =
+      Modifier.fillMaxWidth()
+        .padding(horizontal = WebPanelContentPadding)
+        .offset(y = (dropY - 2.dp).coerceAtLeast(0.dp))
+        .height(4.dp)
+        .zIndex(10f),
+    color = MaterialTheme.colorScheme.primary,
+    shape = RoundedCornerShape(2.dp),
+    shadowElevation = 4.dp,
+  ) {}
 }
 
 /**
@@ -278,23 +555,47 @@ private fun WebFlowSkipRail(
   questionCount: Int,
   edges: List<FlowEdge>,
   selectedIndex: Int,
+  metrics: WebPanelLayoutMetrics,
   includeGhost: Boolean = true,
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
+  val density = LocalDensity.current
   val selectedSlot = if (selectedIndex >= 0) FormFlowGraph.questionSlot(selectedIndex) else -1
   val stepPitch = WebWireframeCardHeight + WebWireframeCardGap
   val ghostExtra = if (includeGhost) WebWireframeGhostHeight + WebWireframeCardGap else 0.dp
-  val totalCardsHeight = WebPanelHeaderOffset + stepPitch * questionCount + ghostExtra + 48.dp
+  val fallbackHeight = WebPanelHeaderOffset + stepPitch * questionCount + ghostExtra + 48.dp
+  val totalHeight =
+    if (metrics.panelTotalHeightPx > 0f) {
+      with(density) { metrics.panelTotalHeightPx.toDp() }
+    } else {
+      fallbackHeight
+    }
 
-  Canvas(modifier = modifier.width(WebSkipRailWidth).height(totalCardsHeight)) {
+  Canvas(modifier = modifier.width(WebSkipRailWidth).height(totalHeight)) {
     val railRight = size.width - 4.dp.toPx()
+    val headerOffsetPx =
+      if (metrics.cardsBoxTopInPanelPx > 0f) metrics.cardsBoxTopInPanelPx
+      else WebPanelHeaderOffset.toPx()
     val slotY: (Int) -> Float = { slot ->
       when {
-        slot <= 0 -> (WebPanelHeaderOffset - 18.dp).toPx()
-        slot in 1..questionCount ->
-          (WebPanelHeaderOffset + stepPitch * (slot - 1) + WebWireframeCardHeight / 2).toPx()
-        else -> (WebPanelHeaderOffset + stepPitch * questionCount + ghostExtra + 20.dp).toPx()
+        slot <= 0 ->
+          if (metrics.cardsBoxTopInPanelPx > 0f) metrics.cardsBoxTopInPanelPx / 2f
+          else (WebPanelHeaderOffset - 18.dp).toPx()
+        slot in 1..questionCount -> {
+          val measured = metrics.cardBoundsInBox[slot - 1]
+          if (measured != null) {
+            headerOffsetPx + (measured.first + measured.second) / 2f
+          } else {
+            (WebPanelHeaderOffset + stepPitch * (slot - 1) + WebWireframeCardHeight / 2).toPx()
+          }
+        }
+        else ->
+          if (metrics.footerCenterYInBoxPx >= 0f) {
+            headerOffsetPx + metrics.footerCenterYInBoxPx
+          } else {
+            (WebPanelHeaderOffset + stepPitch * questionCount + ghostExtra + 20.dp).toPx()
+          }
       }
     }
     edges.forEach { edge ->
@@ -316,7 +617,7 @@ private fun DrawScope.drawWebSkipRailEdge(
   railRight: Float,
   startY: Float,
   endY: Float,
-  colors: androidx.compose.material3.ColorScheme,
+  colors: ColorScheme,
 ) {
   val highlighted = selectedSlot >= 0 && (edge.from == selectedSlot || edge.to == selectedSlot)
   val baseColor =
@@ -365,18 +666,21 @@ private fun DrawScope.drawWebArrowHead(tip: Offset, from: Offset, color: Color) 
 }
 
 /**
- * Hover-revealed `+` insertion buttons overlaid at the top and between stacked wireframe cards in
+ * Hover-revealed `+` insertion buttons overlaid at the top and between stacked question cards in
  * [WebLayoutCanvasPanel] without altering vertical layout metrics when idle.
  */
 @Composable
 private fun WebStepInsertOverlay(
   form: EditorForm,
   isReadOnly: Boolean,
+  metrics: WebPanelLayoutMetrics,
   selectionActions: FormSelectionActions,
   questionActions: QuestionActions,
   sectionActions: SectionActions,
 ) {
   if (isReadOnly) return
+  val density = LocalDensity.current
+  val gapPx = with(density) { WebWireframeCardGap.toPx() }
   val handleAddSection: (Int?) -> Unit = { idx ->
     val secId = sectionActions.addSection("Section", repeatable = false, atIndex = idx)
     selectionActions.selectSection(secId)
@@ -389,11 +693,14 @@ private fun WebStepInsertOverlay(
   Box(modifier = Modifier.fillMaxWidth().zIndex(2f)) {
     for (insertIndex in 0..form.questions.size) {
       val centerY =
-        if (insertIndex == 0) {
-          7.dp
-        } else {
-          14.dp + cardStep * insertIndex - WebWireframeCardGap / 2
-        }
+        insertAffordanceCenterY(
+          insertIndex = insertIndex,
+          questionCount = form.questions.size,
+          metrics = metrics,
+          gapPx = gapPx,
+          cardStep = cardStep,
+          pxToDp = { with(density) { it.toDp() } },
+        )
       val inheritedSectionId =
         when {
           insertIndex == 0 -> ""
@@ -413,6 +720,33 @@ private fun WebStepInsertOverlay(
         modifier = Modifier.align(Alignment.TopCenter),
       )
     }
+  }
+}
+
+private fun insertAffordanceCenterY(
+  insertIndex: Int,
+  questionCount: Int,
+  metrics: WebPanelLayoutMetrics,
+  gapPx: Float,
+  cardStep: Dp,
+  pxToDp: (Float) -> Dp,
+): Dp {
+  val measuredPx =
+    when {
+      insertIndex == 0 -> metrics.cardBoundsInBox[0]?.first?.div(2f)
+      insertIndex < questionCount -> {
+        val prevBottom = metrics.cardBoundsInBox[insertIndex - 1]?.second
+        val nextTop = metrics.cardBoundsInBox[insertIndex]?.first
+        if (prevBottom != null && nextTop != null) (prevBottom + nextTop) / 2f else null
+      }
+      questionCount > 0 -> metrics.cardBoundsInBox[questionCount - 1]?.second?.plus(gapPx / 2f)
+      else -> null
+    }
+  if (measuredPx != null) return pxToDp(measuredPx)
+  return if (insertIndex == 0) {
+    WebPanelContentPadding / 2
+  } else {
+    WebPanelContentPadding + cardStep * insertIndex - WebWireframeCardGap / 2
   }
 }
 
@@ -442,8 +776,9 @@ private fun WebInsertStepAffordance(
     contentAlignment = Alignment.Center,
   ) {
     CompositionLocalProvider(
+      LocalMinimumInteractiveComponentSize provides Dp.Unspecified,
       LocalInteractivePointerIcon provides
-        if (visible) LocalInteractivePointerIcon.current else PointerIcon.Default
+        if (visible) LocalInteractivePointerIcon.current else PointerIcon.Default,
     ) {
       Surface(
         onClick = { menuExpanded = true },

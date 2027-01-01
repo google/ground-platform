@@ -29,6 +29,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -73,6 +76,7 @@ import org.openforis.collectone.web.resources.formeditor_drag_to_reorder
 import org.openforis.collectone.web.resources.formeditor_has_issues
 import org.openforis.collectone.web.resources.formeditor_linked_to_standard_field
 import org.openforis.collectone.web.ui.common.GrabPointerIcon
+import org.openforis.collectone.web.ui.common.GrabbingPointerIcon
 import org.openforis.collectone.web.ui.formeditor.LocalEditorFieldFocusCoordinator
 import org.openforis.collectone.web.ui.formeditor.LocalQuestionTypeAvailability
 import org.openforis.collectone.web.ui.formeditor.QuestionFieldTarget
@@ -182,7 +186,7 @@ internal fun ScreenPreviewCard(
 }
 
 @Composable
-private fun rememberScreenInlineEditSession(
+internal fun rememberScreenInlineEditSession(
   questionKey: String,
   isSelected: Boolean,
   isCardHovered: Boolean,
@@ -271,49 +275,81 @@ private fun ScreenPreviewHeaderCard(
           if (hasIssues) colors.error.copy(alpha = SurfaceAlphas.HIGH) else colors.outlineVariant,
       ),
   ) {
-    Row(
-      modifier =
-        Modifier.fillMaxWidth().padding(start = 6.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-      if (showDragHandle) {
-        Icon(
-          Icons.Outlined.DragIndicator,
-          contentDescription = stringResource(Res.string.formeditor_drag_to_reorder),
-          tint = if (isDragged) colors.onSurface else colors.onSurfaceVariant,
-          modifier = Modifier.size(16.dp).pointerHoverIcon(GrabPointerIcon),
-        )
-      }
-      Column(
-        modifier = Modifier.weight(1f),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-      ) {
-        ScreenPreviewCardHeader(
-          question = question,
-          isLinked = isLinked,
-          hasIssues = hasIssues,
-          typeMenuExpanded = typeMenuExpanded,
-          isTypeHighlighted = isTypeHighlighted,
-          onTypeMenuExpandedChange = onTypeMenuExpandedChange,
-          onChangeType = onChangeType,
-        )
-        ScreenPreviewRelevanceRow(
-          form = form,
-          question = question,
-          datasets = datasets,
-          modifier = Modifier.padding(start = 3.dp),
-        )
-      }
+    QuestionCardHeaderContent(
+      question = question,
+      form = form,
+      datasets = datasets,
+      isDragged = isDragged,
+      isLinked = isLinked,
+      hasIssues = hasIssues,
+      showDragHandle = showDragHandle,
+      typeMenuExpanded = typeMenuExpanded,
+      isTypeHighlighted = isTypeHighlighted,
+      onTypeMenuExpandedChange = onTypeMenuExpandedChange,
+      onChangeType = onChangeType,
+    )
+  }
+}
+
+@Composable
+internal fun QuestionCardHeaderContent(
+  question: EditorQuestion,
+  form: EditorForm,
+  datasets: List<EditorDataset>,
+  isDragged: Boolean,
+  isLinked: Boolean,
+  hasIssues: Boolean,
+  showDragHandle: Boolean,
+  typeMenuExpanded: Boolean,
+  isTypeHighlighted: Boolean,
+  onTypeMenuExpandedChange: (Boolean) -> Unit,
+  onChangeType: ((EditorQuestionType) -> Unit)?,
+  onSelectSection: ((String) -> Unit)? = null,
+  modifier: Modifier = Modifier,
+) {
+  val colors = MaterialTheme.colorScheme
+  Row(
+    modifier = modifier.fillMaxWidth().padding(start = 6.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
+  ) {
+    if (showDragHandle) {
+      Icon(
+        Icons.Outlined.DragIndicator,
+        contentDescription = stringResource(Res.string.formeditor_drag_to_reorder),
+        tint = if (isDragged) colors.onSurface else colors.onSurfaceVariant,
+        modifier =
+          Modifier.size(16.dp)
+            .pointerHoverIcon(if (isDragged) GrabbingPointerIcon else GrabPointerIcon),
+      )
+    }
+    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      ScreenPreviewCardHeader(
+        question = question,
+        isLinked = isLinked,
+        hasIssues = hasIssues,
+        typeMenuExpanded = typeMenuExpanded,
+        isTypeHighlighted = isTypeHighlighted,
+        onTypeMenuExpandedChange = onTypeMenuExpandedChange,
+        onChangeType = onChangeType,
+      )
+      ScreenPreviewRelevanceRow(
+        form = form,
+        question = question,
+        datasets = datasets,
+        onSelectSection = onSelectSection,
+        modifier = Modifier.padding(start = 3.dp),
+      )
     }
   }
 }
 
 @Composable
-private fun ScreenPreviewRelevanceRow(
+internal fun ScreenPreviewRelevanceRow(
   form: EditorForm,
   question: EditorQuestion,
   datasets: List<EditorDataset>,
+  onSelectSection: ((String) -> Unit)? = null,
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
@@ -336,9 +372,16 @@ private fun ScreenPreviewRelevanceRow(
       modifier = Modifier.weight(1f),
     )
     if (section != null) {
+      val badgeModifier =
+        if (onSelectSection != null) {
+          Modifier.clip(CircleShape).clickable { onSelectSection(section.id) }
+        } else {
+          Modifier
+        }
       TonalBadge(
         text = if (section.repeatable) "↻ ${section.title}" else "▤ ${section.title}",
         tone = if (section.repeatable) BadgeTone.PRIMARY else BadgeTone.SECONDARY,
+        modifier = badgeModifier,
       )
     }
   }
@@ -388,7 +431,7 @@ private fun ScreenPreviewCardHeader(
 }
 
 @Composable
-private fun ScreenPreviewTypeSelector(
+internal fun ScreenPreviewTypeSelector(
   type: EditorQuestionType,
   expanded: Boolean,
   highlighted: Boolean,
@@ -400,8 +443,10 @@ private fun ScreenPreviewTypeSelector(
   val hoverSource = remember { MutableInteractionSource() }
   val isHovered by hoverSource.collectIsHoveredAsState()
   val interactive = onChangeType != null
+  val bringIntoView = remember { BringIntoViewRequester() }
+  LaunchedEffect(highlighted) { if (highlighted) bringIntoView.bringIntoView() }
 
-  Box(modifier = modifier) {
+  Box(modifier = modifier.bringIntoViewRequester(bringIntoView)) {
     Row(
       modifier =
         Modifier.clip(TypeDropdownTriggerShape)

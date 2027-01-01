@@ -50,11 +50,16 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.openforis.collectone.app.domain.model.editor.ChoiceColors
+import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.ui.controls.clickable
+import org.openforis.collectone.web.ui.formeditor.ChoiceActions
+import org.openforis.collectone.web.ui.formeditor.FormSelectionActions
+import org.openforis.collectone.web.ui.formeditor.QuestionActions
 import org.openforis.collectone.web.ui.formeditor.QuestionFieldTarget
 
-/** Callbacks for in-place editing on a flow-canvas screen card; `null` when read-only. */
+/** Callbacks for in-place editing on a form-editor preview card; `null` when read-only. */
 internal data class ScreenInlineEditActions(
   val onChangeType: (EditorQuestionType) -> Unit,
   val onUpdateLabel: (String) -> Unit,
@@ -64,6 +69,66 @@ internal data class ScreenInlineEditActions(
   val onRemoveChoice: (index: Int) -> Unit,
   val onMoveChoice: (fromIndex: Int, toIndex: Int) -> Unit,
 )
+
+internal fun buildScreenInlineEditActions(
+  question: EditorQuestion,
+  isReadOnly: Boolean,
+  selectionActions: FormSelectionActions,
+  questionActions: QuestionActions,
+  choiceActions: ChoiceActions,
+): ScreenInlineEditActions? {
+  if (isReadOnly) return null
+  return ScreenInlineEditActions(
+    onChangeType = { type ->
+      selectionActions.select(question.key)
+      questionActions.changeType(question.key, type)
+    },
+    onUpdateLabel = { label -> questionActions.updateQuestionLabel(question.key, label) },
+    onUpdateHint = { hint -> questionActions.updateQuestionHint(question.key, hint) },
+    onUpdateChoiceLabel = { idx, label ->
+      choiceActions.updateChoiceLabel(question.key, idx, label)
+    },
+    onAddChoice = {
+      selectionActions.select(question.key)
+      addInlineChoice(question, choiceActions, questionActions)
+    },
+    onRemoveChoice = { idx ->
+      selectionActions.select(question.key)
+      choiceActions.removeChoice(question.key, idx)
+    },
+    onMoveChoice = { from, to ->
+      selectionActions.select(question.key)
+      choiceActions.moveChoice(question.key, from, to)
+    },
+  )
+}
+
+private fun addInlineChoice(
+  question: EditorQuestion,
+  choiceActions: ChoiceActions,
+  questionActions: QuestionActions,
+) {
+  val key = question.key
+  val hasColors = question.choices.any { it.colorHex != null }
+  choiceActions.addChoice(key)
+  if (hasColors) {
+    questionActions.updateQuestion(key) { q ->
+      val lastIdx = q.choices.lastIndex
+      if (lastIdx >= 0) {
+        val color = ChoiceColors.palette[lastIdx % ChoiceColors.palette.size].second
+        q.copy(
+          choices =
+            q.choices.mapIndexed { idx, c ->
+              if (idx == lastIdx && c.colorHex == null) c.copy(colorHex = color, image = null)
+              else c
+            }
+        )
+      } else {
+        q
+      }
+    }
+  }
+}
 
 /** Which text element inside a flow-canvas screen card currently has an active inline editor. */
 internal sealed interface MiniInlineEditTarget {

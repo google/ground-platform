@@ -377,6 +377,7 @@ private fun FormCanvasBox(
             settingsActions = settingsActions,
             questionActions = questionActions,
             sectionActions = sectionActions,
+            choiceActions = choiceActions,
             modifier = Modifier.fillMaxSize(),
           )
       }
