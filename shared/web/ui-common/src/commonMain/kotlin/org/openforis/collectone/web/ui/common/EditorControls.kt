@@ -23,6 +23,7 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -62,13 +63,34 @@ fun <T> DropdownSelector(
   supportingText: String? = null,
   selectedIcon: ImageVector? = null,
   isError: Boolean = false,
+  highlighted: Boolean = false,
+  onExpandedChange: ((Boolean) -> Unit)? = null,
 ) {
+  val colors = MaterialTheme.colorScheme
   var expanded by remember { mutableStateOf(false) }
+  fun setExpanded(next: Boolean) {
+    if (expanded != next) {
+      expanded = next
+      onExpandedChange?.invoke(next)
+    }
+  }
+  val fieldColors =
+    if (highlighted) {
+      OutlinedTextFieldDefaults.colors(
+        unfocusedBorderColor = colors.primary,
+        unfocusedLabelColor = colors.primary,
+        unfocusedContainerColor = colors.primaryContainer.copy(alpha = 0.16f),
+        unfocusedLeadingIconColor = colors.primary,
+        unfocusedTrailingIconColor = colors.primary,
+      )
+    } else {
+      OutlinedTextFieldDefaults.colors()
+    }
   // Standard M3 exposed dropdown: a read-only OutlinedTextField, so the label and value use the
   // same typography as every other input in the editors.
   ExposedDropdownMenuBox(
     expanded = expanded && enabled,
-    onExpandedChange = { if (enabled) expanded = it },
+    onExpandedChange = { if (enabled) setExpanded(it) },
     modifier = modifier.fillMaxWidth(),
   ) {
     Box {
@@ -79,6 +101,7 @@ fun <T> DropdownSelector(
         enabled = enabled,
         isError = isError,
         singleLine = true,
+        colors = fieldColors,
         label = { Text(label) },
         leadingIcon = selectedIcon?.let { icon -> { DropdownOptionIcon(icon, enabled = true) } },
         supportingText = supportingText?.let { text -> { Text(text) } },
@@ -91,13 +114,13 @@ fun <T> DropdownSelector(
       // Opens the menu on the first click, even if the mouse moves slightly during it.
       DropdownFieldClickTarget(
         expanded = expanded && enabled,
-        onExpandedChange = { expanded = it },
+        onExpandedChange = ::setExpanded,
         enabled = enabled,
       )
     }
     ExposedDropdownMenu(
       expanded = expanded && enabled,
-      onDismissRequest = { expanded = false },
+      onDismissRequest = { setExpanded(false) },
     ) {
       options.forEach { option ->
         val itemEnabled = optionEnabled(option)
@@ -108,7 +131,7 @@ fun <T> DropdownSelector(
           enabled = itemEnabled,
           onClick = {
             onSelect(option)
-            expanded = false
+            setExpanded(false)
           },
         )
       }

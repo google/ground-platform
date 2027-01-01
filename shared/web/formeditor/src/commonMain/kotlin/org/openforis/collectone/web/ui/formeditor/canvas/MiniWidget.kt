@@ -34,6 +34,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -125,6 +127,7 @@ import org.openforis.collectone.web.resources.formeditor_more_choices
 import org.openforis.collectone.web.resources.formeditor_read_only_note
 import org.openforis.collectone.web.resources.formeditor_remove_choice
 import org.openforis.collectone.web.ui.common.GrabPointerIcon
+import org.openforis.collectone.web.ui.formeditor.QuestionFieldTarget
 import org.openforis.collectone.web.ui.formeditor.choices.rememberChoiceImageBitmap
 import org.openforis.collectone.web.ui.formeditor.saveto.datasetIcon
 
@@ -621,20 +624,59 @@ private fun choiceCardBorder(
   isDragged: Boolean,
   isRowHovered: Boolean,
   isEditing: Boolean,
+  isPanelFocused: Boolean,
   colorStyle: ChoiceOptionColorStyle?,
 ): BorderStroke {
   val colors = MaterialTheme.colorScheme
   val borderColor =
     when {
-      isDragged -> colors.primary
+      isDragged || isPanelFocused -> colors.primary
       isRowHovered && !isEditing -> colorStyle?.borderColor ?: colors.primary.copy(alpha = 0.55f)
       else -> colorStyle?.borderColor ?: colors.outlineVariant
     }
   return BorderStroke(
-    width = if (isDragged) 1.5.dp else colorStyle?.borderWidth ?: 1.dp,
+    width = if (isDragged || isPanelFocused) 1.5.dp else colorStyle?.borderWidth ?: 1.dp,
     color = borderColor,
   )
 }
+
+private fun choiceCardTestTag(
+  choice: EditorChoice,
+  index: Int,
+  isPanelFocused: Boolean,
+  colorStyle: ChoiceOptionColorStyle?,
+): Modifier =
+  when {
+    isPanelFocused -> Modifier.testTag("synced-canvas-field-choice-$index")
+    colorStyle != null -> Modifier.testTag("preview-choice-color-card-${choice.value}")
+    else -> Modifier
+  }
+
+private fun choiceCardDragModifier(
+  enabled: Boolean,
+  choiceDrag: DragReorderState,
+  choiceKey: String,
+  index: Int,
+  count: Int,
+  choicePitchPx: Float,
+  editSession: MiniInlineEditSession,
+): Modifier =
+  if (enabled) {
+    Modifier.dragToReorder(
+      state = choiceDrag,
+      key = choiceKey,
+      index = index,
+      count = count,
+      pitchPx = choicePitchPx,
+      axis = DragAxis.VERTICAL,
+      onMove = { _, toIndex ->
+        editSession.onClearEdit()
+        editSession.actions.onMoveChoice(index, toIndex)
+      },
+    )
+  } else {
+    Modifier
+  }
 
 @Composable
 private fun MiniEditableChoiceCardRow(
@@ -653,36 +695,33 @@ private fun MiniEditableChoiceCardRow(
   val colorStyle = choiceCardColorStyle(choice)
   var isRowHovered by remember { mutableStateOf(false) }
   val isEditing = editSession.activeTarget == MiniInlineEditTarget.Choice(index)
+  val isPanelFocused = editSession.panelFocusedTarget == QuestionFieldTarget.Choice(index)
   val isDragged = choiceDrag.draggingKey == choiceKey
+  val bringIntoView = remember(choiceKey) { BringIntoViewRequester() }
+  LaunchedEffect(isPanelFocused) { if (isPanelFocused) bringIntoView.bringIntoView() }
   val shift by
     animateFloatAsState(
       targetValue = choiceDrag.shiftFor(index) * choicePitchPx,
       animationSpec = if (choiceDrag.isDragging) spring() else snap(),
     )
   val dragModifier =
-    if (!isEditing && count > 1) {
-      Modifier.dragToReorder(
-        state = choiceDrag,
-        key = choiceKey,
-        index = index,
-        count = count,
-        pitchPx = choicePitchPx,
-        axis = DragAxis.VERTICAL,
-        onMove = { _, toIndex ->
-          editSession.onClearEdit()
-          editSession.actions.onMoveChoice(index, toIndex)
-        },
-      )
-    } else {
-      Modifier
-    }
+    choiceCardDragModifier(
+      enabled = !isEditing && count > 1,
+      choiceDrag = choiceDrag,
+      choiceKey = choiceKey,
+      index = index,
+      count = count,
+      choicePitchPx = choicePitchPx,
+      editSession = editSession,
+    )
 
   Surface(
     shape = MaterialTheme.shapes.small,
     color = colorStyle?.containerColor ?: colors.surfaceContainerLow,
-    border = choiceCardBorder(isDragged, isRowHovered, isEditing, colorStyle),
+    border = choiceCardBorder(isDragged, isRowHovered, isEditing, isPanelFocused, colorStyle),
     modifier =
       Modifier.fillMaxWidth()
+        .bringIntoViewRequester(bringIntoView)
         .onGloballyPositioned { coords -> onMeasuredHeight(coords.size.height.toFloat()) }
         .zIndex(if (isDragged) 1f else 0f)
         .graphicsLayer {
@@ -691,10 +730,7 @@ private fun MiniEditableChoiceCardRow(
         }
         .trackHover { isRowHovered = it }
         .then(dragModifier)
-        .then(
-          if (colorStyle != null) Modifier.testTag("preview-choice-color-card-${choice.value}")
-          else Modifier
-        ),
+        .then(choiceCardTestTag(choice, index, isPanelFocused, colorStyle)),
   ) {
     MiniEditableChoiceRowContent(
       index = index,
@@ -703,6 +739,7 @@ private fun MiniEditableChoiceCardRow(
       defaultLanguage = defaultLanguage,
       colorStyle = colorStyle,
       isEditing = isEditing,
+      isPanelFocused = isPanelFocused,
       isDragged = isDragged,
       showDragHandle = !isEditing && count > 1 && (isRowHovered || isDragged),
       showDeleteButton = !isEditing && isRowHovered && !choiceDrag.isDragging,
@@ -719,6 +756,7 @@ private fun MiniEditableChoiceRowContent(
   defaultLanguage: String,
   colorStyle: ChoiceOptionColorStyle?,
   isEditing: Boolean,
+  isPanelFocused: Boolean,
   isDragged: Boolean,
   showDragHandle: Boolean,
   showDeleteButton: Boolean,
@@ -748,6 +786,7 @@ private fun MiniEditableChoiceRowContent(
       singleLine = true,
       selectAllOnFocus = editSession.selectAllOnStart,
       showHoverOutline = false,
+      highlighted = isPanelFocused,
       onStartEditing = { editSession.onStartEdit(MiniInlineEditTarget.Choice(index), false) },
       onValueChange = { editSession.actions.onUpdateChoiceLabel(index, it) },
       onStopEditing = { editSession.onStopEdit(MiniInlineEditTarget.Choice(index)) },

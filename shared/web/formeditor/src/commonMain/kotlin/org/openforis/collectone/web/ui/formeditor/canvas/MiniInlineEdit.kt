@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.ui.controls.clickable
+import org.openforis.collectone.web.ui.formeditor.QuestionFieldTarget
 
 /** Callbacks for in-place editing on a flow-canvas screen card; `null` when read-only. */
 internal data class ScreenInlineEditActions(
@@ -71,6 +72,13 @@ internal sealed interface MiniInlineEditTarget {
   data object Hint : MiniInlineEditTarget
 
   data class Choice(val index: Int) : MiniInlineEditTarget
+
+  fun toQuestionFieldTarget(): QuestionFieldTarget =
+    when (this) {
+      Label -> QuestionFieldTarget.Label
+      Hint -> QuestionFieldTarget.Hint
+      is Choice -> QuestionFieldTarget.Choice(index)
+    }
 }
 
 /**
@@ -79,6 +87,7 @@ internal sealed interface MiniInlineEditTarget {
 internal data class MiniInlineEditSession(
   val isCardHovered: Boolean,
   val activeTarget: MiniInlineEditTarget?,
+  val panelFocusedTarget: QuestionFieldTarget? = null,
   val selectAllOnStart: Boolean = false,
   val onStartEdit: (MiniInlineEditTarget, Boolean) -> Unit,
   val onStopEdit: (MiniInlineEditTarget) -> Unit,
@@ -121,6 +130,7 @@ internal fun MiniInlineEditableText(
   singleLine: Boolean = false,
   selectAllOnFocus: Boolean = false,
   showHoverOutline: Boolean = true,
+  highlighted: Boolean = false,
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
@@ -139,16 +149,22 @@ internal fun MiniInlineEditableText(
   if (!editing) {
     val hoverSource = remember { MutableInteractionSource() }
     val isHovered by hoverSource.collectIsHoveredAsState()
+    val showTint = isHovered || highlighted
+    val showBorder = (isHovered || highlighted) && showHoverOutline
     Box(
       modifier =
         modifier
           .clip(InlineEditShape)
           .background(
-            if (isHovered) colors.primaryContainer.copy(alpha = 0.25f) else Color.Transparent
+            if (showTint) colors.primaryContainer.copy(alpha = 0.25f) else Color.Transparent
           )
           .then(
-            if (isHovered && showHoverOutline) {
-              Modifier.border(1.dp, colors.primary.copy(alpha = 0.45f), InlineEditShape)
+            if (showBorder) {
+              Modifier.border(
+                width = if (highlighted) 1.5.dp else 1.dp,
+                color = if (highlighted) colors.primary else colors.primary.copy(alpha = 0.45f),
+                shape = InlineEditShape,
+              )
             } else {
               Modifier
             }

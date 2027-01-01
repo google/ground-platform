@@ -13,12 +13,7 @@
  */
 package org.openforis.collectone.web.ui.formeditor.canvas
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.input.key.Key
@@ -33,21 +28,25 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
-import androidx.compose.ui.unit.dp
 import java.io.File
 import javax.imageio.ImageIO
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorForm
@@ -254,57 +253,131 @@ class MiniScreenInlineEditUiTest {
     }
 
   @Test
+  fun headerCard_verticallyCentersDragHandleAndLeftAlignsTypeAndCondition() =
+    runDesktopComposeUiTest(width = 360, height = 520) {
+      val form = sampleChoiceForm()
+      setContent {
+        AppTheme {
+          ScreenPreviewCard(
+            index = 0,
+            question = form.questions.first(),
+            form = form,
+            datasets = emptyList(),
+            isSelected = true,
+            hasIssues = false,
+            isDragged = false,
+            onClick = {},
+            inlineEdit =
+              ScreenInlineEditActions(
+                onChangeType = {},
+                onUpdateLabel = {},
+                onUpdateHint = {},
+                onUpdateChoiceLabel = { _, _ -> },
+                onAddChoice = {},
+                onRemoveChoice = {},
+                onMoveChoice = { _, _ -> },
+              ),
+          )
+        }
+      }
+
+      val dragBounds =
+        onNodeWithContentDescription("Drag to reorder", useUnmergedTree = true)
+          .fetchSemanticsNode()
+          .boundsInRoot
+      val typeRowBounds =
+        onNodeWithText("Select one", useUnmergedTree = true)
+          .fetchSemanticsNode()
+          .parent!!
+          .boundsInRoot
+      val conditionBounds =
+        onNodeWithText("Always shown", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+
+      // Drag handle sits vertically centered between the type row and condition row.
+      val expectedCenterY = (typeRowBounds.top + conditionBounds.bottom) / 2f
+      assertTrue(
+        abs(dragBounds.center.y - expectedCenterY) <= 3f,
+        "Drag handle centerY=${dragBounds.center.y} should be near $expectedCenterY",
+      )
+      // Condition label is left-aligned with the start of the question type trigger (past the
+      // drag handle), not sitting under the drag handle.
+      assertTrue(
+        conditionBounds.left > dragBounds.right,
+        "Condition left=${conditionBounds.left} should be right of drag handle right=${dragBounds.right}",
+      )
+      assertTrue(
+        abs(conditionBounds.left - (typeRowBounds.left + 3f)) <= 2f,
+        "Condition left=${conditionBounds.left} should align with type content start=${typeRowBounds.left + 3f}",
+      )
+    }
+
+  @Test
+  fun focusSyncsBetweenCanvasFieldsAndPropertiesPanel() =
+    withEditor(form = sampleChoiceForm()) { _ ->
+      val focusedField = hasSetTextAction() and isFocused()
+
+      // Opening the header type dropdown highlights Question type in the properties panel.
+      onAllNodesWithText("Select one", useUnmergedTree = true).onFirst().performClick()
+      waitForIdle()
+      onNodeWithTag("synced-property-field-type", useUnmergedTree = true).assertExists()
+      onAllNodesWithText("Select one", useUnmergedTree = true).onLast().performClick()
+      waitForIdle()
+      onNodeWithTag("synced-property-field-type", useUnmergedTree = true).assertDoesNotExist()
+
+      // Clicking the question label on the canvas syncs focus to Label in the properties panel.
+      onAllNodesWithText("Red or yellow?", useUnmergedTree = true).onFirst().performClick()
+      waitForIdle()
+      onNodeWithTag("synced-property-field-label", useUnmergedTree = true).assertExists()
+      onNode(focusedField, useUnmergedTree = true).performKeyInput { pressKey(Key.Enter) }
+      waitForIdle()
+      onNodeWithTag("synced-property-field-label", useUnmergedTree = true).assertDoesNotExist()
+
+      // Clicking hint on q2 syncs focus to Hint in the properties panel.
+      onAllNodesWithText("Optional comment", useUnmergedTree = true).onFirst().performClick()
+      waitForIdle()
+      onNodeWithTag("synced-property-field-hint", useUnmergedTree = true).assertExists()
+      onNode(focusedField, useUnmergedTree = true).performKeyInput { pressKey(Key.Enter) }
+      waitForIdle()
+      onNodeWithTag("synced-property-field-hint", useUnmergedTree = true).assertDoesNotExist()
+
+      // Clicking a choice option on q1 syncs focus & scrolls to that choice in the panel.
+      onAllNodesWithText("Orange", useUnmergedTree = true).onFirst().performClick()
+      waitForIdle()
+      onNodeWithTag("synced-property-field-choice-2", useUnmergedTree = true).assertExists()
+      onNode(focusedField, useUnmergedTree = true).performKeyInput { pressKey(Key.Enter) }
+      waitForIdle()
+      onNodeWithTag("synced-property-field-choice-2", useUnmergedTree = true).assertDoesNotExist()
+
+      // Focusing Hint in the right-hand panel highlights the hint slot on the canvas card.
+      onNodeWithText("Hint (optional)").performScrollTo().performClick()
+      waitForIdle()
+      onNodeWithTag("synced-canvas-field-hint", useUnmergedTree = true).assertExists()
+
+      // Focusing Choice 1 ("Yellow") in the right-hand panel highlights Choice 1 on the canvas.
+      onAllNodesWithText("Yellow", useUnmergedTree = true).onLast().performScrollTo().performClick()
+      waitForIdle()
+      onNodeWithTag("synced-canvas-field-choice-1", useUnmergedTree = true).assertExists()
+    }
+
+  @Test
   fun exportHoverPreviewScreenshotsWhenRequested() {
     val exportDir = System.getenv("MINI_SCREEN_INLINE_PREVIEW_DIR")?.let(::File) ?: return
     exportDir.mkdirs()
     val form = sampleChoiceForm()
     for (dark in listOf(false, true)) {
-      runDesktopComposeUiTest(width = 520, height = 520) {
+      runDesktopComposeUiTest(width = 1280, height = 820) {
         val state = formEditorViewModel(form)
         setContent {
-          AppTheme(darkTheme = dark) {
-            val uiState by state.editor.uiState.collectAsState()
-            Row(
-              modifier = Modifier.padding(16.dp),
-              horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-              uiState.form.questions.forEachIndexed { idx, q ->
-                val inlineEdit =
-                  ScreenInlineEditActions(
-                    onChangeType = { state.questions.changeType(q.key, it) },
-                    onUpdateLabel = { state.questions.updateQuestionLabel(q.key, it) },
-                    onUpdateHint = { state.questions.updateQuestionHint(q.key, it) },
-                    onUpdateChoiceLabel = { i, l -> state.choices.updateChoiceLabel(q.key, i, l) },
-                    onAddChoice = { state.choices.addChoice(q.key) },
-                    onRemoveChoice = { i -> state.choices.removeChoice(q.key, i) },
-                    onMoveChoice = { f, t -> state.choices.moveChoice(q.key, f, t) },
-                  )
-                ScreenPreviewCard(
-                  index = idx,
-                  question = q,
-                  form = uiState.form,
-                  datasets = emptyList(),
-                  isSelected = idx == 0,
-                  hasIssues = false,
-                  isDragged = false,
-                  onClick = { state.editor.select(q.key) },
-                  inlineEdit = inlineEdit,
-                )
-              }
-            }
-          }
+          AppTheme(darkTheme = dark) { FormEditorPage(viewModels = state, isDarkTheme = dark) }
         }
         waitForIdle()
-        onNodeWithText("Yellow", useUnmergedTree = true).performMouseInput {
-          enter(center)
-          moveTo(center + Offset(1f, 0f))
-        }
+        onAllNodesWithText("Orange", useUnmergedTree = true).onFirst().performClick()
         waitForIdle()
         val suffix = if (dark) "dark" else "light"
         ImageIO.write(
           onRoot().captureToImage().toAwtImage(),
           "png",
-          File(exportDir, "mini_inline_hover_$suffix.png"),
+          File(exportDir, "mini_inline_sync_$suffix.png"),
         )
       }
     }

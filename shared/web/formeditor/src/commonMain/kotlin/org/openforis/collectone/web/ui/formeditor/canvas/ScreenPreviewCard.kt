@@ -15,6 +15,7 @@ package org.openforis.collectone.web.ui.formeditor.canvas
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -39,6 +40,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -70,7 +73,9 @@ import org.openforis.collectone.web.resources.formeditor_drag_to_reorder
 import org.openforis.collectone.web.resources.formeditor_has_issues
 import org.openforis.collectone.web.resources.formeditor_linked_to_standard_field
 import org.openforis.collectone.web.ui.common.GrabPointerIcon
+import org.openforis.collectone.web.ui.formeditor.LocalEditorFieldFocusCoordinator
 import org.openforis.collectone.web.ui.formeditor.LocalQuestionTypeAvailability
+import org.openforis.collectone.web.ui.formeditor.QuestionFieldTarget
 import org.openforis.collectone.web.ui.formeditor.questionTypeIcon
 
 private val SelectionFrameShape = RoundedCornerShape(16.dp)
@@ -95,13 +100,16 @@ internal fun ScreenPreviewCard(
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
+  val fieldFocus = LocalEditorFieldFocusCoordinator.current
   var isHovered by remember { mutableStateOf(false) }
   var typeMenuExpanded by remember { mutableStateOf(false) }
+  val panelFocusedTarget = fieldFocus?.panelFocusedTargetFor(question.key)
   val editSession =
     rememberScreenInlineEditSession(
       questionKey = question.key,
       isSelected = isSelected,
       isCardHovered = isHovered || typeMenuExpanded,
+      panelFocusedTarget = panelFocusedTarget,
       inlineEdit = inlineEdit,
       onSelectCard = onClick,
     )
@@ -142,10 +150,14 @@ internal fun ScreenPreviewCard(
         hasIssues = hasIssues,
         showDragHandle = showDragHandle,
         typeMenuExpanded = typeMenuExpanded,
+        isTypeHighlighted = panelFocusedTarget == QuestionFieldTarget.Type,
         onTypeMenuExpandedChange = { expanded ->
           if (expanded) {
             onClick()
             editSession?.onClearEdit?.invoke()
+            fieldFocus?.focusFromCanvas(question.key, QuestionFieldTarget.Type)
+          } else {
+            fieldFocus?.clearFromCanvas(question.key, QuestionFieldTarget.Type)
           }
           typeMenuExpanded = expanded
         },
@@ -174,24 +186,42 @@ private fun rememberScreenInlineEditSession(
   questionKey: String,
   isSelected: Boolean,
   isCardHovered: Boolean,
+  panelFocusedTarget: QuestionFieldTarget?,
   inlineEdit: ScreenInlineEditActions?,
   onSelectCard: () -> Unit,
 ): MiniInlineEditSession? {
+  val fieldFocus = LocalEditorFieldFocusCoordinator.current
   var activeEdit by remember(questionKey) { mutableStateOf<MiniInlineEditTarget?>(null) }
   var selectAllOnStart by remember(questionKey) { mutableStateOf(false) }
-  LaunchedEffect(isSelected) { if (!isSelected) activeEdit = null }
+  LaunchedEffect(isSelected) {
+    if (!isSelected) {
+      activeEdit = null
+      fieldFocus?.clearFromCanvas(questionKey)
+    }
+  }
+  DisposableEffect(fieldFocus, questionKey) {
+    onDispose { fieldFocus?.clearFromCanvas(questionKey) }
+  }
   return inlineEdit?.let { actions ->
     MiniInlineEditSession(
       isCardHovered = isCardHovered || activeEdit != null,
       activeTarget = activeEdit,
+      panelFocusedTarget = panelFocusedTarget,
       selectAllOnStart = selectAllOnStart,
       onStartEdit = { target, selectAll ->
         onSelectCard()
         selectAllOnStart = selectAll
         activeEdit = target
+        fieldFocus?.focusFromCanvas(questionKey, target.toQuestionFieldTarget())
       },
-      onStopEdit = { target -> if (activeEdit == target) activeEdit = null },
-      onClearEdit = { activeEdit = null },
+      onStopEdit = { target ->
+        if (activeEdit == target) activeEdit = null
+        fieldFocus?.clearFromCanvas(questionKey, target.toQuestionFieldTarget())
+      },
+      onClearEdit = {
+        activeEdit = null
+        fieldFocus?.clearFromCanvas(questionKey)
+      },
       actions = actions,
     )
   }
@@ -224,6 +254,7 @@ private fun ScreenPreviewHeaderCard(
   hasIssues: Boolean,
   showDragHandle: Boolean,
   typeMenuExpanded: Boolean,
+  isTypeHighlighted: Boolean,
   onTypeMenuExpandedChange: (Boolean) -> Unit,
   onChangeType: ((EditorQuestionType) -> Unit)?,
 ) {
@@ -240,21 +271,40 @@ private fun ScreenPreviewHeaderCard(
           if (hasIssues) colors.error.copy(alpha = SurfaceAlphas.HIGH) else colors.outlineVariant,
       ),
   ) {
-    Column(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
-      verticalArrangement = Arrangement.spacedBy(3.dp),
+    Row(
+      modifier =
+        Modifier.fillMaxWidth().padding(start = 6.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-      ScreenPreviewCardHeader(
-        question = question,
-        isDragged = isDragged,
-        isLinked = isLinked,
-        hasIssues = hasIssues,
-        showDragHandle = showDragHandle,
-        typeMenuExpanded = typeMenuExpanded,
-        onTypeMenuExpandedChange = onTypeMenuExpandedChange,
-        onChangeType = onChangeType,
-      )
-      ScreenPreviewRelevanceRow(form = form, question = question, datasets = datasets)
+      if (showDragHandle) {
+        Icon(
+          Icons.Outlined.DragIndicator,
+          contentDescription = stringResource(Res.string.formeditor_drag_to_reorder),
+          tint = if (isDragged) colors.onSurface else colors.onSurfaceVariant,
+          modifier = Modifier.size(16.dp).pointerHoverIcon(GrabPointerIcon),
+        )
+      }
+      Column(
+        modifier = Modifier.weight(1f),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+      ) {
+        ScreenPreviewCardHeader(
+          question = question,
+          isLinked = isLinked,
+          hasIssues = hasIssues,
+          typeMenuExpanded = typeMenuExpanded,
+          isTypeHighlighted = isTypeHighlighted,
+          onTypeMenuExpandedChange = onTypeMenuExpandedChange,
+          onChangeType = onChangeType,
+        )
+        ScreenPreviewRelevanceRow(
+          form = form,
+          question = question,
+          datasets = datasets,
+          modifier = Modifier.padding(start = 3.dp),
+        )
+      }
     }
   }
 }
@@ -264,12 +314,13 @@ private fun ScreenPreviewRelevanceRow(
   form: EditorForm,
   question: EditorQuestion,
   datasets: List<EditorDataset>,
+  modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
   val isConditionallyShown = form.isShownConditionally(question)
   val section = if (question.sectionId.isNotBlank()) form.section(question.sectionId) else null
   Row(
-    modifier = Modifier.fillMaxWidth(),
+    modifier = modifier.fillMaxWidth(),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(6.dp),
   ) {
@@ -296,11 +347,10 @@ private fun ScreenPreviewRelevanceRow(
 @Composable
 private fun ScreenPreviewCardHeader(
   question: EditorQuestion,
-  isDragged: Boolean,
   isLinked: Boolean,
   hasIssues: Boolean,
-  showDragHandle: Boolean,
   typeMenuExpanded: Boolean,
+  isTypeHighlighted: Boolean,
   onTypeMenuExpandedChange: (Boolean) -> Unit,
   onChangeType: ((EditorQuestionType) -> Unit)?,
 ) {
@@ -310,17 +360,10 @@ private fun ScreenPreviewCardHeader(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(6.dp),
   ) {
-    if (showDragHandle) {
-      Icon(
-        Icons.Outlined.DragIndicator,
-        contentDescription = stringResource(Res.string.formeditor_drag_to_reorder),
-        tint = if (isDragged) colors.onSurface else colors.onSurfaceVariant,
-        modifier = Modifier.size(16.dp).pointerHoverIcon(GrabPointerIcon),
-      )
-    }
     ScreenPreviewTypeSelector(
       type = question.type,
       expanded = typeMenuExpanded,
+      highlighted = isTypeHighlighted,
       onExpandedChange = onTypeMenuExpandedChange,
       onChangeType = onChangeType,
       modifier = Modifier.weight(1f),
@@ -348,12 +391,12 @@ private fun ScreenPreviewCardHeader(
 private fun ScreenPreviewTypeSelector(
   type: EditorQuestionType,
   expanded: Boolean,
+  highlighted: Boolean,
   onExpandedChange: (Boolean) -> Unit,
   onChangeType: ((EditorQuestionType) -> Unit)?,
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
-  val isTypeAvailable = LocalQuestionTypeAvailability.current
   val hoverSource = remember { MutableInteractionSource() }
   val isHovered by hoverSource.collectIsHoveredAsState()
   val interactive = onChangeType != null
@@ -363,10 +406,19 @@ private fun ScreenPreviewTypeSelector(
       modifier =
         Modifier.clip(TypeDropdownTriggerShape)
           .background(
-            if (interactive && (isHovered || expanded)) {
-              colors.surfaceContainerHighest.copy(alpha = 0.75f)
+            when {
+              highlighted -> colors.primaryContainer.copy(alpha = 0.35f)
+              interactive && (isHovered || expanded) ->
+                colors.surfaceContainerHighest.copy(alpha = 0.75f)
+              else -> Color.Transparent
+            }
+          )
+          .then(
+            if (highlighted) {
+              Modifier.border(1.5.dp, colors.primary, TypeDropdownTriggerShape)
+                .testTag("synced-canvas-field-type")
             } else {
-              Color.Transparent
+              Modifier
             }
           )
           .then(
@@ -404,27 +456,42 @@ private fun ScreenPreviewTypeSelector(
         )
       }
     }
-    if (interactive) {
-      DropdownMenu(expanded = expanded, onDismissRequest = { onExpandedChange(false) }) {
-        EditorQuestionType.entries.forEach { option ->
-          val enabled = isTypeAvailable(option)
-          DropdownMenuItem(
-            text = { Text(stringResource(option.labelRes)) },
-            leadingIcon = {
-              Icon(
-                questionTypeIcon(option),
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-              )
-            },
-            enabled = enabled,
-            onClick = {
-              onExpandedChange(false)
-              if (option != type) onChangeType(option)
-            },
+    if (onChangeType != null) {
+      ScreenPreviewTypeDropdownMenu(
+        currentType = type,
+        expanded = expanded,
+        onExpandedChange = onExpandedChange,
+        onChangeType = onChangeType,
+      )
+    }
+  }
+}
+
+@Composable
+private fun ScreenPreviewTypeDropdownMenu(
+  currentType: EditorQuestionType,
+  expanded: Boolean,
+  onExpandedChange: (Boolean) -> Unit,
+  onChangeType: (EditorQuestionType) -> Unit,
+) {
+  val isTypeAvailable = LocalQuestionTypeAvailability.current
+  DropdownMenu(expanded = expanded, onDismissRequest = { onExpandedChange(false) }) {
+    EditorQuestionType.entries.forEach { option ->
+      DropdownMenuItem(
+        text = { Text(stringResource(option.labelRes)) },
+        leadingIcon = {
+          Icon(
+            questionTypeIcon(option),
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
           )
-        }
-      }
+        },
+        enabled = isTypeAvailable(option),
+        onClick = {
+          onExpandedChange(false)
+          if (option != currentType) onChangeType(option)
+        },
+      )
     }
   }
 }

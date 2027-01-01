@@ -87,7 +87,9 @@ import org.openforis.collectone.web.ui.formeditor.FormConceptLinkUiState
 import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.web.ui.formeditor.FormSelectionActions
 import org.openforis.collectone.web.ui.formeditor.FormSettingsActions
+import org.openforis.collectone.web.ui.formeditor.LocalEditorFieldFocusCoordinator
 import org.openforis.collectone.web.ui.formeditor.QuestionActions
+import org.openforis.collectone.web.ui.formeditor.QuestionFieldTarget
 import org.openforis.collectone.web.ui.formeditor.SaveToActions
 import org.openforis.collectone.web.ui.formeditor.SectionActions
 import org.openforis.collectone.web.ui.formeditor.StatusRuleActions
@@ -101,6 +103,8 @@ import org.openforis.collectone.web.ui.formeditor.defaultLanguage
 import org.openforis.collectone.web.ui.formeditor.form
 import org.openforis.collectone.web.ui.formeditor.languageDisplayName
 import org.openforis.collectone.web.ui.formeditor.questionTypeIcon
+import org.openforis.collectone.web.ui.formeditor.rememberSyncedPropertyFieldState
+import org.openforis.collectone.web.ui.formeditor.syncedPropertyFieldColors
 import org.openforis.collectone.web.ui.formeditor.text
 
 // ---------------------------------------------------------------------------------------------
@@ -326,6 +330,9 @@ private fun QuestionTypeAndContextSelectors(
   sectionActions: SectionActions,
   question: EditorQuestion,
 ) {
+  val fieldFocus = LocalEditorFieldFocusCoordinator.current
+  val typeSync =
+    rememberSyncedPropertyFieldState(question.key, QuestionFieldTarget.Type, trackFocus = false)
   DropdownSelector(
     label = stringResource(Res.string.formeditor_question_type),
     selectedText = stringResource(question.type.labelRes),
@@ -335,6 +342,12 @@ private fun QuestionTypeAndContextSelectors(
     optionEnabled = uiState::isQuestionTypeAvailable,
     selectedIcon = questionTypeIcon(question.type),
     enabled = !uiState.isReadOnly,
+    highlighted = typeSync.isSyncedFromCanvas,
+    onExpandedChange = { expanded ->
+      if (expanded) fieldFocus?.focusFromPanel(question.key, QuestionFieldTarget.Type)
+      else fieldFocus?.clearFromPanel(question.key, QuestionFieldTarget.Type)
+    },
+    modifier = typeSync.modifier,
     onSelect = { questionActions.changeType(question.key, it) },
   )
 
@@ -511,10 +524,12 @@ private fun QuestionHintField(
   val defaultLang = uiState.defaultLanguage
   val isDefaultLang = uiState.isDefaultLanguageSelected
   val activeLangName = languageDisplayName(activeLang)
+  val hintSync = rememberSyncedPropertyFieldState(question.key, QuestionFieldTarget.Hint)
   OutlinedTextField(
     value = question.hintIn(activeLang, defaultLang),
     onValueChange = { v -> questionActions.updateQuestionHint(question.key, v) },
     enabled = !uiState.isReadOnly,
+    colors = syncedPropertyFieldColors(hintSync.isSyncedFromCanvas),
     label = {
       Text(
         if (isDefaultLang) stringResource(Res.string.formeditor_hint_optional)
@@ -523,6 +538,6 @@ private fun QuestionHintField(
     },
     placeholder =
       if (!isDefaultLang && question.hint.isNotBlank()) ({ Text(question.hint) }) else null,
-    modifier = Modifier.fillMaxWidth(),
+    modifier = Modifier.fillMaxWidth().then(hintSync.modifier),
   )
 }

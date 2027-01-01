@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
@@ -73,6 +74,7 @@ import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_add_hint
 import org.openforis.collectone.web.resources.formeditor_no_label
 import org.openforis.collectone.web.resources.formeditor_untitled_form
+import org.openforis.collectone.web.ui.formeditor.QuestionFieldTarget
 
 /**
  * Static, non-interactive miniature of how the question screen looks in the mobile app's
@@ -287,6 +289,7 @@ private fun MiniScreenPromptFields(
       rawLabel
     }
   val editingLabel = editSession?.activeTarget == MiniInlineEditTarget.Label
+  val labelHighlighted = editSession?.panelFocusedTarget == QuestionFieldTarget.Label
 
   MiniInlineEditableText(
     value = displayLabel,
@@ -297,10 +300,13 @@ private fun MiniScreenPromptFields(
     maxLines = 3,
     enabled = editSession != null,
     editing = editingLabel,
+    highlighted = labelHighlighted,
     onStartEditing = { editSession?.onStartEdit(MiniInlineEditTarget.Label, false) },
     onValueChange = { editSession?.actions?.onUpdateLabel(it) },
     onStopEditing = { editSession?.onStopEdit(MiniInlineEditTarget.Label) },
-    modifier = Modifier.fillMaxWidth(),
+    modifier =
+      Modifier.fillMaxWidth()
+        .then(if (labelHighlighted) Modifier.testTag("synced-canvas-field-label") else Modifier),
   )
   MiniScreenHintField(
     displayHint = displayHint,
@@ -317,6 +323,9 @@ private fun MiniScreenHintField(
 ) {
   val colors = MaterialTheme.colorScheme
   val editingHint = editSession?.activeTarget == MiniInlineEditTarget.Hint
+  val hintHighlighted = editSession?.panelFocusedTarget == QuestionFieldTarget.Hint
+  val hintTagModifier =
+    if (hintHighlighted) Modifier.testTag("synced-canvas-field-hint") else Modifier
   when {
     displayHint.isNotBlank() || editingHint ->
       MiniInlineEditableText(
@@ -330,10 +339,11 @@ private fun MiniScreenHintField(
         maxLines = 2,
         enabled = editSession != null,
         editing = editingHint,
+        highlighted = hintHighlighted,
         onStartEditing = { editSession?.onStartEdit(MiniInlineEditTarget.Hint, false) },
         onValueChange = { editSession?.actions?.onUpdateHint(it) },
         onStopEditing = { editSession?.onStopEdit(MiniInlineEditTarget.Hint) },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().then(hintTagModifier),
       )
     editSession != null ->
       // Fixed-height slot keeps widgets below from shifting when "Add hint…" appears on hover.
@@ -341,7 +351,7 @@ private fun MiniScreenHintField(
         modifier = Modifier.fillMaxWidth().height(18.dp),
         contentAlignment = Alignment.CenterStart,
       ) {
-        if (editSession.isCardHovered) {
+        if (editSession.isCardHovered || hintHighlighted) {
           MiniInlineEditableText(
             value = "",
             displayText = addHintPrompt,
@@ -351,10 +361,11 @@ private fun MiniScreenHintField(
             maxLines = 1,
             enabled = true,
             editing = false,
+            highlighted = hintHighlighted,
             onStartEditing = { editSession.onStartEdit(MiniInlineEditTarget.Hint, false) },
             onValueChange = { editSession.actions.onUpdateHint(it) },
             onStopEditing = { editSession.onStopEdit(MiniInlineEditTarget.Hint) },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(hintTagModifier),
           )
         }
       }

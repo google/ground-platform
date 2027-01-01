@@ -72,9 +72,12 @@ import org.openforis.collectone.web.ui.formeditor.FormConceptLinkUiState
 import org.openforis.collectone.web.ui.formeditor.FormEditorMessage
 import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.web.ui.formeditor.QuestionActions
+import org.openforis.collectone.web.ui.formeditor.QuestionFieldTarget
 import org.openforis.collectone.web.ui.formeditor.activeLanguage
 import org.openforis.collectone.web.ui.formeditor.defaultLanguage
 import org.openforis.collectone.web.ui.formeditor.questionTypeIcon
+import org.openforis.collectone.web.ui.formeditor.rememberSyncedPropertyFieldState
+import org.openforis.collectone.web.ui.formeditor.syncedPropertyFieldColors
 import org.openforis.collectone.web.ui.formeditor.text
 
 /** How long typing must pause before the label is searched for standard fields. */
@@ -112,6 +115,7 @@ internal fun ConceptLabelField(
     conceptLinkUiState.conceptSuggestions?.takeIf {
       it.questionKey == key && !it.isExplicitSearch && !uiState.isReadOnly
     }
+  val labelSync = rememberSyncedPropertyFieldState(key, QuestionFieldTarget.Label)
   Box {
     val fieldLabel = conceptLabelText(isDefaultLang, isNote, activeLangName)
     OutlinedTextField(
@@ -121,12 +125,13 @@ internal fun ConceptLabelField(
         questionActions.updateQuestionLabel(key, v)
       },
       enabled = !uiState.isReadOnly,
+      colors = syncedPropertyFieldColors(labelSync.isSyncedFromCanvas),
       label = { Text(fieldLabel) },
       placeholder =
         question.label.takeIf { !isDefaultLang && it.isNotBlank() }?.let { { Text(it) } },
       minLines = 2,
       modifier =
-        Modifier.fillMaxWidth().onPreviewKeyEvent { event ->
+        Modifier.fillMaxWidth().then(labelSync.modifier).onPreviewKeyEvent { event ->
           val shouldDismiss =
             suggestions != null && event.type == KeyEventType.KeyDown && event.key == Key.Escape
           if (shouldDismiss) conceptLinkActions.dismissConceptSuggestions()

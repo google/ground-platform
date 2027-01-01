@@ -239,6 +239,7 @@ private fun FormEditorContent(
   templateDetails: (@Composable () -> Unit)?,
 ) {
   val uiState = state.editor
+  val fieldFocusCoordinator = rememberEditorFieldFocusCoordinator(uiState.selectedKey)
   Column(modifier = Modifier.fillMaxSize()) {
     FormEditorToolbar(
       uiState,
@@ -263,44 +264,46 @@ private fun FormEditorContent(
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     // The canvas and the properties panel fill the page edge to edge: a white canvas, the
     // draggable divider, then the panel on the page's own surface.
-    Row(modifier = Modifier.fillMaxSize()) {
-      FormCanvasBox(
-        uiState,
-        shellActions.selection,
-        shellActions.settings,
-        schemaActions.question,
-        schemaActions.section,
-        schemaActions.choice,
-        Modifier.weight(1f)
-          .fillMaxHeight()
-          .background(MaterialTheme.colorScheme.surfaceContainerLowest),
-      )
-      FormEditorPanelSeparator(
-        widthDp = uiState.sidePanelWidthDp,
-        onWidthChange = shellActions.selection::updateSidePanelWidth,
-        modifier = Modifier.fillMaxHeight(),
-      )
-      QuestionPropertiesPanel(
-        uiState,
-        state.conceptLinks,
-        shellActions.selection,
-        shellActions.settings,
-        schemaActions.question,
-        schemaActions.section,
-        schemaActions.choice,
-        schemaActions.saveTo,
-        schemaActions.statusRule,
-        toolActions.conceptLink,
-        hostCallbacks.onSaveToModeChange ?: schemaActions.saveTo::setSaveToMode,
-        hostCallbacks.onOpenDataset,
-        createDatasetAction,
-        hostCallbacks.onUnlinkDataset.takeIf { !uiState.isReadOnly },
-        hostCallbacks.onCreateFormForDataset.takeIf { !uiState.isReadOnly },
-        hostCallbacks.onOpenForm,
-        hostCallbacks.onCreateChoiceDataset.takeIf { !uiState.isReadOnly },
-        templateDetails,
-        Modifier.width(uiState.sidePanelWidthDp.dp).fillMaxHeight(),
-      )
+    CompositionLocalProvider(LocalEditorFieldFocusCoordinator provides fieldFocusCoordinator) {
+      Row(modifier = Modifier.fillMaxSize()) {
+        FormCanvasBox(
+          uiState,
+          shellActions.selection,
+          shellActions.settings,
+          schemaActions.question,
+          schemaActions.section,
+          schemaActions.choice,
+          Modifier.weight(1f)
+            .fillMaxHeight()
+            .background(MaterialTheme.colorScheme.surfaceContainerLowest),
+        )
+        FormEditorPanelSeparator(
+          widthDp = uiState.sidePanelWidthDp,
+          onWidthChange = shellActions.selection::updateSidePanelWidth,
+          modifier = Modifier.fillMaxHeight(),
+        )
+        QuestionPropertiesPanel(
+          uiState,
+          state.conceptLinks,
+          shellActions.selection,
+          shellActions.settings,
+          schemaActions.question,
+          schemaActions.section,
+          schemaActions.choice,
+          schemaActions.saveTo,
+          schemaActions.statusRule,
+          toolActions.conceptLink,
+          hostCallbacks.onSaveToModeChange ?: schemaActions.saveTo::setSaveToMode,
+          hostCallbacks.onOpenDataset,
+          createDatasetAction,
+          hostCallbacks.onUnlinkDataset.takeIf { !uiState.isReadOnly },
+          hostCallbacks.onCreateFormForDataset.takeIf { !uiState.isReadOnly },
+          hostCallbacks.onOpenForm,
+          hostCallbacks.onCreateChoiceDataset.takeIf { !uiState.isReadOnly },
+          templateDetails,
+          Modifier.width(uiState.sidePanelWidthDp.dp).fillMaxHeight(),
+        )
+      }
     }
   }
 

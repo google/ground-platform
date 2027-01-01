@@ -84,10 +84,13 @@ import org.openforis.collectone.web.ui.formeditor.ChoiceActions
 import org.openforis.collectone.web.ui.formeditor.ConceptLinkActions
 import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.web.ui.formeditor.QuestionActions
+import org.openforis.collectone.web.ui.formeditor.QuestionFieldTarget
 import org.openforis.collectone.web.ui.formeditor.activeLanguage
 import org.openforis.collectone.web.ui.formeditor.defaultLanguage
 import org.openforis.collectone.web.ui.formeditor.form
 import org.openforis.collectone.web.ui.formeditor.languageDisplayName
+import org.openforis.collectone.web.ui.formeditor.rememberSyncedPropertyFieldState
+import org.openforis.collectone.web.ui.formeditor.syncedPropertyFieldColors
 import org.openforis.collectone.web.ui.formeditor.text
 
 private enum class ChoiceVisualOption(val label: StringResource) {
@@ -436,10 +439,6 @@ private fun ManualChoiceItemBody(
   hasColorStyle: Boolean,
   onImageErrorChange: (String?) -> Unit,
 ) {
-  val activeLang = uiState.activeLanguage
-  val defaultLang = uiState.defaultLanguage
-  val isDefaultLang = uiState.isDefaultLanguageSelected
-  val activeLangName = languageDisplayName(activeLang)
   Row(
     modifier =
       if (hasColorStyle) {
@@ -463,20 +462,12 @@ private fun ManualChoiceItemBody(
       )
     }
     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-      OutlinedTextField(
-        value = choice.labelIn(activeLang, defaultLang),
-        onValueChange = { choiceActions.updateChoiceLabel(questionKey, choiceIndex, it) },
-        enabled = !uiState.isReadOnly,
-        label = {
-          Text(
-            if (isDefaultLang) stringResource(Res.string.formeditor_label)
-            else stringResource(Res.string.formeditor_label_in_language, activeLangName)
-          )
-        },
-        placeholder =
-          if (!isDefaultLang && choice.label.isNotBlank()) ({ Text(choice.label) }) else null,
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
+      ManualChoiceLabelField(
+        uiState = uiState,
+        questionKey = questionKey,
+        choiceIndex = choiceIndex,
+        choice = choice,
+        onUpdateLabel = { choiceActions.updateChoiceLabel(questionKey, choiceIndex, it) },
       )
       if (selectedParent != null) {
         ChoiceParentValueField(
@@ -511,6 +502,38 @@ private fun ManualChoiceItemBody(
       }
     }
   }
+}
+
+@Composable
+private fun ManualChoiceLabelField(
+  uiState: FormEditorUiState,
+  questionKey: String,
+  choiceIndex: Int,
+  choice: org.openforis.collectone.app.domain.model.editor.EditorChoice,
+  onUpdateLabel: (String) -> Unit,
+) {
+  val activeLang = uiState.activeLanguage
+  val defaultLang = uiState.defaultLanguage
+  val isDefaultLang = uiState.isDefaultLanguageSelected
+  val activeLangName = languageDisplayName(activeLang)
+  val choiceSync =
+    rememberSyncedPropertyFieldState(questionKey, QuestionFieldTarget.Choice(choiceIndex))
+  OutlinedTextField(
+    value = choice.labelIn(activeLang, defaultLang),
+    onValueChange = onUpdateLabel,
+    enabled = !uiState.isReadOnly,
+    colors = syncedPropertyFieldColors(choiceSync.isSyncedFromCanvas),
+    label = {
+      Text(
+        if (isDefaultLang) stringResource(Res.string.formeditor_label)
+        else stringResource(Res.string.formeditor_label_in_language, activeLangName)
+      )
+    },
+    placeholder =
+      if (!isDefaultLang && choice.label.isNotBlank()) ({ Text(choice.label) }) else null,
+    singleLine = true,
+    modifier = Modifier.fillMaxWidth().then(choiceSync.modifier),
+  )
 }
 
 @Composable
