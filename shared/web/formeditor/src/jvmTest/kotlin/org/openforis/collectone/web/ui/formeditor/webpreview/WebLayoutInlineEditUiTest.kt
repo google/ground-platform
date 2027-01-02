@@ -45,6 +45,7 @@ import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
@@ -418,6 +419,39 @@ class WebLayoutInlineEditUiTest {
   }
 
   @Test
+  fun hoverWebCard_changesBorderWithoutDimmingCardContents() =
+    runDesktopComposeUiTest(width = 400, height = 260) {
+      val form = sampleWebChoiceForm()
+      setContent {
+        AppTheme(darkTheme = false) {
+          WebWireframeQuestionCard(
+            question = form.questions[1],
+            form = form,
+            datasets = emptyList(),
+            isSelected = false,
+            hasIssues = false,
+            isLinked = false,
+            showDragHandle = true,
+            onClick = {},
+            inlineEdit = null,
+          )
+        }
+      }
+      waitForIdle()
+      val idleImage = onRoot().captureToImage().toAwtImage()
+
+      onNodeWithText("Field notes", useUnmergedTree = true).performMouseInput { enter(center) }
+      waitForIdle()
+      val hoveredImage = onRoot().captureToImage().toAwtImage()
+
+      // Interior card body background stays completely undimmed when hovered.
+      assertEquals(idleImage.getRGB(360, 72), hoveredImage.getRGB(360, 72))
+
+      // Card border changes to indicate hover state.
+      assertNotEquals(idleImage.getRGB(1, 72), hoveredImage.getRGB(1, 72))
+    }
+
+  @Test
   fun exportWebInlinePreviewScreenshotsWhenRequested() {
     val exportDir = System.getenv("WEB_FORM_INLINE_PREVIEW_DIR")?.let(::File) ?: return
     exportDir.mkdirs()
@@ -437,8 +471,18 @@ class WebLayoutInlineEditUiTest {
           File(exportDir, "web_inline_idle_$suffix.png"),
         )
 
-        onAllNodesWithText("Yellow", useUnmergedTree = true).onFirst().performMouseInput {
+        onAllNodesWithText("Field notes", useUnmergedTree = true).onFirst().performMouseInput {
           enter(center)
+        }
+        waitForIdle()
+        ImageIO.write(
+          onRoot().captureToImage().toAwtImage(),
+          "png",
+          File(exportDir, "web_inline_hover_unselected_$suffix.png"),
+        )
+
+        onAllNodesWithText("Yellow", useUnmergedTree = true).onFirst().performMouseInput {
+          moveTo(center)
         }
         waitForIdle()
         ImageIO.write(

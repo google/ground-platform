@@ -77,6 +77,7 @@ import org.openforis.collectone.web.resources.formeditor_has_issues
 import org.openforis.collectone.web.resources.formeditor_linked_to_standard_field
 import org.openforis.collectone.web.ui.common.GrabPointerIcon
 import org.openforis.collectone.web.ui.common.GrabbingPointerIcon
+import org.openforis.collectone.web.ui.formeditor.EditorFieldFocusCoordinator
 import org.openforis.collectone.web.ui.formeditor.LocalEditorFieldFocusCoordinator
 import org.openforis.collectone.web.ui.formeditor.LocalQuestionTypeAvailability
 import org.openforis.collectone.web.ui.formeditor.QuestionFieldTarget
@@ -128,16 +129,22 @@ internal fun ScreenPreviewCard(
 
   // Unselected steps sit bare on the canvas with a compact header card above the phone frame.
   // Selecting, hovering, dragging, or flagging issues wraps both the header card and phone frame
-  // in an outer outline without shifting layout geometry.
+  // in an outer outline without shifting layout geometry or dimming the screen contents.
   Surface(
-    onClick = {
-      editSession?.onClearEdit?.invoke()
-      onClick()
-    },
-    modifier = modifier.width(CardWidth).height(CardHeight).trackHover { isHovered = it },
+    modifier =
+      modifier
+        .width(CardWidth)
+        .height(CardHeight)
+        .questionCardHoverClick(
+          shape = SelectionFrameShape,
+          onHoveredChange = { isHovered = it },
+          onClick = {
+            editSession?.onClearEdit?.invoke()
+            onClick()
+          },
+        ),
     shape = SelectionFrameShape,
-    color =
-      if (isHoverHighlighted) colors.secondaryContainer.copy(alpha = 0.16f) else Color.Transparent,
+    color = Color.Transparent,
     contentColor = colors.onSurface,
     border = selectionBorder,
   ) {
@@ -156,13 +163,7 @@ internal fun ScreenPreviewCard(
         typeMenuExpanded = typeMenuExpanded,
         isTypeHighlighted = panelFocusedTarget == QuestionFieldTarget.Type,
         onTypeMenuExpandedChange = { expanded ->
-          if (expanded) {
-            onClick()
-            editSession?.onClearEdit?.invoke()
-            fieldFocus?.focusFromCanvas(question.key, QuestionFieldTarget.Type)
-          } else {
-            fieldFocus?.clearFromCanvas(question.key, QuestionFieldTarget.Type)
-          }
+          syncTypeMenuFocus(expanded, question.key, onClick, editSession, fieldFocus)
           typeMenuExpanded = expanded
         },
         onChangeType = inlineEdit?.onChangeType,
@@ -182,6 +183,22 @@ internal fun ScreenPreviewCard(
         )
       }
     }
+  }
+}
+
+internal fun syncTypeMenuFocus(
+  expanded: Boolean,
+  questionKey: String,
+  onSelectCard: () -> Unit,
+  editSession: MiniInlineEditSession?,
+  fieldFocus: EditorFieldFocusCoordinator?,
+) {
+  if (expanded) {
+    onSelectCard()
+    editSession?.onClearEdit?.invoke()
+    fieldFocus?.focusFromCanvas(questionKey, QuestionFieldTarget.Type)
+  } else {
+    fieldFocus?.clearFromCanvas(questionKey, QuestionFieldTarget.Type)
   }
 }
 
@@ -243,7 +260,7 @@ private fun screenPreviewSelectionBorder(
     isDragged -> BorderStroke(2.dp, colors.outline)
     hasIssues -> BorderStroke(2.dp, colors.error)
     isSelected -> BorderStroke(2.dp, colors.primary)
-    isHoverHighlighted -> BorderStroke(1.5.dp, colors.primary.copy(alpha = 0.55f))
+    isHoverHighlighted -> BorderStroke(2.dp, colors.primary.copy(alpha = 0.65f))
     else -> null
   }
 }
@@ -447,28 +464,31 @@ internal fun ScreenPreviewTypeSelector(
   LaunchedEffect(highlighted) { if (highlighted) bringIntoView.bringIntoView() }
 
   Box(modifier = modifier.bringIntoViewRequester(bringIntoView)) {
+    val showHoverBorder = interactive && (isHovered || expanded) && !highlighted
     Row(
       modifier =
         Modifier.clip(TypeDropdownTriggerShape)
           .background(
-            when {
-              highlighted -> colors.primaryContainer.copy(alpha = 0.35f)
-              interactive && (isHovered || expanded) ->
-                colors.surfaceContainerHighest.copy(alpha = 0.75f)
-              else -> Color.Transparent
-            }
+            if (highlighted) colors.primaryContainer.copy(alpha = 0.35f) else Color.Transparent
           )
           .then(
-            if (highlighted) {
-              Modifier.border(1.5.dp, colors.primary, TypeDropdownTriggerShape)
-                .testTag("synced-canvas-field-type")
-            } else {
-              Modifier
+            when {
+              highlighted ->
+                Modifier.border(1.5.dp, colors.primary, TypeDropdownTriggerShape)
+                  .testTag("synced-canvas-field-type")
+              showHoverBorder ->
+                Modifier.border(1.dp, colors.primary.copy(alpha = 0.6f), TypeDropdownTriggerShape)
+              else -> Modifier
             }
           )
           .then(
             if (interactive) {
-              Modifier.hoverable(hoverSource).clickable { onExpandedChange(true) }
+              Modifier.hoverable(hoverSource).clickable(
+                interactionSource = hoverSource,
+                indication = null,
+              ) {
+                onExpandedChange(true)
+              }
             } else {
               Modifier
             }

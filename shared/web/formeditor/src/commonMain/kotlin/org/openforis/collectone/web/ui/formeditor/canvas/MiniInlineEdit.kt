@@ -37,6 +37,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -172,6 +173,24 @@ internal fun Modifier.trackHover(onHoveredChange: (Boolean) -> Unit): Modifier =
     }
   }
 
+/**
+ * Clips a question card to [shape], tracks pointer hover for border feedback, and handles click
+ * selection with `indication = null` so Material 3's default hover scrim never dims card content.
+ */
+@Composable
+internal fun Modifier.questionCardHoverClick(
+  shape: Shape,
+  onHoveredChange: (Boolean) -> Unit,
+  onClick: () -> Unit,
+): Modifier =
+  this.clip(shape)
+    .trackHover(onHoveredChange)
+    .clickable(
+      interactionSource = remember { MutableInteractionSource() },
+      indication = null,
+      onClick = onClick,
+    )
+
 private val InlineEditShape = RoundedCornerShape(4.dp)
 
 /**
@@ -214,20 +233,19 @@ internal fun MiniInlineEditableText(
   if (!editing) {
     val hoverSource = remember { MutableInteractionSource() }
     val isHovered by hoverSource.collectIsHoveredAsState()
-    val showTint = isHovered || highlighted
     val showBorder = (isHovered || highlighted) && showHoverOutline
     Box(
       modifier =
         modifier
           .clip(InlineEditShape)
           .background(
-            if (showTint) colors.primaryContainer.copy(alpha = 0.25f) else Color.Transparent
+            if (highlighted) colors.primaryContainer.copy(alpha = 0.25f) else Color.Transparent
           )
           .then(
             if (showBorder) {
               Modifier.border(
                 width = if (highlighted) 1.5.dp else 1.dp,
-                color = if (highlighted) colors.primary else colors.primary.copy(alpha = 0.45f),
+                color = if (highlighted) colors.primary else colors.primary.copy(alpha = 0.6f),
                 shape = InlineEditShape,
               )
             } else {
@@ -235,7 +253,11 @@ internal fun MiniInlineEditableText(
             }
           )
           .hoverable(hoverSource)
-          .clickable(onClick = onStartEditing)
+          .clickable(
+            interactionSource = hoverSource,
+            indication = null,
+            onClick = onStartEditing,
+          )
           .padding(horizontal = 2.dp, vertical = 1.dp)
     ) {
       Text(

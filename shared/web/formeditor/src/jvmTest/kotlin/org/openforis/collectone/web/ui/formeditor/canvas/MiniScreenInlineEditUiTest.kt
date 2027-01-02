@@ -46,6 +46,7 @@ import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
@@ -360,6 +361,41 @@ class MiniScreenInlineEditUiTest {
     }
 
   @Test
+  fun hoverCard_changesBorderWithoutDimmingScreenContents() =
+    runDesktopComposeUiTest(width = 300, height = 420) {
+      val form = sampleChoiceForm()
+      setContent {
+        AppTheme(darkTheme = false) {
+          ScreenPreviewCard(
+            index = 0,
+            question = form.questions[1],
+            form = form,
+            datasets = emptyList(),
+            isSelected = false,
+            hasIssues = false,
+            isDragged = false,
+            onClick = {},
+            inlineEdit = null,
+          )
+        }
+      }
+      waitForIdle()
+      val idleImage = onRoot().captureToImage().toAwtImage()
+
+      onNodeWithText("Field notes", useUnmergedTree = true).performMouseInput { enter(center) }
+      waitForIdle()
+      val hoveredImage = onRoot().captureToImage().toAwtImage()
+
+      // Card body background inside the phone screen remains completely undimmed on hover.
+      val bodyX = (CardWidth.value * 0.5f).toInt()
+      val bodyY = (CardHeight.value * 0.72f).toInt()
+      assertEquals(idleImage.getRGB(bodyX, bodyY), hoveredImage.getRGB(bodyX, bodyY))
+
+      // Outer border changes to indicate hover state.
+      assertNotEquals(idleImage.getRGB(1, bodyY), hoveredImage.getRGB(1, bodyY))
+    }
+
+  @Test
   fun exportHoverPreviewScreenshotsWhenRequested() {
     val exportDir = System.getenv("MINI_SCREEN_INLINE_PREVIEW_DIR")?.let(::File) ?: return
     exportDir.mkdirs()
@@ -371,9 +407,18 @@ class MiniScreenInlineEditUiTest {
           AppTheme(darkTheme = dark) { FormEditorPage(viewModels = state, isDarkTheme = dark) }
         }
         waitForIdle()
+        val suffix = if (dark) "dark" else "light"
+        onAllNodesWithText("Field notes", useUnmergedTree = true).onFirst().performMouseInput {
+          enter(center)
+        }
+        waitForIdle()
+        ImageIO.write(
+          onRoot().captureToImage().toAwtImage(),
+          "png",
+          File(exportDir, "mini_inline_hover_unselected_$suffix.png"),
+        )
         onAllNodesWithText("Orange", useUnmergedTree = true).onFirst().performClick()
         waitForIdle()
-        val suffix = if (dark) "dark" else "light"
         ImageIO.write(
           onRoot().captureToImage().toAwtImage(),
           "png",

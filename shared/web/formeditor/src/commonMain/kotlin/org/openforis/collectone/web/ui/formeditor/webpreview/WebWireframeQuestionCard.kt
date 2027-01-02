@@ -60,8 +60,9 @@ import org.openforis.collectone.web.ui.formeditor.canvas.MiniInlineEditTarget
 import org.openforis.collectone.web.ui.formeditor.canvas.MiniInlineEditableText
 import org.openforis.collectone.web.ui.formeditor.canvas.QuestionCardHeaderContent
 import org.openforis.collectone.web.ui.formeditor.canvas.ScreenInlineEditActions
+import org.openforis.collectone.web.ui.formeditor.canvas.questionCardHoverClick
 import org.openforis.collectone.web.ui.formeditor.canvas.rememberScreenInlineEditSession
-import org.openforis.collectone.web.ui.formeditor.canvas.trackHover
+import org.openforis.collectone.web.ui.formeditor.canvas.syncTypeMenuFocus
 
 /**
  * Editable web-form question card inside [WebLayoutCanvasPanel]. Mirrors `CompactQuestionCard` from
@@ -106,13 +107,20 @@ internal fun WebWireframeQuestionCard(
       inlineEdit = inlineEdit,
       onSelectCard = onClick,
     )
+  val cardShape = MaterialTheme.shapes.medium
   OutlinedCard(
-    onClick = {
-      editSession?.onClearEdit?.invoke()
-      onClick()
-    },
-    modifier = modifier.fillMaxWidth().trackHover { isHovered = it },
-    shape = MaterialTheme.shapes.medium,
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .questionCardHoverClick(
+          shape = cardShape,
+          onHoveredChange = { isHovered = it },
+          onClick = {
+            editSession?.onClearEdit?.invoke()
+            onClick()
+          },
+        ),
+    shape = cardShape,
     colors =
       CardDefaults.outlinedCardColors(
         containerColor = colors.surfaceContainerLowest,
@@ -134,13 +142,7 @@ internal fun WebWireframeQuestionCard(
         isTypeHighlighted = panelFocusedTarget == QuestionFieldTarget.Type,
         headerDragModifier = headerDragModifier,
         onTypeMenuExpandedChange = { expanded ->
-          if (expanded) {
-            onClick()
-            editSession?.onClearEdit?.invoke()
-            fieldFocus?.focusFromCanvas(question.key, QuestionFieldTarget.Type)
-          } else {
-            fieldFocus?.clearFromCanvas(question.key, QuestionFieldTarget.Type)
-          }
+          syncTypeMenuFocus(expanded, question.key, onClick, editSession, fieldFocus)
           typeMenuExpanded = expanded
         },
         onChangeType = inlineEdit?.onChangeType,
@@ -209,8 +211,8 @@ private fun webQuestionCardBorder(
   val colors = MaterialTheme.colorScheme
   val width =
     when {
-      isDragged || hasIssues || isSelected -> 2.dp
-      isHoverHighlighted -> 1.5.dp
+      isDragged || hasIssues -> 2.dp
+      isSelected || isHoverHighlighted -> 2.dp
       else -> 1.dp
     }
   val color =
@@ -218,7 +220,7 @@ private fun webQuestionCardBorder(
       isDragged -> colors.outline
       hasIssues -> colors.error
       isSelected -> colors.primary
-      isHoverHighlighted -> colors.primary.copy(alpha = 0.55f)
+      isHoverHighlighted -> colors.primary.copy(alpha = 0.65f)
       else -> colors.outlineVariant
     }
   return BorderStroke(width = width, color = color)

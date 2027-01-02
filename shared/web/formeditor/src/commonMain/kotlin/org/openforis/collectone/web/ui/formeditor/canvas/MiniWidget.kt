@@ -736,16 +736,20 @@ private fun choiceCardBorder(
   colorStyle: ChoiceOptionColorStyle?,
 ): BorderStroke {
   val colors = MaterialTheme.colorScheme
+  val hoveredBorder = isRowHovered && !isEditing
   val borderColor =
     when {
       isDragged || isPanelFocused -> colors.primary
-      isRowHovered && !isEditing -> colorStyle?.borderColor ?: colors.primary.copy(alpha = 0.55f)
+      hoveredBorder -> colorStyle?.borderColor ?: colors.primary.copy(alpha = 0.65f)
       else -> colorStyle?.borderColor ?: colors.outlineVariant
     }
-  return BorderStroke(
-    width = if (isDragged || isPanelFocused) 1.5.dp else colorStyle?.borderWidth ?: 1.dp,
-    color = borderColor,
-  )
+  val baseWidth = colorStyle?.borderWidth ?: 1.dp
+  val width =
+    when {
+      isDragged || isPanelFocused || hoveredBorder -> maxOf(baseWidth, 1.5.dp)
+      else -> baseWidth
+    }
+  return BorderStroke(width = width, color = borderColor)
 }
 
 private fun choiceCardTestTag(
